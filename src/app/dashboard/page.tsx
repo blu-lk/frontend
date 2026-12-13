@@ -66,6 +66,13 @@ export default function ProfessionalDashboardPage() {
   const router = useRouter();
   const { user, authenticated, loading, logout } = useAuth();
   const [tab, setTab] = useState<TabId>('overview');
+  const [siteUrl, setSiteUrl] = useState(
+    (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '')
+  );
+
+  useEffect(() => {
+    setSiteUrl(window.location.origin);
+  }, []);
 
   const [profile, setProfile] = useState<ProfessionalProfileDetail | null>(null);
   const [completion, setCompletion] = useState<ProfileCompletionData>({ score: 0, checklist: [] });
@@ -271,10 +278,6 @@ export default function ProfessionalDashboardPage() {
     { id: 'settings', label: 'Account & Privacy', icon: Settings, group: 'Trust & Tools' },
   ];
 
-  const siteUrl =
-    typeof window !== 'undefined'
-      ? window.location.origin
-      : (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
   const publicProfileUrl = profile ? `${siteUrl}/in/${profile.slug}` : '';
 
   const liveCardPayload: BluCardPayload | null = profile

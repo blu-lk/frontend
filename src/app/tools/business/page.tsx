@@ -20,6 +20,11 @@ export default function BusinessStudioPage() {
   const [tab, setTab] = useState<'invoice' | 'calculators'>('invoice');
   const [proProfile, setProProfile] = useState<ProfessionalProfileDetail | null>(null);
   const [includeBluBranding, setIncludeBluBranding] = useState(false);
+  const [issueDate, setIssueDate] = useState('');
+
+  useEffect(() => {
+    setIssueDate(new Date().toLocaleDateString('en-LK'));
+  }, []);
 
   // Invoice / Quotation state
   const [docType, setDocType] = useState<'INVOICE' | 'QUOTATION'>('INVOICE');
@@ -343,7 +348,7 @@ export default function BusinessStudioPage() {
                   {docType}
                 </span>
                 <div className="mt-2 text-sm font-bold text-blu-ink">{docNumber}</div>
-                <div className="text-xs text-blu-muted">{new Date().toLocaleDateString()}</div>
+                <div className="text-xs text-blu-muted">{issueDate}</div>
               </div>
             </div>
 

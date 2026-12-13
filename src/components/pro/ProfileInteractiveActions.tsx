@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Check,
@@ -38,10 +38,12 @@ export function ProfileInteractiveActions({
   const [reportSent, setReportSent] = useState(false);
   const [reportError, setReportError] = useState('');
 
-  const siteUrl =
-    typeof window !== 'undefined'
-      ? window.location.origin
-      : (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+  const [siteUrl, setSiteUrl] = useState(
+    (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '')
+  );
+  useEffect(() => {
+    setSiteUrl(window.location.origin);
+  }, []);
   const canonicalUrl = `${siteUrl}/in/${profile.slug}`;
 
   const hasAnyContact =
