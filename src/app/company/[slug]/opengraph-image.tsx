@@ -22,6 +22,9 @@ export default async function CompanyOpenGraphImage({
     company = null;
   }
 
+  const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' };
+  if (!company) return new Response(null, { status: 404, headers });
+
   const name = company?.name || 'Blu Employer';
   const sub = company?.industry || 'Skilled Workforce Employer · Sri Lanka';
   const loc = company?.district ? `${company.district}, Sri Lanka` : 'Sri Lanka';
@@ -81,11 +84,11 @@ export default async function CompanyOpenGraphImage({
         >
           <div style={{ display: 'flex' }}>{`blu.lk/company/${slug}`}</div>
           <div style={{ display: 'flex', color: '#FFFFFF', fontWeight: 700 }}>
-            Skilled Careers &amp; Verified Teams
+            Skilled Careers &amp; Teams
           </div>
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, headers }
   );
 }

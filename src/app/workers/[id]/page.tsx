@@ -18,17 +18,19 @@ export default async function LegacyWorkerRedirectPage({
   const { id } = await params;
 
   if (/^\d+$/.test(id)) {
+    let destination: string | null = null;
     try {
       const res = await apiFetch<{ opted_in?: boolean; slug?: string }>(
         `/api/v1/legacy/workers/${id}`,
         { token: null, cache: 'no-store' }
       );
       if (res.opted_in && res.slug) {
-        redirect(`/in/${res.slug}`);
+        destination = `/in/${res.slug}`;
       }
     } catch {
       // Fall through cleanly when not opted in (410) so no private data is exposed.
     }
+    if (destination) redirect(destination);
   }
 
   return (

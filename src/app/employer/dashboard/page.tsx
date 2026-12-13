@@ -606,7 +606,7 @@ export default function EmployerDashboardPage() {
                   placeholder="Colleague email address"
                   className="blu-input text-xs sm:col-span-6"
                 />
-                <select
+                <select aria-label="Team member role"
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as 'admin' | 'recruiter' | 'member')}
                   className="blu-input text-xs sm:col-span-3"

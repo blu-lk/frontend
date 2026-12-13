@@ -2,9 +2,9 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 const IS_PROD = process.env.NODE_ENV === 'production';
-const IS_LOCAL_HTTP =
-  (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('http://localhost') ||
-  (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('http://127.0.0.1');
+const IS_LOCAL_HTTP = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(
+  process.env.NEXT_PUBLIC_SITE_URL || ''
+);
 export const USE_SECURE_COOKIES = IS_PROD && !IS_LOCAL_HTTP;
 
 export const SESSION_COOKIE_NAME = USE_SECURE_COOKIES ? '__Host-blu_session' : 'blu_session';
@@ -30,13 +30,10 @@ export function getBackendBaseUrl(): string {
 
 function getBffSecret(): string {
   const secret = process.env.BLU_BFF_SECRET;
-  if (secret && secret.length >= 16) {
-    return secret;
+  if (!secret || secret.length < 32 || secret.startsWith('replace-with-')) {
+    throw new Error('Configure a unique BLU_BFF_SECRET of at least 32 characters.');
   }
-  if (IS_PROD) {
-    console.warn('[Blu BFF] BLU_BFF_SECRET is not set or too short. Set a 32+ char secret in production.');
-  }
-  return 'blu-local-dev-bff-secret-replace-before-production-deploy';
+  return secret;
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -190,23 +187,12 @@ export async function verifyOriginAndCsrf(
     return null;
   }
 
-  const parsedUrl = new URL(request.url);
-  const reqOrigin = parsedUrl.origin;
-  const allowedOrigins = new Set<string>([reqOrigin]);
-
-  const fwdProto = (request.headers.get('x-forwarded-proto') || parsedUrl.protocol.replace(':', '')).split(',')[0].trim();
-  const hostHeader = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '').split(',')[0].trim();
-  if (hostHeader) {
-    allowedOrigins.add(`${fwdProto}://${hostHeader}`);
+  // The configured public origin is authoritative even behind a reverse proxy.
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  if (IS_PROD && !configured) {
+    return NextResponse.json({ status: false, message: 'Site origin unavailable.' }, { status: 503 });
   }
-
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    try {
-      allowedOrigins.add(new URL(process.env.NEXT_PUBLIC_SITE_URL).origin);
-    } catch {
-      // ignore invalid site URL
-    }
-  }
+  const allowedOrigins = new Set([new URL(configured || request.url).origin]);
 
   const originHeader = request.headers.get('origin');
   const refererHeader = request.headers.get('referer');

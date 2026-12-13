@@ -140,7 +140,7 @@ export function ProfessionalsExplorer({
       {!lockedCategorySlug && (
         <div>
           <label className="block text-xs font-semibold text-[#111318]">Profession / Trade</label>
-          <select
+          <select aria-label="Profession / Trade"
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
@@ -173,7 +173,7 @@ export function ProfessionalsExplorer({
 
       <div>
         <label className="block text-xs font-semibold text-[#111318]">Skill</label>
-        <select
+        <select aria-label="Skill"
           value={skill}
           onChange={(e) => setSkill(e.target.value)}
           className="blu-input mt-1.5 text-xs"
@@ -202,7 +202,7 @@ export function ProfessionalsExplorer({
       {!lockedDistrict && (
         <div>
           <label className="block text-xs font-semibold text-[#111318]">District</label>
-          <select
+          <select aria-label="District"
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
             className="blu-input mt-1.5 text-xs"
@@ -220,7 +220,7 @@ export function ProfessionalsExplorer({
       <div className="grid grid-cols-2 gap-2.5">
         <div>
           <label className="block text-xs font-semibold text-[#111318]">Min Experience</label>
-          <select
+          <select aria-label="Min Experience"
             value={minExp}
             onChange={(e) => setMinExp(e.target.value)}
             className="blu-input mt-1.5 text-xs"
@@ -234,7 +234,7 @@ export function ProfessionalsExplorer({
         </div>
         <div>
           <label className="block text-xs font-semibold text-[#111318]">NVQ Level</label>
-          <select
+          <select aria-label="NVQ Level"
             value={nvqLevel}
             onChange={(e) => setNvqLevel(e.target.value)}
             className="blu-input mt-1.5 text-xs"
@@ -252,7 +252,7 @@ export function ProfessionalsExplorer({
 
       <div>
         <label className="block text-xs font-semibold text-[#111318]">Verification</label>
-        <select
+        <select aria-label="Verification"
           value={verified}
           onChange={(e) => setVerified(e.target.value)}
           className="blu-input mt-1.5 text-xs"

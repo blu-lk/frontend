@@ -89,6 +89,7 @@ export default async function CompaniesDirectoryPage({
             />
           </div>
           <select
+            aria-label="District"
             name="district"
             defaultValue={sp.district || ''}
             className="blu-input text-sm sm:col-span-3"

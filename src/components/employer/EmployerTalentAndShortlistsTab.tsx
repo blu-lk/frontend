@@ -180,19 +180,19 @@ export function EmployerTalentAndShortlistsTab({
                   className="blu-input pl-9 text-xs"
                 />
               </div>
-              <select value={trade} onChange={(e) => setTrade(e.target.value)} className="blu-input text-xs md:col-span-3">
+              <select aria-label="Trade" value={trade} onChange={(e) => setTrade(e.target.value)} className="blu-input text-xs md:col-span-3">
                 <option value="">All Trades</option>
                 {taxonomies.categories.map((c) => (
                   <option key={c.id} value={c.slug}>{c.name}</option>
                 ))}
               </select>
-              <select value={district} onChange={(e) => setDistrict(e.target.value)} className="blu-input text-xs md:col-span-2">
+              <select aria-label="District" value={district} onChange={(e) => setDistrict(e.target.value)} className="blu-input text-xs md:col-span-2">
                 <option value="">All Districts</option>
                 {taxonomies.districts.map((d) => (
                   <option key={d} value={d}>{d}</option>
                 ))}
               </select>
-              <select value={nvq} onChange={(e) => setNvq(e.target.value)} className="blu-input text-xs md:col-span-1">
+              <select aria-label="NVQ level" value={nvq} onChange={(e) => setNvq(e.target.value)} className="blu-input text-xs md:col-span-1">
                 <option value="">NVQ</option>
                 {taxonomies.nvq_levels.map((n) => (
                   <option key={n.code} value={n.code}>{n.code}</option>

@@ -81,6 +81,7 @@ export default function ProfessionalDashboardPage() {
 
   useEffect(() => {
     setSiteUrl(window.location.origin);
+    if (new URLSearchParams(window.location.search).get('tab') === 'settings') setTab('settings');
   }, []);
 
   const [profile, setProfile] = useState<ProfessionalProfileDetail | null>(null);
@@ -175,7 +176,7 @@ export default function ProfessionalDashboardPage() {
 
   useEffect(() => {
     if (!loading && !authenticated) {
-      router.replace('/sign-in?next=/dashboard');
+      router.replace('/sign-in?next=' + encodeURIComponent('/dashboard' + window.location.search));
       return;
     }
     if (authenticated) {
@@ -510,7 +511,7 @@ export default function ProfessionalDashboardPage() {
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     Share WhatsApp

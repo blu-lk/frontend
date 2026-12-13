@@ -19,9 +19,9 @@ export function OneTapApplyPanel({
   const [applied, setApplied] = useState(Boolean(opportunity.has_applied));
   const [applicationStatus, setApplicationStatus] = useState<string>('');
 
-  const [sharePhone, setSharePhone] = useState(true);
-  const [shareWhatsapp, setShareWhatsapp] = useState(true);
-  const [shareEmail, setShareEmail] = useState(true);
+  const [sharePhone, setSharePhone] = useState(false);
+  const [shareWhatsapp, setShareWhatsapp] = useState(false);
+  const [shareEmail, setShareEmail] = useState(false);
   const [sharePortfolio, setSharePortfolio] = useState(true);
   const [coverNote, setCoverNote] = useState('');
   const [submitting, setSubmitting] = useState(false);

@@ -217,7 +217,7 @@ export function EmployerJobsAndApplicantsTab({
 
               <label className="block">
                 <span className="text-xs font-semibold text-[#111318]">District (Sri Lanka) *</span>
-                <select
+                <select aria-label="District"
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
                   className="blu-input mt-1 text-xs"
@@ -244,7 +244,7 @@ export function EmployerJobsAndApplicantsTab({
               <div className="grid grid-cols-3 gap-2 sm:col-span-2">
                 <label className="block">
                   <span className="text-xs font-semibold text-[#111318]">Min NVQ</span>
-                  <select
+                  <select aria-label="Minimum NVQ level"
                     value={minNvq}
                     onChange={(e) => setMinNvq(e.target.value)}
                     className="blu-input mt-1 text-xs"
@@ -466,7 +466,7 @@ export function EmployerJobsAndApplicantsTab({
       )}
 
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
-        <select
+        <select aria-label="Filter by opportunity"
           value={filterJobId}
           onChange={(e) => setFilterJobId(e.target.value)}
           className="blu-input w-auto text-xs"
@@ -478,7 +478,7 @@ export function EmployerJobsAndApplicantsTab({
             </option>
           ))}
         </select>
-        <select
+        <select aria-label="Filter by application status"
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
           className="blu-input w-auto text-xs"

@@ -7,10 +7,9 @@ import {
 } from '@/lib/bff-session';
 
 export async function POST(request: Request) {
-  const csrfErr = await verifyOriginAndCsrf(request, { requireCsrfToken: false });
-  if (csrfErr) return csrfErr;
-
   const session = await readCurrentSession();
+  const csrfErr = await verifyOriginAndCsrf(request, { requireCsrfToken: Boolean(session) });
+  if (csrfErr) return csrfErr;
   if (session?.token) {
     try {
       await fetch(`${getBackendBaseUrl()}/api/v1/auth/logout`, {

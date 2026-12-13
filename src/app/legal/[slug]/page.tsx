@@ -23,6 +23,19 @@ export default async function LegalPage({
     page = null;
   }
 
+  if (!page?.content?.trim()) {
+    return (
+      <main className="blu-container max-w-2xl py-16">
+        <meta name="robots" content="noindex, nofollow" />
+        <h1 className="text-3xl font-bold">{page?.title || 'Policy unavailable'}</h1>
+        <p className="mt-4">This document is currently unavailable. Please contact{' '}
+          <a className="text-[#0055FF] underline" href="mailto:support@blu.lk">support@blu.lk</a>
+          {' '}before sharing any personal information.
+        </p>
+      </main>
+    );
+  }
+
   return (
     <div className="blu-container max-w-4xl py-12">
       <span className="text-xs font-bold uppercase tracking-widest text-blu-action">
@@ -32,13 +45,7 @@ export default async function LegalPage({
         {page?.title || slug.replace(/-/g, ' ')}
       </h1>
       <div className="blu-card mt-8 p-8 text-sm leading-7 text-blu-graphite space-y-4">
-        {page?.content ? (
-          <div dangerouslySetInnerHTML={{ __html: page.content }} />
-        ) : (
-          <p className="text-blu-muted">
-            Policy content is managed from your Blu Admin Panel under Settings.
-          </p>
-        )}
+        <div dangerouslySetInnerHTML={{ __html: page.content }} />
       </div>
     </div>
   );

@@ -29,8 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/tools/docs',
     '/tools/image',
     '/tools/qr',
-    '/legal/privacy-policy',
-    '/legal/terms',
+
   ];
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
@@ -47,6 +46,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? 0.9
           : 0.7,
   }));
+
+  for (const slug of ['privacy-policy', 'terms']) {
+    const page = await apiFetch<{ content?: string }>(`/api/web/pages/${slug}`, { cache: 'no-store' }).catch(() => null);
+    if (page?.content?.trim()) entries.push({ url: `${SITE_URL}/legal/${slug}` });
+  }
 
   try {
     const [sitemapRes, blogRes] = await Promise.allSettled([

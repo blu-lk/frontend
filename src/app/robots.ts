@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/dashboard',
           '/dashboard/',
-          '/employer',
+          '/companies/register',
           '/employer/',
           '/onboarding',
           '/onboarding/',
@@ -23,8 +23,7 @@ export default function robots(): MetadataRoute.Robots {
           '/sign-up',
           '/forgot-password',
           '/api/bff/',
-          '/book/',
-          '/payment/',
+
           '/retired',
         ],
       },

@@ -40,7 +40,7 @@ export default function ProfessionalOnboardingPage() {
 
   const [visibility, setVisibility] = useState<'public' | 'unlisted'>('public');
   const [indexable, setIndexable] = useState(true);
-  const [showWhatsapp, setShowWhatsapp] = useState(true);
+  const [showWhatsapp, setShowWhatsapp] = useState(false);
   const [showPhone, setShowPhone] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
   const [publicationConsent, setPublicationConsent] = useState(false);
@@ -93,7 +93,7 @@ export default function ProfessionalOnboardingPage() {
             setShowPhone(Boolean(me.profile.contact_preferences.show_phone));
             setShowEmail(Boolean(me.profile.contact_preferences.show_email));
           }
-          if (me.profile.public_opted_in_at) {
+          if (me.profile.published && me.profile.public_opted_in_at) {
             setPublicationConsent(true);
           }
         } else if (me.legacy_prefill) {

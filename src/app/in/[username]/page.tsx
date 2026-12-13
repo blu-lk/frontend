@@ -103,7 +103,7 @@ export default async function PublicProfessionalProfilePage({
 
   return (
     <div className="bg-[#F7F6F2] pb-20">
-      <JsonLd data={personJsonLd} />
+      {profile.is_indexable && <JsonLd data={personJsonLd} />}
 
       {/* Cover Banner */}
       <div className="h-44 w-full overflow-hidden bg-[#111318] sm:h-56">

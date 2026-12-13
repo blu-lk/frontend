@@ -42,6 +42,7 @@ export interface PortfolioMediaItem {
 }
 
 export interface PortfolioProjectItem {
+  is_indexable?: boolean;
   id: number;
   slug: string;
   title: string;

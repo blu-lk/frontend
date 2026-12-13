@@ -22,9 +22,11 @@ export function ProDashboardSettingsTab({
   const [visibility, setVisibility] = useState<'public' | 'unlisted' | 'private'>(
     profile?.visibility || 'private'
   );
+  const [consent, setConsent] = useState(false);
+  const needsConsent = visibility !== 'private' && (!profile?.published || visibility !== profile.visibility);
   const [indexable, setIndexable] = useState(Boolean(profile?.indexable));
   const [showWhatsapp, setShowWhatsapp] = useState(
-    Boolean(profile?.contact_preferences?.show_whatsapp ?? true)
+    Boolean(profile?.contact_preferences?.show_whatsapp ?? false)
   );
   const [showPhone, setShowPhone] = useState(Boolean(profile?.contact_preferences?.show_phone));
   const [showEmail, setShowEmail] = useState(Boolean(profile?.contact_preferences?.show_email));
@@ -55,7 +57,7 @@ export function ProDashboardSettingsTab({
   }, []);
 
   async function savePrivacySettings() {
-    if (!profile) return;
+    if (!profile || (needsConsent && !consent)) return;
     setBusy(true);
     setMsg('');
     setErr('');
@@ -77,7 +79,7 @@ export function ProDashboardSettingsTab({
         await apiFetch('/api/v1/me/profile/opt-in-publish', {
           method: 'POST',
           body: JSON.stringify({
-            publication_consent: true,
+            publication_consent: consent,
             visibility,
             indexable: visibility === 'public' ? indexable : false,
           }),
@@ -98,6 +100,7 @@ export function ProDashboardSettingsTab({
     setErr('');
     try {
       await apiFetch('/api/v1/me/profile/unpublish', { method: 'POST' });
+      setConsent(false);
       setVisibility('private');
       setIndexable(false);
       setMsg('Profile unpublished. It is now hidden from public search and directory.');
@@ -194,8 +197,9 @@ export function ProDashboardSettingsTab({
             <div className="space-y-2.5 rounded-xl bg-[#F7F6F2] p-4 text-xs">
               <p className="font-bold text-[#111318]">Visibility</p>
               <select
+                aria-label="Profile visibility"
                 value={visibility}
-                onChange={(e) => setVisibility(e.target.value as typeof visibility)}
+                onChange={(e) => { setConsent(false); setVisibility(e.target.value as typeof visibility); }}
                 className="blu-input text-xs"
               >
                 <option value="public">Public (Directory + Shareable Link)</option>
@@ -250,14 +254,20 @@ export function ProDashboardSettingsTab({
                   onChange={(e) => setAllowEmployer(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0055FF]"
                 />
-                Allow verified employer outreach
+                Allow employer contact requests
               </label>
             </div>
           </div>
 
+          {needsConsent && (
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              I agree to publish my profile {visibility === 'public' ? 'in the public directory' : 'for anyone with the link'} with these contact settings.
+            </label>
+          )}
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || (needsConsent && !consent)}
             onClick={savePrivacySettings}
             className="rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC]"
           >
@@ -371,7 +381,7 @@ export function ProDashboardSettingsTab({
         <p className="text-xs leading-relaxed text-rose-800/80">
           Closing your account immediately revokes all sessions, permanently removes your public Blu
           Profile, portfolio photos, and private verification scans, and scrubs personal identifiers.
-          Historical financial ledgers (if any) remain preserved anonymously for statutory accounting.
+          Blu retains historical financial records for accounting and reconciliation.
         </p>
         <div className="flex flex-wrap gap-2.5 pt-1">
           <input

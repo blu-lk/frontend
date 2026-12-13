@@ -114,7 +114,7 @@ export function JobsExplorer({
               className="blu-input pl-10 text-sm"
             />
           </div>
-          <select
+          <select aria-label="Trade"
             value={trade}
             onChange={(e) => setTrade(e.target.value)}
             className="blu-input text-sm md:col-span-3"
@@ -126,7 +126,7 @@ export function JobsExplorer({
               </option>
             ))}
           </select>
-          <select
+          <select aria-label="District"
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
             className="blu-input text-sm md:col-span-2"
@@ -172,7 +172,7 @@ export function JobsExplorer({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <select
+            <select aria-label="Minimum NVQ level"
               value={minNvq}
               onChange={(e) => setMinNvq(e.target.value)}
               className="rounded-lg border border-[#E5E7EB] bg-[#F7F6F2] px-2.5 py-1.5 text-xs font-medium text-[#111318]"

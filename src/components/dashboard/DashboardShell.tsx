@@ -98,7 +98,7 @@ export function DashboardShell({
           const items = navItems.filter((i) => (i.group || 'Workspace') === groupName);
           return (
             <div key={groupName}>
-              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6B7280]">
+              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9CA3AF]">
                 {groupName}
               </div>
               <nav className="space-y-0.5">
@@ -123,7 +123,7 @@ export function DashboardShell({
                         <span
                           className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                             active
-                              ? 'bg-white/20 text-white'
+                              ? 'bg-black/20 text-white'
                               : 'bg-[#1F242D] text-[#9CA3AF]'
                           }`}
                         >

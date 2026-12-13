@@ -14,7 +14,7 @@ function SignUpInner() {
   const { locale } = useLocale();
   const nextPath = params.get('next') || '/onboarding';
 
-  const [intent, setIntent] = useState<'professional' | 'employer'>('professional');
+  const [intent, setIntent] = useState<'professional' | 'employer'>((params.get('next') || '').startsWith('/companies/register') ? 'employer' : 'professional');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -42,9 +42,9 @@ function SignUpInner() {
 
       if (created) {
         if (intent === 'employer') {
-          router.push('/employers');
+          router.push(nextPath.startsWith('/companies/register') ? nextPath : '/companies/register');
         } else {
-          router.push(nextPath.startsWith('/') ? nextPath : '/onboarding');
+          router.push(/^\/(?![\/\\])/.test(nextPath) ? nextPath : '/onboarding');
         }
       }
     } catch (err) {
@@ -65,13 +65,14 @@ function SignUpInner() {
             Create your Blu account
           </h1>
           <p className="mt-2 text-sm text-[#525866]">
-            Build your verified professional profile and digital Blu Card in under 3 minutes.
+            {intent === 'employer' ? 'Register your company and manage recruitment with your team.' : 'Create your professional profile and digital Blu Card.'}
           </p>
 
           {/* Account Intent Switcher */}
           <div className="mt-6 grid grid-cols-2 gap-2.5">
             <button
               type="button"
+              aria-pressed={intent === 'professional'}
               onClick={() => setIntent('professional')}
               className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
                 intent === 'professional'
@@ -85,6 +86,7 @@ function SignUpInner() {
             </button>
             <button
               type="button"
+              aria-pressed={intent === 'employer'}
               onClick={() => setIntent('employer')}
               className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
                 intent === 'employer'
@@ -94,7 +96,7 @@ function SignUpInner() {
             >
               <Building2 className="h-4 w-4 text-[#0055FF]" />
               <span className="mt-2 text-xs font-bold text-[#111318]">Employer / Institute</span>
-              <span className="text-[11px] text-[#525866]">Early-access hiring &amp; cohorts</span>
+              <span className="text-[11px] text-[#525866]">Company page &amp; hiring</span>
             </button>
           </div>
 

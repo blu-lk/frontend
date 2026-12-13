@@ -22,6 +22,9 @@ export default async function OpenGraphImage({
     profile = null;
   }
 
+  const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' };
+  if (!profile?.is_indexable) return new Response(null, { status: 404, headers });
+
   const name = profile?.name || 'Blu Professional';
   const headline = profile?.headline || profile?.primary_category?.name || 'Skilled Professional · Sri Lanka';
   const location = profile?.district ? `${profile.district}, Sri Lanka` : 'Sri Lanka';
@@ -82,11 +85,11 @@ export default async function OpenGraphImage({
         >
           <div style={{ display: 'flex' }}>{`blu.lk/in/${username}`}</div>
           <div style={{ display: 'flex', color: '#FFFFFF', fontWeight: 700 }}>
-            Verified Identity &amp; Portfolio
+            Professional Profile &amp; Portfolio
           </div>
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, headers }
   );
 }

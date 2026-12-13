@@ -29,6 +29,7 @@ export async function generateMetadata({
   const project = await loadProject(slug);
   if (!project) return { title: 'Project Not Found', robots: { index: false, follow: false } };
   return {
+    robots: { index: Boolean(project.is_indexable), follow: Boolean(project.is_indexable) },
     title: `${project.title}${project.professional ? ` by ${project.professional.name}` : ''}`,
     description: project.description || `${project.title} completed in ${project.district || 'Sri Lanka'}.`,
     alternates: { canonical: `/projects/${project.slug}` },

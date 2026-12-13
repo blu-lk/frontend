@@ -143,9 +143,9 @@ export default async function HomePage() {
                   <input
                     type="text"
                     name="q"
-                    placeholder="Search trade, skill, or NVQ (e.g. Solar, 3-Phase, HVAC)"
+                    placeholder="Search by trade, skill or NVQ"
                     aria-label="Search skilled professionals"
-                    className="w-full rounded-xl bg-transparent py-2.5 pl-10 pr-3 text-sm text-[#111318] placeholder:text-[#86868B] focus:outline-none"
+                    className="w-full rounded-xl bg-transparent py-2.5 pl-10 pr-3 text-sm text-[#111318] placeholder:text-[#626874] focus-visible:ring-2 focus-visible:ring-[#0055FF]"
                   />
                 </div>
                 <div className="h-6 w-px bg-[#E5E7EB] hidden sm:block" />

@@ -119,7 +119,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-[13.5px] text-[#525866]">
               <li><Link href="/professionals" className="transition hover:text-[#111318]">Discover Professionals</Link></li>
               <li><Link href="/jobs" className="transition hover:text-[#111318]">Career Opportunities</Link></li>
-              <li><Link href="/companies" className="transition hover:text-[#111318]">Verified Companies</Link></li>
+              <li><Link href="/companies" className="transition hover:text-[#111318]">Company Directory</Link></li>
               <li><Link href="/companies/register" className="transition hover:text-[#111318]">Register a Company</Link></li>
               <li><Link href="/employer/dashboard" className="transition hover:text-[#111318]">Employer Dashboard</Link></li>
               <li><Link href="/tools" className="transition hover:text-[#111318]">Blu Trade Toolkit</Link></li>

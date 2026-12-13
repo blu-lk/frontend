@@ -24,7 +24,7 @@ function SignInInner() {
     setError('');
     try {
       const signedInUser = await login(email, password);
-      if (nextPath && nextPath.startsWith('/')) {
+      if (nextPath && /^\/(?![\/\\])/.test(nextPath)) {
         router.push(nextPath);
       } else if (signedInUser.legacy_opt_in_required && !signedInUser.is_privileged) {
         router.push('/onboarding');
