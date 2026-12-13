@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth';
+import { LocaleProvider } from '@/lib/i18n';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 
@@ -129,9 +130,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={orgJsonLd} />
       </head>
       <body className="min-h-screen flex flex-col font-sans bg-white text-[#111318] antialiased">
-        <AuthProvider>
-          <SiteChrome>{children}</SiteChrome>
-        </AuthProvider>
+        <LocaleProvider>
+          <AuthProvider>
+            <SiteChrome>{children}</SiteChrome>
+          </AuthProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

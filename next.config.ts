@@ -1,7 +1,5 @@
 import type { NextConfig } from 'next';
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
-
 const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
@@ -10,15 +8,8 @@ const nextConfig: NextConfig = {
       { protocol: 'http', hostname: 'localhost', port: '8000' },
       { protocol: 'https', hostname: 'blu.lk' },
       { protocol: 'https', hostname: '*.blu.lk' },
+      { protocol: 'https', hostname: '*.r2.dev' },
     ],
-  },
-  async rewrites() {
-    return [
-      {
-        source: '/api-proxy/:path*',
-        destination: `${API_BASE}/:path*`,
-      },
-    ];
   },
 };
 

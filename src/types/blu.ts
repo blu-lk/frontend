@@ -93,8 +93,23 @@ export interface BluUser {
   contact_number?: string | null;
   address?: string | null;
   user_type: 'user' | 'worker' | 'admin' | string;
+  account_intent?: 'professional' | 'employer' | 'both' | 'legacy' | string;
+  preferred_locale?: 'en' | 'si' | 'ta' | string;
+  is_privileged?: boolean;
+  is_identity_verified?: boolean;
+  is_qualification_verified?: boolean;
+  worker_verification_badge?: string | null;
+  trust_score?: number;
+  trust_score_level?: string | null;
+  legacy_opt_in_required?: boolean;
+  has_legacy_history?: boolean;
+  professional_profile?: {
+    id: number;
+    slug: string;
+    published: boolean;
+    indexable: boolean;
+  } | null;
   profile_image?: string | null;
-  api_token?: string;
   user_role?: string[];
 }
 

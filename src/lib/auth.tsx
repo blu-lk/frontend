@@ -1,11 +1,16 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { apiFetch } from './api';
+import { apiFetch, BFF_SESSION_SENTINEL } from './api';
 import type { BluUser } from '@/types/blu';
 
 interface AuthContextValue {
   user: BluUser | null;
+  authenticated: boolean;
+  /**
+   * Non-secret sentinel when signed in via HttpOnly BFF cookie (never contains a raw API token).
+   * Preserved for backwards compatibility with existing dashboard guards (`if (!token) return`).
+   */
   token: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<BluUser>;
@@ -14,8 +19,10 @@ interface AuthContextValue {
     last_name: string;
     email: string;
     password: string;
-    user_type: 'user' | 'worker';
+    user_type?: 'user' | 'worker';
+    account_intent?: 'professional' | 'employer' | 'both';
     contact_number?: string;
+    preferred_locale?: 'en' | 'si' | 'ta';
   }) => Promise<BluUser | null>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -23,78 +30,52 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const TOKEN_KEY = 'blu_api_token';
-const USER_KEY = 'blu_user_profile';
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<BluUser | null>(null);
-  const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const persist = useCallback((nextUser: BluUser | null, nextToken: string | null) => {
-    setUser(nextUser);
-    setToken(nextToken);
-    if (typeof window !== 'undefined') {
-      if (nextToken && nextUser) {
-        window.localStorage.setItem(TOKEN_KEY, nextToken);
-        window.localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
-      } else {
-        window.localStorage.removeItem(TOKEN_KEY);
-        window.localStorage.removeItem(USER_KEY);
-      }
-    }
-  }, []);
-
   const refreshUser = useCallback(async () => {
-    const savedToken = typeof window !== 'undefined' ? window.localStorage.getItem(TOKEN_KEY) : null;
-    if (!savedToken) {
-      persist(null, null);
-      setLoading(false);
-      return;
-    }
     try {
-      const fresh = await apiFetch<BluUser>('/api/user', { token: savedToken });
-      persist({ ...fresh, api_token: savedToken }, savedToken);
+      const res = await apiFetch<{ authenticated: boolean; user: BluUser | null }>(
+        '/api/bff/auth/me',
+        { cache: 'no-store' }
+      );
+      if (res.authenticated && res.user) {
+        setUser(res.user);
+      } else {
+        setUser(null);
+      }
     } catch {
-      persist(null, null);
+      setUser(null);
     } finally {
       setLoading(false);
     }
-  }, [persist]);
+  }, []);
 
   useEffect(() => {
+    // Purge any legacy pre-pivot tokens that might remain in localStorage.
     if (typeof window !== 'undefined') {
-      const savedToken = window.localStorage.getItem(TOKEN_KEY);
-      const savedUser = window.localStorage.getItem(USER_KEY);
-      if (savedToken && savedUser) {
-        try {
-          setToken(savedToken);
-          setUser(JSON.parse(savedUser));
-        } catch {
-          // ignore corrupted storage
-        }
+      try {
+        window.localStorage.removeItem('blu_api_token');
+        window.localStorage.removeItem('blu_user_profile');
+      } catch {
+        // ignore restricted storage contexts
       }
     }
     refreshUser();
   }, [refreshUser]);
 
-  const login = useCallback(
-    async (email: string, password: string): Promise<BluUser> => {
-      const res = await apiFetch<{ data?: BluUser } & Partial<BluUser>>('/api/login', {
-        method: 'POST',
-        token: null,
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-      });
-      const userData = (res.data ?? res) as BluUser;
-      const issuedToken = userData.api_token;
-      if (!issuedToken) {
-        throw new Error('Authentication succeeded but no API token was returned.');
-      }
-      persist(userData, issuedToken);
-      return userData;
-    },
-    [persist]
-  );
+  const login = useCallback(async (email: string, password: string): Promise<BluUser> => {
+    const res = await apiFetch<{ status: boolean; user?: BluUser }>('/api/bff/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+    });
+    if (!res.user) {
+      throw new Error('Authentication succeeded but no account details were returned.');
+    }
+    setUser(res.user);
+    return res.user;
+  }, []);
 
   const register = useCallback(
     async (payload: {
@@ -102,42 +83,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       last_name: string;
       email: string;
       password: string;
-      user_type: 'user' | 'worker';
+      user_type?: 'user' | 'worker';
+      account_intent?: 'professional' | 'employer' | 'both';
       contact_number?: string;
+      preferred_locale?: 'en' | 'si' | 'ta';
     }): Promise<BluUser | null> => {
-      const username = `blu_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
-      const res = await apiFetch<{ data?: BluUser; message?: string }>('/api/register', {
+      const res = await apiFetch<{ status: boolean; user?: BluUser }>('/api/bff/auth/register', {
         method: 'POST',
-        token: null,
         body: JSON.stringify({
           ...payload,
           email: payload.email.trim().toLowerCase(),
-          username,
-          display_name: `${payload.first_name} ${payload.last_name}`.trim(),
         }),
       });
-      const created = res.data ?? null;
-      if (created?.api_token) {
-        persist(created, created.api_token);
+      const created = res.user ?? null;
+      if (created) {
+        setUser(created);
       }
       return created;
     },
-    [persist]
+    []
   );
 
   const logout = useCallback(async () => {
-    if (token) {
-      try {
-        await apiFetch('/api/auth/logout', { method: 'POST', token });
-      } catch {
-        // fallback to local clear even if token already expired
-      }
+    try {
+      await apiFetch('/api/bff/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear client state even if request fails.
     }
-    persist(null, null);
-  }, [token, persist]);
+    setUser(null);
+  }, []);
+
+  const authenticated = Boolean(user);
+  const token = authenticated ? BFF_SESSION_SENTINEL : null;
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider
+      value={{ user, authenticated, token, loading, login, register, logout, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

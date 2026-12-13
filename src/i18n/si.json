@@ -1,0 +1,48 @@
+{
+  "localeName": "සිංහල",
+  "nav": {
+    "professionals": "වෘත්තිකයන්",
+    "opportunities": "රැකියා අවස්ථා",
+    "companies": "ආයතන",
+    "tradeTools": "වෘත්තීය මෙවලම්",
+    "journal": "සඟරාව",
+    "forEmployers": "සේවායෝජකයින් සඳහා",
+    "signIn": "පිවිසෙන්න",
+    "joinBlu": "Blu සමඟ එක්වන්න",
+    "dashboard": "පුවරුව"
+  },
+  "dashboard": {
+    "overview": "සාරාංශය",
+    "myProfile": "මගේ පැතිකඩ",
+    "portfolio": "වැඩ එකතුව",
+    "bluCard": "Blu කාඩ්පත",
+    "myNetwork": "මගේ ජාලය",
+    "opportunities": "රැකියා අවස්ථා",
+    "verification": "තහවුරු කිරීම",
+    "tradeTools": "වෘත්තීය මෙවලම්",
+    "settings": "සැකසුම්"
+  },
+  "trades": {
+    "electrical": "විදුලි සහ කාර්මික රැහැන් ඇදීම",
+    "hvac": "වායු සමීකරණ සහ ශීතකරණ",
+    "solar": "සූර්ය බලශක්ති පද්ධති",
+    "plumbing": "ජල නල සහ MEP පද්ධති",
+    "automotive": "මෝටර් රථ සහ බර යන්ත්‍රෝපකරණ",
+    "other": "වෙනත් නිපුණ වෘත්තීන්"
+  },
+  "badges": {
+    "identityVerified": "අනන්‍යතාව තහවුරු කර ඇත",
+    "qualificationVerified": "සුදුසුකම් තහවුරු කර ඇත",
+    "selfDeclared": "ස්වයං ප්‍රකාශිත",
+    "openToWork": "රැකියා සඳහා සූදානම්",
+    "availableForContract": "කොන්ත්‍රාත් වැඩ සඳහා සූදානම්"
+  },
+  "onboarding": {
+    "title": "ඔබේ Blu වෘත්තීය පැතිකඩ සාදන්න",
+    "stepAccount": "ගිණුම සාදන්න",
+    "stepTrade": "වෘත්තිය සහ දිස්ත්‍රික්කය තෝරන්න",
+    "stepConsent": "දෘශ්‍යතාව තහවුරු කර ප්‍රකාශයට පත් කරන්න",
+    "publishCta": "Blu පැතිකඩ ප්‍රකාශයට පත් කරන්න",
+    "saveDraft": "පෞද්ගලික කෙටුම්පතක් ලෙස සුරකින්න"
+  }
+}

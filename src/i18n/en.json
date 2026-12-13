@@ -1,0 +1,48 @@
+{
+  "localeName": "English",
+  "nav": {
+    "professionals": "Professionals",
+    "opportunities": "Opportunities",
+    "companies": "Companies",
+    "tradeTools": "Trade Tools",
+    "journal": "Journal",
+    "forEmployers": "For Employers",
+    "signIn": "Sign In",
+    "joinBlu": "Join Blu",
+    "dashboard": "Dashboard"
+  },
+  "dashboard": {
+    "overview": "Overview",
+    "myProfile": "My Profile",
+    "portfolio": "Portfolio",
+    "bluCard": "Blu Card",
+    "myNetwork": "My Network",
+    "opportunities": "Opportunities",
+    "verification": "Verification",
+    "tradeTools": "Trade Tools",
+    "settings": "Settings"
+  },
+  "trades": {
+    "electrical": "Electrical & Industrial Wiring",
+    "hvac": "HVAC & Refrigeration",
+    "solar": "Solar PV & Renewable Energy",
+    "plumbing": "Plumbing & MEP Systems",
+    "automotive": "Automotive & Heavy Machinery",
+    "other": "Other Skilled Trades"
+  },
+  "badges": {
+    "identityVerified": "Identity Verified",
+    "qualificationVerified": "Qualification Verified",
+    "selfDeclared": "Self-Declared",
+    "openToWork": "Open to Work",
+    "availableForContract": "Available for Contracts"
+  },
+  "onboarding": {
+    "title": "Create your Blu Professional Profile",
+    "stepAccount": "Create account",
+    "stepTrade": "Choose trade & district",
+    "stepConsent": "Review visibility & publish",
+    "publishCta": "Publish Blu Profile",
+    "saveDraft": "Save as Private Draft"
+  }
+}

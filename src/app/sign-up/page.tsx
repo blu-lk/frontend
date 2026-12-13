@@ -37,7 +37,7 @@ function SignUpForm() {
         user_type: role,
         contact_number: phone.trim() || undefined,
       });
-      if (created?.api_token) {
+      if (created) {
         router.push(nextPath.startsWith('/') ? nextPath : '/account');
       } else {
         setDoneMsg('Account created. Check your email to verify, then sign in.');

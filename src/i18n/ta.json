@@ -1,0 +1,48 @@
+{
+  "localeName": "தமிழ்",
+  "nav": {
+    "professionals": "தொழில்நுட்ப வல்லுநர்கள்",
+    "opportunities": "வேலை வாய்ப்புகள்",
+    "companies": "நிறுவனங்கள்",
+    "tradeTools": "தொழில் கருவிகள்",
+    "journal": "இதழ்",
+    "forEmployers": "நிறுவனங்களுக்கு",
+    "signIn": "உள்நுழைக",
+    "joinBlu": "Blu இல் இணைக",
+    "dashboard": "கட்டுப்பாட்டு பலகை"
+  },
+  "dashboard": {
+    "overview": "மேலோட்டம்",
+    "myProfile": "எனது சுயவிவரம்",
+    "portfolio": "பணித் தொகுப்பு",
+    "bluCard": "Blu அட்டை",
+    "myNetwork": "எனது வலையமைப்பு",
+    "opportunities": "வேலை வாய்ப்புகள்",
+    "verification": "சரிபார்ப்பு",
+    "tradeTools": "தொழில் கருவிகள்",
+    "settings": "அமைப்புகள்"
+  },
+  "trades": {
+    "electrical": "மின்சாரம் மற்றும் தொழிற்சாலை வயரிங்",
+    "hvac": "குளிரூட்டி மற்றும் HVAC",
+    "solar": "சூரிய சக்தி அமைப்புகள்",
+    "plumbing": "குழாய் மற்றும் MEP அமைப்புகள்",
+    "automotive": "வாகன மற்றும் கனரக இயந்திரங்கள்",
+    "other": "பிற திறன் தொழில்கள்"
+  },
+  "badges": {
+    "identityVerified": "அடையாளம் சரிபார்க்கப்பட்டது",
+    "qualificationVerified": "தகுதி சரிபார்க்கப்பட்டது",
+    "selfDeclared": "சுய அறிவிப்பு",
+    "openToWork": "வேலைக்குத் தயார்",
+    "availableForContract": "ஒப்பந்தப் பணிக்குத் தயார்"
+  },
+  "onboarding": {
+    "title": "உங்கள் Blu தொழில்முறை சுயவிவரத்தை உருவாக்கவும்",
+    "stepAccount": "கணக்கை உருவாக்கவும்",
+    "stepTrade": "தொழில் மற்றும் மாவட்டத்தைத் தேர்ந்தெடுக்கவும்",
+    "stepConsent": "தனியுரிமையை சரிபார்த்து வெளியிடவும்",
+    "publishCta": "Blu சுயவிவரத்தை வெளியிடுக",
+    "saveDraft": "தனிப்பட்ட வரைவாக சேமிக்கவும்"
+  }
+}

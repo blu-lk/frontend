@@ -1,10 +1,26 @@
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const API_BASE = (
+  process.env.BLU_API_INTERNAL_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://127.0.0.1:8000'
+).replace(/\/$/, '');
+
+const PUBLIC_MEDIA_BASE = (
+  process.env.NEXT_PUBLIC_MEDIA_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://127.0.0.1:8000'
+).replace(/\/$/, '');
+
+export const BFF_SESSION_SENTINEL = '__bff_cookie__';
 
 export function getApiUrl(path: string): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
-  // Browser calls go through Next.js same-origin proxy to avoid CORS blocks and preflight lag.
+  // Browser calls always route through the same-origin Next.js BFF Route Handler,
+  // which injects the Sanctum Bearer token from the encrypted HttpOnly session cookie.
   if (typeof window !== 'undefined') {
-    return `/api-proxy${clean}`;
+    if (clean.startsWith('/api/bff/')) {
+      return clean;
+    }
+    return `/api/bff/proxy${clean}`;
   }
   return `${API_BASE}${clean}`;
 }
@@ -14,45 +30,52 @@ export function resolveMediaUrl(url?: string | null): string | null {
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
     return url;
   }
-  return `${API_BASE}/${url.replace(/^\/+/, '')}`;
+  return `${PUBLIC_MEDIA_BASE}/${url.replace(/^\/+/, '')}`;
 }
 
 export class ApiError extends Error {
   status: number;
+  code?: string;
   errors?: Record<string, string[]>;
 
-  constructor(message: string, status: number, errors?: Record<string, string[]>) {
+  constructor(message: string, status: number, errors?: Record<string, string[]>, code?: string) {
     super(message);
     this.status = status;
     this.errors = errors;
+    this.code = code;
   }
 }
 
+export function readBrowserCsrfToken(): string | null {
+  if (typeof document === 'undefined') return null;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith('blu_csrf=')) {
+      return decodeURIComponent(trimmed.slice('blu_csrf='.length));
+    }
+  }
+  return null;
+}
+
+export function readBrowserLocale(): string {
+  if (typeof document === 'undefined') return 'en';
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith('blu_locale=')) {
+      const val = decodeURIComponent(trimmed.slice('blu_locale='.length));
+      if (val === 'en' || val === 'si' || val === 'ta') return val;
+    }
+  }
+  return 'en';
+}
+
+/**
+ * Tokens are never stored in localStorage. Maintained as a no-op helper for legacy imports.
+ */
 export function getStoredToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return window.localStorage.getItem('blu_api_token');
-  } catch {
-    return null;
-  }
-}
-
-type SsrCacheEntry = {
-  data: unknown;
-  freshUntil: number;
-  staleUntil: number;
-};
-
-const globalForCache = globalThis as unknown as {
-  __bluSsrCache?: Map<string, SsrCacheEntry>;
-  __bluSsrInflight?: Map<string, Promise<unknown>>;
-};
-
-const ssrCache = globalForCache.__bluSsrCache ?? new Map<string, SsrCacheEntry>();
-const ssrInflight = globalForCache.__bluSsrInflight ?? new Map<string, Promise<unknown>>();
-if (typeof window === 'undefined') {
-  globalForCache.__bluSsrCache = ssrCache;
-  globalForCache.__bluSsrInflight = ssrInflight;
+  return null;
 }
 
 export async function apiFetch<T>(
@@ -60,97 +83,66 @@ export async function apiFetch<T>(
   options: RequestInit & { token?: string | null; revalidate?: number | false } = {}
 ): Promise<T> {
   const { token, revalidate, headers, ...rest } = options;
-  const authToken = token !== undefined ? token : getStoredToken();
   const method = (rest.method || 'GET').toUpperCase();
-  const isServerPublicGet =
-    typeof window === 'undefined' &&
-    method === 'GET' &&
-    !authToken &&
-    typeof revalidate === 'number' &&
-    revalidate > 0;
+  const isBrowser = typeof window !== 'undefined';
 
-  const cacheKey = isServerPublicGet ? `${API_BASE}${path}` : '';
-
-  const executeNetwork = async (): Promise<T> => {
-    const mergedHeaders: Record<string, string> = {
-      Accept: 'application/json',
-      ...(headers as Record<string, string>),
-    };
-
-    if (rest.body && !(rest.body instanceof FormData) && !mergedHeaders['Content-Type']) {
-      mergedHeaders['Content-Type'] = 'application/json';
-    }
-
-    if (authToken) {
-      mergedHeaders.Authorization = `Bearer ${authToken}`;
-    }
-
-    const nextOpts: RequestInit & { next?: { revalidate?: number | false } } = {
-      ...rest,
-      headers: mergedHeaders,
-    };
-
-    if (typeof window === 'undefined' && revalidate !== undefined) {
-      nextOpts.next = { revalidate };
-    }
-
-    const res = await fetch(getApiUrl(path), nextOpts);
-    const text = await res.text();
-    let json: Record<string, unknown> | null = null;
-    try {
-      json = text ? JSON.parse(text) : null;
-    } catch {
-      json = null;
-    }
-
-    if (!res.ok) {
-      const msg =
-        (json && typeof json.message === 'string' && json.message) ||
-        `Request failed (${res.status})`;
-      const errs =
-        (json && (json.errors as Record<string, string[]>)) ||
-        (json && (json.all_message as Record<string, string[]>)) ||
-        undefined;
-      throw new ApiError(msg, res.status, errs);
-    }
-
-    const result = (json ?? {}) as T;
-    if (isServerPublicGet && cacheKey) {
-      const now = Date.now();
-      ssrCache.set(cacheKey, {
-        data: result,
-        freshUntil: now + revalidate * 1000,
-        staleUntil: now + Math.max(revalidate * 10, 600) * 1000,
-      });
-    }
-    return result;
+  const mergedHeaders: Record<string, string> = {
+    Accept: 'application/json',
+    ...(headers as Record<string, string>),
   };
 
-  if (isServerPublicGet && cacheKey) {
-    const now = Date.now();
-    const cached = ssrCache.get(cacheKey);
-    if (cached && now < cached.freshUntil) {
-      return cached.data as T;
-    }
-    if (cached && now < cached.staleUntil) {
-      if (!ssrInflight.has(cacheKey)) {
-        const bg = executeNetwork()
-          .catch(() => cached.data)
-          .finally(() => ssrInflight.delete(cacheKey));
-        ssrInflight.set(cacheKey, bg);
-      }
-      return cached.data as T;
-    }
-    const existing = ssrInflight.get(cacheKey);
-    if (existing) {
-      return existing as Promise<T>;
-    }
-    const req = executeNetwork().finally(() => ssrInflight.delete(cacheKey));
-    ssrInflight.set(cacheKey, req);
-    return req;
+  if (rest.body && !(rest.body instanceof FormData) && !mergedHeaders['Content-Type']) {
+    mergedHeaders['Content-Type'] = 'application/json';
   }
 
-  return executeNetwork();
+  if (isBrowser) {
+    if (!mergedHeaders['Accept-Language']) {
+      mergedHeaders['Accept-Language'] = readBrowserLocale();
+    }
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+      const csrf = readBrowserCsrfToken();
+      if (csrf) {
+        mergedHeaders['X-Blu-CSRF'] = csrf;
+      }
+    }
+  } else if (token && token !== BFF_SESSION_SENTINEL) {
+    // Explicit server-to-server Bearer token (only on server components/route handlers).
+    mergedHeaders.Authorization = `Bearer ${token}`;
+  }
+
+  const nextOpts: RequestInit & { next?: { revalidate?: number | false } } = {
+    ...rest,
+    headers: mergedHeaders,
+    ...(isBrowser ? { credentials: 'same-origin' as RequestCredentials } : {}),
+  };
+
+  // Standard Next.js fetch caching (compatible with Node.js, Vercel, AND Cloudflare Workers OpenNext).
+  if (!isBrowser && method === 'GET' && !token && revalidate !== undefined) {
+    nextOpts.next = { revalidate };
+  }
+
+  const res = await fetch(getApiUrl(path), nextOpts);
+  const text = await res.text();
+  let json: Record<string, unknown> | null = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+
+  if (!res.ok) {
+    const msg =
+      (json && typeof json.message === 'string' && json.message) ||
+      `Request failed (${res.status})`;
+    const errs =
+      (json && (json.errors as Record<string, string[]>)) ||
+      (json && (json.all_message as Record<string, string[]>)) ||
+      undefined;
+    const code = json && typeof json.code === 'string' ? json.code : undefined;
+    throw new ApiError(msg, res.status, errs, code);
+  }
+
+  return (json ?? {}) as T;
 }
 
 export function formatLkr(amount?: number | string | null): string {
