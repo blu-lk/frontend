@@ -6,6 +6,7 @@ import {
   generateCsrfToken,
   getBackendBaseUrl,
   readCurrentSession,
+  USE_SECURE_COOKIES,
 } from '@/lib/bff-session';
 
 export async function GET() {
@@ -25,10 +26,18 @@ export async function GET() {
       cache: 'no-store',
     });
 
-    if (!upstream.ok) {
+    if (upstream.status === 401 || upstream.status === 403) {
       const res = NextResponse.json({ authenticated: false, user: null });
       clearSessionCookies(res);
       return res;
+    }
+
+    if (!upstream.ok) {
+      // Transient backend errors or 429 throttling must never wipe a valid session cookie.
+      return NextResponse.json(
+        { authenticated: false, transient_error: true, user: null },
+        { status: upstream.status }
+      );
     }
 
     const payload = await upstream.json().catch(() => ({}));
@@ -44,7 +53,7 @@ export async function GET() {
     if (!existingCsrf) {
       res.cookies.set(CSRF_COOKIE_NAME, generateCsrfToken(), {
         httpOnly: false,
-        secure: process.env.NODE_ENV === 'production',
+        secure: USE_SECURE_COOKIES,
         sameSite: 'lax',
         path: '/',
         maxAge: Math.max(60, Math.floor((session.expiresAt - Date.now()) / 1000)),

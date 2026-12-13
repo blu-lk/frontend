@@ -5,7 +5,7 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 const IS_LOCAL_HTTP =
   (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('http://localhost') ||
   (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('http://127.0.0.1');
-const USE_SECURE_COOKIES = IS_PROD && !IS_LOCAL_HTTP;
+export const USE_SECURE_COOKIES = IS_PROD && !IS_LOCAL_HTTP;
 
 export const SESSION_COOKIE_NAME = USE_SECURE_COOKIES ? '__Host-blu_session' : 'blu_session';
 export const CSRF_COOKIE_NAME = 'blu_csrf';
