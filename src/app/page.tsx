@@ -180,8 +180,8 @@ export default async function HomePage() {
                 <div className="col-span-12 overflow-hidden rounded-2xl border border-black/[0.06] bg-[#111318]">
                   <div className="aspect-[16/10] w-full">
                     <img
-                      src="/images/studio/trade-electrical.jpg"
-                      alt="Skilled Sri Lankan electrical technician inspecting a commercial panel"
+                      src="/images/editorial/circuit_repair_2.png"
+                      alt="Electrical technician inspecting a control panel"
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -189,8 +189,8 @@ export default async function HomePage() {
                 <div className="col-span-7 overflow-hidden rounded-2xl border border-black/[0.06] bg-[#111318]">
                   <div className="aspect-[16/10] w-full">
                     <img
-                      src="/images/studio/trade-cooling.jpg"
-                      alt="HVAC specialist servicing an inverter cooling system"
+                      src="/images/editorial/ac_tune_up.png"
+                      alt="Technician servicing a wall-mounted air conditioner"
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -404,7 +404,7 @@ export default async function HomePage() {
               <div className="overflow-hidden rounded-2xl bg-[#111318] lg:col-span-5">
                 <img
                   src="/images/studio/trade-craft.jpg"
-                  alt="Precision trade craftsmanship in Sri Lanka"
+                  alt="Professional measuring a metal fitting"
                   className="h-full w-full object-cover"
                 />
               </div>
