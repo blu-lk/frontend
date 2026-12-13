@@ -1,0 +1,537 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import {
+  Check,
+  Copy,
+  Download,
+  Eye,
+  EyeOff,
+  FileDown,
+  Link2,
+  Mail,
+  MessageCircle,
+  Phone,
+  Type,
+  UserSquare2,
+  Wifi,
+} from 'lucide-react';
+import { ToolShell } from '@/components/tools/ToolShell';
+
+type QrMode = 'wifi' | 'vcard' | 'phone' | 'text' | 'url' | 'whatsapp' | 'email';
+type EcLevel = 'L' | 'M' | 'Q' | 'H';
+
+const presets = [
+  { name: 'Apple Graphite', fg: '#1D1D1F', bg: '#FFFFFF' },
+  { name: 'Blu Electric', fg: '#0055FF', bg: '#FFFFFF' },
+  { name: 'Obsidian Card', fg: '#FFFFFF', bg: '#111318' },
+  { name: 'Studio Gray', fg: '#1D1D1F', bg: '#F5F5F7' },
+];
+
+function escapeWifiField(v: string): string {
+  return v.replace(/([\\;,:"])/g, '\\$1');
+}
+
+export default function QrStudioPage() {
+  const [mode, setMode] = useState<QrMode>('wifi');
+
+  // Wi-Fi + Password + Security + Hidden
+  const [wifiSsid, setWifiSsid] = useState('BluResidence_5G');
+  const [wifiPass, setWifiPass] = useState('BluHome2026');
+  const [wifiEnc, setWifiEnc] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
+  const [wifiHidden, setWifiHidden] = useState(false);
+  const [showWifiPass, setShowWifiPass] = useState(true);
+
+  // vCard Contact
+  const [vName, setVName] = useState('Kasun Perera');
+  const [vTitle, setVTitle] = useState('Master Technician');
+  const [vOrg, setVOrg] = useState('Blu Sri Lanka');
+  const [vPhone, setVPhone] = useState('+94 77 123 4567');
+  const [vEmail, setVEmail] = useState('kasun@blu.lk');
+  const [vWebsite, setVWebsite] = useState('https://blu.lk');
+  const [vAddress, setVAddress] = useState('Colombo, Sri Lanka');
+
+  // Phone, Text, URL, WhatsApp, Email
+  const [phoneNum, setPhoneNum] = useState('+94 77 793 4540');
+  const [textVal, setTextVal] = useState('Welcome to Blu Sri Lanka. Call +94 777 934 540 for verified home care.');
+  const [urlVal, setUrlVal] = useState('https://blu.lk');
+  const [waPhone, setWaPhone] = useState('94777934540');
+  const [waMsg, setWaMsg] = useState('Hi Blu, I would like to book a verified technician.');
+  const [emailTo, setEmailTo] = useState('support@blu.lk');
+  const [emailSub, setEmailSub] = useState('Service Inquiry');
+  const [emailBody, setEmailBody] = useState('Hello Blu team,');
+
+  // Style & Export Controls
+  const [fg, setFg] = useState('#1D1D1F');
+  const [bg, setBg] = useState('#FFFFFF');
+  const [ecLevel, setEcLevel] = useState<EcLevel>('M');
+  const [resolution, setResolution] = useState<number>(1024);
+  const [cardLabel, setCardLabel] = useState('Scan with your camera');
+  const [dataUrl, setDataUrl] = useState('');
+  const [svgStr, setSvgStr] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const payload = (() => {
+    switch (mode) {
+      case 'wifi': {
+        const s = escapeWifiField(wifiSsid.trim());
+        const p = wifiEnc === 'nopass' ? '' : escapeWifiField(wifiPass);
+        const h = wifiHidden ? 'H:true;' : '';
+        return `WIFI:T:${wifiEnc};S:${s};P:${p};${h};`;
+      }
+      case 'vcard':
+        return [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${vName.trim()}`,
+          vOrg.trim() ? `ORG:${vOrg.trim()}` : '',
+          vTitle.trim() ? `TITLE:${vTitle.trim()}` : '',
+          vPhone.trim() ? `TEL;TYPE=CELL:${vPhone.trim()}` : '',
+          vEmail.trim() ? `EMAIL:${vEmail.trim()}` : '',
+          vWebsite.trim() ? `URL:${vWebsite.trim()}` : '',
+          vAddress.trim() ? `ADR;TYPE=WORK:;;${vAddress.trim()};;;;` : '',
+          'END:VCARD',
+        ]
+          .filter(Boolean)
+          .join('\r\n');
+      case 'phone':
+        return `tel:${phoneNum.replace(/\s+/g, '')}`;
+      case 'text':
+        return textVal || 'Blu';
+      case 'url':
+        return urlVal.trim() || 'https://blu.lk';
+      case 'whatsapp': {
+        const clean = waPhone.replace(/[^\d]/g, '');
+        return `https://wa.me/${clean}${waMsg ? `?text=${encodeURIComponent(waMsg)}` : ''}`;
+      }
+      case 'email':
+        return `mailto:${emailTo}?subject=${encodeURIComponent(emailSub)}&body=${encodeURIComponent(
+          emailBody
+        )}`;
+    }
+  })();
+
+  useEffect(() => {
+    QRCode.toDataURL(payload, {
+      width: resolution,
+      margin: 2,
+      errorCorrectionLevel: ecLevel,
+      color: { dark: fg, light: bg },
+    })
+      .then(setDataUrl)
+      .catch(() => setDataUrl(''));
+
+    QRCode.toString(payload, {
+      type: 'svg',
+      margin: 2,
+      errorCorrectionLevel: ecLevel,
+      color: { dark: fg, light: bg },
+    })
+      .then(setSvgStr)
+      .catch(() => setSvgStr(''));
+  }, [payload, fg, bg, ecLevel, resolution]);
+
+  function downloadPng() {
+    if (!dataUrl) return;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `blu-qr-${mode}.png`;
+    a.click();
+  }
+
+  function downloadSvg() {
+    if (!svgStr) return;
+    const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `blu-qr-${mode}.svg`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function downloadQrPdf() {
+    if (!dataUrl) return;
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([320, 380]);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+    page.drawRectangle({ x: 0, y: 0, width: 320, height: 380, color: rgb(1, 1, 1) });
+    page.drawRectangle({ x: 0, y: 374, width: 320, height: 6, color: rgb(0, 85 / 255, 1) });
+
+    const base64 = dataUrl.split(',')[1];
+    if (base64) {
+      const qrBytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const qrImg = await pdfDoc.embedPng(qrBytes);
+      page.drawImage(qrImg, { x: 40, y: 105, width: 240, height: 240 });
+    }
+
+    const titleText =
+      mode === 'wifi'
+        ? `Wi-Fi: ${wifiSsid}`
+        : mode === 'vcard'
+        ? vName
+        : mode === 'phone'
+        ? phoneNum
+        : mode.toUpperCase();
+
+    page.drawText(titleText.replace(/[^\x20-\x7E]/g, ' ').slice(0, 34), {
+      x: 40,
+      y: 74,
+      size: 13,
+      font: fontBold,
+      color: rgb(29 / 255, 29 / 255, 31 / 255),
+    });
+
+    const subText =
+      mode === 'wifi' && wifiEnc !== 'nopass' && showWifiPass
+        ? `Password: ${wifiPass}`
+        : cardLabel;
+    page.drawText(subText.replace(/[^\x20-\x7E]/g, ' ').slice(0, 42), {
+      x: 40,
+      y: 54,
+      size: 10,
+      font: fontRegular,
+      color: rgb(110 / 255, 110 / 255, 115 / 255),
+    });
+
+    const bytes = await pdfDoc.save();
+    const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `blu-qr-${mode}-card.pdf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function copyPayload() {
+    try {
+      await navigator.clipboard.writeText(payload);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  }
+
+  const tabs: { id: QrMode; label: string; icon: typeof Link2 }[] = [
+    { id: 'wifi', label: 'Wi-Fi & Password', icon: Wifi },
+    { id: 'vcard', label: 'vCard Contact', icon: UserSquare2 },
+    { id: 'phone', label: 'Phone Number', icon: Phone },
+    { id: 'text', label: 'Plain Text', icon: Type },
+    { id: 'url', label: 'Website URL', icon: Link2 },
+    { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+    { id: 'email', label: 'Email', icon: Mail },
+  ];
+
+  return (
+    <ToolShell
+      title="Blu QR Code Studio"
+      subtitle="Generate crisp QR codes for Wi-Fi networks & passwords, vCard contacts, phone numbers, plain text, URLs, and WhatsApp."
+    >
+      {/* Mode Pills */}
+      <div className="flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setMode(t.id)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+              mode === t.id
+                ? 'bg-[#1D1D1F] text-white'
+                : 'border border-[#D2D2D7] bg-white text-[#1D1D1F] hover:border-[#1D1D1F]'
+            }`}
+          >
+            <t.icon
+              className={`h-3.5 w-3.5 ${mode === t.id ? 'text-[#2997FF]' : 'text-[#0055FF]'}`}
+            />
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        {/* Form */}
+        <div className="blu-card p-7 space-y-5 lg:col-span-7">
+          {mode === 'wifi' && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Network Name (SSID)</label>
+                <input
+                  value={wifiSsid}
+                  onChange={(e) => setWifiSsid(e.target.value)}
+                  placeholder="MyHome_WiFi"
+                  className="blu-input mt-1.5"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Security Encryption</label>
+                <select
+                  value={wifiEnc}
+                  onChange={(e) => setWifiEnc(e.target.value as 'WPA' | 'WEP' | 'nopass')}
+                  className="blu-input mt-1.5"
+                >
+                  <option value="WPA">WPA / WPA2 / WPA3</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">Open (No Password)</option>
+                </select>
+              </div>
+              {wifiEnc !== 'nopass' && (
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-[#1D1D1F]">Wi-Fi Password</label>
+                  <div className="relative mt-1.5">
+                    <input
+                      type={showWifiPass ? 'text' : 'password'}
+                      value={wifiPass}
+                      onChange={(e) => setWifiPass(e.target.value)}
+                      placeholder="Enter Wi-Fi password"
+                      className="blu-input pr-11"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowWifiPass((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6E73] hover:text-[#1D1D1F]"
+                      aria-label={showWifiPass ? 'Hide password' : 'Show password'}
+                    >
+                      {showWifiPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              )}
+              <label className="sm:col-span-2 flex items-center gap-2 text-sm text-[#1D1D1F]">
+                <input
+                  type="checkbox"
+                  checked={wifiHidden}
+                  onChange={(e) => setWifiHidden(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#0055FF]"
+                />
+                Hidden Wi-Fi Network (SSID not broadcast)
+              </label>
+            </div>
+          )}
+
+          {mode === 'vcard' && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Full Name</label>
+                <input value={vName} onChange={(e) => setVName(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Job Title / Role</label>
+                <input value={vTitle} onChange={(e) => setVTitle(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Company / Organization</label>
+                <input value={vOrg} onChange={(e) => setVOrg(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Phone Number</label>
+                <input value={vPhone} onChange={(e) => setVPhone(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Email</label>
+                <input value={vEmail} onChange={(e) => setVEmail(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Website</label>
+                <input value={vWebsite} onChange={(e) => setVWebsite(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="text-xs font-semibold text-[#1D1D1F]">Address / City</label>
+                <input value={vAddress} onChange={(e) => setVAddress(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+            </div>
+          )}
+
+          {mode === 'phone' && (
+            <div>
+              <label className="text-xs font-semibold text-[#1D1D1F]">Phone Number (with country code)</label>
+              <input
+                value={phoneNum}
+                onChange={(e) => setPhoneNum(e.target.value)}
+                placeholder="+94 77 123 4567"
+                className="blu-input mt-1.5"
+              />
+              <p className="mt-1.5 text-xs text-[#6E6E73]">
+                Scanning opens the phone dialer immediately with this number.
+              </p>
+            </div>
+          )}
+
+          {mode === 'text' && (
+            <div>
+              <label className="text-xs font-semibold text-[#1D1D1F]">Plain Text / Note / Credentials</label>
+              <textarea
+                rows={5}
+                value={textVal}
+                onChange={(e) => setTextVal(e.target.value)}
+                placeholder="Type any text, instructions, bank details, or codes..."
+                className="blu-input mt-1.5"
+              />
+            </div>
+          )}
+
+          {mode === 'url' && (
+            <div>
+              <label className="text-xs font-semibold text-[#1D1D1F]">Destination Website URL</label>
+              <input value={urlVal} onChange={(e) => setUrlVal(e.target.value)} className="blu-input mt-1.5" />
+            </div>
+          )}
+
+          {mode === 'whatsapp' && (
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">WhatsApp Number (digits with country code)</label>
+                <input value={waPhone} onChange={(e) => setWaPhone(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Pre-filled Message</label>
+                <textarea rows={3} value={waMsg} onChange={(e) => setWaMsg(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+            </div>
+          )}
+
+          {mode === 'email' && (
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Recipient Email</label>
+                <input value={emailTo} onChange={(e) => setEmailTo(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Subject</label>
+                <input value={emailSub} onChange={(e) => setEmailSub(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[#1D1D1F]">Message Body</label>
+                <textarea rows={3} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} className="blu-input mt-1.5" />
+              </div>
+            </div>
+          )}
+
+          {/* Style, Error Correction & Size */}
+          <div className="border-t border-[#E5E5EA] pt-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                Color Theme Presets
+              </label>
+              <div className="flex items-center gap-3 text-xs">
+                <label className="flex items-center gap-1.5 text-[#6E6E73]">
+                  Error Correction
+                  <select
+                    value={ecLevel}
+                    onChange={(e) => setEcLevel(e.target.value as EcLevel)}
+                    className="rounded-lg border border-[#D2D2D7] bg-white px-2 py-1 text-xs font-semibold text-[#1D1D1F]"
+                  >
+                    <option value="L">Low (7%)</option>
+                    <option value="M">Medium (15%)</option>
+                    <option value="Q">Quartile (25%)</option>
+                    <option value="H">High (30%)</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-1.5 text-[#6E6E73]">
+                  Size
+                  <select
+                    value={resolution}
+                    onChange={(e) => setResolution(Number(e.target.value))}
+                    className="rounded-lg border border-[#D2D2D7] bg-white px-2 py-1 text-xs font-semibold text-[#1D1D1F]"
+                  >
+                    <option value={512}>512px</option>
+                    <option value={1024}>1024px</option>
+                    <option value={2048}>2048px</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {presets.map((p) => (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={() => {
+                    setFg(p.fg);
+                    setBg(p.bg);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0055FF]"
+                >
+                  <span
+                    className="h-3.5 w-3.5 rounded-full border border-black/15"
+                    style={{ background: p.fg }}
+                  />
+                  {p.name}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
+                Foreground
+                <input
+                  type="color"
+                  value={fg}
+                  onChange={(e) => setFg(e.target.value)}
+                  className="h-8 w-10 cursor-pointer rounded"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
+                Background
+                <input
+                  type="color"
+                  value={bg}
+                  onChange={(e) => setBg(e.target.value)}
+                  className="h-8 w-10 cursor-pointer rounded"
+                />
+              </label>
+              <div>
+                <input
+                  value={cardLabel}
+                  onChange={(e) => setCardLabel(e.target.value)}
+                  placeholder="PDF Card Caption"
+                  className="blu-input !py-1.5 !text-xs"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Live QR Preview */}
+        <div className="blu-card flex flex-col items-center justify-center p-8 lg:col-span-5">
+          <div
+            className="rounded-3xl border border-[#E5E5EA] p-6 shadow-blu-soft"
+            style={{ backgroundColor: bg }}
+          >
+            {dataUrl && <img src={dataUrl} alt="Live QR code" className="h-60 w-60 rounded-xl" />}
+          </div>
+
+          <div className="mt-5 w-full rounded-xl bg-[#F5F5F7] px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate font-mono text-[11px] text-[#6E6E73]">{payload}</span>
+              <button
+                type="button"
+                onClick={copyPayload}
+                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#0055FF]"
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-5 grid w-full grid-cols-3 gap-2.5">
+            <button onClick={downloadPng} className="blu-btn-primary !px-3 !py-2.5 !text-xs">
+              <Download className="h-3.5 w-3.5" /> PNG
+            </button>
+            <button onClick={downloadSvg} className="blu-btn-dark !px-3 !py-2.5 !text-xs">
+              <Download className="h-3.5 w-3.5" /> SVG
+            </button>
+            <button onClick={downloadQrPdf} className="blu-btn-outline !px-3 !py-2.5 !text-xs">
+              <FileDown className="h-3.5 w-3.5" /> Card PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </ToolShell>
+  );
+}

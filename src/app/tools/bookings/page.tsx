@@ -1,0 +1,176 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Calendar, Check, Clock, Copy, Plus, Trash2 } from 'lucide-react';
+import { ToolShell } from '@/components/tools/ToolShell';
+import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
+import { ToolAuthGate } from '@/components/tools/ToolAuthGate';
+
+interface SlotRow {
+  id: string;
+  date: string;
+  time: string;
+  service: string;
+  client: string;
+  status: 'open' | 'confirmed' | 'completed';
+}
+
+const KEY = 'blu_appointments_planner_v1';
+
+export default function BookingsPlannerToolPage() {
+  const [slots, setSlots] = useState<SlotRow[]>([
+    { id: '1', date: new Date().toISOString().slice(0, 10), time: '09:00', service: 'AC Service & Wash', client: 'Open slot', status: 'open' },
+    { id: '2', date: new Date().toISOString().slice(0, 10), time: '14:00', service: 'Electrical Inspection', client: 'Mr. Fernando (Colombo 05)', status: 'confirmed' },
+  ]);
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [time, setTime] = useState('10:30');
+  const [service, setService] = useState('Home Maintenance Visit');
+  const [client, setClient] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(KEY);
+      if (saved) setSlots(JSON.parse(saved));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(slots));
+    } catch {
+      // ignore
+    }
+  }, [slots]);
+
+  function addSlot(e: React.FormEvent) {
+    e.preventDefault();
+    setSlots((p) => [
+      ...p,
+      {
+        id: String(Date.now()),
+        date,
+        time,
+        service: service.trim() || 'Service Visit',
+        client: client.trim() || 'Open slot',
+        status: client.trim() ? 'confirmed' : 'open',
+      },
+    ]);
+    setClient('');
+  }
+
+  function copyAvailability() {
+    const open = slots.filter((s) => s.status === 'open');
+    const text =
+      open.length > 0
+        ? `Available Blu Appointment Slots:\n${open.map((s) => `- ${s.date} at ${s.time} (${s.service})`).join('\n')}`
+        : 'All listed slots are currently booked.';
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <ToolShell
+      title="Blu Bookings & Appointment Slots"
+      subtitle="Publish open appointment windows, track customer confirmations, and share available slots on WhatsApp."
+      actions={
+        <>
+          <CloudSaveButton kind="business" title="Appointment Slots" payload={{ type: 'bookings', slots }} />
+          <button onClick={copyAvailability} className="blu-btn-outline !py-1.5 !px-3 !text-xs">
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? 'Copied Slots' : 'Copy Open Slots'}
+          </button>
+        </>
+      }
+    >
+      <ToolAuthGate
+        toolName="Blu Bookings & Slots"
+        description="Manage your private appointment slots, client confirmations, and WhatsApp availability links inside your Blu member account."
+        returnPath="/tools/bookings"
+        highlights={[
+          'Publish weekly open appointment windows for customers',
+          'Track confirmed and completed customer visits',
+          'Copy formatted open slots for instant WhatsApp replies',
+        ]}
+      >
+      <div className="grid gap-6 lg:grid-cols-12">
+        <form onSubmit={addSlot} className="blu-card p-6 space-y-4 lg:col-span-4 h-fit">
+          <h2 className="text-base font-bold text-[#0F1115]">Add Time Slot</h2>
+          <div>
+            <label className="text-xs font-semibold text-[#0F1115]">Date</label>
+            <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className="blu-input mt-1" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-[#0F1115]">Time</label>
+            <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} className="blu-input mt-1" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-[#0F1115]">Service Type</label>
+            <input value={service} onChange={(e) => setService(e.target.value)} className="blu-input mt-1" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-[#0F1115]">Client Name (leave blank for Open)</label>
+            <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Open slot" className="blu-input mt-1" />
+          </div>
+          <button type="submit" className="blu-btn-primary w-full">
+            <Plus className="h-4 w-4" /> Add Slot
+          </button>
+        </form>
+
+        <div className="blu-card overflow-hidden lg:col-span-8">
+          <div className="border-b border-[#E5E7EB] px-6 py-4 flex items-center justify-between">
+            <h2 className="text-base font-bold text-[#0F1115]">Scheduled &amp; Open Slots ({slots.length})</h2>
+            <span className="text-xs text-[#6B7280]">Auto-saved locally</span>
+          </div>
+          <div className="divide-y divide-[#E5E7EB]">
+            {slots.map((s) => (
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+                <div>
+                  <div className="flex items-center gap-3 text-xs font-semibold text-[#6B7280]">
+                    <span className="inline-flex items-center gap-1 text-[#0F1115]">
+                      <Calendar className="h-3.5 w-3.5 text-[#3769E8]" /> {s.date}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#0F1115]">
+                      <Clock className="h-3.5 w-3.5 text-[#3769E8]" /> {s.time}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-sm font-bold text-[#0F1115]">{s.service}</div>
+                  <div className="text-xs text-[#4B5563]">{s.client}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={s.status}
+                    onChange={(e) =>
+                      setSlots((p) =>
+                        p.map((x) =>
+                          x.id === s.id
+                            ? { ...x, status: e.target.value as SlotRow['status'] }
+                            : x
+                        )
+                      )
+                    }
+                    className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F1115]"
+                  >
+                    <option value="open">Open</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                  <button
+                    onClick={() => setSlots((p) => p.filter((x) => x.id !== s.id))}
+                    className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      </ToolAuthGate>
+    </ToolShell>
+  );
+}

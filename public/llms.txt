@@ -1,0 +1,43 @@
+# Blu Sri Lanka (https://blu.lk)
+
+> Blu is a verified home and professional services marketplace serving Colombo, Dehiwala, Gampaha, Kandy, Galle, Negombo, and wider Sri Lanka, paired with 17 free browser-native Digital Tools for homeowners and trade professionals.
+
+## Core Marketplace
+- Home & Booking Catalog: https://blu.lk/services
+- Service Categories: https://blu.lk/categories
+  - Home Repairs (electrical, plumbing, carpentry, painting)
+  - Cleaning & Hygiene (deep home cleaning, office cleaning, sanitization)
+  - Appliance & Electronics (AC tune-up, washing machine, refrigerator care)
+  - Beauty & Wellness, Outdoor & Property, Moving & Delivery, Events & Lifestyle, Safety & Security
+- Coverage: Colombo 01 to 15, Dehiwala, Mount Lavinia, Gampaha, Negombo, Kalutara, Kandy, Galle, Kurunegala (Sri Lanka)
+- Currency & Pricing: Standardized Sri Lankan Rupee (LKR) upfront pricing with zero hidden booking taxes.
+- Verification Standard: Technicians undergo tiered NIC identity, selfie, and trade qualification verification.
+
+## Official Mobile Applications
+- Blu Customer App (iOS): https://apps.apple.com/us/app/blu-app/id6749176134
+- Blu Customer App (Android): https://play.google.com/store/apps/details?id=com.blu.service
+- Blu Worker App (iOS): https://apps.apple.com/us/app/blu-provider/id6749176154
+- Blu Worker App (Android): https://play.google.com/store/apps/details?id=com.blu.agent
+
+## Free Browser-Native Digital Tools & Growth Suite
+All file utilities run 100% client-side with zero uploads:
+- All Tools Hub: https://blu.lk/tools
+- Blu Visual PDF Signer & Stamp Studio (Draw/type signature, visual placement, local PDF export): https://blu.lk/tools/sign
+- Blu Signed Job Completion & Warranty Certificate (Dual touch signatures & A4 PDF): https://blu.lk/tools/warranty
+- Blu Sri Lanka CEB Electricity & AC Cost Calculator (Domestic tariff slabs, appliance load & AC savings): https://blu.lk/tools/electricity
+- Blu Digital Business Card (.vcf + QR): https://blu.lk/tools/card
+- Blu Pro Portfolio Builder (PDF + HTML export): https://blu.lk/tools/portfolio
+- Blu 16 Home & Trade Estimators (Paint, Tile, Concrete, Solar, Electricity LKR, Water Tank, Renovation): https://blu.lk/tools/estimate
+- Blu Invoice & Quotation Builder (LKR / USD): https://blu.lk/tools/business
+- Blu Before & After Visual Studio: https://blu.lk/tools/studio
+- Blu PDF Studio (Merge, Split, Rotate, Watermark, Images to PDF): https://blu.lk/tools/pdf
+- Blu Formula Sheets (Multi-sheet CSV & formulas): https://blu.lk/tools/sheets
+- Blu Image Optimizer (WebP/JPEG/PNG compress, resize, color picker): https://blu.lk/tools/image
+- Blu QR Studio (URL, Wi-Fi, WhatsApp, vCard): https://blu.lk/tools/qr
+- Blu Docs, Diagram Canvas, Developer Utilities: https://blu.lk/tools/docs, /tools/diagrams, /tools/developer
+
+## Editorial, Partnerships & Support
+- Blu Journal (Home maintenance guides): https://blu.lk/blog
+- About Blu: https://blu.lk/about
+- Partner with Blu (For Sri Lankan service companies): https://blu.lk/partner
+- Contact Support: https://blu.lk/contact | support@blu.lk | +94 777 934 540

@@ -1,0 +1,206 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Download, FilePlus, Printer, Trash2 } from 'lucide-react';
+import { ToolShell } from '@/components/tools/ToolShell';
+import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
+
+interface LocalNote {
+  id: string;
+  title: string;
+  body: string;
+  updatedAt: string;
+}
+
+const STORAGE_KEY = 'blu_docs_notes_v2';
+
+export default function DocsStudioPage() {
+  const [notes, setNotes] = useState<LocalNote[]>([
+    {
+      id: 'welcome',
+      title: 'Project Scope & Site Notes',
+      body: '# Site Inspection Summary\n\n- Check main DB panel and earth leakage breaker\n- Inspect outdoor AC condenser mounting brackets\n- Confirm completion sign-off with homeowner\n\nNotes auto-save locally and can be synced to your Blu Cloud account anytime.',
+      updatedAt: new Date().toISOString(),
+    },
+  ]);
+  const [activeId, setActiveId] = useState('welcome');
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as LocalNote[];
+        if (parsed.length > 0) {
+          setNotes(parsed);
+          setActiveId(parsed[0].id);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    } catch {
+      // ignore
+    }
+  }, [notes]);
+
+  const active = notes.find((n) => n.id === activeId) || notes[0];
+
+  function updateActive(patch: Partial<LocalNote>) {
+    setNotes((prev) =>
+      prev.map((n) =>
+        n.id === active.id ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n
+      )
+    );
+  }
+
+  function createDoc() {
+    const id = `doc-${Date.now()}`;
+    const doc: LocalNote = {
+      id,
+      title: 'Untitled Document',
+      body: '',
+      updatedAt: new Date().toISOString(),
+    };
+    setNotes((prev) => [doc, ...prev]);
+    setActiveId(id);
+  }
+
+  function deleteDoc(id: string) {
+    if (notes.length <= 1) return;
+    const remaining = notes.filter((n) => n.id !== id);
+    setNotes(remaining);
+    if (activeId === id) setActiveId(remaining[0].id);
+  }
+
+  function exportFile(ext: 'md' | 'txt') {
+    const blob = new Blob([`${active.title}\n\n${active.body}`], {
+      type: 'text/plain;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${active.title.toLowerCase().replace(/\s+/g, '-') || 'document'}.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  const words = active.body.trim() ? active.body.trim().split(/\s+/).length : 0;
+  const chars = active.body.length;
+  const readMins = Math.max(1, Math.ceil(words / 200));
+
+  return (
+    <ToolShell
+      title="Blu Docs & Notes Studio"
+      subtitle="Clean writing & note-taking workspace with instant local persistence, Markdown export, and Blu Cloud sync."
+      actions={
+        <>
+          <CloudSaveButton
+            kind="docs"
+            title={active.title}
+            payload={{ title: active.title, body: active.body }}
+          />
+          <button
+            onClick={() => exportFile('md')}
+            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+          >
+            <Download className="h-3.5 w-3.5" /> Export .md
+          </button>
+          <button
+            onClick={() => window.print()}
+            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+          >
+            <Printer className="h-3.5 w-3.5" /> Print
+          </button>
+        </>
+      }
+    >
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Sidebar */}
+        <aside className="blu-card p-4 lg:col-span-3 print:hidden">
+          <button onClick={createDoc} className="blu-btn-dark w-full !py-2.5">
+            <FilePlus className="h-4 w-4" /> New Document
+          </button>
+
+          <div className="mt-4 space-y-1.5">
+            {notes.map((n) => (
+              <div
+                key={n.id}
+                onClick={() => setActiveId(n.id)}
+                className={`group flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-sm transition ${
+                  n.id === active.id
+                    ? 'bg-blu-electric/10 font-bold text-blu-action'
+                    : 'text-blu-graphite hover:bg-blu-cloud/60'
+                }`}
+              >
+                <span className="truncate">{n.title || 'Untitled'}</span>
+                {notes.length > 1 && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteDoc(n.id);
+                    }}
+                    className="opacity-0 text-rose-500 group-hover:opacity-100"
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </aside>
+
+        {/* Editor */}
+        <div className="blu-card p-6 sm:p-8 lg:col-span-9">
+          <input
+            value={active.title}
+            onChange={(e) => updateActive({ title: e.target.value })}
+            placeholder="Document Title..."
+            className="w-full border-b border-blu-border pb-3 text-2xl font-extrabold text-blu-ink focus:border-blu-electric focus:outline-none"
+          />
+
+          {/* Quick formatting inserts */}
+          <div className="mt-3 flex flex-wrap gap-1.5 print:hidden">
+            {[
+              { label: 'H1', insert: '\n# ' },
+              { label: 'H2', insert: '\n## ' },
+              { label: 'Bold', insert: '**bold text**' },
+              { label: 'Bullet', insert: '\n- ' },
+              { label: 'Checklist', insert: '\n- [ ] ' },
+              { label: 'Divider', insert: '\n---\n' },
+            ].map((btn) => (
+              <button
+                key={btn.label}
+                type="button"
+                onClick={() => updateActive({ body: active.body + btn.insert })}
+                className="rounded-lg border border-blu-border bg-blu-canvas px-2.5 py-1 text-xs font-semibold text-blu-graphite hover:bg-blu-cloud"
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+
+          <textarea
+            rows={18}
+            value={active.body}
+            onChange={(e) => updateActive({ body: e.target.value })}
+            placeholder="Start writing your notes, proposals, or checklists..."
+            className="mt-4 w-full resize-y rounded-2xl border border-blu-border bg-blu-canvas/40 p-5 font-sans text-sm leading-7 text-blu-ink focus:border-blu-electric focus:bg-white focus:outline-none"
+          />
+
+          <div className="mt-3 flex flex-wrap items-center justify-between text-xs text-blu-muted">
+            <span>
+              {words} words • {chars} characters • ~{readMins} min read
+            </span>
+            <span>Auto-saved locally</span>
+          </div>
+        </div>
+      </div>
+    </ToolShell>
+  );
+}

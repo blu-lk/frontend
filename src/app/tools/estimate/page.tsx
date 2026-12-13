@@ -1,0 +1,341 @@
+'use client';
+
+import { useState } from 'react';
+import { ToolShell } from '@/components/tools/ToolShell';
+
+type CalcId =
+  | 'paint'
+  | 'tile'
+  | 'concrete'
+  | 'flooring'
+  | 'electricity'
+  | 'solar'
+  | 'tank'
+  | 'room'
+  | 'bricks'
+  | 'wallpaper'
+  | 'cleaning'
+  | 'moving'
+  | 'renovation'
+  | 'furniture'
+  | 'labour'
+  | 'garden';
+
+const CALCS: {
+  id: CalcId;
+  name: string;
+  desc: string;
+  fields: { key: string; label: string; def: number }[];
+  compute: (v: Record<string, number>) => { primary: string; detail: string };
+}[] = [
+  {
+    id: 'paint',
+    name: 'Paint Calculator',
+    desc: 'Litres of paint from wall area, coats, coverage (m²/L) & waste %.',
+    fields: [
+      { key: 'area', label: 'Wall Area (m²)', def: 60 },
+      { key: 'coats', label: 'Number of Coats', def: 2 },
+      { key: 'coverage', label: 'Coverage (m² / Litre)', def: 10 },
+      { key: 'waste', label: 'Waste Allowance (%)', def: 10 },
+    ],
+    compute: (v) => {
+      const litres = ((v.area * v.coats) / Math.max(1, v.coverage)) * (1 + v.waste / 100);
+      return { primary: `${litres.toFixed(1)} Litres`, detail: `Recommended: ${Math.ceil(litres / 4)} × 4L cans` };
+    },
+  },
+  {
+    id: 'tile',
+    name: 'Tile Calculator',
+    desc: 'Tile count from floor area, tile size (cm) and cutting waste %.',
+    fields: [
+      { key: 'area', label: 'Floor Area (m²)', def: 25 },
+      { key: 'tw', label: 'Tile Width (cm)', def: 60 },
+      { key: 'th', label: 'Tile Length (cm)', def: 60 },
+      { key: 'waste', label: 'Cutting Waste (%)', def: 10 },
+    ],
+    compute: (v) => {
+      const tileArea = Math.max(0.001, (v.tw / 100) * (v.th / 100));
+      const qty = Math.ceil((v.area / tileArea) * (1 + v.waste / 100));
+      return { primary: `${qty} Tiles`, detail: `Includes ${v.waste}% cutting allowance` };
+    },
+  },
+  {
+    id: 'concrete',
+    name: 'Concrete Volume',
+    desc: 'Cubic metres of concrete from area (m²), depth (cm) and waste %.',
+    fields: [
+      { key: 'area', label: 'Slab Area (m²)', def: 20 },
+      { key: 'depth', label: 'Depth (cm)', def: 10 },
+      { key: 'waste', label: 'Waste (%)', def: 8 },
+    ],
+    compute: (v) => {
+      const m3 = v.area * (v.depth / 100) * (1 + v.waste / 100);
+      return { primary: `${m3.toFixed(2)} m³`, detail: `Approx. ${Math.ceil(m3 * 7)} cement bags (1:2:4 mix)` };
+    },
+  },
+  {
+    id: 'flooring',
+    name: 'Flooring Estimator',
+    desc: 'Total flooring area including wastage and LKR material cost.',
+    fields: [
+      { key: 'length', label: 'Room Length (m)', def: 6 },
+      { key: 'width', label: 'Room Width (m)', def: 4.5 },
+      { key: 'waste', label: 'Waste (%)', def: 10 },
+      { key: 'rate', label: 'Rate per m² (LKR)', def: 4500 },
+    ],
+    compute: (v) => {
+      const totalArea = v.length * v.width * (1 + v.waste / 100);
+      return { primary: `${totalArea.toFixed(1)} m²`, detail: `Estimated Material: LKR ${Math.round(totalArea * v.rate).toLocaleString()}` };
+    },
+  },
+  {
+    id: 'electricity',
+    name: 'Electricity Cost',
+    desc: 'Monthly kWh consumption and cost in LKR from wattage, hours & tariff.',
+    fields: [
+      { key: 'watts', label: 'Appliance Power (Watts)', def: 1200 },
+      { key: 'hours', label: 'Hours per Day', def: 6 },
+      { key: 'days', label: 'Days per Month', def: 30 },
+      { key: 'tariff', label: 'Tariff (LKR / kWh)', def: 45 },
+    ],
+    compute: (v) => {
+      const kwh = (v.watts * v.hours * v.days) / 1000;
+      return { primary: `LKR ${Math.round(kwh * v.tariff).toLocaleString()} / mo`, detail: `${kwh.toFixed(1)} kWh monthly usage` };
+    },
+  },
+  {
+    id: 'solar',
+    name: 'Solar Generation',
+    desc: 'Monthly & annual solar kWh output from kW capacity and peak sun hours.',
+    fields: [
+      { key: 'kw', label: 'System Size (kW)', def: 5 },
+      { key: 'sun', label: 'Peak Sun Hours / Day', def: 4.5 },
+      { key: 'eff', label: 'System Efficiency (%)', def: 80 },
+    ],
+    compute: (v) => {
+      const monthly = v.kw * v.sun * (v.eff / 100) * 30;
+      return { primary: `${Math.round(monthly)} kWh / mo`, detail: `Approx. ${Math.round(monthly * 12).toLocaleString()} kWh / year` };
+    },
+  },
+  {
+    id: 'tank',
+    name: 'Water Tank Volume',
+    desc: 'Capacity in litres for a rectangular water tank or sump.',
+    fields: [
+      { key: 'l', label: 'Length (m)', def: 2 },
+      { key: 'w', label: 'Width (m)', def: 1.5 },
+      { key: 'h', label: 'Water Depth (m)', def: 1.2 },
+    ],
+    compute: (v) => {
+      const litres = v.l * v.w * v.h * 1000;
+      return { primary: `${Math.round(litres).toLocaleString()} Litres`, detail: `${(litres / 1000).toFixed(2)} cubic metres` };
+    },
+  },
+  {
+    id: 'room',
+    name: 'Room Area & Perimeter',
+    desc: 'Floor area in m² & sq.ft plus wall perimeter.',
+    fields: [
+      { key: 'l', label: 'Length (m)', def: 5 },
+      { key: 'w', label: 'Width (m)', def: 4 },
+    ],
+    compute: (v) => {
+      const m2 = v.l * v.w;
+      return { primary: `${m2.toFixed(2)} m² (${Math.round(m2 * 10.764)} sq.ft)`, detail: `Perimeter: ${(2 * (v.l + v.w)).toFixed(1)} m` };
+    },
+  },
+  {
+    id: 'bricks',
+    name: 'Brick Quantity',
+    desc: 'Estimate masonry bricks or blocks for a net wall area.',
+    fields: [
+      { key: 'area', label: 'Net Wall Area (m²)', def: 30 },
+      { key: 'perM2', label: 'Bricks per m² (std ~55)', def: 55 },
+      { key: 'waste', label: 'Breakage Waste (%)', def: 7 },
+    ],
+    compute: (v) => {
+      const qty = Math.ceil(v.area * v.perM2 * (1 + v.waste / 100));
+      return { primary: `${qty.toLocaleString()} Bricks`, detail: `Includes ${v.waste}% breakage buffer` };
+    },
+  },
+  {
+    id: 'wallpaper',
+    name: 'Wallpaper Rolls',
+    desc: 'Number of wallpaper rolls required for room walls.',
+    fields: [
+      { key: 'area', label: 'Wall Area (m²)', def: 28 },
+      { key: 'roll', label: 'Usable Roll Coverage (m²)', def: 4.8 },
+      { key: 'waste', label: 'Pattern Match Waste (%)', def: 12 },
+    ],
+    compute: (v) => {
+      const rolls = Math.ceil((v.area / Math.max(0.5, v.roll)) * (1 + v.waste / 100));
+      return { primary: `${rolls} Rolls`, detail: `Total coverage needed: ${(v.area * (1 + v.waste / 100)).toFixed(1)} m²` };
+    },
+  },
+  {
+    id: 'cleaning',
+    name: 'Cleaning Cost Estimator',
+    desc: 'Deep cleaning budget from sq.ft area, rate and add-ons.',
+    fields: [
+      { key: 'sqft', label: 'Floor Area (sq.ft)', def: 1400 },
+      { key: 'rate', label: 'Rate per sq.ft (LKR)', def: 12 },
+      { key: 'extras', label: 'Add-on Charges (LKR)', def: 3000 },
+    ],
+    compute: (v) => {
+      const total = v.sqft * v.rate + v.extras;
+      return { primary: `LKR ${Math.round(total).toLocaleString()}`, detail: `Base LKR ${Math.round(v.sqft * v.rate).toLocaleString()} + Add-ons` };
+    },
+  },
+  {
+    id: 'moving',
+    name: 'Moving Cost Estimator',
+    desc: 'Estimate house relocation cost from hours, crew rate & truck fee.',
+    fields: [
+      { key: 'hours', label: 'Estimated Hours', def: 5 },
+      { key: 'hourly', label: 'Crew Rate / hr (LKR)', def: 3500 },
+      { key: 'truck', label: 'Lorry & Fuel Fee (LKR)', def: 12000 },
+    ],
+    compute: (v) => {
+      const total = v.hours * v.hourly + v.truck;
+      return { primary: `LKR ${Math.round(total).toLocaleString()}`, detail: `Labour + Transport estimate` };
+    },
+  },
+  {
+    id: 'renovation',
+    name: 'Renovation Budget',
+    desc: 'Total renovation estimate with materials, labour and contingency.',
+    fields: [
+      { key: 'labour', label: 'Labour Budget (LKR)', def: 250000 },
+      { key: 'materials', label: 'Materials (LKR)', def: 400000 },
+      { key: 'cont', label: 'Contingency Buffer (%)', def: 15 },
+    ],
+    compute: (v) => {
+      const sub = v.labour + v.materials;
+      const total = sub * (1 + v.cont / 100);
+      return { primary: `LKR ${Math.round(total).toLocaleString()}`, detail: `Includes LKR ${Math.round(total - sub).toLocaleString()} contingency` };
+    },
+  },
+  {
+    id: 'furniture',
+    name: 'Furniture Sheet Material',
+    desc: 'Plywood / MDF 8×4 ft (2.97 m²) sheet count for cabinetry.',
+    fields: [
+      { key: 'area', label: 'Net Panel Area (m²)', def: 14 },
+      { key: 'waste', label: 'Cutting Kerf & Waste (%)', def: 15 },
+    ],
+    compute: (v) => {
+      const sheets = Math.ceil((v.area * (1 + v.waste / 100)) / 2.97);
+      return { primary: `${sheets} Sheets (8×4 ft)`, detail: `Gross area: ${(v.area * (1 + v.waste / 100)).toFixed(1)} m²` };
+    },
+  },
+  {
+    id: 'labour',
+    name: 'Labour Cost Estimator',
+    desc: 'Total crew wage cost from technicians, days/hours & rate.',
+    fields: [
+      { key: 'crew', label: 'Number of Workers', def: 3 },
+      { key: 'days', label: 'Days Worked', def: 4 },
+      { key: 'rate', label: 'Daily Rate (LKR)', def: 5500 },
+    ],
+    compute: (v) => {
+      const total = v.crew * v.days * v.rate;
+      return { primary: `LKR ${Math.round(total).toLocaleString()}`, detail: `${v.crew * v.days} worker-days total` };
+    },
+  },
+  {
+    id: 'garden',
+    name: 'Garden Soil & Gravel',
+    desc: 'Soil, compost or gravel volume in m³ from bed area & depth.',
+    fields: [
+      { key: 'area', label: 'Garden Area (m²)', def: 35 },
+      { key: 'depth', label: 'Layer Depth (cm)', def: 8 },
+    ],
+    compute: (v) => {
+      const m3 = v.area * (v.depth / 100);
+      return { primary: `${m3.toFixed(2)} m³`, detail: `Approx. ${Math.ceil(m3 * 25)} × 40L bags` };
+    },
+  },
+];
+
+export default function EstimateCalculatorsPage() {
+  const [selectedId, setSelectedId] = useState<CalcId>('paint');
+  const active = CALCS.find((c) => c.id === selectedId) || CALCS[0];
+
+  const [values, setValues] = useState<Record<string, number>>(() => {
+    const init: Record<string, number> = {};
+    CALCS.forEach((c) => c.fields.forEach((f) => (init[`${c.id}_${f.key}`] = f.def)));
+    return init;
+  });
+
+  const currentMap: Record<string, number> = {};
+  active.fields.forEach((f) => {
+    currentMap[f.key] = values[`${active.id}_${f.key}`] ?? f.def;
+  });
+  const output = active.compute(currentMap);
+
+  return (
+    <ToolShell
+      title="Blu 16 Home & Trade Estimators"
+      subtitle="Instant Sri Lankan LKR and metric estimators for paint, tile, solar, electricity, renovation, concrete, and more."
+    >
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* 16 Calculator Selector */}
+        <aside className="blu-card p-3 lg:col-span-4">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-2">
+            {CALCS.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => setSelectedId(c.id)}
+                className={`rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
+                  c.id === selectedId
+                    ? 'bg-[#3769E8] text-white'
+                    : 'bg-[#F8F9FB] text-[#1F242D] hover:bg-[#EFF1F5]'
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        {/* Active Calculator */}
+        <div className="blu-card p-7 lg:col-span-8 flex flex-col justify-between">
+          <div>
+            <h2 className="text-2xl font-extrabold text-[#0F1115]">{active.name}</h2>
+            <p className="mt-1 text-sm text-[#4B5563]">{active.desc}</p>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {active.fields.map((f) => (
+                <div key={f.key}>
+                  <label className="text-xs font-bold text-[#0F1115]">{f.label}</label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={currentMap[f.key]}
+                    onChange={(e) =>
+                      setValues((p) => ({
+                        ...p,
+                        [`${active.id}_${f.key}`]: Number(e.target.value) || 0,
+                      }))
+                    }
+                    className="blu-input mt-1.5 tabular-nums"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 rounded-2xl bg-[#0F1115] p-6 text-white">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#93B5FF]">
+              Estimated Requirement
+            </div>
+            <div className="mt-2 text-3xl font-extrabold tabular-nums sm:text-4xl">
+              {output.primary}
+            </div>
+            <div className="mt-1 text-sm text-[#D1D5DB]">{output.detail}</div>
+          </div>
+        </div>
+      </div>
+    </ToolShell>
+  );
+}

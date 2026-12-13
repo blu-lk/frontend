@@ -1,0 +1,209 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Download, Layers, Upload } from 'lucide-react';
+import { ToolShell } from '@/components/tools/ToolShell';
+
+export default function BluStudioPage() {
+  const [tab, setTab] = useState<'compare' | 'poster'>('compare');
+
+  // Before / After comparator state
+  const [beforeUrl, setBeforeUrl] = useState('/images/editorial/whole_room_painting_1.png');
+  const [afterUrl, setAfterUrl] = useState('/images/editorial/spiff_up_your_home_1.png');
+  const [splitPct, setSplitPct] = useState(50);
+
+  // Promo Poster Canvas state
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [headline, setHeadline] = useState('AC Deep Service & Gas Check');
+  const [subline, setSubline] = useState('Colombo, Dehiwala & Gampaha · Verified Technician');
+  const [price, setPrice] = useState('LKR 6,500');
+  const [phone, setPhone] = useState('+94 77 123 4567');
+  const [posterBg, setPosterBg] = useState<'#3769E8' | '#0F1115' | '#FFFFFF'>('#3769E8');
+
+  function loadImg(file: File | undefined, setter: (v: string) => void) {
+    if (!file) return;
+    setter(URL.createObjectURL(file));
+  }
+
+  useEffect(() => {
+    if (tab !== 'poster' || !canvasRef.current) return;
+    const c = canvasRef.current;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+
+    const isWhite = posterBg === '#FFFFFF';
+    ctx.fillStyle = posterBg;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Subtle accent bar
+    ctx.fillStyle = isWhite ? '#3769E8' : '#FFFFFF';
+    ctx.fillRect(64, 64, 72, 8);
+
+    ctx.fillStyle = isWhite ? '#3769E8' : '#93B5FF';
+    ctx.font = '700 22px system-ui, sans-serif';
+    ctx.fillText('BLU SRI LANKA SERVICE OFFER', 64, 120);
+
+    ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
+    ctx.font = '800 58px system-ui, sans-serif';
+    ctx.fillText(headline.slice(0, 32), 64, 225);
+
+    ctx.fillStyle = isWhite ? '#4B5563' : '#D1D5DB';
+    ctx.font = '500 26px system-ui, sans-serif';
+    ctx.fillText(subline.slice(0, 56), 64, 282);
+
+    // Price pill
+    ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
+    ctx.beginPath();
+    ctx.roundRect(64, 345, 290, 86, 20);
+    ctx.fill();
+
+    ctx.fillStyle = isWhite ? '#FFFFFF' : '#0F1115';
+    ctx.font = '800 38px system-ui, sans-serif';
+    ctx.fillText(price, 94, 401);
+
+    ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
+    ctx.font = '700 28px system-ui, sans-serif';
+    ctx.fillText(`Book / WhatsApp: ${phone}`, 64, 515);
+  }, [tab, headline, subline, price, phone, posterBg]);
+
+  function downloadPoster() {
+    if (!canvasRef.current) return;
+    const a = document.createElement('a');
+    a.href = canvasRef.current.toDataURL('image/png');
+    a.download = 'blu-service-poster.png';
+    a.click();
+  }
+
+  return (
+    <ToolShell
+      title="Blu Visual Studio"
+      subtitle="Build interactive before-and-after job comparisons and clean service promo posters for WhatsApp & social."
+    >
+      <div className="flex gap-2">
+        <button
+          onClick={() => setTab('compare')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold ${
+            tab === 'compare'
+              ? 'bg-[#0F1115] text-white'
+              : 'border border-[#E5E7EB] bg-white text-[#4B5563]'
+          }`}
+        >
+          <Layers className="h-4 w-4 text-[#3769E8]" /> Before &amp; After Slider
+        </button>
+        <button
+          onClick={() => setTab('poster')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold ${
+            tab === 'poster'
+              ? 'bg-[#0F1115] text-white'
+              : 'border border-[#E5E7EB] bg-white text-[#4B5563]'
+          }`}
+        >
+          Service Promo Poster
+        </button>
+      </div>
+
+      {tab === 'compare' ? (
+        <div className="mt-5 grid gap-6 lg:grid-cols-12">
+          <div className="blu-card p-6 space-y-4 lg:col-span-4 h-fit">
+            <h2 className="text-base font-bold text-[#0F1115]">Upload Job Photos</h2>
+            <label className="cursor-pointer blu-btn-outline w-full">
+              <Upload className="h-4 w-4" /> Upload &ldquo;Before&rdquo; Photo
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => loadImg(e.target.files?.[0], setBeforeUrl)} />
+            </label>
+            <label className="cursor-pointer blu-btn-outline w-full">
+              <Upload className="h-4 w-4" /> Upload &ldquo;After&rdquo; Photo
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => loadImg(e.target.files?.[0], setAfterUrl)} />
+            </label>
+            <div>
+              <label className="text-xs font-bold text-[#0F1115]">Slider Position: {splitPct}%</label>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={splitPct}
+                onChange={(e) => setSplitPct(Number(e.target.value))}
+                className="mt-2 w-full accent-[#3769E8]"
+              />
+            </div>
+          </div>
+
+          <div className="blu-card p-4 lg:col-span-8">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F3F4F6] select-none">
+              <img src={afterUrl} alt="After" className="absolute inset-0 h-full w-full object-cover" />
+              <div
+                className="absolute inset-0 overflow-hidden"
+                style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
+              >
+                <img src={beforeUrl} alt="Before" className="h-full w-full object-cover" />
+              </div>
+              <div
+                className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
+                style={{ left: `${splitPct}%` }}
+              />
+              <span className="absolute left-4 top-4 rounded-lg bg-[#0F1115]/80 px-2.5 py-1 text-xs font-bold text-white">
+                Before
+              </span>
+              <span className="absolute right-4 top-4 rounded-lg bg-[#3769E8] px-2.5 py-1 text-xs font-bold text-white">
+                After
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-6 lg:grid-cols-12">
+          <div className="blu-card p-6 space-y-4 lg:col-span-4">
+            <h2 className="text-base font-bold text-[#0F1115]">Poster Details</h2>
+            <div>
+              <label className="text-xs font-bold text-[#0F1115]">Service Headline</label>
+              <input value={headline} onChange={(e) => setHeadline(e.target.value)} className="blu-input mt-1" />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-[#0F1115]">Coverage &amp; Subtitle</label>
+              <input value={subline} onChange={(e) => setSubline(e.target.value)} className="blu-input mt-1" />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-[#0F1115]">Starting Rate</label>
+              <input value={price} onChange={(e) => setPrice(e.target.value)} className="blu-input mt-1" />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-[#0F1115]">Phone / WhatsApp</label>
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} className="blu-input mt-1" />
+            </div>
+            <div className="flex gap-2">
+              {(
+                [
+                  ['#3769E8', 'Blu Blue'],
+                  ['#0F1115', 'Black'],
+                  ['#FFFFFF', 'White'],
+                ] as const
+              ).map(([hex, label]) => (
+                <button
+                  key={hex}
+                  type="button"
+                  onClick={() => setPosterBg(hex)}
+                  className={`flex-1 rounded-lg py-2 text-xs font-bold border ${
+                    posterBg === hex ? 'border-[#3769E8] bg-[#3769E8] text-white' : 'border-[#E5E7EB] bg-white text-[#0F1115]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button onClick={downloadPoster} className="blu-btn-primary w-full">
+              <Download className="h-4 w-4" /> Download PNG Poster
+            </button>
+          </div>
+
+          <div className="blu-card p-6 lg:col-span-8 flex items-center justify-center bg-[#F8F9FB]">
+            <canvas
+              ref={canvasRef}
+              width={1080}
+              height={600}
+              className="w-full rounded-2xl border border-[#E5E7EB] shadow-blu-soft"
+            />
+          </div>
+        </div>
+      )}
+    </ToolShell>
+  );
+}

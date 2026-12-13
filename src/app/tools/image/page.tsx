@@ -1,0 +1,313 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Download, FlipHorizontal, ImageIcon, Pipette, RotateCw } from 'lucide-react';
+import { ToolShell } from '@/components/tools/ToolShell';
+
+export default function ImageStudioPage() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [imgEl, setImgEl] = useState<HTMLImageElement | null>(null);
+  const [origSize, setOrigSize] = useState(0);
+  const [origDims, setOrigDims] = useState({ w: 0, h: 0 });
+  const [filename, setFilename] = useState('blu-image');
+
+  const [format, setFormat] = useState<'image/webp' | 'image/jpeg' | 'image/png'>('image/webp');
+  const [quality, setQuality] = useState(0.84);
+  const [width, setWidth] = useState(0);
+  const [height, setHeight] = useState(0);
+  const [lockAspect, setLockAspect] = useState(true);
+  const [rotation, setRotation] = useState(0);
+  const [flipH, setFlipH] = useState(false);
+  const [watermark, setWatermark] = useState('');
+  const [outSize, setOutSize] = useState(0);
+  const [pickedColor, setPickedColor] = useState<string | null>(null);
+
+  function loadFile(file: File | undefined) {
+    if (!file) return;
+    setOrigSize(file.size);
+    setFilename(file.name.replace(/\.[^.]+$/, ''));
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      setImgEl(img);
+      setOrigDims({ w: img.naturalWidth, h: img.naturalHeight });
+      setWidth(img.naturalWidth);
+      setHeight(img.naturalHeight);
+      setRotation(0);
+      setFlipH(false);
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+
+  useEffect(() => {
+    if (!imgEl || !canvasRef.current || width <= 0 || height <= 0) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const swapped = rotation % 180 !== 0;
+    canvas.width = swapped ? height : width;
+    canvas.height = swapped ? width : height;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((rotation * Math.PI) / 180);
+    if (flipH) ctx.scale(-1, 1);
+    ctx.drawImage(imgEl, -width / 2, -height / 2, width, height);
+    ctx.restore();
+
+    if (watermark.trim()) {
+      ctx.save();
+      ctx.font = `700 ${Math.max(18, Math.round(canvas.width / 22))}px sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.strokeStyle = 'rgba(22,25,30,0.45)';
+      ctx.lineWidth = 3;
+      ctx.textAlign = 'right';
+      ctx.strokeText(watermark.trim(), canvas.width - 24, canvas.height - 24);
+      ctx.fillText(watermark.trim(), canvas.width - 24, canvas.height - 24);
+      ctx.restore();
+    }
+
+    canvas.toBlob(
+      (blob) => {
+        if (blob) setOutSize(blob.size);
+      },
+      format,
+      quality
+    );
+  }, [imgEl, width, height, rotation, flipH, watermark, format, quality]);
+
+  function onCanvasClick(e: React.MouseEvent<HTMLCanvasElement>) {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor(((e.clientX - rect.left) / rect.width) * canvas.width);
+    const y = Math.floor(((e.clientY - rect.top) / rect.height) * canvas.height);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
+    const hex = `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+    setPickedColor(`${hex} (rgb(${r}, ${g}, ${b}))`);
+    navigator.clipboard?.writeText(hex).catch(() => {});
+  }
+
+  function download() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ext = format === 'image/webp' ? 'webp' : format === 'image/jpeg' ? 'jpg' : 'png';
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${filename}-blu.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      format,
+      quality
+    );
+  }
+
+  const savingsPct = origSize > 0 && outSize > 0 ? Math.round(((origSize - outSize) / origSize) * 100) : 0;
+
+  return (
+    <ToolShell
+      title="Blu Image Studio"
+      subtitle="Compress, resize, convert to WebP/JPEG/PNG, rotate, watermark, and sample pixel colors locally."
+    >
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Preview Canvas */}
+        <div className="blu-card p-6 lg:col-span-8">
+          {!imgEl ? (
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blu-electric/35 bg-blu-cloud/35 py-20 text-center transition hover:border-blu-electric hover:bg-blu-electric/5">
+              <ImageIcon className="h-12 w-12 text-blu-electric" />
+              <span className="mt-3 text-sm font-bold text-blu-ink">
+                Drop an image (PNG, JPG, WebP) or click to upload
+              </span>
+              <span className="mt-1 text-xs text-blu-muted">
+                Instant HTML5 Canvas rendering • Click image to pick any pixel color
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => loadFile(e.target.files?.[0])}
+              />
+            </label>
+          ) : (
+            <div>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-blu-graphite">
+                  Original: {(origSize / 1024).toFixed(1)} KB ({origDims.w}×{origDims.h}) → Output:{' '}
+                  <strong className="text-blu-ink">{(outSize / 1024).toFixed(1)} KB</strong>
+                  {savingsPct > 0 && (
+                    <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700">
+                      -{savingsPct}% smaller
+                    </span>
+                  )}
+                </span>
+                <label className="cursor-pointer font-semibold text-blu-action hover:underline">
+                  Replace Image
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => loadFile(e.target.files?.[0])}
+                  />
+                </label>
+              </div>
+
+              <div className="overflow-hidden rounded-2xl border border-blu-border bg-[repeating-conic-gradient(#e9edf4_0%_25%,white_0%_50%)] bg-[length:20px_20px] p-4 flex justify-center">
+                <canvas
+                  ref={canvasRef}
+                  onClick={onCanvasClick}
+                  title="Click any pixel to copy its HEX color"
+                  className="max-h-[480px] max-w-full cursor-crosshair rounded-lg shadow-blu-soft"
+                />
+              </div>
+
+              {pickedColor && (
+                <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-blu-border bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink">
+                  <Pipette className="h-3.5 w-3.5 text-blu-electric" />
+                  Copied pixel: {pickedColor}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Controls */}
+        <div className="blu-card p-6 space-y-5 lg:col-span-4">
+          <h2 className="text-lg font-extrabold text-blu-ink">Transform & Export</h2>
+
+          <div>
+            <label className="text-xs font-semibold text-blu-graphite">Output Format</label>
+            <div className="mt-1.5 grid grid-cols-3 gap-2">
+              {(
+                [
+                  ['image/webp', 'WebP'],
+                  ['image/jpeg', 'JPEG'],
+                  ['image/png', 'PNG'],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setFormat(val)}
+                  className={`rounded-xl py-2 text-xs font-bold ${
+                    format === val
+                      ? 'bg-blu-ink text-white'
+                      : 'border border-blu-border bg-white text-blu-graphite'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {format !== 'image/png' && (
+            <div>
+              <label className="text-xs font-semibold text-blu-graphite">
+                Quality: {Math.round(quality * 100)}%
+              </label>
+              <input
+                type="range"
+                min={0.1}
+                max={1}
+                step={0.02}
+                value={quality}
+                onChange={(e) => setQuality(Number(e.target.value))}
+                className="mt-1 w-full accent-blu-electric"
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-semibold text-blu-graphite">Width (px)</label>
+              <input
+                type="number"
+                min={1}
+                value={width || ''}
+                onChange={(e) => {
+                  const w = Number(e.target.value) || 0;
+                  setWidth(w);
+                  if (lockAspect && origDims.w > 0) {
+                    setHeight(Math.round((w * origDims.h) / origDims.w));
+                  }
+                }}
+                className="blu-input mt-1 !py-2"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-blu-graphite">Height (px)</label>
+              <input
+                type="number"
+                min={1}
+                value={height || ''}
+                onChange={(e) => {
+                  const h = Number(e.target.value) || 0;
+                  setHeight(h);
+                  if (lockAspect && origDims.h > 0) {
+                    setWidth(Math.round((h * origDims.w) / origDims.h));
+                  }
+                }}
+                className="blu-input mt-1 !py-2"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 text-xs font-medium text-blu-graphite">
+            <input
+              type="checkbox"
+              checked={lockAspect}
+              onChange={(e) => setLockAspect(e.target.checked)}
+              className="accent-blu-electric"
+            />
+            Lock aspect ratio
+          </label>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setRotation((r) => (r + 90) % 360)}
+              className="blu-btn-outline !py-2.5 !text-xs"
+            >
+              <RotateCw className="h-3.5 w-3.5" /> Rotate 90°
+            </button>
+            <button
+              type="button"
+              onClick={() => setFlipH((f) => !f)}
+              className="blu-btn-outline !py-2.5 !text-xs"
+            >
+              <FlipHorizontal className="h-3.5 w-3.5" /> Flip
+            </button>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-blu-graphite">Text Watermark (Optional)</label>
+            <input
+              value={watermark}
+              onChange={(e) => setWatermark(e.target.value)}
+              placeholder="© blu.lk"
+              className="blu-input mt-1"
+            />
+          </div>
+
+          <button
+            onClick={download}
+            disabled={!imgEl}
+            className="blu-btn-primary w-full !py-3.5"
+          >
+            <Download className="h-4 w-4" /> Download Processed Image
+          </button>
+        </div>
+      </div>
+    </ToolShell>
+  );
+}

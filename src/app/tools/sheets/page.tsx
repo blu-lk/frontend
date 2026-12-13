@@ -1,0 +1,433 @@
+'use client';
+
+import { useState, useMemo } from 'react';
+import { Download, Eraser, Plus, Trash2, Upload } from 'lucide-react';
+import { ToolShell } from '@/components/tools/ToolShell';
+import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
+
+const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+interface SheetTab {
+  id: string;
+  name: string;
+  rows: number;
+  grid: Record<string, string>;
+}
+
+function evalCell(
+  raw: string,
+  grid: Record<string, string>,
+  visited = new Set<string>()
+): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed.startsWith('=')) return trimmed;
+
+  const expr = trimmed.slice(1).trim().toUpperCase();
+
+  const resolveRef = (ref: string): number => {
+    if (visited.has(ref)) return 0;
+    const nextVisited = new Set(visited);
+    nextVisited.add(ref);
+    const val = evalCell(grid[ref] || '0', grid, nextVisited);
+    const num = parseFloat(val);
+    return Number.isNaN(num) ? 0 : num;
+  };
+
+  const expandRange = (start: string, end: string): number[] => {
+    const m1 = start.match(/^([A-Z]+)(\d+)$/);
+    const m2 = end.match(/^([A-Z]+)(\d+)$/);
+    if (!m1 || !m2) return [];
+    const c1 = COLS.indexOf(m1[1]);
+    const c2 = COLS.indexOf(m2[1]);
+    const r1 = parseInt(m1[2], 10);
+    const r2 = parseInt(m2[2], 10);
+    if (c1 < 0 || c2 < 0) return [];
+    const nums: number[] = [];
+    for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
+      for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
+        nums.push(resolveRef(`${COLS[c]}${r}`));
+      }
+    }
+    return nums;
+  };
+
+  try {
+    const fnMatch = expr.match(/^(SUM|AVG|AVERAGE|MIN|MAX|COUNT)\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+    if (fnMatch) {
+      const [, fn, s, e] = fnMatch;
+      const vals = expandRange(s, e);
+      if (vals.length === 0) return '0';
+      if (fn === 'SUM') return String(vals.reduce((a, b) => a + b, 0));
+      if (fn === 'AVG' || fn === 'AVERAGE')
+        return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
+      if (fn === 'MIN') return String(Math.min(...vals));
+      if (fn === 'MAX') return String(Math.max(...vals));
+      if (fn === 'COUNT') return String(vals.length);
+    }
+
+    const replaced = expr.replace(/\b([A-Z]+\d+)\b/g, (_, ref) => String(resolveRef(ref)));
+    if (!/^[0-9+\-*/().\s]+$/.test(replaced)) return '#ERR';
+    const result = Function(`"use strict"; return (${replaced});`)();
+    return Number.isFinite(result) ? String(Math.round(result * 100) / 100) : '#ERR';
+  } catch {
+    return '#ERR';
+  }
+}
+
+const DEFAULT_SHEETS: SheetTab[] = [
+  {
+    id: 'budget',
+    name: 'Service Budget',
+    rows: 16,
+    grid: {
+      A1: 'Line Item',
+      B1: 'Qty',
+      C1: 'Rate (LKR)',
+      D1: 'Subtotal',
+      E1: 'Status',
+      A2: 'AC Full Service & Wash',
+      B2: '2',
+      C2: '6500',
+      D2: '=B2*C2',
+      E2: 'Scheduled',
+      A3: 'Gas Pressure Refill',
+      B3: '1',
+      C3: '8500',
+      D3: '=B3*C3',
+      E3: 'Optional',
+      A4: 'Electrical DB Check',
+      B4: '1',
+      C4: '4000',
+      D4: '=B4*C4',
+      E4: 'Confirmed',
+      A6: 'Grand Total',
+      D6: '=SUM(D2:D4)',
+      A7: 'Average Item',
+      D7: '=AVG(D2:D4)',
+      A8: 'Highest Line',
+      D8: '=MAX(D2:D4)',
+    },
+  },
+  {
+    id: 'expenses',
+    name: 'Monthly Expenses',
+    rows: 16,
+    grid: {
+      A1: 'Expense',
+      B1: 'Category',
+      C1: 'Amount (LKR)',
+      A2: 'Transport & Fuel',
+      B2: 'Operations',
+      C2: '18500',
+      A3: 'Spare Parts & Wiring',
+      B3: 'Materials',
+      C3: '34200',
+      A5: 'Total Spend',
+      C5: '=SUM(C2:C3)',
+    },
+  },
+];
+
+export default function FormulaSheetsPage() {
+  const [title, setTitle] = useState('Blu Workbook');
+  const [sheets, setSheets] = useState<SheetTab[]>(DEFAULT_SHEETS);
+  const [activeSheetId, setActiveSheetId] = useState('budget');
+  const [activeCell, setActiveCell] = useState('D6');
+
+  const sheet = sheets.find((s) => s.id === activeSheetId) || sheets[0];
+
+  function updateActiveSheet(updater: (s: SheetTab) => SheetTab) {
+    setSheets((prev) => prev.map((s) => (s.id === sheet.id ? updater(s) : s)));
+  }
+
+  function setCell(key: string, value: string) {
+    updateActiveSheet((s) => ({ ...s, grid: { ...s.grid, [key]: value } }));
+  }
+
+  const computed = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (let r = 1; r <= sheet.rows; r++) {
+      for (const c of COLS) {
+        const key = `${c}${r}`;
+        out[key] = evalCell(sheet.grid[key] || '', sheet.grid);
+      }
+    }
+    return out;
+  }, [sheet]);
+
+  // Live active column stats (Apple Numbers style status footer)
+  const colStats = useMemo(() => {
+    const match = activeCell.match(/^([A-Z]+)(\d+)$/);
+    if (!match) return { col: 'A', sum: 0, avg: 0, count: 0 };
+    const col = match[1];
+    const nums: number[] = [];
+    for (let r = 2; r <= sheet.rows; r++) {
+      const raw = sheet.grid[`${col}${r}`] || '';
+      if (raw.trim().startsWith('=')) continue;
+      const n = parseFloat(computed[`${col}${r}`] || '');
+      if (!Number.isNaN(n)) nums.push(n);
+    }
+    const sum = nums.reduce((a, b) => a + b, 0);
+    return { col, sum, avg: nums.length ? sum / nums.length : 0, count: nums.length };
+  }, [activeCell, computed, sheet]);
+
+  function insertQuickFormula(fn: 'SUM' | 'AVG' | 'MIN' | 'MAX') {
+    const m = activeCell.match(/^([A-Z]+)(\d+)$/);
+    const col = m ? m[1] : 'D';
+    const row = m ? Math.max(2, parseInt(m[2], 10) - 1) : 4;
+    setCell(activeCell, `=${fn}(${col}2:${col}${row})`);
+  }
+
+  function addSheet() {
+    const id = `sheet-${Date.now()}`;
+    const next: SheetTab = {
+      id,
+      name: `Sheet ${sheets.length + 1}`,
+      rows: 16,
+      grid: { A1: 'Item', B1: 'Quantity', C1: 'Rate', D1: 'Total' },
+    };
+    setSheets((p) => [...p, next]);
+    setActiveSheetId(id);
+    setActiveCell('A2');
+  }
+
+  function removeSheet(id: string) {
+    if (sheets.length <= 1) return;
+    const remaining = sheets.filter((s) => s.id !== id);
+    setSheets(remaining);
+    if (activeSheetId === id) setActiveSheetId(remaining[0].id);
+  }
+
+  function exportCsv() {
+    const lines: string[] = [];
+    for (let r = 1; r <= sheet.rows; r++) {
+      const vals = COLS.map((c) => {
+        const v = computed[`${c}${r}`] || '';
+        return v.includes(',') ? `"${v.replace(/"/g, '""')}"` : v;
+      });
+      lines.push(vals.join(','));
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${sheet.name.toLowerCase().replace(/\s+/g, '-') || 'blu-sheet'}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function importCsv(file: File | undefined) {
+    if (!file) return;
+    file.text().then((text) => {
+      const next: Record<string, string> = {};
+      const lines = text.split(/\r?\n/).filter(Boolean);
+      lines.forEach((line, rIdx) => {
+        const cols = line.split(',');
+        cols.slice(0, COLS.length).forEach((val, cIdx) => {
+          next[`${COLS[cIdx]}${rIdx + 1}`] = val.replace(/^"|"$/g, '');
+        });
+      });
+      updateActiveSheet((s) => ({
+        ...s,
+        rows: Math.max(16, lines.length + 2),
+        grid: next,
+      }));
+    });
+  }
+
+  return (
+    <ToolShell
+      title="Blu Formula Sheets"
+      subtitle="Multi-sheet spreadsheet with =SUM, =AVG, =MIN, =MAX, =COUNT formulas, live column stats, and CSV import/export."
+      actions={
+        <>
+          <CloudSaveButton kind="sheets" title={title} payload={{ title, sheets }} />
+          <label className="cursor-pointer blu-btn-outline !py-1.5 !px-3 !text-xs">
+            <Upload className="h-3.5 w-3.5" /> Import CSV
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={(e) => importCsv(e.target.files?.[0])}
+            />
+          </label>
+          <button onClick={exportCsv} className="blu-btn-primary !py-1.5 !px-3.5 !text-xs">
+            <Download className="h-3.5 w-3.5" /> Export CSV
+          </button>
+        </>
+      }
+    >
+      <div className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white shadow-blu-soft">
+        {/* Top Formula & Quick-Function Toolbar */}
+        <div className="space-y-3 border-b border-[#E5E7EB] bg-[#F8F9FB] px-5 py-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm font-extrabold text-[#0F1115] focus:border-[#3769E8] focus:outline-none"
+            />
+            <span className="rounded-xl bg-[#0F1115] px-3 py-2 font-mono text-xs font-extrabold text-[#93B5FF]">
+              {activeCell}
+            </span>
+            <input
+              value={sheet.grid[activeCell] || ''}
+              onChange={(e) => setCell(activeCell, e.target.value)}
+              placeholder="Enter value or formula like =SUM(D2:D4) or =B2*C2"
+              className="flex-1 min-w-[220px] rounded-xl border border-[#D1D5DB] bg-white px-4 py-2 font-mono text-sm text-[#0F1115] focus:border-[#3769E8] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setCell(activeCell, '')}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#0F1115]"
+              title="Clear selected cell"
+            >
+              <Eraser className="h-3.5 w-3.5" /> Clear
+            </button>
+          </div>
+
+          {/* Quick Formula Chips */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-bold text-[#6B7280] mr-1">Insert formula:</span>
+              {(['SUM', 'AVG', 'MIN', 'MAX'] as const).map((fn) => (
+                <button
+                  key={fn}
+                  type="button"
+                  onClick={() => insertQuickFormula(fn)}
+                  className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#3769E8] transition hover:border-[#3769E8] hover:bg-[#EFF3FE]"
+                >
+                  ={fn}()
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => updateActiveSheet((s) => ({ ...s, rows: s.rows + 5 }))}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-bold text-[#0F1115] hover:border-[#0F1115]"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add 5 Rows
+            </button>
+          </div>
+        </div>
+
+        {/* Crisp Grid */}
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="bg-[#F3F4F6] text-[#374151]">
+                <th className="w-12 border border-[#E5E7EB] py-2.5 text-center font-mono text-xs">#</th>
+                {COLS.map((col) => (
+                  <th
+                    key={col}
+                    className={`min-w-[135px] border border-[#E5E7EB] py-2.5 text-center font-mono text-xs font-extrabold ${
+                      activeCell.startsWith(col) ? 'bg-[#EFF3FE] text-[#3769E8]' : ''
+                    }`}
+                  >
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: sheet.rows }).map((_, rIdx) => {
+                const r = rIdx + 1;
+                return (
+                  <tr key={r} className="hover:bg-[#FAFBFD]">
+                    <td className="border border-[#E5E7EB] bg-[#F8F9FB] py-2 text-center font-mono text-xs text-[#6B7280]">
+                      {r}
+                    </td>
+                    {COLS.map((c) => {
+                      const key = `${c}${r}`;
+                      const isActive = activeCell === key;
+                      const raw = sheet.grid[key] || '';
+                      return (
+                        <td
+                          key={key}
+                          onClick={() => setActiveCell(key)}
+                          className={`border border-[#E5E7EB] p-0 ${
+                            isActive ? 'ring-2 ring-inset ring-[#3769E8] bg-[#EFF3FE]/40' : 'bg-white'
+                          }`}
+                        >
+                          <input
+                            value={isActive ? raw : computed[key] || ''}
+                            onFocus={() => setActiveCell(key)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                setActiveCell(`${c}${Math.min(sheet.rows, r + 1)}`);
+                              } else if (e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                setActiveCell(`${c}${Math.max(1, r - 1)}`);
+                              }
+                            }}
+                            onChange={(e) => setCell(key, e.target.value)}
+                            className={`w-full bg-transparent px-3 py-2.5 text-sm tabular-nums focus:outline-none ${
+                              r === 1 ? 'font-extrabold text-[#0F1115]' : 'text-[#1F242D]'
+                            } ${
+                              raw.startsWith('=') && !isActive
+                                ? 'font-bold text-[#3769E8]'
+                                : ''
+                            }`}
+                          />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Bottom Sheet Tabs + Live Auto-SUM / Auto-AVG Status Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E7EB] bg-[#F8F9FB] px-5 py-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {sheets.map((s) => (
+              <div
+                key={s.id}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+                  s.id === sheet.id
+                    ? 'bg-[#0F1115] text-white'
+                    : 'border border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#0F1115]'
+                }`}
+              >
+                <button type="button" onClick={() => setActiveSheetId(s.id)}>
+                  {s.name}
+                </button>
+                {sheets.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeSheet(s.id)}
+                    className="opacity-60 hover:opacity-100"
+                    title="Delete sheet"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={addSheet}
+              className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-bold text-[#3769E8] hover:border-[#3769E8]"
+            >
+              <Plus className="h-3.5 w-3.5" /> New Sheet
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#4B5563] tabular-nums">
+            <span>
+              Col {colStats.col} Count: <strong className="text-[#0F1115]">{colStats.count}</strong>
+            </span>
+            <span>
+              Auto-SUM: <strong className="text-[#3769E8]">{colStats.sum.toLocaleString()}</strong>
+            </span>
+            <span>
+              Auto-AVG: <strong className="text-[#0F1115]">{colStats.avg.toFixed(2)}</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+    </ToolShell>
+  );
+}

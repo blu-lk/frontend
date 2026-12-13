@@ -1,0 +1,128 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Eraser } from 'lucide-react';
+
+interface SignaturePadProps {
+  label: string;
+  inkColor?: string;
+  height?: number;
+  onChange: (dataUrl: string) => void;
+}
+
+export function SignaturePad({
+  label,
+  inkColor = '#111318',
+  height = 136,
+  onChange,
+}: SignaturePadProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const drawingRef = useRef(false);
+  const [hasStroke, setHasStroke] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const dpr = Math.max(2, window.devicePixelRatio || 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width || 360));
+    canvas.width = w * dpr;
+    canvas.height = height * dpr;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = inkColor;
+    }
+  }, [height, inkColor]);
+
+  function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
+    const canvas = canvasRef.current!;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    };
+  }
+
+  function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    canvas.setPointerCapture(e.pointerId);
+    const { x, y } = getPoint(e);
+    drawingRef.current = true;
+    ctx.strokeStyle = inkColor;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+  }
+
+  function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drawingRef.current) return;
+    const ctx = canvasRef.current?.getContext('2d');
+    if (!ctx) return;
+    const { x, y } = getPoint(e);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    setHasStroke(true);
+  }
+
+  function handlePointerUp(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drawingRef.current) return;
+    drawingRef.current = false;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    try {
+      canvas.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore if already released
+    }
+    onChange(canvas.toDataURL('image/png'));
+  }
+
+  function clear() {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    setHasStroke(false);
+    onChange('');
+  }
+
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="text-xs font-semibold text-[#1D1D1F]">{label}</span>
+        <button
+          type="button"
+          onClick={clear}
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6E6E73] transition hover:text-rose-600"
+        >
+          <Eraser className="h-3 w-3" /> Clear
+        </button>
+      </div>
+      <div className="relative overflow-hidden rounded-xl border border-dashed border-[#D2D2D7] bg-white">
+        <canvas
+          ref={canvasRef}
+          style={{ height: `${height}px` }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className="block w-full cursor-crosshair touch-none"
+        />
+        {!hasStroke && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[#86868B]">
+            Draw signature with mouse or finger
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
