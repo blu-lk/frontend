@@ -67,6 +67,7 @@ export function middleware(request: NextRequest) {
   // Ensure private dashboard, auth, and admin routes are never indexed by search engines.
   if (
     pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/employer') ||
     pathname.startsWith('/onboarding') ||
     pathname.startsWith('/account') ||
     pathname.startsWith('/admin') ||
@@ -92,6 +93,7 @@ export const config = {
     '/book/:path*',
     '/payment/payhere/:path*',
     '/dashboard/:path*',
+    '/employer/:path*',
     '/onboarding/:path*',
     '/account/:path*',
     '/admin/:path*',

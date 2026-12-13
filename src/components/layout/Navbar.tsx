@@ -24,7 +24,6 @@ export function Navbar() {
 
   const navLinks = [
     { href: '/professionals', label: dict.nav.professionals },
-    { href: '/categories', label: 'Categories' },
     ...(BLU_FEATURES.careers
       ? [
           { href: '/jobs', label: dict.nav.opportunities },
@@ -33,7 +32,6 @@ export function Navbar() {
       : []),
     { href: '/tools', label: dict.nav.tradeTools },
     { href: '/blog', label: dict.nav.journal },
-    { href: '/employers', label: dict.nav.forEmployers },
   ];
 
   return (

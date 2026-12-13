@@ -1,20 +1,32 @@
 # Blu Sri Lanka (https://blu.lk)
 
-> Blu is Sri Lanka's digital professional identity, proof-of-work portfolio, and career platform built for skilled tradespeople, technicians, contractors, and vocational graduates.
+> Blu is Sri Lanka's professional network, proof-of-work portfolio, employer discovery, and career opportunity platform built for skilled tradespeople, technicians, contractors, and vocational graduates.
 
 ## Core Professional Platform
 - Discover Skilled Professionals: https://blu.lk/professionals
+- Career Opportunities (Domestic Sri Lanka): https://blu.lk/jobs
+- Trade-Filtered Opportunities: https://blu.lk/jobs/category/{trade}
+- District-Filtered Opportunities: https://blu.lk/jobs/location/{district}
+- Employer & Engineering Companies Directory: https://blu.lk/companies
+- Public Company Pages: https://blu.lk/company/{slug}
+- Register an Employer Organization: https://blu.lk/companies/register
 - Trade Categories (15+ Trades, Priority in Electrical, HVAC, Solar, Plumbing/MEP, Automotive): https://blu.lk/categories
 - Public Professional Profiles (Opted-in & Verified): https://blu.lk/in/{username}
 - Shareable Portfolio Projects: https://blu.lk/projects/{slug}
 - Integrated Digital Blu Cards (QR, vCard, WhatsApp): https://blu.lk/in/{username}/card
-- Employers & Vocational Institutes Early Access: https://blu.lk/employers
 - Multilingual Support: English, Sinhala, and Tamil taxonomies & onboarding
 
-## Verification Standards
+## Verification & Credibility Standards
 - Identity Verified: Government ID and live selfie reviewed privately by Blu.
 - Qualification Verified: NVQ (Levels 1 to 7), TVEC, VTA, NAITA, CGTTI, SLGTI, or trade licenses reviewed by Blu.
+- Employer Verified: Company business registration documents reviewed by Blu administration.
+- Verified Employment Affiliation: Confirmed independently by a registered employer on Blu while the worker retains permanent ownership of their personal identity.
+- Professional Recommendations: Explicitly distinguish verified employer affiliation or project evidence from self-declared relationships.
 - Self-Declared: Clearly labeled distinct from Blu Verified entries. Verification confirms document review and does not guarantee workmanship.
+
+## Scope & Governance
+- Domestic Sri Lankan skilled employment opportunities are active; overseas recruitment remains disabled by default pending independent SLBFE regulatory verification.
+- Legacy home-services marketplace bookings and checkout workflows remain dormant.
 
 ## Secondary Blu Trade Toolkit (Browser-Native & Free)
 - Trade Toolkit Hub: https://blu.lk/tools

@@ -5,13 +5,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Award,
+  Briefcase,
   Building2,
   CheckCircle2,
   ClipboardList,
   Flag,
   LayoutDashboard,
   Lock,
+  MessageSquareQuote,
   RefreshCw,
+  Send,
   ShieldAlert,
   ShieldCheck,
   Users,
@@ -25,6 +28,9 @@ type AdminTab =
   | 'overview'
   | 'kyc'
   | 'qualifications'
+  | 'companies'
+  | 'opportunities'
+  | 'recommendations'
   | 'profiles'
   | 'reports'
   | 'employers'
@@ -36,9 +42,48 @@ interface AdminMetrics {
   restricted_profiles: number;
   published_projects: number;
   pending_kyc_documents: number;
+  pending_company_verifications?: number;
+  verified_companies?: number;
+  open_opportunities?: number;
+  suspended_companies?: number;
   pending_qualifications: number;
   open_reports: number;
   new_employer_inquiries: number;
+}
+
+interface AdminCompanyRow {
+  id: number;
+  name: string;
+  slug: string;
+  industry?: string | null;
+  district?: string | null;
+  verification_status: string;
+  moderation_status: string;
+  opportunities_count?: number;
+  active_memberships_count?: number;
+  verification_records?: { id: number; br_reference?: string | null; document_type?: string; status: string }[];
+}
+
+interface AdminOpportunityRow {
+  id: number;
+  slug: string;
+  title: string;
+  district: string;
+  employment_type: string;
+  status: string;
+  moderation_status: string;
+  company?: { id: number; name: string; slug: string; verification_status: string } | null;
+}
+
+interface AdminRecommendationRow {
+  id: number;
+  relationship_type: string;
+  evidence_level: string;
+  body: string;
+  status: string;
+  moderation_status: string;
+  recipient_profile?: { id: number; name: string; slug: string } | null;
+  author?: { id: number; display_name?: string; first_name?: string; email?: string } | null;
 }
 
 interface AdminProfileRow {
@@ -121,6 +166,10 @@ export default function AdminModerationConsolePage() {
   const [reports, setReports] = useState<AdminReportRow[]>([]);
   const [kycDocs, setKycDocs] = useState<AdminKycDoc[]>([]);
   const [inquiries, setInquiries] = useState<AdminEmployerInquiry[]>([]);
+  const [companies, setCompanies] = useState<AdminCompanyRow[]>([]);
+  const [opportunities, setOpportunities] = useState<AdminOpportunityRow[]>([]);
+  const [recommendations, setRecommendations] = useState<AdminRecommendationRow[]>([]);
+  const [issuedInvites, setIssuedInvites] = useState<Record<number, string>>({});
   const [auditLogs, setAuditLogs] = useState<AdminAuditRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState('');
@@ -134,13 +183,16 @@ export default function AdminModerationConsolePage() {
   const loadAdminData = useCallback(async () => {
     setBusy(true);
     try {
-      const [ov, profs, quals, reps, kyc, emps, aud] = await Promise.allSettled([
+      const [ov, profs, quals, reps, kyc, emps, comps, opps, recs, aud] = await Promise.allSettled([
         apiFetch<{ metrics?: AdminMetrics }>('/api/v1/admin/overview'),
         apiFetch<{ data?: AdminProfileRow[] }>('/api/v1/admin/profiles'),
         apiFetch<{ data?: AdminQualificationRow[] }>('/api/v1/admin/qualifications'),
         apiFetch<{ data?: AdminReportRow[] }>('/api/v1/admin/reports'),
         apiFetch<{ data?: AdminKycDoc[] }>('/api/admin/verification/documents'),
         apiFetch<{ data?: AdminEmployerInquiry[] }>('/api/v1/admin/employer-inquiries'),
+        apiFetch<{ data?: AdminCompanyRow[] }>('/api/v1/admin/companies'),
+        apiFetch<{ data?: AdminOpportunityRow[] }>('/api/v1/admin/opportunities'),
+        apiFetch<{ data?: AdminRecommendationRow[] }>('/api/v1/admin/recommendations'),
         apiFetch<{ data?: AdminAuditRow[] }>('/api/v1/admin/audit-history'),
       ]);
       if (ov.status === 'fulfilled' && ov.value.metrics) setMetrics(ov.value.metrics);
@@ -149,6 +201,9 @@ export default function AdminModerationConsolePage() {
       if (reps.status === 'fulfilled') setReports(reps.value.data || []);
       if (kyc.status === 'fulfilled') setKycDocs(kyc.value.data || []);
       if (emps.status === 'fulfilled') setInquiries(emps.value.data || []);
+      if (comps.status === 'fulfilled') setCompanies(comps.value.data || []);
+      if (opps.status === 'fulfilled') setOpportunities(opps.value.data || []);
+      if (recs.status === 'fulfilled') setRecommendations(recs.value.data || []);
       if (aud.status === 'fulfilled') setAuditLogs(aud.value.data || []);
     } finally {
       setBusy(false);
@@ -247,6 +302,67 @@ export default function AdminModerationConsolePage() {
     await loadAdminData();
   }
 
+  async function reviewCompanyVerification(id: number, decision: 'verified' | 'rejected') {
+    await apiFetch(`/api/v1/admin/companies/${id}/review-verification`, {
+      method: 'POST',
+      body: JSON.stringify({
+        decision,
+        note:
+          decision === 'verified'
+            ? 'Business registration documents verified by Blu administration.'
+            : 'Submitted registration documents require clarification.',
+      }),
+    });
+    setFlash(`Company #${id} verification marked ${decision}.`);
+    await loadAdminData();
+  }
+
+  async function moderateCompany(id: number, moderation_status: 'active' | 'flagged' | 'suspended') {
+    await apiFetch(`/api/v1/admin/companies/${id}/moderate`, {
+      method: 'POST',
+      body: JSON.stringify({
+        moderation_status,
+        reason: `Company moderation status updated to ${moderation_status} by administrator.`,
+      }),
+    });
+    setFlash(`Company #${id} set to ${moderation_status}.`);
+    await loadAdminData();
+  }
+
+  async function moderateOpportunity(id: number, moderation_status: 'active' | 'flagged' | 'suspended') {
+    await apiFetch(`/api/v1/admin/opportunities/${id}/moderate`, {
+      method: 'POST',
+      body: JSON.stringify({
+        moderation_status,
+        reason: `Opportunity moderation status updated to ${moderation_status} by administrator.`,
+      }),
+    });
+    setFlash(`Opportunity #${id} set to ${moderation_status}.`);
+    await loadAdminData();
+  }
+
+  async function moderateRecommendation(id: number, moderation_status: 'active' | 'flagged' | 'removed') {
+    await apiFetch(`/api/v1/admin/recommendations/${id}/moderate`, {
+      method: 'POST',
+      body: JSON.stringify({
+        moderation_status,
+        reason: `Recommendation moderation status set to ${moderation_status} by administrator.`,
+      }),
+    });
+    setFlash(`Recommendation #${id} set to ${moderation_status}.`);
+    await loadAdminData();
+  }
+
+  async function convertInquiryToInvite(id: number) {
+    const res = await apiFetch<{ onboarding_url: string }>(
+      `/api/v1/admin/employer-inquiries/${id}/convert-invite`,
+      { method: 'POST' }
+    );
+    setIssuedInvites((prev) => ({ ...prev, [id]: res.onboarding_url }));
+    setFlash(`Onboarding invitation issued for Inquiry #${id}.`);
+    await loadAdminData();
+  }
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] text-sm text-[#525866]">
@@ -330,6 +446,25 @@ export default function AdminModerationConsolePage() {
       badge: metrics?.pending_qualifications || undefined,
       group: 'Verification',
     },
+    {
+      id: 'companies',
+      label: 'Companies & Verification',
+      icon: Building2,
+      badge: metrics?.pending_company_verifications || undefined,
+      group: 'Companies & Careers',
+    },
+    {
+      id: 'opportunities',
+      label: 'Career Opportunities',
+      icon: Briefcase,
+      group: 'Companies & Careers',
+    },
+    {
+      id: 'recommendations',
+      label: 'Recommendations',
+      icon: MessageSquareQuote,
+      group: 'Moderation',
+    },
     { id: 'profiles', label: 'Profile Moderation', icon: Users, group: 'Moderation' },
     {
       id: 'reports',
@@ -384,11 +519,15 @@ export default function AdminModerationConsolePage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ['Published Profiles', metrics.published_profiles],
+              ['Verified Companies', metrics.verified_companies ?? 0],
+              ['Open Opportunities', metrics.open_opportunities ?? 0],
+              ['Pending Company Reviews', metrics.pending_company_verifications ?? 0],
               ['Published Projects', metrics.published_projects],
               ['Pending Identity KYC', metrics.pending_kyc_documents],
               ['Pending Qualifications', metrics.pending_qualifications],
               ['Open Reports', metrics.open_reports],
               ['Restricted Profiles', metrics.restricted_profiles],
+              ['Suspended Companies', metrics.suspended_companies ?? 0],
               ['Employer Inquiries', metrics.new_employer_inquiries],
               ['Total Profiles', metrics.total_profiles],
             ].map(([label, val]) => (
@@ -595,6 +734,180 @@ export default function AdminModerationConsolePage() {
           </div>
         )}
 
+        {tab === 'companies' && (
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+            <h2 className="font-display text-base font-bold text-[#111318]">
+              Companies &amp; Employer Verification ({companies.length})
+            </h2>
+            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+              {companies.length === 0 ? (
+                <p className="py-6 text-[#6E6E73]">No registered companies yet.</p>
+              ) : (
+                companies.map((c) => (
+                  <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                    <div>
+                      <p className="font-bold text-[#111318]">
+                        {c.name}{' '}
+                        <span className="font-mono font-normal text-[#6E6E73]">/company/{c.slug}</span>
+                      </p>
+                      <p className="text-[#525866]">
+                        {c.industry || 'Skilled Trades'} · {c.district || 'Sri Lanka'} · Verification:{' '}
+                        <strong>{c.verification_status}</strong> · Moderation:{' '}
+                        <strong>{c.moderation_status}</strong> · {c.opportunities_count ?? 0} jobs
+                      </p>
+                      {c.verification_records && c.verification_records.length > 0 && (
+                        <p className="mt-0.5 text-[11px] text-[#6E6E73]">
+                          BR / Registration Ref:{' '}
+                          {c.verification_records
+                            .map((r) => r.br_reference || r.document_type)
+                            .filter(Boolean)
+                            .join(', ') || 'Document uploaded'}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {c.verification_status !== 'verified' && (
+                        <button
+                          type="button"
+                          onClick={() => reviewCompanyVerification(c.id, 'verified')}
+                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Approve Verification
+                        </button>
+                      )}
+                      {c.verification_status === 'pending' && (
+                        <button
+                          type="button"
+                          onClick={() => reviewCompanyVerification(c.id, 'rejected')}
+                          className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700"
+                        >
+                          Reject
+                        </button>
+                      )}
+                      {c.moderation_status !== 'suspended' ? (
+                        <button
+                          type="button"
+                          onClick={() => moderateCompany(c.id, 'suspended')}
+                          className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
+                        >
+                          Suspend
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => moderateCompany(c.id, 'active')}
+                          className="rounded-full bg-[#111318] px-3 py-1.5 font-semibold text-white"
+                        >
+                          Restore Active
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {tab === 'opportunities' && (
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+            <h2 className="font-display text-base font-bold text-[#111318]">
+              Career Opportunities Moderation ({opportunities.length})
+            </h2>
+            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+              {opportunities.length === 0 ? (
+                <p className="py-6 text-[#6E6E73]">No job opportunities created yet.</p>
+              ) : (
+                opportunities.map((o) => (
+                  <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                    <div>
+                      <p className="font-bold text-[#111318]">
+                        {o.title}{' '}
+                        <span className="font-normal text-[#525866]">
+                          · {o.company?.name || 'Company'}
+                        </span>
+                      </p>
+                      <p className="text-[#525866]">
+                        {o.district} · {o.employment_type} · Lifecycle: <strong>{o.status}</strong> ·
+                        Moderation: <strong>{o.moderation_status}</strong>
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {o.moderation_status !== 'suspended' ? (
+                        <button
+                          type="button"
+                          onClick={() => moderateOpportunity(o.id, 'suspended')}
+                          className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
+                        >
+                          Suspend Vacancy
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => moderateOpportunity(o.id, 'active')}
+                          className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
+                        >
+                          Restore Active
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {tab === 'recommendations' && (
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+            <h2 className="font-display text-base font-bold text-[#111318]">
+              Professional Recommendations Moderation ({recommendations.length})
+            </h2>
+            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+              {recommendations.length === 0 ? (
+                <p className="py-6 text-[#6E6E73]">No recommendations submitted yet.</p>
+              ) : (
+                recommendations.map((rec) => (
+                  <div key={rec.id} className="flex flex-wrap items-start justify-between gap-3 py-3.5">
+                    <div className="max-w-2xl">
+                      <p className="font-bold text-[#111318]">
+                        For {rec.recipient_profile?.name || 'Professional'} · by{' '}
+                        {rec.author?.display_name || rec.author?.email || 'Member'}
+                      </p>
+                      <p className="mt-0.5 text-[#525866]">
+                        {rec.relationship_type} · Evidence: {rec.evidence_level} · Status:{' '}
+                        <strong>{rec.status}</strong> · Moderation:{' '}
+                        <strong>{rec.moderation_status}</strong>
+                      </p>
+                      <p className="mt-1 text-[#252830]">&ldquo;{rec.body}&rdquo;</p>
+                    </div>
+                    <div className="flex gap-2">
+                      {rec.moderation_status !== 'removed' ? (
+                        <button
+                          type="button"
+                          onClick={() => moderateRecommendation(rec.id, 'removed')}
+                          className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => moderateRecommendation(rec.id, 'active')}
+                          className="rounded-full bg-[#111318] px-3 py-1.5 font-semibold text-white"
+                        >
+                          Restore
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
         {tab === 'employers' && (
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
             <h2 className="font-display text-base font-bold text-[#111318]">
@@ -605,14 +918,30 @@ export default function AdminModerationConsolePage() {
                 <p className="py-6 text-[#6E6E73]">No employer inquiries yet.</p>
               ) : (
                 inquiries.map((inq) => (
-                  <div key={inq.id} className="py-3">
-                    <p className="font-bold text-[#111318]">
-                      {inq.organization_name}{' '}
-                      <span className="font-normal text-[#525866]">({inq.organization_type})</span>
-                    </p>
-                    <p className="text-[#525866]">
-                      {inq.contact_name} · {inq.email} · {inq.district} · {inq.hiring_volume}
-                    </p>
+                  <div key={inq.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                    <div>
+                      <p className="font-bold text-[#111318]">
+                        {inq.organization_name}{' '}
+                        <span className="font-normal text-[#525866]">({inq.organization_type})</span>
+                      </p>
+                      <p className="text-[#525866]">
+                        {inq.contact_name} · {inq.email} · {inq.district} · {inq.hiring_volume} ·{' '}
+                        <strong>{inq.status}</strong>
+                      </p>
+                      {issuedInvites[inq.id] && (
+                        <p className="mt-1 font-mono text-[11px] text-[#0055FF]">
+                          Onboarding Link: {issuedInvites[inq.id]}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => convertInquiryToInvite(inq.id)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-3.5 py-1.5 font-semibold text-white hover:bg-[#0055FF]"
+                    >
+                      <Send className="h-3 w-3" />
+                      Issue Onboarding Invite
+                    </button>
                   </div>
                 ))
               )}

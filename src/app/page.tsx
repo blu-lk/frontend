@@ -88,6 +88,8 @@ export default async function HomePage() {
 
   const featuredPros = data?.featured_professionals ?? [];
   const featuredProjects = data?.featured_projects ?? [];
+  const featuredCompanies = data?.featured_companies ?? [];
+  const featuredOpportunities = data?.featured_opportunities ?? [];
   const blogs = data?.blogs ?? [];
   const leadBlog = blogs[0] ?? null;
   const sideBlogs = blogs.slice(1, 4);
@@ -552,54 +554,161 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. FOR EMPLOYERS & VOCATIONAL INSTITUTES */}
+      {/* 5. BLU CAREERS & VERIFIED EMPLOYERS (Live Domestic Opportunities + Company Pages) */}
       <section className="border-b border-[#E5E7EB] bg-white py-16 lg:py-24">
-        <div className="blu-container grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0055FF]">
-              For Employers &amp; Training Institutes
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-4xl">
-              Discover verified technicians without sorting paper resumes.
-            </h2>
-            <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-[#525866]">
-              Whether you run an MEP engineering firm, solar EPC, hotel engineering department,
-              automotive workshop, or an NVQ vocational institute (VTA, NAITA, CGTTI, SLGTI),
-              register early access for Blu Employer profiles and graduate cohort onboarding.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/employers" className="blu-btn-dark">
-                <Building2 className="h-4 w-4" />
-                Register Employer Interest
-              </Link>
-              <Link href="/professionals" className="blu-btn-outline">
-                Browse Public Profiles
-              </Link>
+        <div className="blu-container space-y-12">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0055FF]">
+                Blu Careers &amp; Verified Employers
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-4xl">
+                Skilled employment opportunities across Sri Lanka.
+              </h2>
+              <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-[#525866]">
+                Explore full-time roles, trade contracts, and NVQ apprenticeships published by
+                Sri Lankan engineering firms, solar EPCs, hospitality engineering teams, and
+                automotive workshops. Apply in one tap with your Blu Profile.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/jobs" className="blu-btn-primary">
+                  <Briefcase className="h-4 w-4" />
+                  Browse Career Opportunities
+                </Link>
+                <Link href="/companies" className="blu-btn-dark">
+                  <Building2 className="h-4 w-4" />
+                  Explore Employers
+                </Link>
+                <Link href="/companies/register" className="blu-btn-outline">
+                  Register a Company
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5">
+                <Briefcase className="h-5 w-5 text-[#0055FF]" />
+                <h3 className="mt-3 font-display text-base font-bold text-[#111318]">
+                  One-Tap Applications
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
+                  Apply using your live Blu Profile, NVQ qualifications, and project portfolio
+                  without re-uploading resumes.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5">
+                <GraduationCap className="h-5 w-5 text-[#0055FF]" />
+                <h3 className="mt-3 font-display text-base font-bold text-[#111318]">
+                  Verified Affiliations
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
+                  Employers verify business registration and confirm worker affiliations while
+                  workers retain permanent ownership of their careers.
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5">
-              <Briefcase className="h-5 w-5 text-[#0055FF]" />
-              <h3 className="mt-3 font-display text-base font-bold text-[#111318]">
-                Companies &amp; Contractors
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
-                Review real completed work photos, NVQ verification labels, and years of field
-                experience before interviewing.
-              </p>
+          {featuredOpportunities.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#525866]">
+                  Open Domestic Opportunities
+                </h3>
+                <Link
+                  href="/jobs"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055FF] hover:underline"
+                >
+                  View all vacancies
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {featuredOpportunities.slice(0, 6).map((job) => (
+                  <Link
+                    key={job.slug}
+                    href={`/jobs/${job.slug}`}
+                    className="group flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/50 p-5 transition hover:border-[#111318] hover:bg-white"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                        <span className="capitalize text-[#0055FF]">
+                          {job.employment_type.replace('_', ' ')}
+                        </span>
+                        <span className="text-[#6E6E73]">{job.district}</span>
+                      </div>
+                      <h4 className="mt-2 font-display text-base font-bold text-[#111318] group-hover:text-[#0055FF]">
+                        {job.title}
+                      </h4>
+                      {job.company && (
+                        <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#525866]">
+                          {job.company.name}
+                          {job.company.is_verified && (
+                            <BadgeCheck className="h-3.5 w-3.5 text-[#0055FF]" />
+                          )}
+                        </p>
+                      )}
+                    </div>
+                    <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs">
+                      <span className="font-medium text-[#111318] tabular-nums">
+                        {job.salary_visibility === 'public' && (job.salary_min || job.salary_max)
+                          ? `${job.salary_currency || 'LKR'} ${job.salary_min?.toLocaleString() || ''}${job.salary_min && job.salary_max ? ' - ' : ''}${job.salary_max?.toLocaleString() || ''}`
+                          : 'Remuneration negotiable'}
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#6E6E73] group-hover:text-[#0055FF]" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5">
-              <GraduationCap className="h-5 w-5 text-[#0055FF]" />
-              <h3 className="mt-3 font-display text-base font-bold text-[#111318]">
-                Vocational Institutes
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
-                Help graduating cohorts launch permanent digital portfolios and verified NVQ
-                profiles from day one.
-              </p>
+          )}
+
+          {featuredCompanies.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#525866]">
+                  Employers &amp; Engineering Organizations
+                </h3>
+                <Link
+                  href="/companies"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055FF] hover:underline"
+                >
+                  Browse all companies
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {featuredCompanies.slice(0, 4).map((comp) => (
+                  <Link
+                    key={comp.slug}
+                    href={`/company/${comp.slug}`}
+                    className="group rounded-2xl border border-[#E5E7EB] bg-white p-5 transition hover:border-[#111318]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#111318] font-display text-xs font-bold text-white">
+                        {comp.name.slice(0, 2).toUpperCase()}
+                      </span>
+                      {comp.is_verified && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#0055FF]">
+                          <BadgeCheck className="h-3 w-3" />
+                          Verified
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="mt-3 font-display text-sm font-bold text-[#111318] group-hover:text-[#0055FF]">
+                      {comp.name}
+                    </h4>
+                    <p className="mt-1 text-xs text-[#525866]">
+                      {comp.industry || 'Skilled Trades'} · {comp.district || 'Sri Lanka'}
+                    </p>
+                    <p className="mt-3 text-[11px] font-semibold text-[#111318]">
+                      {comp.active_jobs_count} open {comp.active_jobs_count === 1 ? 'role' : 'roles'}
+                    </p>
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 

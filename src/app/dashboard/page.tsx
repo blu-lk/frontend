@@ -6,9 +6,11 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Award,
+  Bell,
   Briefcase,
   Check,
   CheckCircle2,
+  Compass,
   Copy,
   Download,
   ExternalLink,
@@ -17,10 +19,12 @@ import {
   IdCard,
   LayoutDashboard,
   MessageCircle,
+  MessageSquareQuote,
   Settings,
   ShieldCheck,
   Upload,
   UserCircle2,
+  Users,
   Wrench,
 } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
@@ -31,6 +35,7 @@ import { ProDashboardPortfolioTab } from '@/components/dashboard/ProDashboardPor
 import { ProDashboardCredentialsTab } from '@/components/dashboard/ProDashboardCredentialsTab';
 import { ProDashboardVerificationTab } from '@/components/dashboard/ProDashboardVerificationTab';
 import { ProDashboardSettingsTab } from '@/components/dashboard/ProDashboardSettingsTab';
+import { ProDashboardNetworkCareersTab } from '@/components/dashboard/ProDashboardNetworkCareersTab';
 import { BluCardView } from '@/components/pro/BluCardView';
 import type {
   BluCardPayload,
@@ -48,6 +53,10 @@ type TabId =
   | 'portfolio'
   | 'card'
   | 'cv'
+  | 'network'
+  | 'recommendations'
+  | 'careers'
+  | 'notifications'
   | 'verification'
   | 'toolkit'
   | 'settings';
@@ -84,6 +93,7 @@ export default function ProfessionalDashboardPage() {
     nvq_levels: [],
   });
   const [savedTools, setSavedTools] = useState<ToolWorkspaceItem[]>([]);
+  const [unreadNotifs, setUnreadNotifs] = useState(0);
   const [loadingData, setLoadingData] = useState(true);
 
   // My Profile edit form state
@@ -136,7 +146,7 @@ export default function ProfessionalDashboardPage() {
 
   const loadWorkspace = useCallback(async () => {
     try {
-      const [tax, me, toolsRes] = await Promise.all([
+      const [tax, me, toolsRes, notifsRes] = await Promise.all([
         apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null }),
         apiFetch<{
           has_profile: boolean;
@@ -146,11 +156,15 @@ export default function ProfessionalDashboardPage() {
         apiFetch<{ data?: ToolWorkspaceItem[] }>('/api/tools-workspace/items').catch(() => ({
           data: [],
         })),
+        apiFetch<{ unread_count?: number }>('/api/v1/me/notifications').catch(() => ({
+          unread_count: 0,
+        })),
       ]);
       setTaxonomies(tax);
       setProfile(me.profile);
       setCompletion(me.completion || { score: 0, checklist: [] });
       setSavedTools(toolsRes.data || []);
+      setUnreadNotifs(notifsRes.unread_count || 0);
       if (me.profile) {
         hydrateForm(me.profile);
       }
@@ -273,6 +287,16 @@ export default function ProfessionalDashboardPage() {
     },
     { id: 'card', label: 'Blu Card', icon: IdCard, group: 'Showcase' },
     { id: 'cv', label: 'CV Export', icon: FileText, group: 'Showcase' },
+    { id: 'network', label: 'My Network & Affiliations', icon: Users, group: 'Network & Careers' },
+    { id: 'recommendations', label: 'Recommendations', icon: MessageSquareQuote, group: 'Network & Careers' },
+    { id: 'careers', label: 'Opportunities & Apps', icon: Compass, group: 'Network & Careers' },
+    {
+      id: 'notifications',
+      label: 'Notifications & Activity',
+      icon: Bell,
+      badge: unreadNotifs || undefined,
+      group: 'Network & Careers',
+    },
     { id: 'verification', label: 'Verification', icon: ShieldCheck, group: 'Trust & Tools' },
     { id: 'toolkit', label: 'Trade Toolkit', icon: Wrench, group: 'Trust & Tools' },
     { id: 'settings', label: 'Account & Privacy', icon: Settings, group: 'Trust & Tools' },
@@ -345,6 +369,8 @@ export default function ProfessionalDashboardPage() {
       }}
       footerLinks={[
         ...(isAdminUser(user) ? [{ label: 'Admin Moderation Console', href: '/admin' }] : []),
+        { label: 'Employer Portal', href: '/employer/dashboard' },
+        { label: 'Browse Opportunities', href: '/jobs' },
         { label: 'Discover Professionals', href: '/professionals' },
         { label: 'Blu Trade Toolkit', href: '/tools' },
         { label: 'Public Website', href: '/' },
@@ -900,6 +926,19 @@ export default function ProfessionalDashboardPage() {
                 </ul>
               </div>
             </div>
+          )}
+
+          {/* 7B. NETWORK, RECOMMENDATIONS, CAREERS & NOTIFICATIONS (MILESTONE 3) */}
+          {(tab === 'network' ||
+            tab === 'recommendations' ||
+            tab === 'careers' ||
+            tab === 'notifications') && (
+            <ProDashboardNetworkCareersTab
+              mode={tab}
+              profile={profile}
+              onProfileUpdated={loadWorkspace}
+              onUnreadCountChange={setUnreadNotifs}
+            />
           )}
 
           {/* 8. VERIFICATION */}

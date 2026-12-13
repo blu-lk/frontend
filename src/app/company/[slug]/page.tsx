@@ -1,0 +1,413 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import {
+  BadgeCheck,
+  Briefcase,
+  Building2,
+  Calendar,
+  ExternalLink,
+  Globe,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { CompanyFollowButton } from '@/components/network/CompanyFollowButton';
+import { JsonLd } from '@/components/seo/JsonLd';
+import type { CompanySummary, JobOpportunityItem } from '@/types/pro';
+
+export const dynamic = 'force-dynamic';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+interface CompanyDetailResponse {
+  company: CompanySummary;
+  is_following: boolean;
+  open_opportunities: JobOpportunityItem[];
+  verified_affiliations: {
+    experience_id: number;
+    job_title: string;
+    is_current: boolean;
+    verified_at?: string | null;
+    profile: {
+      slug: string;
+      name: string;
+      headline: string;
+      district?: string | null;
+      avatar_url?: string | null;
+      primary_trade?: string | null;
+    };
+  }[];
+}
+
+async function fetchCompany(slug: string): Promise<CompanyDetailResponse | null> {
+  try {
+    const res = await apiFetch<CompanyDetailResponse>(
+      `/api/v1/companies/${encodeURIComponent(slug)}`,
+      { token: null, cache: 'no-store' }
+    );
+    return res?.company ? res : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const data = await fetchCompany(slug);
+  if (!data) {
+    return { title: 'Company Not Found', robots: { index: false, follow: false } };
+  }
+  const c = data.company;
+  return {
+    title: `${c.name} | Company Profile on Blu`,
+    description:
+      c.tagline ||
+      c.description?.slice(0, 155) ||
+      `${c.name} (${c.industry || 'Employer'}) in ${c.district || 'Sri Lanka'} on Blu.`,
+    alternates: { canonical: `/company/${c.slug}` },
+    openGraph: {
+      type: 'website',
+      url: `${SITE_URL}/company/${c.slug}`,
+      title: `${c.name} | Blu`,
+      description: c.tagline || `${c.industry || 'Skilled Trade Employer'} · ${c.district || 'Sri Lanka'}`,
+    },
+  };
+}
+
+export default async function PublicCompanyProfilePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const data = await fetchCompany(slug);
+
+  if (!data) {
+    notFound();
+  }
+
+  const { company, is_following, open_opportunities, verified_affiliations } = data;
+
+  const orgSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: company.name,
+    url: `${SITE_URL}/company/${company.slug}`,
+    description: company.description || company.tagline,
+    logo: company.logo_url || undefined,
+    sameAs: company.website ? [company.website] : undefined,
+    address: company.district
+      ? {
+          '@type': 'PostalAddress',
+          addressRegion: company.district,
+          addressCountry: 'LK',
+        }
+      : undefined,
+  };
+
+  return (
+    <div className="bg-[#F7F6F2] pb-20">
+      <JsonLd data={orgSchema} />
+
+      {/* Cover Banner */}
+      <div className="relative h-48 w-full overflow-hidden bg-[#111318] sm:h-64">
+        {company.cover_url ? (
+          <img src={company.cover_url} alt={company.name} className="h-full w-full object-cover opacity-85" />
+        ) : (
+          <div className="h-full w-full bg-[linear-gradient(135deg,#111318_0%,#1D2432_100%)]" />
+        )}
+      </div>
+
+      <div className="blu-container -mt-14 relative z-10">
+        {/* Identity Header Card */}
+        <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              {company.logo_url ? (
+                <img
+                  src={company.logo_url}
+                  alt={company.name}
+                  className="h-20 w-20 shrink-0 rounded-2xl border border-[#E5E7EB] bg-white object-cover"
+                />
+              ) : (
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#111318] font-display text-2xl font-bold text-white">
+                  {company.name.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-3xl">
+                    {company.name}
+                  </h1>
+                  {company.is_verified ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-xs font-bold text-[#0055FF]">
+                      <BadgeCheck className="h-3.5 w-3.5" />
+                      Verified Employer
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-[#F5F5F7] px-2.5 py-0.5 text-xs font-semibold text-[#6E6E73]">
+                      Unverified Company
+                    </span>
+                  )}
+                </div>
+
+                {company.tagline && (
+                  <p className="mt-1 text-sm text-[#525866]">{company.tagline}</p>
+                )}
+
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#525866]">
+                  {company.industry && (
+                    <span className="inline-flex items-center gap-1 font-medium text-[#111318]">
+                      <Building2 className="h-3.5 w-3.5 text-[#0055FF]" />
+                      {company.industry}
+                    </span>
+                  )}
+                  {company.district && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5" />
+                      {company.district}, Sri Lanka
+                    </span>
+                  )}
+                  {company.company_size && (
+                    <span className="inline-flex items-center gap-1">
+                      <Users className="h-3.5 w-3.5" />
+                      {company.company_size} employees
+                    </span>
+                  )}
+                  {company.founded_year && (
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5" />
+                      Est. {company.founded_year}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <CompanyFollowButton
+                companyId={company.id}
+                initialFollowing={is_following}
+                initialFollowersCount={company.followers_count}
+              />
+              {company.website && (
+                <a
+                  href={company.website}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  Website
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Main 12-Col Layout */}
+        <div className="mt-7 grid gap-7 lg:grid-cols-12">
+          <div className="space-y-7 lg:col-span-8">
+            {/* About */}
+            {company.description && (
+              <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+                  About {company.name}
+                </h2>
+                <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-[#252830]">
+                  {company.description}
+                </p>
+              </section>
+            )}
+
+            {/* Active Employment Opportunities */}
+            <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+                  Open Opportunities ({open_opportunities.length})
+                </h2>
+                <Link href="/jobs" className="text-xs font-semibold text-[#0055FF] hover:underline">
+                  All Opportunities →
+                </Link>
+              </div>
+
+              {open_opportunities.length === 0 ? (
+                <p className="mt-4 text-sm text-[#525866]">
+                  No active vacancies published right now. Follow this company to receive alerts
+                  when new domestic roles open.
+                </p>
+              ) : (
+                <div className="mt-5 space-y-3">
+                  {open_opportunities.map((job) => (
+                    <Link
+                      key={job.id}
+                      href={`/jobs/${job.slug}`}
+                      className="group flex flex-col justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/50 p-4 transition hover:border-[#111318] sm:flex-row sm:items-center"
+                    >
+                      <div>
+                        <h3 className="font-display text-base font-bold text-[#111318] group-hover:text-[#0055FF]">
+                          {job.title}
+                        </h3>
+                        <p className="mt-1 text-xs text-[#525866]">
+                          {job.employment_type.replace('_', ' ')} · {job.district}, Sri Lanka
+                          {job.min_nvq_level ? ` · Min NVQ ${job.min_nvq_level}` : ''}
+                        </p>
+                      </div>
+                      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white group-hover:bg-[#0055FF]">
+                        <Briefcase className="h-3.5 w-3.5" />
+                        View &amp; Apply
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Company Projects Showcase */}
+            {company.projects_showcase && company.projects_showcase.length > 0 && (
+              <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+                  Company Projects &amp; Installations
+                </h2>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {company.projects_showcase.map((proj, idx) => (
+                    <div key={idx} className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/60 p-4">
+                      <h3 className="font-display text-sm font-bold text-[#111318]">{proj.title}</h3>
+                      <p className="mt-1 text-xs text-[#6E6E73]">
+                        {[proj.district, proj.year].filter(Boolean).join(' · ')}
+                      </p>
+                      {proj.summary && (
+                        <p className="mt-2 text-xs leading-relaxed text-[#374151]">{proj.summary}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Verified Employee Affiliations */}
+            <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+                Verified Team &amp; Affiliations ({verified_affiliations.length})
+              </h2>
+              {verified_affiliations.length === 0 ? (
+                <p className="mt-3 text-sm text-[#525866]">
+                  No publicly visible verified employee affiliations yet. Professionals retain
+                  independent ownership of their personal Blu profiles.
+                </p>
+              ) : (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {verified_affiliations.map((aff) => (
+                    <Link
+                      key={aff.experience_id}
+                      href={`/in/${aff.profile.slug}`}
+                      className="group flex items-center gap-3 rounded-2xl border border-[#E5E7EB] p-3.5 transition hover:border-[#111318]"
+                    >
+                      {aff.profile.avatar_url ? (
+                        <img
+                          src={aff.profile.avatar_url}
+                          alt={aff.profile.name}
+                          className="h-11 w-11 shrink-0 rounded-xl object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#111318] text-xs font-bold text-white">
+                          {aff.profile.name.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-sm font-bold text-[#111318] group-hover:text-[#0055FF]">
+                          {aff.profile.name}
+                        </p>
+                        <p className="truncate text-xs text-[#525866]">{aff.job_title}</p>
+                        <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                          <ShieldCheck className="h-3 w-3" />
+                          Verified Affiliation {aff.is_current ? '· Current' : ''}
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right Sidebar */}
+          <aside className="space-y-6 lg:col-span-4">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+                Verification &amp; Contact
+              </h2>
+              <div className="rounded-2xl bg-[#F7F6F2] p-4 text-xs leading-relaxed text-[#374151]">
+                {company.is_verified ? (
+                  <>
+                    <p className="font-bold text-[#0055FF]">Blu Verified Employer</p>
+                    <p className="mt-1">
+                      Business registration and organizational credentials were reviewed by Blu
+                      administrators.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-bold text-[#111318]">Self-Declared Company Page</p>
+                    <p className="mt-1">
+                      This organization has not yet completed Blu business registration review.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className="space-y-2.5 text-xs text-[#111318]">
+                {company.contact?.email && (
+                  <a
+                    href={`mailto:${company.contact.email}`}
+                    className="flex items-center gap-2 font-medium hover:text-[#0055FF]"
+                  >
+                    <Mail className="h-4 w-4 text-[#0055FF]" />
+                    {company.contact.email}
+                  </a>
+                )}
+                {company.contact?.phone && (
+                  <a
+                    href={`tel:${company.contact.phone}`}
+                    className="flex items-center gap-2 font-medium hover:text-[#0055FF]"
+                  >
+                    <Phone className="h-4 w-4 text-[#0055FF]" />
+                    {company.contact.phone}
+                  </a>
+                )}
+              </div>
+
+              {company.coverage_districts && company.coverage_districts.length > 0 && (
+                <div className="border-t border-[#E5E7EB] pt-4">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73]">
+                    Geographic Coverage
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {company.coverage_districts.map((d) => (
+                      <span
+                        key={d}
+                        className="rounded-full bg-[#F7F6F2] px-2.5 py-1 text-[11px] font-medium text-[#111318]"
+                      >
+                        {d}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

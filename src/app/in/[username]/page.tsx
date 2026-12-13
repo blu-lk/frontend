@@ -5,16 +5,20 @@ import {
   Award,
   BadgeCheck,
   Briefcase,
+  Building2,
   CheckCircle2,
   ExternalLink,
   GraduationCap,
   Info,
   MapPin,
+  MessageSquareQuote,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { BeforeAfterSlider } from '@/components/pro/BeforeAfterSlider';
 import { ProfileInteractiveActions } from '@/components/pro/ProfileInteractiveActions';
+import { ProfileNetworkActions } from '@/components/network/ProfileNetworkActions';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { ProfessionalProfileDetail } from '@/types/pro';
 
@@ -177,6 +181,15 @@ export default async function PublicProfessionalProfilePage({
                   {profile.languages.length > 0 && (
                     <span>· {profile.languages.join(', ')}</span>
                   )}
+                  {profile.network_stats &&
+                    (profile.network_stats.connections_count > 0 ||
+                      profile.network_stats.followers_count > 0) && (
+                      <span className="inline-flex items-center gap-1 font-medium text-[#111318]">
+                        · <Users className="h-3.5 w-3.5 text-[#0055FF]" />
+                        {profile.network_stats.connections_count} connections ·{' '}
+                        {profile.network_stats.followers_count} followers
+                      </span>
+                    )}
                 </div>
               </div>
             </div>
@@ -196,8 +209,13 @@ export default async function PublicProfessionalProfilePage({
             </div>
           </div>
 
-          <div className="mt-6 border-t border-[#E5E7EB] pt-5">
+          <div className="mt-6 space-y-4 border-t border-[#E5E7EB] pt-5">
             <ProfileInteractiveActions profile={profile} />
+            <ProfileNetworkActions
+              slug={profile.slug}
+              profileId={profile.id}
+              profileName={profile.name}
+            />
           </div>
         </div>
 
@@ -358,12 +376,38 @@ export default async function PublicProfessionalProfilePage({
                     <div key={exp.id} className="py-4 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <div>
-                          <h3 className="font-display text-base font-bold text-[#111318]">
-                            {exp.job_title}
-                          </h3>
-                          <p className="text-sm font-medium text-[#525866]">
-                            {exp.company_name}
-                            {exp.district ? ` · ${exp.district}` : ''}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-display text-base font-bold text-[#111318]">
+                              {exp.job_title}
+                            </h3>
+                            {exp.affiliation_status === 'verified' ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                                <CheckCircle2 className="h-3 w-3" />
+                                Verified Affiliation
+                              </span>
+                            ) : exp.affiliation_status === 'pending' ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                                Affiliation Pending
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[10px] font-semibold text-[#6E6E73]">
+                                Self-Declared
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm font-medium text-[#525866]">
+                            {exp.company_slug ? (
+                              <Link
+                                href={`/company/${exp.company_slug}`}
+                                className="inline-flex items-center gap-1 font-semibold text-[#111318] hover:text-[#0055FF]"
+                              >
+                                <Building2 className="h-3.5 w-3.5 text-[#0055FF]" />
+                                {exp.company_name}
+                              </Link>
+                            ) : (
+                              <span>{exp.company_name}</span>
+                            )}
+                            {exp.district ? <span>· {exp.district}</span> : null}
                           </p>
                         </div>
                         <span className="text-xs font-semibold text-[#6E6E73]">
@@ -446,6 +490,69 @@ export default async function PublicProfessionalProfilePage({
                     ))}
                   </div>
                 )}
+              </section>
+            )}
+
+            {/* Approved Professional Recommendations */}
+            {profile.recommendations && profile.recommendations.length > 0 && (
+              <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                    <MessageSquareQuote className="h-4 w-4 text-[#0055FF]" />
+                    Professional Recommendations ({profile.recommendations.length})
+                  </h2>
+                  <span className="text-[11px] text-[#6E6E73]">
+                    Relationship evidence explicitly labeled
+                  </span>
+                </div>
+
+                <div className="mt-4 space-y-4">
+                  {profile.recommendations.map((rec) => (
+                    <article
+                      key={rec.id}
+                      className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/60 p-5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          {rec.author?.slug ? (
+                            <Link
+                              href={`/in/${rec.author.slug}`}
+                              className="font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]"
+                            >
+                              {rec.author.name}
+                            </Link>
+                          ) : (
+                            <p className="font-display text-sm font-bold text-[#111318]">
+                              {rec.author?.name || 'Blu Professional'}
+                            </p>
+                          )}
+                          <p className="text-xs text-[#525866]">
+                            {rec.author?.headline ? `${rec.author.headline} · ` : ''}
+                            Relationship: {rec.relationship_type.replace('_', ' ')}
+                            {rec.relationship_context ? ` (${rec.relationship_context})` : ''}
+                          </p>
+                        </div>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            rec.evidence_level === 'verified_employer_affiliation' ||
+                            rec.evidence_level === 'verified_project_document'
+                              ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                              : 'bg-white text-[#525866] ring-1 ring-[#E5E7EB]'
+                          }`}
+                        >
+                          {rec.evidence_level === 'verified_employer_affiliation' ||
+                          rec.evidence_level === 'verified_project_document' ? (
+                            <CheckCircle2 className="h-3 w-3" />
+                          ) : null}
+                          {rec.evidence_label}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-sm leading-relaxed text-[#252830]">
+                        &ldquo;{rec.body}&rdquo;
+                      </p>
+                    </article>
+                  ))}
+                </div>
               </section>
             )}
           </div>

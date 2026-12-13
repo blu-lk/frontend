@@ -7,7 +7,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 
 const AUTH_ROUTES = ['/sign-in', '/sign-up', '/forgot-password'];
-const STANDALONE_WORKSPACE_ROUTES = ['/account', '/dashboard', '/admin', '/onboarding'];
+const STANDALONE_WORKSPACE_ROUTES = ['/account', '/dashboard', '/employer', '/admin', '/onboarding'];
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

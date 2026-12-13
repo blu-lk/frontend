@@ -8,6 +8,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = [
     '',
     '/professionals',
+    '/jobs',
+    '/companies',
     '/categories',
     '/employers',
     '/blog',
@@ -34,8 +36,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
     url: `${SITE_URL}${p}`,
     lastModified: new Date(),
-    changeFrequency: p === '' || p === '/professionals' || p === '/blog' ? 'daily' : 'weekly',
-    priority: p === '' ? 1.0 : p === '/professionals' || p === '/categories' ? 0.9 : 0.7,
+    changeFrequency:
+      p === '' || p === '/professionals' || p === '/jobs' || p === '/companies' || p === '/blog'
+        ? 'daily'
+        : 'weekly',
+    priority:
+      p === ''
+        ? 1.0
+        : p === '/professionals' || p === '/jobs' || p === '/companies' || p === '/categories'
+          ? 0.9
+          : 0.7,
   }));
 
   try {
@@ -44,6 +54,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         profiles?: { slug: string; updated_at?: string }[];
         projects?: { slug: string; updated_at?: string }[];
         trades?: { slug: string; updated_at?: string }[];
+        companies?: { slug: string; updated_at?: string }[];
+        opportunities?: { slug: string; updated_at?: string }[];
       }>('/api/v1/public/sitemap', { token: null, cache: 'no-store' }),
       apiFetch<{ data?: { id: number; created_at?: string }[] }>('/api/web/blogs', {
         token: null,
@@ -74,6 +86,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           lastModified: proj.updated_at ? new Date(proj.updated_at) : new Date(),
           changeFrequency: 'monthly',
           priority: 0.75,
+        });
+      }
+      for (const comp of sitemapRes.value.companies || []) {
+        entries.push({
+          url: `${SITE_URL}/company/${comp.slug}`,
+          lastModified: comp.updated_at ? new Date(comp.updated_at) : new Date(),
+          changeFrequency: 'weekly',
+          priority: 0.85,
+        });
+      }
+      for (const opp of sitemapRes.value.opportunities || []) {
+        entries.push({
+          url: `${SITE_URL}/jobs/${opp.slug}`,
+          lastModified: opp.updated_at ? new Date(opp.updated_at) : new Date(),
+          changeFrequency: 'daily',
+          priority: 0.85,
         });
       }
     }

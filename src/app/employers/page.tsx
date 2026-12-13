@@ -85,10 +85,26 @@ export default function EmployersPage() {
               Hire verified skilled professionals across Sri Lanka.
             </h1>
             <p className="mt-5 text-[15.5px] leading-relaxed text-[#525866]">
-              Dedicated Company Profiles and skilled job postings are rolling out next. Register
-              your organization today for early employer access, direct talent introductions, or
-              vocational graduate cohort onboarding.
+              Company Profiles, domestic skilled job postings, verified employment affiliations,
+              and talent discovery are live on Blu. Create your organization page immediately or
+              contact our Colombo partnerships team for vocational cohort onboarding.
             </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/companies/register"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0055FF] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0044CC]"
+              >
+                Register Company Now
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/employer/dashboard"
+                className="inline-flex items-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-5 py-2.5 text-sm font-semibold text-[#111318] transition hover:border-[#111318]"
+              >
+                Employer Dashboard
+              </Link>
+            </div>
 
             <div className="mt-8 space-y-4">
               <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">

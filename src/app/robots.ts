@@ -11,6 +11,8 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/dashboard',
           '/dashboard/',
+          '/employer',
+          '/employer/',
           '/onboarding',
           '/onboarding/',
           '/account',

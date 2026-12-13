@@ -118,10 +118,11 @@ export function Footer() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-[13.5px] text-[#525866]">
               <li><Link href="/professionals" className="transition hover:text-[#111318]">Discover Professionals</Link></li>
-              <li><Link href="/employers" className="transition hover:text-[#111318]">For Employers &amp; Institutes</Link></li>
+              <li><Link href="/jobs" className="transition hover:text-[#111318]">Career Opportunities</Link></li>
+              <li><Link href="/companies" className="transition hover:text-[#111318]">Verified Companies</Link></li>
+              <li><Link href="/companies/register" className="transition hover:text-[#111318]">Register a Company</Link></li>
+              <li><Link href="/employer/dashboard" className="transition hover:text-[#111318]">Employer Dashboard</Link></li>
               <li><Link href="/tools" className="transition hover:text-[#111318]">Blu Trade Toolkit</Link></li>
-              <li><Link href="/tools/warranty" className="transition hover:text-[#111318]">Warranty Certificate</Link></li>
-              <li><Link href="/tools/business" className="transition hover:text-[#111318]">Invoices &amp; Quotes</Link></li>
               <li><Link href="/blog" className="transition hover:text-[#111318]">Blu Journal</Link></li>
             </ul>
           </div>

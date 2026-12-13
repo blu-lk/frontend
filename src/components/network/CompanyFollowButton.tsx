@@ -1,0 +1,57 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Bell, Check } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+
+export function CompanyFollowButton({
+  companyId,
+  initialFollowing,
+  initialFollowersCount,
+}: {
+  companyId: number;
+  initialFollowing: boolean;
+  initialFollowersCount: number;
+}) {
+  const router = useRouter();
+  const { authenticated } = useAuth();
+  const [following, setFollowing] = useState(initialFollowing);
+  const [count, setCount] = useState(initialFollowersCount);
+  const [busy, setBusy] = useState(false);
+
+  async function toggleFollow() {
+    if (!authenticated) {
+      router.push('/sign-in?next=' + encodeURIComponent(window.location.pathname));
+      return;
+    }
+    setBusy(true);
+    try {
+      await apiFetch('/api/v1/network/follows', {
+        method: following ? 'DELETE' : 'POST',
+        body: JSON.stringify({ followable_type: 'company', followable_id: companyId }),
+      });
+      setFollowing(!following);
+      setCount((c) => Math.max(0, c + (following ? -1 : 1)));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={toggleFollow}
+      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+        following
+          ? 'border border-[#111318] bg-[#111318] text-white'
+          : 'border border-[#D2D2D7] bg-white text-[#111318] hover:border-[#0055FF] hover:text-[#0055FF]'
+      }`}
+    >
+      {following ? <Check className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+      {following ? 'Following' : 'Follow Company'} · {count}
+    </button>
+  );
+}
