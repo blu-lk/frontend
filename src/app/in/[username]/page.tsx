@@ -1,0 +1,529 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import {
+  Award,
+  BadgeCheck,
+  Briefcase,
+  CheckCircle2,
+  ExternalLink,
+  GraduationCap,
+  Info,
+  MapPin,
+  ShieldCheck,
+} from 'lucide-react';
+import { apiFetch, resolveMediaUrl } from '@/lib/api';
+import { BeforeAfterSlider } from '@/components/pro/BeforeAfterSlider';
+import { ProfileInteractiveActions } from '@/components/pro/ProfileInteractiveActions';
+import { JsonLd } from '@/components/seo/JsonLd';
+import type { ProfessionalProfileDetail } from '@/types/pro';
+
+export const dynamic = 'force-dynamic';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+async function loadPublicProfile(username: string): Promise<ProfessionalProfileDetail | null> {
+  try {
+    const res = await apiFetch<{ profile?: ProfessionalProfileDetail }>(
+      `/api/v1/professionals/${encodeURIComponent(username)}`,
+      { token: null, cache: 'no-store' }
+    );
+    return res.profile ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}): Promise<Metadata> {
+  const { username } = await params;
+  const profile = await loadPublicProfile(username);
+  if (!profile) {
+    return { title: 'Profile Not Found', robots: { index: false, follow: false } };
+  }
+
+  const title = `${profile.name}${profile.primary_category ? ` · ${profile.primary_category.name}` : ''}`;
+  const description =
+    profile.headline ||
+    profile.bio?.slice(0, 155) ||
+    `${profile.name} on Blu Sri Lanka (${profile.district || 'Sri Lanka'}).`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/in/${profile.slug}` },
+    robots: profile.is_indexable
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
+    openGraph: {
+      type: 'profile',
+      url: `${SITE_URL}/in/${profile.slug}`,
+      title: `${title} | Blu`,
+      description,
+    },
+  };
+}
+
+export default async function PublicProfessionalProfilePage({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
+  const { username } = await params;
+  const profile = await loadPublicProfile(username);
+
+  if (!profile) {
+    notFound();
+  }
+
+  const personJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: profile.name,
+    url: `${SITE_URL}/in/${profile.slug}`,
+    jobTitle: profile.headline || profile.primary_category?.name || 'Skilled Professional',
+    description: profile.bio || profile.headline,
+    image: profile.avatar_url ? resolveMediaUrl(profile.avatar_url) : undefined,
+    address: profile.district
+      ? {
+          '@type': 'PostalAddress',
+          addressRegion: profile.district,
+          addressCountry: 'LK',
+        }
+      : undefined,
+    knowsAbout: profile.skills.map((s) => s.name),
+  };
+
+  return (
+    <div className="bg-[#F7F6F2] pb-20">
+      <JsonLd data={personJsonLd} />
+
+      {/* Cover Banner */}
+      <div className="h-44 w-full overflow-hidden bg-[#111318] sm:h-56">
+        {profile.cover_url ? (
+          <img
+            src={resolveMediaUrl(profile.cover_url) || ''}
+            alt={`${profile.name} cover`}
+            className="h-full w-full object-cover opacity-90"
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-r from-[#111318] via-[#1C2230] to-[#111318]" />
+        )}
+      </div>
+
+      <div className="blu-container -mt-14 sm:-mt-16">
+        {/* Identity Header Card */}
+        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+              {profile.avatar_url ? (
+                <img
+                  src={resolveMediaUrl(profile.avatar_url) || ''}
+                  alt={profile.name}
+                  className="h-24 w-24 rounded-2xl border-4 border-white object-cover shadow-sm sm:h-28 sm:w-28"
+                />
+              ) : (
+                <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-white bg-[#111318] font-display text-2xl font-bold text-white shadow-sm sm:h-28 sm:w-28">
+                  {profile.name.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-3xl">
+                    {profile.name}
+                  </h1>
+                  {profile.verification.identity_verified && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#0055FF]">
+                      <BadgeCheck className="h-3.5 w-3.5" />
+                      Identity Verified
+                    </span>
+                  )}
+                  {profile.verification.qualification_verified && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Qualification Verified
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-1 text-base font-medium text-[#374151]">
+                  {profile.headline || profile.primary_category?.name}
+                </p>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#525866]">
+                  {profile.primary_category && (
+                    <Link
+                      href={`/professionals/${profile.primary_category.slug}`}
+                      className="inline-flex items-center gap-1 font-semibold text-[#111318] hover:text-[#0055FF]"
+                    >
+                      <Briefcase className="h-3.5 w-3.5 text-[#0055FF]" />
+                      {profile.primary_category.name}
+                    </Link>
+                  )}
+                  {profile.district && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5 text-[#6E6E73]" />
+                      {profile.sub_location ? `${profile.sub_location}, ` : ''}
+                      {profile.district}, Sri Lanka
+                    </span>
+                  )}
+                  {profile.years_experience > 0 && (
+                    <span>· {profile.years_experience} years experience</span>
+                  )}
+                  {profile.languages.length > 0 && (
+                    <span>· {profile.languages.join(', ')}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {profile.open_to_work && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Open to Work
+                </span>
+              )}
+              {profile.available_for_contract && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F6F2] px-3 py-1 text-xs font-semibold text-[#111318] ring-1 ring-[#E5E7EB]">
+                  Available for Contracts
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-6 border-t border-[#E5E7EB] pt-5">
+            <ProfileInteractiveActions profile={profile} />
+          </div>
+        </div>
+
+        {/* Main 2-Column Content */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+          {/* LEFT 8 COLS: About, Portfolio, Skills, Experience, Qualifications */}
+          <div className="space-y-6 lg:col-span-8">
+            {/* About */}
+            {profile.bio && (
+              <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                  About
+                </h2>
+                <p className="mt-3 whitespace-pre-line text-[15px] leading-[1.75] text-[#252830]">
+                  {profile.bio}
+                </p>
+                {profile.specializations.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {profile.specializations.map((spec) => (
+                      <span
+                        key={spec}
+                        className="rounded-full bg-[#F7F6F2] px-3 py-1 text-xs font-semibold text-[#111318]"
+                      >
+                        {spec}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Proof-of-Work Portfolio */}
+            <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                  Portfolio &amp; Completed Work ({profile.projects.length})
+                </h2>
+              </div>
+
+              {profile.projects.length > 0 ? (
+                <div className="mt-5 space-y-6">
+                  {profile.projects.map((project) => (
+                    <article
+                      key={project.id}
+                      className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/50 p-5"
+                    >
+                      {project.has_before_after &&
+                      project.before_media?.url &&
+                      project.after_media?.url ? (
+                        <BeforeAfterSlider
+                          beforeUrl={resolveMediaUrl(project.before_media.url) || ''}
+                          afterUrl={resolveMediaUrl(project.after_media.url) || ''}
+                          title={project.title}
+                        />
+                      ) : project.media.length > 0 ? (
+                        <div className="grid gap-2.5 sm:grid-cols-2">
+                          {project.media.slice(0, 4).map((m) => (
+                            <div
+                              key={m.id}
+                              className="aspect-[16/10] overflow-hidden rounded-xl bg-[#111318]"
+                            >
+                              {m.url && (
+                                <img
+                                  src={resolveMediaUrl(m.url) || ''}
+                                  alt={m.caption || project.title}
+                                  className="h-full w-full object-cover"
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+
+                      <div className="mt-4 flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="font-display text-lg font-bold text-[#111318] hover:text-[#0055FF]"
+                          >
+                            {project.title}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-[#525866]">
+                            {[project.trade_category?.name, project.district, project.completed_year]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        </div>
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055FF] hover:underline"
+                        >
+                          Project link
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+
+                      {project.description && (
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#374151]">
+                          {project.description}
+                        </p>
+                      )}
+
+                      {project.tools_materials.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {project.tools_materials.map((item) => (
+                            <span
+                              key={item}
+                              className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#525866]"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 text-sm text-[#6E6E73]">
+                  No public portfolio projects published yet.
+                </p>
+              )}
+            </section>
+
+            {/* Skills */}
+            {profile.skills.length > 0 && (
+              <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                  Trade Skills
+                </h2>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {profile.skills.map((skill) => (
+                    <Link
+                      key={skill.id}
+                      href={`/professionals?skill=${skill.slug}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F7F6F2] px-3.5 py-1.5 text-xs font-semibold text-[#111318] transition hover:border-[#0055FF] hover:text-[#0055FF]"
+                    >
+                      <span>{skill.name}</span>
+                      {skill.proficiency && (
+                        <span className="text-[10px] font-medium uppercase text-[#6E6E73]">
+                          · {skill.proficiency}
+                        </span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Work Experience */}
+            {profile.experiences.length > 0 && (
+              <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                  Work Experience
+                </h2>
+                <div className="mt-4 divide-y divide-[#F0F0F2]">
+                  {profile.experiences.map((exp) => (
+                    <div key={exp.id} className="py-4 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                          <h3 className="font-display text-base font-bold text-[#111318]">
+                            {exp.job_title}
+                          </h3>
+                          <p className="text-sm font-medium text-[#525866]">
+                            {exp.company_name}
+                            {exp.district ? ` · ${exp.district}` : ''}
+                          </p>
+                        </div>
+                        <span className="text-xs font-semibold text-[#6E6E73]">
+                          {[
+                            exp.start_date?.slice(0, 7),
+                            exp.is_current ? 'Present' : exp.end_date?.slice(0, 7),
+                          ]
+                            .filter(Boolean)
+                            .join(' to ')}
+                        </span>
+                      </div>
+                      {exp.summary && (
+                        <p className="mt-2 text-sm leading-relaxed text-[#374151]">{exp.summary}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Qualifications & Education */}
+            {(profile.qualifications.length > 0 || profile.educations.length > 0) && (
+              <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                  Qualifications, NVQ &amp; Vocational Education
+                </h2>
+
+                {profile.qualifications.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    {profile.qualifications.map((q) => (
+                      <div
+                        key={q.id}
+                        className="flex flex-col justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-[#F7F6F2]/60 p-4 sm:flex-row sm:items-center"
+                      >
+                        <div className="flex items-start gap-3">
+                          <Award className="mt-0.5 h-5 w-5 shrink-0 text-[#0055FF]" />
+                          <div>
+                            <h3 className="font-display text-sm font-bold text-[#111318]">
+                              {q.title}
+                              {q.nvq_level ? ` (NVQ ${q.nvq_level})` : ''}
+                            </h3>
+                            <p className="text-xs text-[#525866]">
+                              {q.issuer}
+                              {q.issued_at ? ` · Issued ${q.issued_at.slice(0, 7)}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        {q.verification_status === 'verified' ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 sm:self-center">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Qualification Verified
+                          </span>
+                        ) : (
+                          <span className="inline-flex shrink-0 self-start rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6E6E73] ring-1 ring-[#E5E7EB] sm:self-center">
+                            Self-Declared
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {profile.educations.length > 0 && (
+                  <div className="mt-5 space-y-3 border-t border-[#E5E7EB] pt-5">
+                    {profile.educations.map((edu) => (
+                      <div key={edu.id} className="flex items-start gap-3">
+                        <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#525866]" />
+                        <div>
+                          <h3 className="font-display text-sm font-bold text-[#111318]">
+                            {edu.program_title}
+                          </h3>
+                          <p className="text-xs text-[#525866]">
+                            {edu.institution}
+                            {edu.start_year
+                              ? ` · ${edu.start_year} - ${edu.is_current ? 'Present' : edu.end_year || ''}`
+                              : ''}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
+
+          {/* RIGHT 4 COLS: Verification Breakdown & Quick Summary */}
+          <aside className="space-y-5 lg:col-span-4">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                Verification Status
+              </h2>
+              <ul className="mt-4 space-y-3 text-xs">
+                <li className="flex items-center justify-between">
+                  <span className="font-medium text-[#111318]">Government ID &amp; Selfie</span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                      profile.verification.identity_verified
+                        ? 'bg-[#0055FF]/10 text-[#0055FF]'
+                        : 'bg-[#F5F5F7] text-[#6E6E73]'
+                    }`}
+                  >
+                    {profile.verification.identity_verified ? 'Identity Verified' : 'Self-Declared'}
+                  </span>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span className="font-medium text-[#111318]">Trade Credentials</span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                      profile.verification.trade_verified
+                        ? 'bg-[#0055FF]/10 text-[#0055FF]'
+                        : 'bg-[#F5F5F7] text-[#6E6E73]'
+                    }`}
+                  >
+                    {profile.verification.trade_verified ? 'Trade Verified' : 'Self-Declared'}
+                  </span>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span className="font-medium text-[#111318]">NVQ / Certificates</span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                      profile.verification.qualification_verified
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-[#F5F5F7] text-[#6E6E73]'
+                    }`}
+                  >
+                    {profile.verification.qualification_verified
+                      ? 'Qualification Verified'
+                      : 'Self-Declared'}
+                  </span>
+                </li>
+              </ul>
+
+              <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#F7F6F2] p-3 text-[11px] leading-relaxed text-[#525866]">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6E6E73]" />
+                <span>{profile.verification.disclaimer}</span>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                Canonical Profile &amp; Blu Card
+              </h2>
+              <p className="mt-2 font-mono text-xs font-semibold text-[#111318]">
+                blu.lk/in/{profile.slug}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
+                Open the digital Blu Card to scan the QR code, download a vCard contact file, or
+                export a printable business card.
+              </p>
+              <Link
+                href={`/in/${profile.slug}/card`}
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111318] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
+              >
+                Open Digital Blu Card
+              </Link>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

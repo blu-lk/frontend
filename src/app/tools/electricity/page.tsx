@@ -534,7 +534,7 @@ export default function SriLankaElectricityCalculatorPage() {
       );
       page.drawText(
         safePdfText(
-          `Reducing cooling consumption by ${efficiencySummary.savedKwh.toFixed(1)} kWh/mo lowers your bill to ${formatLkr(efficiencySummary.optimizedBill.total)}. Book verified AC care at blu.lk.`,
+          `Reducing cooling consumption by ${efficiencySummary.savedKwh.toFixed(1)} kWh/mo lowers your bill to ${formatLkr(efficiencySummary.optimizedBill.total)}. Discover verified HVAC technicians on blu.lk.`,
         ),
         { x: 58, y: boxY + 10, size: 8.5, font: fontReg, color: muted },
       );
@@ -1115,17 +1115,17 @@ export default function SriLankaElectricityCalculatorPage() {
 
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
-                href="/services?search=AC"
+                href="/professionals/hvac-refrigeration"
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
               >
-                Book AC Tune-Up
+                Find HVAC Technicians
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
-                href="/services?search=Electrical"
+                href="/professionals/electrical-industrial-wiring"
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] transition hover:border-[#1D1D1F]"
               >
-                Electrical Audit
+                Find Electricians
               </Link>
             </div>
           </div>

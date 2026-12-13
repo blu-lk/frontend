@@ -12,15 +12,15 @@ export default function NotFound() {
           This page could not be found.
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[#525866]">
-          The link may have moved or expired. Return to the Blu homepage or browse our verified
-          service catalogue across Sri Lanka.
+          This profile, project, or page may have been unpublished, moved, or removed. Return to
+          Blu or browse published skilled professionals across Sri Lanka.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link href="/" className="blu-btn-dark">
             <ArrowLeft className="h-4 w-4" /> Return Home
           </Link>
-          <Link href="/services" className="blu-btn-primary">
-            Find a Service <ArrowRight className="h-4 w-4" />
+          <Link href="/professionals" className="blu-btn-primary">
+            Discover Professionals <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

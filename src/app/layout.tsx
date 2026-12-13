@@ -9,21 +9,20 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(
 
 export const metadata: Metadata = {
   title: {
-    default: 'Blu | Professional Home Services & Digital Tools in Sri Lanka',
+    default: 'Blu | Professional Network & Portfolios for Sri Lanka Skilled Trades',
     template: '%s | Blu',
   },
   description:
-    'Your home, in good hands. Book verified technicians, electricians, plumbers, cleaners, and air conditioning specialists across Colombo, Gampaha, Kandy, and Galle with upfront LKR pricing.',
+    'Build a verified professional identity, showcase completed work portfolios, share your digital Blu Card on WhatsApp, and connect with employers across Sri Lanka.',
   keywords: [
-    'home services Sri Lanka',
-    'Colombo home maintenance',
-    'AC servicing Colombo',
-    'deep cleaning Colombo',
-    'electrician Colombo',
-    'plumber Sri Lanka',
-    'Blu Sri Lanka',
-    'Blu Customer App',
-    'Blu Worker App',
+    'skilled professionals Sri Lanka',
+    'blue collar professional network Sri Lanka',
+    'electrician portfolio Sri Lanka',
+    'HVAC technician Sri Lanka',
+    'solar technician Sri Lanka',
+    'NVQ qualified technicians',
+    'Blu Card Sri Lanka',
+    'Blu professional profile',
     'LKR invoice generator',
   ],
   authors: [{ name: 'Blu Innovations (Private) Limited', url: SITE_URL }],
@@ -38,24 +37,24 @@ export const metadata: Metadata = {
     locale: 'en_LK',
     url: SITE_URL,
     siteName: 'Blu',
-    title: 'Blu | Professional Home Services in Sri Lanka',
+    title: 'Blu | Professional Identity & Portfolios for Skilled Trades in Sri Lanka',
     description:
-      'Your home, in good hands. Book ID-verified professionals across Colombo, Kandy, and Galle with transparent LKR rates.',
+      'Build your verified professional profile, share proof-of-work portfolios and digital Blu Cards, and showcase NVQ credentials across Sri Lanka.',
     images: [
       {
-        url: '/images/blu-home-services-hero-v2.webp',
+        url: '/images/studio/trade-electrical.jpg',
         width: 1200,
         height: 630,
-        alt: 'Blu Professional Home Services in Sri Lanka',
+        alt: 'Blu Professional Network for Skilled Workers in Sri Lanka',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blu | Professional Home Services in Sri Lanka',
+    title: 'Blu | Professional Network for Skilled Workers in Sri Lanka',
     description:
-      'Book verified home care and repair professionals across Colombo, Kandy, and Galle with transparent LKR pricing.',
-    images: ['/images/blu-home-services-hero-v2.webp'],
+      'Verified professional profiles, proof-of-work portfolios, digital Blu Cards, and trade tools built for Sri Lanka skilled professionals.',
+    images: ['/images/studio/trade-electrical.jpg'],
   },
   other: {
     'geo.region': 'LK',
@@ -63,7 +62,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: '/images/blu-logo.png',
-    apple: '/images/blu-customer-app.png',
+    apple: '/images/blu-logo.png',
   },
 };
 
@@ -79,38 +78,22 @@ const orgJsonLd = {
       logo: `${SITE_URL}/images/blu-logo.png`,
       email: 'support@blu.lk',
       telephone: '+94777934540',
-      areaServed: [
-        { '@type': 'City', name: 'Colombo' },
-        { '@type': 'City', name: 'Dehiwala-Mount Lavinia' },
-        { '@type': 'City', name: 'Gampaha' },
-        { '@type': 'City', name: 'Kandy' },
-        { '@type': 'City', name: 'Galle' },
-        { '@type': 'Country', name: 'Sri Lanka' },
-      ],
-    },
-    {
-      '@type': 'HomeAndConstructionBusiness',
-      '@id': `${SITE_URL}/#localbusiness`,
-      name: 'Blu Home Services Sri Lanka',
-      url: SITE_URL,
-      image: `${SITE_URL}/images/blu-home-services-hero-v2.webp`,
-      telephone: '+94777934540',
-      priceRange: 'LKR 2,500 - LKR 25,000',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Colombo',
         addressCountry: 'LK',
       },
-      parentOrganization: { '@id': `${SITE_URL}/#organization` },
+      areaServed: { '@type': 'Country', name: 'Sri Lanka' },
     },
     {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: 'Blu',
+      publisher: { '@id': `${SITE_URL}/#organization` },
       potentialAction: {
         '@type': 'SearchAction',
-        target: `${SITE_URL}/services?search={search_term_string}`,
+        target: `${SITE_URL}/professionals?q={search_term_string}`,
         'query-input': 'required name=search_term_string',
       },
     },
@@ -124,7 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
         <JsonLd data={orgJsonLd} />

@@ -1,0 +1,548 @@
+'use client';
+
+import { useState } from 'react';
+import { Award, Briefcase, Check, GraduationCap, Plus, Trash2 } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import type { ProfessionalProfileDetail, TaxonomiesBootstrap } from '@/types/pro';
+
+export function ProDashboardCredentialsTab({
+  mode,
+  profile,
+  taxonomies,
+  onProfileUpdated,
+}: {
+  mode: 'skills_experience' | 'qualifications';
+  profile: ProfessionalProfileDetail;
+  taxonomies: TaxonomiesBootstrap;
+  onProfileUpdated: () => Promise<void>;
+}) {
+  const [selectedSkillIds, setSelectedSkillIds] = useState<number[]>(
+    profile.skills.map((s) => s.id)
+  );
+  const [savingSkills, setSavingSkills] = useState(false);
+
+  // Experience form
+  const [companyName, setCompanyName] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
+  const [empType, setEmpType] = useState('full_time');
+  const [expDistrict, setExpDistrict] = useState(profile.district || 'Colombo');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [isCurrent, setIsCurrent] = useState(false);
+  const [summary, setSummary] = useState('');
+
+  // Qualification form
+  const [qualType, setQualType] = useState<'nvq' | 'vocational' | 'diploma' | 'trade_license' | 'safety' | 'certification'>('nvq');
+  const [qualTitle, setQualTitle] = useState('');
+  const [issuer, setIssuer] = useState('TVEC / VTA');
+  const [nvqLevel, setNvqLevel] = useState('L4');
+  const [certRef, setCertRef] = useState('');
+  const [issuedAt, setIssuedAt] = useState('');
+
+  // Education form
+  const [eduInst, setEduInst] = useState('');
+  const [eduProgram, setEduProgram] = useState('');
+  const [eduStart, setEduStart] = useState('');
+  const [eduEnd, setEduEnd] = useState('');
+
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const toggleSkill = (id: number) => {
+    setSelectedSkillIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 25 ? [...prev, id] : prev
+    );
+  };
+
+  async function saveSkills() {
+    setSavingSkills(true);
+    setMsg('');
+    setErr('');
+    try {
+      await apiFetch('/api/v1/me/skills', {
+        method: 'PUT',
+        body: JSON.stringify({
+          skills: selectedSkillIds.map((skill_id) => ({ skill_id, proficiency: 'skilled' })),
+        }),
+      });
+      setMsg('Skills saved.');
+      await onProfileUpdated();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Unable to save skills.');
+    } finally {
+      setSavingSkills(false);
+    }
+  }
+
+  async function addExperience(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      await apiFetch('/api/v1/me/experiences', {
+        method: 'POST',
+        body: JSON.stringify({
+          company_name: companyName.trim(),
+          job_title: jobTitle.trim(),
+          employment_type: empType,
+          district: expDistrict,
+          start_date: startDate || null,
+          end_date: isCurrent ? null : endDate || null,
+          is_current: isCurrent,
+          summary: summary.trim() || null,
+        }),
+      });
+      setCompanyName('');
+      setJobTitle('');
+      setStartDate('');
+      setEndDate('');
+      setIsCurrent(false);
+      setSummary('');
+      setMsg('Work experience added.');
+      await onProfileUpdated();
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Unable to add experience.');
+    }
+  }
+
+  async function deleteExperience(id: number) {
+    await apiFetch(`/api/v1/me/experiences/${id}`, { method: 'DELETE' });
+    await onProfileUpdated();
+  }
+
+  async function addQualification(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      await apiFetch('/api/v1/me/qualifications', {
+        method: 'POST',
+        body: JSON.stringify({
+          qualification_type: qualType,
+          title: qualTitle.trim(),
+          issuer: issuer.trim(),
+          nvq_level: qualType === 'nvq' ? nvqLevel || null : null,
+          certificate_ref_masked: certRef.trim() || null,
+          issued_at: issuedAt || null,
+        }),
+      });
+      setQualTitle('');
+      setCertRef('');
+      setIssuedAt('');
+      setMsg('Qualification added as Self-Declared. Upload supporting certificate in Verification to earn Qualification Verified.');
+      await onProfileUpdated();
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Unable to add qualification.');
+    }
+  }
+
+  async function deleteQualification(id: number) {
+    await apiFetch(`/api/v1/me/qualifications/${id}`, { method: 'DELETE' });
+    await onProfileUpdated();
+  }
+
+  async function addEducation(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      await apiFetch('/api/v1/me/educations', {
+        method: 'POST',
+        body: JSON.stringify({
+          institution: eduInst.trim(),
+          program_title: eduProgram.trim(),
+          start_year: eduStart ? Number(eduStart) : null,
+          end_year: eduEnd ? Number(eduEnd) : null,
+        }),
+      });
+      setEduInst('');
+      setEduProgram('');
+      setEduStart('');
+      setEduEnd('');
+      setMsg('Vocational education added.');
+      await onProfileUpdated();
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Unable to add education.');
+    }
+  }
+
+  async function deleteEducation(id: number) {
+    await apiFetch(`/api/v1/me/educations/${id}`, { method: 'DELETE' });
+    await onProfileUpdated();
+  }
+
+  const prioritizedSkills = [
+    ...taxonomies.skills.filter((s) => s.trade_category_id === profile.primary_category_id),
+    ...taxonomies.skills.filter((s) => s.trade_category_id !== profile.primary_category_id),
+  ];
+
+  return (
+    <div className="space-y-6">
+      {msg && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+          {msg}
+        </div>
+      )}
+      {err && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+          {err}
+        </div>
+      )}
+
+      {mode === 'skills_experience' ? (
+        <>
+          {/* Skills Picker */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-base font-bold text-[#111318]">
+                  Trade Skills ({selectedSkillIds.length} selected)
+                </h2>
+                <p className="text-xs text-[#6E6E73]">
+                  Select at least 3 skills matching your primary trade to improve directory discovery.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingSkills}
+                onClick={saveSkills}
+                className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+              >
+                {savingSkills ? 'Saving...' : 'Save Skills'}
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {prioritizedSkills.map((skill) => {
+                const active = selectedSkillIds.includes(skill.id);
+                return (
+                  <button
+                    key={skill.id}
+                    type="button"
+                    onClick={() => toggleSkill(skill.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? 'border-[#0055FF] bg-[#0055FF] text-white'
+                        : 'border-[#E5E7EB] bg-[#F7F6F2] text-[#111318] hover:border-[#111318]'
+                    }`}
+                  >
+                    {active && <Check className="h-3 w-3" />}
+                    {skill.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Work Experience */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+            <div className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-[#0055FF]" />
+              <h2 className="font-display text-base font-bold text-[#111318]">Work Experience</h2>
+            </div>
+
+            <form onSubmit={addExperience} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
+              <input
+                type="text"
+                required
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+                placeholder="Role / Job Title (e.g. Senior Electrician)"
+                className="blu-input text-xs"
+              />
+              <input
+                type="text"
+                required
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="Employer / Contractor (or Independent)"
+                className="blu-input text-xs"
+              />
+              <select
+                value={empType}
+                onChange={(e) => setEmpType(e.target.value)}
+                className="blu-input text-xs"
+              >
+                <option value="full_time">Full-Time</option>
+                <option value="contract">Contract / Project</option>
+                <option value="self_employed">Independent / Self-Employed</option>
+                <option value="apprenticeship">Apprenticeship</option>
+                <option value="part_time">Part-Time</option>
+              </select>
+              <select
+                value={expDistrict}
+                onChange={(e) => setExpDistrict(e.target.value)}
+                className="blu-input text-xs"
+              >
+                {taxonomies.districts.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+              <label className="block">
+                <span className="text-[11px] font-semibold text-[#525866]">Start Date</span>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="blu-input mt-1 text-xs"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[11px] font-semibold text-[#525866]">End Date</span>
+                <input
+                  type="date"
+                  disabled={isCurrent}
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="blu-input mt-1 text-xs disabled:opacity-50"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#111318] sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={isCurrent}
+                  onChange={(e) => setIsCurrent(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#0055FF]"
+                />
+                I currently work here
+              </label>
+              <textarea
+                rows={2}
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="Key duties, equipment handled, or commercial sites..."
+                className="blu-input text-xs sm:col-span-2"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] sm:w-fit"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Experience
+              </button>
+            </form>
+
+            <div className="divide-y divide-[#F0F0F2]">
+              {profile.experiences.map((exp) => (
+                <div key={exp.id} className="flex items-start justify-between gap-3 py-3">
+                  <div>
+                    <p className="font-display text-sm font-bold text-[#111318]">{exp.job_title}</p>
+                    <p className="text-xs text-[#525866]">
+                      {exp.company_name} · {exp.district}
+                    </p>
+                    {exp.summary && <p className="mt-1 text-xs text-[#374151]">{exp.summary}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteExperience(exp.id)}
+                    className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
+                    aria-label="Delete experience"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Qualifications & NVQ */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+            <div className="flex items-center gap-2">
+              <Award className="h-4 w-4 text-[#0055FF]" />
+              <h2 className="font-display text-base font-bold text-[#111318]">
+                NVQ Qualifications, Trade Licenses &amp; Certifications
+              </h2>
+            </div>
+
+            <form onSubmit={addQualification} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
+              <select
+                value={qualType}
+                onChange={(e) => setQualType(e.target.value as typeof qualType)}
+                className="blu-input text-xs"
+              >
+                <option value="nvq">NVQ Qualification (TVEC)</option>
+                <option value="trade_license">Trade / CEB License</option>
+                <option value="vocational">Vocational Certificate</option>
+                <option value="diploma">Technical Diploma</option>
+                <option value="safety">Safety / OSHA / First Aid</option>
+                <option value="certification">Manufacturer Certification</option>
+              </select>
+              {qualType === 'nvq' && (
+                <select
+                  value={nvqLevel}
+                  onChange={(e) => setNvqLevel(e.target.value)}
+                  className="blu-input text-xs"
+                >
+                  {taxonomies.nvq_levels.map((n) => (
+                    <option key={n.code} value={n.code}>
+                      {n.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <input
+                type="text"
+                required
+                value={qualTitle}
+                onChange={(e) => setQualTitle(e.target.value)}
+                placeholder="Qualification Title (e.g. Electrician NVQ Level 4)"
+                className="blu-input text-xs sm:col-span-2"
+              />
+              <input
+                type="text"
+                required
+                value={issuer}
+                onChange={(e) => setIssuer(e.target.value)}
+                placeholder="Issuing Body (TVEC, NAITA, VTA, CGTTI, SLGTI)"
+                className="blu-input text-xs"
+              />
+              <input
+                type="text"
+                value={certRef}
+                onChange={(e) => setCertRef(e.target.value)}
+                placeholder="Masked Certificate Ref (optional)"
+                className="blu-input text-xs"
+              />
+              <label className="block">
+                <span className="text-[11px] font-semibold text-[#525866]">Issue Date</span>
+                <input
+                  type="date"
+                  value={issuedAt}
+                  onChange={(e) => setIssuedAt(e.target.value)}
+                  className="blu-input mt-1 text-xs"
+                />
+              </label>
+              <div className="flex items-end">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0055FF]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Qualification
+                </button>
+              </div>
+            </form>
+
+            <div className="space-y-2.5">
+              {profile.qualifications.map((q) => (
+                <div
+                  key={q.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] p-3.5"
+                >
+                  <div>
+                    <p className="font-display text-sm font-bold text-[#111318]">
+                      {q.title}
+                      {q.nvq_level ? ` (NVQ ${q.nvq_level})` : ''}
+                    </p>
+                    <p className="text-xs text-[#525866]">{q.issuer}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        q.verification_status === 'verified'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : q.verification_status === 'pending'
+                          ? 'bg-amber-50 text-amber-700'
+                          : 'bg-[#F5F5F7] text-[#6E6E73]'
+                      }`}
+                    >
+                      {q.verification_status === 'verified'
+                        ? 'Qualification Verified'
+                        : q.verification_status === 'pending'
+                        ? 'Pending Review'
+                        : 'Self-Declared'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => deleteQualification(q.id)}
+                      className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Vocational Education */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+            <div className="flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-[#0055FF]" />
+              <h2 className="font-display text-base font-bold text-[#111318]">
+                Vocational Training &amp; Education
+              </h2>
+            </div>
+
+            <form onSubmit={addEducation} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
+              <input
+                type="text"
+                required
+                value={eduInst}
+                onChange={(e) => setEduInst(e.target.value)}
+                placeholder="Institute (e.g. CGTTI German Tech, VTA, NAITA)"
+                className="blu-input text-xs"
+              />
+              <input
+                type="text"
+                required
+                value={eduProgram}
+                onChange={(e) => setEduProgram(e.target.value)}
+                placeholder="Course / Diploma Name"
+                className="blu-input text-xs"
+              />
+              <input
+                type="number"
+                value={eduStart}
+                onChange={(e) => setEduStart(e.target.value)}
+                placeholder="Start Year (e.g. 2019)"
+                className="blu-input text-xs"
+              />
+              <input
+                type="number"
+                value={eduEnd}
+                onChange={(e) => setEduEnd(e.target.value)}
+                placeholder="End Year (e.g. 2021)"
+                className="blu-input text-xs"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] sm:w-fit"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Education
+              </button>
+            </form>
+
+            <div className="divide-y divide-[#F0F0F2]">
+              {profile.educations.map((edu) => (
+                <div key={edu.id} className="flex items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="font-display text-sm font-bold text-[#111318]">
+                      {edu.program_title}
+                    </p>
+                    <p className="text-xs text-[#525866]">
+                      {edu.institution}
+                      {edu.start_year ? ` · ${edu.start_year}-${edu.end_year || 'Present'}` : ''}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteEducation(edu.id)}
+                    className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import {
   FileDown,
@@ -9,9 +9,12 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 import { SignaturePad } from '@/components/tools/SignaturePad';
+import type { ProfessionalProfileDetail } from '@/types/pro';
 
 interface PartItem {
   id: string;
@@ -75,9 +78,24 @@ export default function WarrantyCertificatePage() {
     { id: 'pt2', name: 'R32 Refrigerant Top-Up (300g)', cost: 3500 },
   ]);
 
+  const { authenticated } = useAuth();
+  const [myProfile, setMyProfile] = useState<ProfessionalProfileDetail | null>(null);
+  const [includeProfileBranding, setIncludeProfileBranding] = useState(false);
+
   const [techSig, setTechSig] = useState('');
   const [customerSig, setCustomerSig] = useState('');
   const [exporting, setExporting] = useState(false);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    apiFetch<{ has_profile?: boolean; profile?: ProfessionalProfileDetail | null }>('/api/v1/me/profile')
+      .then((res) => {
+        if (res.has_profile && res.profile) {
+          setMyProfile(res.profile);
+        }
+      })
+      .catch(() => {});
+  }, [authenticated]);
 
   const expiryDate = useMemo(() => addDays(completedDate, warrantyDays), [completedDate, warrantyDays]);
   const partsTotal = useMemo(() => parts.reduce((sum, p) => sum + (Number(p.cost) || 0), 0), [parts]);
@@ -242,6 +260,13 @@ export default function WarrantyCertificatePage() {
       page.drawText('Customer Approval & Receipt', { x: rightX, y: sigY - 14, size: 8.5, font: fontBold, color: ink });
       page.drawText(cleanAscii(customerName).slice(0, 36), { x: rightX, y: sigY - 26, size: 8, font: fontRegular, color: muted });
 
+      if (includeProfileBranding && myProfile) {
+        page.drawText(
+          cleanAscii(`Blu Professional Profile: blu.lk/in/${myProfile.slug}`),
+          { x: M, y: 34, size: 8.5, font: fontBold, color: electric }
+        );
+      }
+
       const bytes = await pdfDoc.save();
       const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }));
       const a = document.createElement('a');
@@ -257,7 +282,7 @@ export default function WarrantyCertificatePage() {
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
     `Job Completion & Warranty Certificate (${certNo})\nTechnician: ${techName} (${techPhone})\nCustomer: ${customerName}\nService: ${trade}\nCompleted: ${completedDate}\nWarranty Valid Until: ${expiryDate}\nTotal: LKR ${grandTotal.toLocaleString(
       'en-LK'
-    )}`
+    )}${includeProfileBranding && myProfile ? `\nBlu Profile: https://blu.lk/in/${myProfile.slug}` : ''}`
   )}`;
 
   return (
@@ -266,6 +291,29 @@ export default function WarrantyCertificatePage() {
       subtitle="Collect customer and technician touch signatures and export a clean warranty certificate PDF ready for WhatsApp."
       actions={
         <>
+          {myProfile && (
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 text-xs font-semibold text-[#111318]">
+              <input
+                type="checkbox"
+                checked={includeProfileBranding}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setIncludeProfileBranding(checked);
+                  if (checked) {
+                    setTechName(myProfile.name);
+                    if (myProfile.whatsapp_number || myProfile.phone) {
+                      setTechPhone(myProfile.whatsapp_number || myProfile.phone || '');
+                    }
+                    if (myProfile.primary_category?.name) {
+                      setTrade(myProfile.primary_category.name);
+                    }
+                  }
+                }}
+                className="h-3.5 w-3.5 rounded accent-[#0055FF]"
+              />
+              Add my blu.lk/in/{myProfile.slug} link
+            </label>
+          )}
           <CloudSaveButton
             kind="business"
             title={`Warranty: ${certNo}`}

@@ -1,9 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calculator, Plus, Printer, Receipt, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
+import { useAuth } from '@/lib/auth';
+import { apiFetch } from '@/lib/api';
+import type { ProfessionalProfileDetail } from '@/types/pro';
 
 interface LineItem {
   id: string;
@@ -13,14 +16,37 @@ interface LineItem {
 }
 
 export default function BusinessStudioPage() {
+  const { user } = useAuth();
   const [tab, setTab] = useState<'invoice' | 'calculators'>('invoice');
+  const [proProfile, setProProfile] = useState<ProfessionalProfileDetail | null>(null);
+  const [includeBluBranding, setIncludeBluBranding] = useState(false);
 
   // Invoice / Quotation state
   const [docType, setDocType] = useState<'INVOICE' | 'QUOTATION'>('INVOICE');
   const [docNumber, setDocNumber] = useState('BLU-2026-001');
   const [currency, setCurrency] = useState<'LKR' | 'USD'>('LKR');
-  const [fromName, setFromName] = useState('Blu CoolCare Services');
-  const [fromDetails, setFromDetails] = useState('Colombo 03, Sri Lanka\n+94 77 000 0000');
+  const [fromName, setFromName] = useState('Your Trade Name or Company');
+  const [fromDetails, setFromDetails] = useState('Colombo, Sri Lanka\n+94 77 000 0000');
+
+  useEffect(() => {
+    if (!user) return;
+    apiFetch<{ profile: ProfessionalProfileDetail }>('/api/v1/me/profile')
+      .then((res) => {
+        if (res?.profile) setProProfile(res.profile);
+      })
+      .catch(() => {});
+  }, [user]);
+
+  const applyProfileDetails = () => {
+    if (!proProfile) return;
+    setFromName(proProfile.name || fromName);
+    const lines = [
+      proProfile.headline,
+      proProfile.district ? `${proProfile.district}, Sri Lanka` : null,
+      proProfile.phone || proProfile.whatsapp_number || null,
+    ].filter(Boolean);
+    if (lines.length) setFromDetails(lines.join('\n'));
+  };
   const [toName, setToName] = useState('Client Name');
   const [toDetails, setToDetails] = useState('42 Galle Road, Colombo');
   const [taxRate, setTaxRate] = useState(0);
@@ -271,6 +297,38 @@ export default function BusinessStudioPage() {
                 className="blu-input mt-1 text-xs"
               />
             </div>
+
+            {proProfile && (
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#111318]">
+                    Blu Professional Identity
+                  </span>
+                  <button
+                    type="button"
+                    onClick={applyProfileDetails}
+                    className="text-xs font-semibold text-[#0055FF] hover:underline"
+                  >
+                    Fill from my profile
+                  </button>
+                </div>
+                {proProfile.slug && (
+                  <label className="flex items-start gap-2.5 text-xs text-[#525866] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={includeBluBranding}
+                      onChange={(e) => setIncludeBluBranding(e.target.checked)}
+                      className="mt-0.5 rounded border-[#D1D5DB] text-[#0055FF]"
+                    />
+                    <span>
+                      Include my public Blu profile link (
+                      <strong className="text-[#111318]">blu.lk/in/{proProfile.slug}</strong>) in
+                      the printed document footer.
+                    </span>
+                  </label>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Live Print Preview */}
@@ -345,6 +403,11 @@ export default function BusinessStudioPage() {
 
             {notes && (
               <p className="mt-8 border-t border-blu-border pt-4 text-xs text-blu-muted">{notes}</p>
+            )}
+            {includeBluBranding && proProfile?.slug && (
+              <p className="mt-3 text-[11px] font-medium text-[#0055FF]">
+                Verified Professional Profile: blu.lk/in/{proProfile.slug}
+              </p>
             )}
           </div>
         </div>

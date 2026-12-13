@@ -2,8 +2,12 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 const IS_PROD = process.env.NODE_ENV === 'production';
+const IS_LOCAL_HTTP =
+  (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('http://localhost') ||
+  (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('http://127.0.0.1');
+const USE_SECURE_COOKIES = IS_PROD && !IS_LOCAL_HTTP;
 
-export const SESSION_COOKIE_NAME = IS_PROD ? '__Host-blu_session' : 'blu_session';
+export const SESSION_COOKIE_NAME = USE_SECURE_COOKIES ? '__Host-blu_session' : 'blu_session';
 export const CSRF_COOKIE_NAME = 'blu_csrf';
 export const BFF_SESSION_SENTINEL = '__bff_cookie__';
 
@@ -131,7 +135,7 @@ export async function attachSessionCookies(
 
   response.cookies.set(SESSION_COOKIE_NAME, encrypted, {
     httpOnly: true,
-    secure: IS_PROD,
+    secure: USE_SECURE_COOKIES,
     sameSite: 'lax',
     path: '/',
     maxAge,
@@ -139,7 +143,7 @@ export async function attachSessionCookies(
 
   response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
     httpOnly: false,
-    secure: IS_PROD,
+    secure: USE_SECURE_COOKIES,
     sameSite: 'lax',
     path: '/',
     maxAge,
@@ -151,14 +155,14 @@ export async function attachSessionCookies(
 export function clearSessionCookies(response: NextResponse): void {
   response.cookies.set(SESSION_COOKIE_NAME, '', {
     httpOnly: true,
-    secure: IS_PROD,
+    secure: USE_SECURE_COOKIES,
     sameSite: 'lax',
     path: '/',
     maxAge: 0,
   });
   response.cookies.set(CSRF_COOKIE_NAME, '', {
     httpOnly: false,
-    secure: IS_PROD,
+    secure: USE_SECURE_COOKIES,
     sameSite: 'lax',
     path: '/',
     maxAge: 0,
@@ -186,8 +190,16 @@ export async function verifyOriginAndCsrf(
     return null;
   }
 
-  const reqOrigin = new URL(request.url).origin;
+  const parsedUrl = new URL(request.url);
+  const reqOrigin = parsedUrl.origin;
   const allowedOrigins = new Set<string>([reqOrigin]);
+
+  const fwdProto = (request.headers.get('x-forwarded-proto') || parsedUrl.protocol.replace(':', '')).split(',')[0].trim();
+  const hostHeader = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '').split(',')[0].trim();
+  if (hostHeader) {
+    allowedOrigins.add(`${fwdProto}://${hostHeader}`);
+  }
+
   if (process.env.NEXT_PUBLIC_SITE_URL) {
     try {
       allowedOrigins.add(new URL(process.env.NEXT_PUBLIC_SITE_URL).origin);

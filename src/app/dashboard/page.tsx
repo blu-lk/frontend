@@ -1,29 +1,970 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
-import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  FileText,
+  FolderKanban,
+  IdCard,
+  LayoutDashboard,
+  MessageCircle,
+  Settings,
+  ShieldCheck,
+  Upload,
+  UserCircle2,
+  Wrench,
+} from 'lucide-react';
+import { apiFetch, resolveMediaUrl } from '@/lib/api';
+import { isAdminUser, useAuth } from '@/lib/auth';
+import { compressImageForUpload, downloadProfessionalCvPdf } from '@/lib/cv-pdf';
+import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
+import { ProDashboardPortfolioTab } from '@/components/dashboard/ProDashboardPortfolioTab';
+import { ProDashboardCredentialsTab } from '@/components/dashboard/ProDashboardCredentialsTab';
+import { ProDashboardVerificationTab } from '@/components/dashboard/ProDashboardVerificationTab';
+import { ProDashboardSettingsTab } from '@/components/dashboard/ProDashboardSettingsTab';
+import { BluCardView } from '@/components/pro/BluCardView';
+import type {
+  BluCardPayload,
+  ProfileCompletionData,
+  ProfessionalProfileDetail,
+  TaxonomiesBootstrap,
+} from '@/types/pro';
+import type { ToolWorkspaceItem } from '@/types/blu';
 
-export default function DashboardRedirectPage() {
+type TabId =
+  | 'overview'
+  | 'profile'
+  | 'skills'
+  | 'qualifications'
+  | 'portfolio'
+  | 'card'
+  | 'cv'
+  | 'verification'
+  | 'toolkit'
+  | 'settings';
+
+const TOOLKIT_LINKS = [
+  { href: '/tools/warranty', name: 'Job Completion & Warranty Certificate', desc: 'Dual touch signatures & A4 PDF handover.' },
+  { href: '/tools/business', name: 'LKR Invoices & Quotations', desc: 'Print-ready quotes, invoices & margins.' },
+  { href: '/tools/estimate', name: '16 Trade Estimators', desc: 'Paint, tile, concrete, solar, tank & trade math.' },
+  { href: '/tools/studio', name: 'Before & After Studio', desc: 'Side-by-side comparison & promo cards.' },
+  { href: '/tools/sign', name: 'Visual PDF Signer', desc: 'Sign contracts & quotations locally.' },
+  { href: '/tools/electricity', name: 'CEB Electricity & AC Calculator', desc: 'Domestic tariff & AC savings report.' },
+  { href: '/tools/qr', name: 'QR Code Studio', desc: 'WhatsApp, Wi-Fi, vCard & link QR codes.' },
+];
+
+export default function ProfessionalDashboardPage() {
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, authenticated, loading, logout } = useAuth();
+  const [tab, setTab] = useState<TabId>('overview');
+
+  const [profile, setProfile] = useState<ProfessionalProfileDetail | null>(null);
+  const [completion, setCompletion] = useState<ProfileCompletionData>({ score: 0, checklist: [] });
+  const [taxonomies, setTaxonomies] = useState<TaxonomiesBootstrap>({
+    locale: 'en',
+    categories: [],
+    skills: [],
+    districts: [],
+    nvq_levels: [],
+  });
+  const [savedTools, setSavedTools] = useState<ToolWorkspaceItem[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+
+  // My Profile edit form state
+  const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
+  const [headline, setHeadline] = useState('');
+  const [primaryCategoryId, setPrimaryCategoryId] = useState<number | ''>('');
+  const [specInput, setSpecInput] = useState('');
+  const [bio, setBio] = useState('');
+  const [district, setDistrict] = useState('Colombo');
+  const [subLocation, setSubLocation] = useState('');
+  const [yearsExp, setYearsExp] = useState(0);
+  const [employmentStatus, setEmploymentStatus] = useState('self_employed');
+  const [openToWork, setOpenToWork] = useState(false);
+  const [availableForContract, setAvailableForContract] = useState(true);
+  const [languagesInput, setLanguagesInput] = useState('English, Sinhala');
+  const [phone, setPhone] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
+  const [cardTheme, setCardTheme] = useState<'graphite' | 'alabaster' | 'cobalt'>('graphite');
+
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState<'avatar' | 'cover' | null>(null);
+  const [exportingCv, setExportingCv] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [bannerMsg, setBannerMsg] = useState('');
+  const [bannerErr, setBannerErr] = useState('');
+
+  const hydrateForm = useCallback((p: ProfessionalProfileDetail) => {
+    setName(p.name || '');
+    setSlug(p.slug || '');
+    setHeadline(p.headline || '');
+    setPrimaryCategoryId(p.primary_category_id || '');
+    setSpecInput((p.specializations || []).join(', '));
+    setBio(p.bio || '');
+    setDistrict(p.district || 'Colombo');
+    setSubLocation(p.sub_location || '');
+    setYearsExp(p.years_experience || 0);
+    setEmploymentStatus(p.employment_status || 'self_employed');
+    setOpenToWork(Boolean(p.open_to_work));
+    setAvailableForContract(Boolean(p.available_for_contract));
+    setLanguagesInput((p.languages || ['English', 'Sinhala']).join(', '));
+    setPhone(p.phone || '');
+    setWhatsapp(p.whatsapp_number || '');
+    setEmail(p.email || '');
+    setWebsite(p.website || '');
+    setCardTheme((p.card_theme as 'graphite' | 'alabaster' | 'cobalt') || 'graphite');
+  }, []);
+
+  const loadWorkspace = useCallback(async () => {
+    try {
+      const [tax, me, toolsRes] = await Promise.all([
+        apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null }),
+        apiFetch<{
+          has_profile: boolean;
+          profile: ProfessionalProfileDetail | null;
+          completion: ProfileCompletionData;
+        }>('/api/v1/me/profile'),
+        apiFetch<{ data?: ToolWorkspaceItem[] }>('/api/tools-workspace/items').catch(() => ({
+          data: [],
+        })),
+      ]);
+      setTaxonomies(tax);
+      setProfile(me.profile);
+      setCompletion(me.completion || { score: 0, checklist: [] });
+      setSavedTools(toolsRes.data || []);
+      if (me.profile) {
+        hydrateForm(me.profile);
+      }
+    } finally {
+      setLoadingData(false);
+    }
+  }, [hydrateForm]);
 
   useEffect(() => {
-    if (loading) return;
-    if (!user) {
+    if (!loading && !authenticated) {
       router.replace('/sign-in?next=/dashboard');
       return;
     }
-    router.replace(getDashboardHomeForUser(user));
-  }, [user, loading, router]);
+    if (authenticated) {
+      loadWorkspace();
+    }
+  }, [loading, authenticated, router, loadWorkspace]);
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingProfile(true);
+    setBannerMsg('');
+    setBannerErr('');
+    try {
+      const res = await apiFetch<{
+        profile: ProfessionalProfileDetail;
+        completion: ProfileCompletionData;
+      }>('/api/v1/me/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: name.trim(),
+          slug: slug.trim() || undefined,
+          headline: headline.trim(),
+          primary_category_id: primaryCategoryId ? Number(primaryCategoryId) : null,
+          specializations: specInput
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
+          bio: bio.trim() || null,
+          district,
+          sub_location: subLocation.trim() || null,
+          years_experience: Number(yearsExp) || 0,
+          employment_status: employmentStatus,
+          open_to_work: openToWork,
+          available_for_contract: availableForContract,
+          languages: languagesInput
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
+          phone: phone.trim() || null,
+          whatsapp_number: whatsapp.trim() || null,
+          email: email.trim() || null,
+          website: website.trim() || null,
+          card_theme: cardTheme,
+        }),
+      });
+      setProfile(res.profile);
+      setCompletion(res.completion);
+      hydrateForm(res.profile);
+      setBannerMsg('Professional profile saved.');
+    } catch (err) {
+      setBannerErr(err instanceof Error ? err.message : 'Unable to save profile.');
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleProfilePhoto(slot: 'avatar' | 'cover', file?: File | null) {
+    if (!file) return;
+    setUploadingMedia(slot);
+    setBannerMsg('');
+    setBannerErr('');
+    try {
+      const compressed = await compressImageForUpload(file, slot === 'avatar' ? 800 : 1600);
+      const fd = new FormData();
+      fd.append('image', compressed);
+      await apiFetch(`/api/v1/me/profile/${slot}`, { method: 'POST', body: fd });
+      setBannerMsg(`${slot === 'avatar' ? 'Profile photo' : 'Cover photo'} updated.`);
+      await loadWorkspace();
+    } catch (err) {
+      setBannerErr(err instanceof Error ? err.message : 'Image upload failed.');
+    } finally {
+      setUploadingMedia(null);
+    }
+  }
+
+  async function handleThemeChange(nextTheme: 'graphite' | 'alabaster' | 'cobalt') {
+    setCardTheme(nextTheme);
+    if (!profile) return;
+    try {
+      await apiFetch('/api/v1/me/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ card_theme: nextTheme }),
+      });
+      await loadWorkspace();
+    } catch {
+      // ignore transient error
+    }
+  }
+
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] text-sm text-[#525866]">
+        Loading your Blu Dashboard...
+      </div>
+    );
+  }
+
+  const navItems: DashboardNavItem[] = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'Identity' },
+    { id: 'profile', label: 'My Profile', icon: UserCircle2, group: 'Identity' },
+    { id: 'skills', label: 'Skills & Experience', icon: Briefcase, group: 'Identity' },
+    { id: 'qualifications', label: 'Qualifications', icon: Award, group: 'Identity' },
+    {
+      id: 'portfolio',
+      label: 'Portfolio',
+      icon: FolderKanban,
+      badge: profile?.projects.length || undefined,
+      group: 'Showcase',
+    },
+    { id: 'card', label: 'Blu Card', icon: IdCard, group: 'Showcase' },
+    { id: 'cv', label: 'CV Export', icon: FileText, group: 'Showcase' },
+    { id: 'verification', label: 'Verification', icon: ShieldCheck, group: 'Trust & Tools' },
+    { id: 'toolkit', label: 'Trade Toolkit', icon: Wrench, group: 'Trust & Tools' },
+    { id: 'settings', label: 'Account & Privacy', icon: Settings, group: 'Trust & Tools' },
+  ];
+
+  const siteUrl =
+    typeof window !== 'undefined'
+      ? window.location.origin
+      : (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+  const publicProfileUrl = profile ? `${siteUrl}/in/${profile.slug}` : '';
+
+  const liveCardPayload: BluCardPayload | null = profile
+    ? {
+        slug: profile.slug,
+        canonical_url: publicProfileUrl,
+        card_url: `${siteUrl}/in/${profile.slug}/card`,
+        name: profile.name,
+        headline: profile.headline,
+        primary_trade: profile.primary_category?.name,
+        district: profile.district,
+        years_experience: profile.years_experience,
+        open_to_work: profile.open_to_work,
+        available_for_contract: profile.available_for_contract,
+        card_theme: cardTheme,
+        avatar_url: profile.avatar_url,
+        website: profile.website,
+        top_skills: profile.skills.slice(0, 5).map((s) => s.name),
+        verification: profile.verification,
+        contact: {
+          phone: profile.contact_preferences?.show_phone ? profile.phone : null,
+          whatsapp: profile.contact_preferences?.show_whatsapp
+            ? profile.whatsapp_number || profile.phone
+            : null,
+          whatsapp_url:
+            profile.contact_preferences?.show_whatsapp && (profile.whatsapp_number || profile.phone)
+              ? `https://wa.me/${(profile.whatsapp_number || profile.phone || '').replace(/[^\d]/g, '')}`
+              : null,
+          email: profile.contact_preferences?.show_email ? profile.email : null,
+        },
+      }
+    : null;
+
+  const copyLink = async () => {
+    if (!publicProfileUrl) return;
+    try {
+      await navigator.clipboard.writeText(publicProfileUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] text-[#111318]">
-      <div className="flex items-center gap-3 text-sm font-medium text-[#525866]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0055FF]" />
-        Opening your Blu workspace...
-      </div>
-    </div>
+    <DashboardShell
+      brandBadge="Professional"
+      title={navItems.find((n) => n.id === tab)?.label || 'Dashboard'}
+      subtitle={
+        profile
+          ? `${profile.published ? 'Published' : 'Private Draft'} · blu.lk/in/${profile.slug}`
+          : 'Complete onboarding to claim your blu.lk/in/ profile'
+      }
+      user={user}
+      navItems={navItems}
+      activeId={tab}
+      onSelect={(id) => {
+        setTab(id as TabId);
+        setBannerMsg('');
+        setBannerErr('');
+      }}
+      onLogout={async () => {
+        await logout();
+        router.push('/');
+      }}
+      footerLinks={[
+        ...(isAdminUser(user) ? [{ label: 'Admin Moderation Console', href: '/admin' }] : []),
+        { label: 'Discover Professionals', href: '/professionals' },
+        { label: 'Blu Trade Toolkit', href: '/tools' },
+        { label: 'Public Website', href: '/' },
+      ]}
+      topAction={
+        profile?.published ? (
+          <Link
+            href={`/in/${profile.slug}`}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
+          >
+            View Live Profile
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        ) : (
+          <Link
+            href="/onboarding"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0044CC]"
+          >
+            {profile ? 'Publish Profile' : 'Start Onboarding'}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )
+      }
+    >
+      {loadingData ? (
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center text-sm text-[#525866]">
+          Loading your professional identity...
+        </div>
+      ) : !profile && tab !== 'settings' && tab !== 'toolkit' ? (
+        /* Prompt un-onboarded users cleanly into 3-minute onboarding */
+        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 sm:p-12">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
+            Get Started
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-bold text-[#111318] sm:text-3xl">
+            Set up your Blu Professional Profile
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#525866]">
+            Choose your trade, district, and headline in under 3 minutes to unlock your public
+            profile, integrated Blu Card, PDF CV export, and portfolio manager. Nothing is
+            published until you explicitly opt in.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/onboarding" className="blu-btn-primary">
+              Launch Guided Onboarding
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/tools" className="blu-btn-outline">
+              Open Trade Toolkit
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {bannerMsg && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+              {bannerMsg}
+            </div>
+          )}
+          {bannerErr && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+              {bannerErr}
+            </div>
+          )}
+
+          {/* 1. OVERVIEW (Actionable Completion + Real Status — Zero Fake Analytics Charts) */}
+          {tab === 'overview' && profile && (
+            <div className="space-y-6">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
+                  <p className="text-xs font-semibold text-[#6E6E73]">Profile Completion</p>
+                  <p className="mt-1 font-display text-3xl font-bold text-[#111318] tabular-nums">
+                    {completion.score}%
+                  </p>
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#F5F5F7]">
+                    <div
+                      className="h-full rounded-full bg-[#0055FF] transition-all"
+                      style={{ width: `${completion.score}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
+                  <p className="text-xs font-semibold text-[#6E6E73]">Publication Status</p>
+                  <p className="mt-1 font-display text-2xl font-bold text-[#111318]">
+                    {profile.moderation_status === 'restricted'
+                      ? 'Restricted'
+                      : profile.published
+                      ? profile.visibility === 'unlisted'
+                        ? 'Unlisted Link'
+                        : 'Public & Live'
+                      : 'Private Draft'}
+                  </p>
+                  <p className="mt-1 text-xs text-[#525866]">
+                    {profile.published
+                      ? `${profile.profile_views_count ?? 0} total profile views recorded`
+                      : 'Hidden from public directory until you opt in'}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
+                  <p className="text-xs font-semibold text-[#6E6E73]">Verification Status</p>
+                  <p className="mt-1 font-display text-2xl font-bold text-[#111318]">
+                    {profile.verification.identity_verified ? 'Identity Verified' : 'Self-Declared'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setTab('verification')}
+                    className="mt-1 text-xs font-semibold text-[#0055FF] hover:underline"
+                  >
+                    Manage NIC &amp; NVQ verification
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Share Bar */}
+              <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#111318] p-6 text-white sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#93B5FF]">
+                    Your Canonical Profile URL
+                  </p>
+                  <p className="mt-1 font-mono text-sm font-semibold">{publicProfileUrl}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={copyLink}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:bg-[#F5F5F7]"
+                  >
+                    {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedLink ? 'Copied' : 'Copy Link'}
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `${profile.name} · ${profile.headline}\n${publicProfileUrl}`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Share WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setTab('card')}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
+                  >
+                    Open Blu Card
+                  </button>
+                </div>
+              </div>
+
+              {/* Actionable Completion Checklist */}
+              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+                <h2 className="font-display text-base font-bold text-[#111318]">
+                  Actionable Profile Checklist
+                </h2>
+                <div className="mt-4 divide-y divide-[#F0F0F2]">
+                  {completion.checklist.map((item) => (
+                    <div
+                      key={item.key}
+                      className="flex items-center justify-between gap-3 py-3 text-sm"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`flex h-6 w-6 items-center justify-center rounded-full ${
+                            item.done
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-[#F5F5F7] text-[#6E6E73]'
+                          }`}
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                        </span>
+                        <span className={item.done ? 'text-[#6E6E73] line-through' : 'font-medium text-[#111318]'}>
+                          {item.label}
+                        </span>
+                      </div>
+                      {!item.done && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (item.key === 'skills' || item.key === 'experience') setTab('skills');
+                            else if (item.key === 'credentials') setTab('qualifications');
+                            else if (item.key === 'portfolio') setTab('portfolio');
+                            else setTab('profile');
+                          }}
+                          className="text-xs font-semibold text-[#0055FF] hover:underline"
+                        >
+                          Complete
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 2. MY PROFILE */}
+          {tab === 'profile' && profile && (
+            <form
+              onSubmit={handleSaveProfile}
+              className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-6"
+            >
+              {/* Avatar & Cover Upload */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex items-center gap-4 rounded-xl bg-[#F7F6F2] p-4">
+                  {profile.avatar_url ? (
+                    <img
+                      src={resolveMediaUrl(profile.avatar_url) || ''}
+                      alt={profile.name}
+                      className="h-16 w-16 rounded-full object-cover ring-2 ring-white"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#111318] font-display text-lg font-bold text-white">
+                      {profile.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-xs font-bold text-[#111318]">Profile Photograph</p>
+                    <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#111318] ring-1 ring-[#D2D2D7] hover:ring-[#0055FF]">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingMedia === 'avatar' ? 'Uploading...' : 'Upload Avatar'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) => {
+                          handleProfilePhoto('avatar', e.target.files?.[0]);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 rounded-xl bg-[#F7F6F2] p-4">
+                  <div>
+                    <p className="text-xs font-bold text-[#111318]">Cover Banner</p>
+                    <p className="text-[11px] text-[#6E6E73]">
+                      {profile.cover_url ? 'Custom cover active' : 'Using default graphite banner'}
+                    </p>
+                  </div>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#111318] ring-1 ring-[#D2D2D7] hover:ring-[#0055FF]">
+                    <Upload className="h-3.5 w-3.5" />
+                    {uploadingMedia === 'cover' ? 'Uploading...' : 'Upload Cover'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        handleProfilePhoto('cover', e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Display Name *</span>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="blu-input mt-1"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">
+                    Public URL Slug (blu.lk/in/...)
+                  </span>
+                  <input
+                    type="text"
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
+                    className="blu-input mt-1 font-mono text-xs"
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="text-xs font-semibold text-[#111318]">Professional Headline</span>
+                  <input
+                    type="text"
+                    value={headline}
+                    onChange={(e) => setHeadline(e.target.value)}
+                    className="blu-input mt-1"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Primary Profession</span>
+                  <select
+                    value={primaryCategoryId}
+                    onChange={(e) => setPrimaryCategoryId(e.target.value ? Number(e.target.value) : '')}
+                    className="blu-input mt-1 text-xs"
+                  >
+                    <option value="">Select profession...</option>
+                    {taxonomies.categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">
+                    Specializations (comma separated)
+                  </span>
+                  <input
+                    type="text"
+                    value={specInput}
+                    onChange={(e) => setSpecInput(e.target.value)}
+                    placeholder="3-Phase Panels, Hybrid Solar, Earthing"
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="text-xs font-semibold text-[#111318]">Professional Biography</span>
+                  <textarea
+                    rows={4}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">District</span>
+                  <select
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    className="blu-input mt-1 text-xs"
+                  >
+                    {taxonomies.districts.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Town / Sub-area</span>
+                  <input
+                    type="text"
+                    value={subLocation}
+                    onChange={(e) => setSubLocation(e.target.value)}
+                    placeholder="e.g. Nawala, Kadawatha, Peradeniya"
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Years of Experience</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={60}
+                    value={yearsExp}
+                    onChange={(e) => setYearsExp(Math.max(0, Number(e.target.value) || 0))}
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Employment Status</span>
+                  <select
+                    value={employmentStatus}
+                    onChange={(e) => setEmploymentStatus(e.target.value)}
+                    className="blu-input mt-1 text-xs"
+                  >
+                    <option value="self_employed">Self-Employed / Independent</option>
+                    <option value="employed">Employed</option>
+                    <option value="contractor">Contractor / Crew Lead</option>
+                    <option value="seeking">Actively Seeking Work</option>
+                    <option value="apprentice">Apprentice</option>
+                    <option value="student">Vocational Student / Graduate</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Languages</span>
+                  <input
+                    type="text"
+                    value={languagesInput}
+                    onChange={(e) => setLanguagesInput(e.target.value)}
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">WhatsApp Number</span>
+                  <input
+                    type="tel"
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Direct Phone</span>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Public Email</span>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap gap-5 border-t border-[#E5E7EB] pt-4 text-xs font-semibold text-[#111318]">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={openToWork}
+                    onChange={(e) => setOpenToWork(e.target.checked)}
+                    className="h-4 w-4 rounded accent-[#0055FF]"
+                  />
+                  Open to full-time work
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={availableForContract}
+                    onChange={(e) => setAvailableForContract(e.target.checked)}
+                    className="h-4 w-4 rounded accent-[#0055FF]"
+                  />
+                  Available for contracts
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingProfile}
+                className="rounded-full bg-[#0055FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+              >
+                {savingProfile ? 'Saving...' : 'Save Profile Changes'}
+              </button>
+            </form>
+          )}
+
+          {/* 3. SKILLS & EXPERIENCE */}
+          {tab === 'skills' && profile && (
+            <ProDashboardCredentialsTab
+              mode="skills_experience"
+              profile={profile}
+              taxonomies={taxonomies}
+              onProfileUpdated={loadWorkspace}
+            />
+          )}
+
+          {/* 4. QUALIFICATIONS & EDUCATION */}
+          {tab === 'qualifications' && profile && (
+            <ProDashboardCredentialsTab
+              mode="qualifications"
+              profile={profile}
+              taxonomies={taxonomies}
+              onProfileUpdated={loadWorkspace}
+            />
+          )}
+
+          {/* 5. PORTFOLIO */}
+          {tab === 'portfolio' && profile && (
+            <ProDashboardPortfolioTab
+              profile={profile}
+              taxonomies={taxonomies}
+              onProfileUpdated={loadWorkspace}
+            />
+          )}
+
+          {/* 6. INTEGRATED BLU CARD */}
+          {tab === 'card' && liveCardPayload && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-5">
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#111318]">
+                    Integrated Digital Blu Card
+                  </h2>
+                  <p className="text-xs text-[#6E6E73]">
+                    Synced directly from your Blu Profile and contact privacy settings.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {(['graphite', 'alabaster', 'cobalt'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => handleThemeChange(t)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                        cardTheme === t
+                          ? 'bg-[#111318] text-white'
+                          : 'bg-[#F5F5F7] text-[#525866] hover:text-[#111318]'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="max-w-xl">
+                <BluCardView card={liveCardPayload} />
+              </div>
+            </div>
+          )}
+
+          {/* 7. CV EXPORT */}
+          {tab === 'cv' && profile && (
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-[#111318]">
+                    Professional CV &amp; Portfolio PDF Export
+                  </h2>
+                  <p className="mt-1 text-xs text-[#525866]">
+                    Generated directly from your live Blu Profile with QR code verification link,
+                    clear Verified vs Self-Declared credential badges, permitted contacts, and full
+                    English, Sinhala, and Tamil script support.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={exportingCv}
+                  onClick={async () => {
+                    setExportingCv(true);
+                    try {
+                      await downloadProfessionalCvPdf(profile);
+                    } finally {
+                      setExportingCv(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+                >
+                  <Download className="h-4 w-4" />
+                  {exportingCv ? 'Building A4 PDF...' : 'Download PDF CV'}
+                </button>
+              </div>
+
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5 text-xs space-y-2.5">
+                <p className="font-bold text-[#111318]">Included in your generated PDF:</p>
+                <ul className="grid gap-1.5 text-[#374151] sm:grid-cols-2">
+                  <li>· Name, Headline, Trade &amp; District ({profile.district || 'Not set'})</li>
+                  <li>· {profile.skills.length} selected trade skill(s)</li>
+                  <li>· {profile.experiences.length} work experience entry(ies)</li>
+                  <li>· {profile.qualifications.length} qualification(s) &amp; {profile.educations.length} education item(s)</li>
+                  <li>· {profile.projects.length} portfolio project highlight(s)</li>
+                  <li>· QR code linking to blu.lk/in/{profile.slug}</li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {/* 8. VERIFICATION */}
+          {tab === 'verification' && profile && (
+            <ProDashboardVerificationTab profile={profile} onProfileUpdated={loadWorkspace} />
+          )}
+
+          {/* 9. TRADE TOOLKIT */}
+          {tab === 'toolkit' && (
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="font-display text-base font-bold text-[#111318]">
+                      Blu Trade Toolkit
+                    </h2>
+                    <p className="text-xs text-[#6E6E73]">
+                      Browser-native utilities for field quotations, warranties, and calculations.
+                    </p>
+                  </div>
+                  <Link href="/tools" className="text-xs font-semibold text-[#0055FF] hover:underline">
+                    Open all trade tools
+                  </Link>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {TOOLKIT_LINKS.map((t) => (
+                    <Link
+                      key={t.href}
+                      href={t.href}
+                      className="rounded-xl border border-[#E5E7EB] p-4 transition hover:border-[#111318] hover:bg-[#F7F6F2]"
+                    >
+                      <p className="font-display text-sm font-bold text-[#111318]">{t.name}</p>
+                      <p className="mt-1 text-xs text-[#525866]">{t.desc}</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+                <h3 className="font-display text-sm font-bold text-[#111318]">
+                  Cloud-Saved Tool Documents ({savedTools.length})
+                </h3>
+                {savedTools.length === 0 ? (
+                  <p className="mt-2 text-xs text-[#6E6E73]">
+                    No cloud saves yet. Save any invoice, warranty certificate, sheet, or document to sync it here.
+                  </p>
+                ) : (
+                  <div className="mt-3 divide-y divide-[#F0F0F2] text-xs">
+                    {savedTools.map((item) => (
+                      <div key={item.id} className="flex items-center justify-between py-2.5">
+                        <span className="font-semibold text-[#111318]">{item.title}</span>
+                        <span className="rounded-full bg-[#F5F5F7] px-2.5 py-0.5 uppercase text-[#525866]">
+                          {item.kind}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 10. ACCOUNT & PRIVACY SETTINGS */}
+          {tab === 'settings' && (
+            <ProDashboardSettingsTab profile={profile} onProfileUpdated={loadWorkspace} />
+          )}
+        </div>
+      )}
+    </DashboardShell>
   );
 }

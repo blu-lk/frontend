@@ -1,0 +1,217 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { ArrowLeft, BadgeCheck, Calendar, MapPin, Wrench } from 'lucide-react';
+import { apiFetch, resolveMediaUrl } from '@/lib/api';
+import { BeforeAfterSlider } from '@/components/pro/BeforeAfterSlider';
+import type { PortfolioProjectItem } from '@/types/pro';
+
+export const dynamic = 'force-dynamic';
+
+async function loadProject(slug: string): Promise<PortfolioProjectItem | null> {
+  try {
+    const res = await apiFetch<{ project?: PortfolioProjectItem }>(
+      `/api/v1/projects/${encodeURIComponent(slug)}`,
+      { token: null, cache: 'no-store' }
+    );
+    return res.project ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await loadProject(slug);
+  if (!project) return { title: 'Project Not Found', robots: { index: false, follow: false } };
+  return {
+    title: `${project.title}${project.professional ? ` by ${project.professional.name}` : ''}`,
+    description: project.description || `${project.title} completed in ${project.district || 'Sri Lanka'}.`,
+    alternates: { canonical: `/projects/${project.slug}` },
+  };
+}
+
+export default async function PublicPortfolioProjectPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const project = await loadProject(slug);
+  if (!project) notFound();
+
+  const galleryPhotos = project.media.filter((m) => m.role !== 'before' && m.role !== 'after');
+
+  return (
+    <div className="bg-[#F7F6F2] py-10 lg:py-16">
+      <div className="blu-container max-w-4xl space-y-6">
+        {project.professional && (
+          <Link
+            href={`/in/${project.professional.slug}`}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to {project.professional.name}&apos;s profile
+          </Link>
+        )}
+
+        <article className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-10">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0055FF]">
+            {project.trade_category && <span>{project.trade_category.name}</span>}
+            {project.has_before_after && (
+              <span className="rounded-full bg-[#0055FF]/10 px-2.5 py-0.5">Before &amp; After</span>
+            )}
+          </div>
+
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
+            {project.title}
+          </h1>
+
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#525866]">
+            {project.district && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" />
+                {project.district}, Sri Lanka
+              </span>
+            )}
+            {project.completed_year && (
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="h-3.5 w-3.5" />
+                Completed {project.completed_year}
+              </span>
+            )}
+          </div>
+
+          {/* Interactive Before & After Comparison */}
+          {project.has_before_after && project.before_media?.url && project.after_media?.url && (
+            <div className="mt-7">
+              <BeforeAfterSlider
+                beforeUrl={resolveMediaUrl(project.before_media.url) || ''}
+                afterUrl={resolveMediaUrl(project.after_media.url) || ''}
+                title={project.title}
+              />
+            </div>
+          )}
+
+          {/* Gallery Images */}
+          {galleryPhotos.length > 0 && (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {galleryPhotos.map((m) => (
+                <figure
+                  key={m.id}
+                  className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]"
+                >
+                  {m.url && (
+                    <img
+                      src={resolveMediaUrl(m.url) || ''}
+                      alt={m.caption || project.title}
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  )}
+                  {m.caption && (
+                    <figcaption className="px-3.5 py-2 text-xs text-[#525866]">
+                      {m.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          )}
+
+          {project.description && (
+            <div className="mt-7 border-t border-[#E5E7EB] pt-6">
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+                Project Scope &amp; Craftsmanship
+              </h2>
+              <p className="mt-2.5 whitespace-pre-line text-[15px] leading-[1.75] text-[#252830]">
+                {project.description}
+              </p>
+            </div>
+          )}
+
+          {(project.tools_materials.length > 0 || project.skills_used.length > 0) && (
+            <div className="mt-6 grid gap-5 border-t border-[#E5E7EB] pt-6 sm:grid-cols-2">
+              {project.tools_materials.length > 0 && (
+                <div>
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#525866]">
+                    <Wrench className="h-3.5 w-3.5" />
+                    Materials &amp; Tools
+                  </h3>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {project.tools_materials.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-lg bg-[#F7F6F2] px-2.5 py-1 text-xs font-medium text-[#111318]"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {project.skills_used.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#525866]">
+                    Skills Demonstrated
+                  </h3>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {project.skills_used.map((s) => (
+                      <span
+                        key={s}
+                        className="rounded-full bg-[#0055FF]/10 px-3 py-1 text-xs font-semibold text-[#0055FF]"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Author Attribution Band */}
+          {project.professional && (
+            <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl bg-[#111318] p-5 text-white sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3.5">
+                {project.professional.avatar_url ? (
+                  <img
+                    src={resolveMediaUrl(project.professional.avatar_url) || ''}
+                    alt={project.professional.name}
+                    className="h-12 w-12 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0055FF] font-display text-sm font-bold text-white">
+                    {project.professional.name.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-display text-base font-bold">
+                      {project.professional.name}
+                    </span>
+                    {project.professional.verification?.identity_verified && (
+                      <BadgeCheck className="h-4 w-4 text-[#3B82F6]" />
+                    )}
+                  </div>
+                  <p className="text-xs text-[#9CA3AF]">
+                    {project.professional.headline || project.professional.district}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={`/in/${project.professional.slug}`}
+                className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111318] transition hover:bg-[#0055FF] hover:text-white"
+              >
+                View Full Profile
+              </Link>
+            </div>
+          )}
+        </article>
+      </div>
+    </div>
+  );
+}

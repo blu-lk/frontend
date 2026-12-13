@@ -17,12 +17,14 @@ export interface DashboardNavItem {
   label: string;
   icon: LucideIcon;
   count?: number;
+  badge?: number;
   group?: string;
   href?: string;
 }
 
 interface DashboardShellProps {
-  workspaceLabel: string;
+  workspaceLabel?: string;
+  brandBadge?: string;
   title: string;
   subtitle?: string;
   user: BluUser;
@@ -37,6 +39,7 @@ interface DashboardShellProps {
 
 export function DashboardShell({
   workspaceLabel,
+  brandBadge,
   title,
   subtitle,
   user,
@@ -46,12 +49,13 @@ export function DashboardShell({
   onLogout,
   topAction,
   footerLinks = [
-    { label: 'Blu Marketplace', href: '/services' },
-    { label: '17 Digital Tools', href: '/tools' },
+    { label: 'Discover Professionals', href: '/professionals' },
+    { label: 'Blu Trade Toolkit', href: '/tools' },
     { label: 'Public Website', href: '/' },
   ],
   children,
 }: DashboardShellProps) {
+  const resolvedLabel = workspaceLabel || brandBadge || 'Workspace';
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const groups = Array.from(new Set(navItems.map((i) => i.group || 'Workspace')));
@@ -74,7 +78,7 @@ export function DashboardShell({
               Blu
             </div>
             <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
-              {workspaceLabel}
+              {resolvedLabel}
             </div>
           </div>
         </Link>
@@ -115,7 +119,7 @@ export function DashboardShell({
                         />
                         <span className="truncate">{item.label}</span>
                       </span>
-                      {typeof item.count === 'number' && (
+                      {typeof (item.count ?? item.badge) === 'number' && (
                         <span
                           className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                             active
@@ -123,7 +127,7 @@ export function DashboardShell({
                               : 'bg-[#1F242D] text-[#9CA3AF]'
                           }`}
                         >
-                          {item.count}
+                          {item.count ?? item.badge}
                         </span>
                       )}
                     </>

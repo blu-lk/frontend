@@ -3,17 +3,18 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Briefcase, Building2, Check, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
+import { useLocale } from '@/lib/i18n';
 
-function SignUpForm() {
+function SignUpInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const nextPath = params.get('next') || '/account';
-  const initialRole = params.get('role') === 'worker' ? 'worker' : 'user';
   const { register } = useAuth();
+  const { locale } = useLocale();
+  const nextPath = params.get('next') || '/onboarding';
 
-  const [role, setRole] = useState<'user' | 'worker'>(initialRole);
+  const [intent, setIntent] = useState<'professional' | 'employer'>('professional');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -22,7 +23,6 @@ function SignUpForm() {
   const [showPw, setShowPw] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [doneMsg, setDoneMsg] = useState('');
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,13 +34,18 @@ function SignUpForm() {
         last_name: lastName.trim(),
         email: email.trim(),
         password,
-        user_type: role,
+        account_intent: intent,
+        user_type: intent === 'employer' ? 'user' : 'worker',
         contact_number: phone.trim() || undefined,
+        preferred_locale: locale,
       });
+
       if (created) {
-        router.push(nextPath.startsWith('/') ? nextPath : '/account');
-      } else {
-        setDoneMsg('Account created. Check your email to verify, then sign in.');
+        if (intent === 'employer') {
+          router.push('/employers');
+        } else {
+          router.push(nextPath.startsWith('/') ? nextPath : '/onboarding');
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create account.');
@@ -50,216 +55,189 @@ function SignUpForm() {
   }
 
   return (
-    <div className="flex-1 grid lg:grid-cols-12 bg-white">
-      {/* Left 6 Cols: Clean Auth Form */}
+    <div className="grid flex-1 bg-white lg:grid-cols-12">
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-6 lg:px-16">
         <div className="mx-auto w-full max-w-[480px]">
-          <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#0F1115] sm:text-4xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
+            Join Blu Free
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
             Create your Blu account
           </h1>
-          <p className="mt-2 text-base text-[#4B5563]">
-            Select whether you are joining as a Customer or a Worker.
+          <p className="mt-2 text-sm text-[#525866]">
+            Build your verified professional profile and digital Blu Card in under 3 minutes.
           </p>
 
-          {/* Integrated Sleek Customer / Worker Switcher */}
-          <div className="mt-7 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F3F4F6] p-1.5">
+          {/* Account Intent Switcher */}
+          <div className="mt-6 grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={() => setRole('user')}
-              className={`flex items-center justify-center gap-2.5 rounded-xl py-3 text-[15px] font-bold transition-all ${
-                role === 'user'
-                  ? 'bg-[#3769E8] text-white shadow-sm'
-                  : 'text-[#4B5563] hover:text-[#0F1115]'
+              onClick={() => setIntent('professional')}
+              className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                intent === 'professional'
+                  ? 'border-[#0055FF] bg-[#0055FF]/5'
+                  : 'border-[#E5E7EB] bg-[#F7F6F2]/50 hover:border-[#111318]'
               }`}
             >
-              <img
-                src="/images/blu-customer-app.png"
-                alt=""
-                className="h-6 w-6 rounded-md object-cover"
-              />
-              Customer
+              <Briefcase className="h-4 w-4 text-[#0055FF]" />
+              <span className="mt-2 text-xs font-bold text-[#111318]">Skilled Professional</span>
+              <span className="text-[11px] text-[#525866]">Profile, Portfolio, Card &amp; CV</span>
             </button>
             <button
               type="button"
-              onClick={() => setRole('worker')}
-              className={`flex items-center justify-center gap-2.5 rounded-xl py-3 text-[15px] font-bold transition-all ${
-                role === 'worker'
-                  ? 'bg-[#0F1115] text-white shadow-sm'
-                  : 'text-[#4B5563] hover:text-[#0F1115]'
+              onClick={() => setIntent('employer')}
+              className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                intent === 'employer'
+                  ? 'border-[#0055FF] bg-[#0055FF]/5'
+                  : 'border-[#E5E7EB] bg-[#F7F6F2]/50 hover:border-[#111318]'
               }`}
             >
-              <img
-                src="/images/blu-worker-app.png"
-                alt=""
-                className="h-6 w-6 rounded-md object-cover"
-              />
-              Worker
+              <Building2 className="h-4 w-4 text-[#0055FF]" />
+              <span className="mt-2 text-xs font-bold text-[#111318]">Employer / Institute</span>
+              <span className="text-[11px] text-[#525866]">Early-access hiring &amp; cohorts</span>
             </button>
           </div>
 
-          {doneMsg && (
-            <div className="mt-5 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-medium text-emerald-800">
-              <CheckCircle2 className="h-5 w-5 shrink-0" /> {doneMsg}
-            </div>
-          )}
           {error && (
-            <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm font-medium text-rose-700">
+            <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-bold text-[#0F1115]">First name *</label>
-              <input
-                required
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="blu-input mt-1.5"
-                placeholder="First name"
-              />
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-semibold text-[#111318]">First Name *</span>
+                <input
+                  type="text"
+                  required
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="Kasun"
+                  className="blu-input mt-1.5"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold text-[#111318]">Last Name *</span>
+                <input
+                  type="text"
+                  required
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Perera"
+                  className="blu-input mt-1.5"
+                />
+              </label>
             </div>
-            <div>
-              <label className="block text-sm font-bold text-[#0F1115]">Last name *</label>
-              <input
-                required
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className="blu-input mt-1.5"
-                placeholder="Last name"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-bold text-[#0F1115]">Email address *</label>
+
+            <label className="block">
+              <span className="text-xs font-semibold text-[#111318]">Email Address *</span>
               <input
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="kasun@example.com"
                 className="blu-input mt-1.5"
-                placeholder="you@example.com"
               />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-bold text-[#0F1115]">Phone / WhatsApp</label>
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-semibold text-[#111318]">
+                Phone / WhatsApp (Optional)
+              </span>
               <input
+                type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+94 77 000 0000"
+                placeholder="+94 77 123 4567"
                 className="blu-input mt-1.5"
               />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-bold text-[#0F1115]">
-                Password (minimum 8 characters) *
-              </label>
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-semibold text-[#111318]">Password (8+ chars) *</span>
               <div className="relative mt-1.5">
                 <input
                   type={showPw ? 'text' : 'password'}
                   required
                   minLength={8}
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Create a strong password"
-                  className="blu-input pr-12"
+                  className="blu-input pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#6B7280] hover:text-[#0F1115]"
-                  aria-label="Toggle password"
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6E73]"
                 >
-                  {showPw ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-            </div>
+            </label>
 
-            <div className="sm:col-span-2 pt-2">
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`w-full !py-4 !text-base ${
-                  role === 'worker' ? 'blu-btn-dark' : 'blu-btn-primary'
-                }`}
-              >
-                {submitting
-                  ? 'Creating account...'
-                  : role === 'worker'
-                  ? 'Create Worker Account'
-                  : 'Create Customer Account'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0055FF] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0044CC] disabled:opacity-60"
+            >
+              {submitting ? 'Creating account...' : 'Continue to Profile Setup'}
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </form>
 
-          <div className="mt-7 border-t border-[#E5E7EB] pt-6 text-center text-sm text-[#4B5563]">
-            Already registered?{' '}
-            <Link
-              href={`/sign-in?role=${role}`}
-              className="font-bold text-[#3769E8] hover:underline"
-            >
-              Sign in here
+          <p className="mt-5 text-center text-xs text-[#6E6E73]">
+            Nothing on your profile is published publicly until you explicitly opt in and confirm
+            your privacy settings.
+          </p>
+
+          <p className="mt-4 text-center text-sm text-[#525866]">
+            Already have a Blu account?{' '}
+            <Link href="/sign-in" className="font-semibold text-[#0055FF] hover:underline">
+              Sign in
             </Link>
-          </div>
+          </p>
         </div>
       </div>
 
-      {/* Right 6 Cols: Full-Height Brand Photography Panel */}
-      <div className="relative hidden lg:col-span-6 lg:block bg-[#0B0E14]">
-        <img
-          src={
-            role === 'worker'
-              ? '/images/editorial/indoor_lighting_installation_1.png'
-              : '/images/blu-home-services-hero-v2.webp'
-          }
-          alt={role === 'worker' ? 'Join Blu as a Worker' : 'Book with Blu'}
-          className="h-full w-full object-cover opacity-85"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/45 to-transparent" />
+      {/* Right Documentary Editorial Panel */}
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111318] p-12 text-white lg:col-span-6 lg:flex">
+        <div className="overflow-hidden rounded-2xl border border-white/10">
+          <img
+            src="/images/studio/trade-craft.jpg"
+            alt="Skilled craftsman working in Sri Lanka"
+            className="aspect-[16/10] w-full object-cover"
+          />
+        </div>
 
-        <div className="absolute inset-x-10 bottom-10 rounded-3xl border border-white/15 bg-[#0F1115]/85 p-8 text-white backdrop-blur-xl">
-          <div className="flex items-center gap-4">
-            <img
-              src={
-                role === 'worker'
-                  ? '/images/blu-worker-app.png'
-                  : '/images/blu-customer-app.png'
-              }
-              alt=""
-              className="h-14 w-14 rounded-2xl object-cover ring-1 ring-white/20"
-            />
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#93B5FF]">
-                {role === 'worker' ? 'Zero Monthly Listing Fee' : 'Free to Join'}
-              </span>
-              <h2 className="mt-0.5 text-2xl font-extrabold">
-                {role === 'worker'
-                  ? 'Start earning with verified local jobs.'
-                  : 'Trusted pros for every room in your home.'}
-              </h2>
-            </div>
-          </div>
-
-          <ul className="mt-6 grid gap-2.5 text-sm text-[#E5E7EB] sm:grid-cols-2">
-            {(role === 'worker'
-              ? [
-                  'Fast NIC & trade verification',
-                  'Set your own coverage areas',
-                  'Transparent PayHere payouts',
-                  'Built-in Business Card & Quotes',
-                ]
-              : [
-                  'Book AC, electrical, cleaning & more',
-                  'Live availability time slots',
-                  'Verified technician reviews',
-                  'Sync saved Digital Tools in cloud',
-                ]
-            ).map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <Check className="h-4 w-4 shrink-0 text-[#3769E8]" />
+        <div className="mt-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#93B5FF]">
+            Built for Sri Lanka&apos;s Skilled Workforce
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold leading-snug">
+            Own your professional identity across every project and employer.
+          </h2>
+          <ul className="mt-6 space-y-2.5 text-sm text-[#D1D5DB]">
+            {[
+              'Free core profile with custom blu.lk/in/ handle',
+              'Before & after portfolio showcase with EXIF privacy stripping',
+              'Optional NIC & NVQ verification clearly separated from self-declared items',
+              'Instant WhatsApp Blu Card & multilingual PDF CV download',
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-2.5">
+                <Check className="h-4 w-4 shrink-0 text-[#0055FF]" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
+          <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-[#9CA3AF]">
+            <ShieldCheck className="h-4 w-4 text-[#0055FF]" />
+            Strict opt-in publication consent · Unpublish anytime
+          </div>
         </div>
       </div>
     </div>
@@ -268,8 +246,8 @@ function SignUpForm() {
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<div className="blu-container py-20 text-base text-[#6B7280]">Loading...</div>}>
-      <SignUpForm />
+    <Suspense fallback={<div className="flex-1 bg-white" />}>
+      <SignUpInner />
     </Suspense>
   );
 }

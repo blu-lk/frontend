@@ -154,7 +154,7 @@ export function setPreferredPortalMode(mode: 'customer' | 'worker') {
 
 export function getDashboardHomeForUser(user?: BluUser | null): string {
   if (isAdminUser(user)) return '/admin';
-  return '/account';
+  return '/dashboard';
 }
 
 export function useAuth() {

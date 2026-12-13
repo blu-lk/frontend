@@ -166,11 +166,12 @@ export default async function BlogDetailPage({
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0055FF]" />
                 <div>
                   <h3 className="font-display text-sm font-semibold text-[#111318]">
-                    Blu Quality Charter
+                    Blu Professional Standards
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-[#525866]">
-                    When scheduling through Blu, confirm job scope, spare-part pricing, and arrival
-                    timing directly in your booking notes before work begins.
+                    When engaging a skilled technician or contractor, review verified identity and
+                    NVQ credentials on their public Blu profile and confirm written scope and
+                    material terms before work begins.
                   </p>
                 </div>
               </div>
@@ -212,24 +213,24 @@ export default async function BlogDetailPage({
 
               <div className="rounded-2xl border border-[#252830] bg-[#111318] p-6 text-white">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
-                  Blu Services
+                  Blu Professional Network
                 </div>
                 <h2 className="mt-2 font-display text-lg font-semibold">
-                  Need a verified specialist?
+                  Discover skilled professionals across Sri Lanka
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-[#9CA3AF]">
-                  Compare upfront LKR pricing across Colombo, Gampaha, Kandy, and Galle, or estimate
-                  materials with our free browser tools.
+                  Explore verified trade portfolios, NVQ qualifications, and real project proof
+                  across electrical, HVAC, solar, plumbing, and automotive trades.
                 </p>
                 <div className="mt-5 flex flex-col gap-2">
-                  <Link href="/services" className="blu-btn-primary w-full !py-2.5 !text-xs">
-                    Browse Blu Services
+                  <Link href="/professionals" className="blu-btn-primary w-full !py-2.5 !text-xs">
+                    Browse Professionals
                   </Link>
                   <Link
-                    href="/tools/estimate"
+                    href="/tools"
                     className="inline-flex w-full items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10"
                   >
-                    Open 16 Home Estimators
+                    Open Blu Trade Toolkit
                   </Link>
                 </div>
               </div>

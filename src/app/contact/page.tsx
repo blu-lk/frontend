@@ -19,7 +19,7 @@ export default function ContactPage() {
     last_name: '',
     email: '',
     phone_no: '',
-    subject: 'Booking & Service Support',
+    subject: 'Professional Profile & Verification',
     user_message: '',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -43,7 +43,7 @@ export default function ContactPage() {
         last_name: '',
         email: '',
         phone_no: '',
-        subject: 'Booking & Service Support',
+        subject: 'Professional Profile & Verification',
         user_message: '',
       });
     } catch (err) {
@@ -64,8 +64,8 @@ export default function ContactPage() {
             How can we help you today?
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
-            Reach out to our Colombo support desk for booking assistance, PayHere payment queries,
-            worker verification checks, or business partnerships.
+            Reach out to our Colombo team for professional profile support, NVQ and identity
+            verification queries, employer partnerships, or PDPA privacy requests.
           </p>
         </div>
 
@@ -88,7 +88,7 @@ export default function ContactPage() {
                     +94 777 934 540
                   </a>
                   <p className="mt-0.5 text-xs text-[#6B7280]">
-                    Direct support for live bookings and dispatch questions.
+                    Direct support for skilled professionals, employers, and verification inquiries.
                   </p>
                 </div>
               </div>
@@ -112,7 +112,7 @@ export default function ContactPage() {
                     Chat on WhatsApp
                   </a>
                   <p className="mt-0.5 text-xs text-[#6B7280]">
-                    Fastest option for photo quotes and urgent booking help.
+                    Fastest option for onboarding help, verification questions, and employer inquiries.
                   </p>
                 </div>
               </div>
@@ -154,9 +154,9 @@ export default function ContactPage() {
                 </span>
               </div>
               <div className="border-t border-[#E5E7EB] pt-3 text-xs text-[#6B7280]">
-                Looking to register a service company?{' '}
-                <Link href="/partner" className="font-semibold text-[#3769E8] hover:underline">
-                  Open Partner Application
+                Hiring skilled technicians for your company?{' '}
+                <Link href="/employers" className="font-semibold text-[#0055FF] hover:underline">
+                  Register Employer Interest
                 </Link>
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function ContactPage() {
             <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 shadow-blu-soft">
               <h2 className="text-xl font-extrabold text-[#0F1115]">Send us a message</h2>
               <p className="mt-1 text-xs text-[#6B7280]">
-                Include your booking ID if your question is about an active visit.
+                Include your Blu profile URL or account email so our team can assist quickly.
               </p>
 
               {done && (
@@ -230,11 +230,11 @@ export default function ContactPage() {
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                     className="blu-input mt-1.5"
                   >
-                    <option>Booking & Service Support</option>
-                    <option>PayHere Payment or Refund</option>
-                    <option>Worker Account & Verification</option>
-                    <option>Business Partnership Inquiry</option>
-                    <option>Digital Tools Feedback</option>
+                    <option>Professional Profile &amp; Verification</option>
+                    <option>Employer Partnership &amp; Hiring</option>
+                    <option>Trade Toolkit Feedback</option>
+                    <option>Privacy &amp; Data Request (PDPA)</option>
+                    <option>Legacy Account Inquiry</option>
                     <option>General Inquiry</option>
                   </select>
                 </div>
