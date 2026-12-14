@@ -13,6 +13,12 @@ function SignUpInner() {
   const { register } = useAuth();
   const { locale } = useLocale();
   const nextPath = params.get('next') || '/onboarding';
+  const requestedHandle = (params.get('handle') || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 40);
 
   const [intent, setIntent] = useState<'professional' | 'employer'>((params.get('next') || '').startsWith('/companies/register') ? 'employer' : 'professional');
   const [firstName, setFirstName] = useState('');
@@ -44,7 +50,12 @@ function SignUpInner() {
         if (intent === 'employer') {
           router.push(nextPath.startsWith('/companies/register') ? nextPath : '/companies/register');
         } else {
-          router.push(/^\/(?![\/\\])/.test(nextPath) ? nextPath : '/onboarding');
+          const safeNext = /^\/(?![\/\\])/.test(nextPath) ? nextPath : '/onboarding';
+          if (requestedHandle && safeNext === '/onboarding') {
+            router.push(`/onboarding?handle=${encodeURIComponent(requestedHandle)}`);
+          } else {
+            router.push(safeNext);
+          }
         }
       }
     } catch (err) {
@@ -64,9 +75,18 @@ function SignUpInner() {
           <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
             Create your Blu account
           </h1>
-          <p className="mt-2 text-sm text-[#525866]">
+          <p className="mt-2.5 text-base text-[#525866]">
             {intent === 'employer' ? 'Register your company and manage recruitment with your team.' : 'Create your professional profile and digital Blu Card.'}
           </p>
+
+          {requestedHandle && intent === 'professional' && (
+            <div className="mt-5 flex items-center justify-between gap-2 rounded-2xl border border-[#0055FF]/25 bg-[#EEF4FF] px-4 py-3 text-sm">
+              <span className="font-medium text-[#1D212A]">Reserved handle preview:</span>
+              <span className="truncate font-mono font-bold text-[#0055FF]">
+                blu.lk/in/{requestedHandle}
+              </span>
+            </div>
+          )}
 
           {/* Account Intent Switcher */}
           <div className="mt-6 grid grid-cols-2 gap-2.5">

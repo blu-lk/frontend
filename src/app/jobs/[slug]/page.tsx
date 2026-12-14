@@ -59,7 +59,6 @@ export async function generateMetadata({
       job.description?.slice(0, 155) ||
       `${job.title} in ${job.district}, Sri Lanka. Apply using your Blu Professional Profile.`,
     alternates: { canonical: `/jobs/${job.slug}` },
-    // Closed or expired vacancies are removed from eligible job indexing automatically.
     robots: job.is_indexable
       ? { index: true, follow: true }
       : { index: false, follow: true },
@@ -80,7 +79,6 @@ export default async function JobDetailPage({
 
   const empInfo = EMP_MAP[job.employment_type] || { label: job.employment_type, schema: 'OTHER' };
 
-  // Emit JobPosting JSON-LD strictly for genuine eligible open vacancies.
   const jobPostingSchema = job.accepting_applications
     ? {
         '@context': 'https://schema.org',
@@ -124,97 +122,128 @@ export default async function JobDetailPage({
     : null;
 
   return (
-    <div className="bg-[#F7F6F2] py-10 lg:py-14">
+    <div className="bg-[#F7F6F2] text-[#111318]">
       {jobPostingSchema && <JsonLd data={jobPostingSchema} />}
 
-      <div className="blu-container">
-        <Link
-          href="/jobs"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Blu Careers
-        </Link>
+      {/* Premium Deep Charcoal Job Header Banner */}
+      <section className="relative overflow-hidden bg-[#181C23] py-12 text-white lg:py-16">
+        <div className="blu-architectural-grid pointer-events-none absolute inset-0 opacity-65" />
+        <div className="blu-container relative z-10">
+          <Link
+            href="/jobs"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#B4BAC6] transition hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Blu Careers
+          </Link>
 
-        <div className="mt-6 grid gap-7 lg:grid-cols-12">
-          {/* Main Vacancy Narrative */}
-          <div className="space-y-6 lg:col-span-8">
-            <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#525866]">
-                {job.company && (
-                  <Link
-                    href={`/company/${job.company.slug}`}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#111318] hover:text-[#0055FF]"
-                  >
-                    <Building2 className="h-4 w-4 text-[#0055FF]" />
-                    {job.company.name}
-                    {job.company.is_verified && (
-                      <BadgeCheck className="h-4 w-4 text-[#0055FF]" aria-label="Verified Employer" />
-                    )}
-                  </Link>
-                )}
-                <span>·</span>
-                <span>{job.district}, Sri Lanka</span>
-              </div>
-
-              <h1 className="mt-3 font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
-                {job.title}
-              </h1>
-
-              <div className="mt-5 grid gap-3 rounded-2xl bg-[#F7F6F2] p-4 text-xs sm:grid-cols-2 md:grid-cols-4">
-                <div>
-                  <span className="text-[#6E6E73]">Employment Type</span>
-                  <p className="mt-0.5 font-bold text-[#111318]">{empInfo.label}</p>
-                </div>
-                <div>
-                  <span className="text-[#6E6E73]">Location</span>
-                  <p className="mt-0.5 font-bold text-[#111318]">
-                    {job.location_detail ? `${job.location_detail}, ${job.district}` : job.district}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[#6E6E73]">Experience / NVQ</span>
-                  <p className="mt-0.5 font-bold text-[#111318]">
-                    {job.min_years_experience}+ yrs
-                    {job.min_nvq_level ? ` · Min NVQ ${job.min_nvq_level}` : ''}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[#6E6E73]">Openings</span>
-                  <p className="mt-0.5 font-bold text-[#111318] tabular-nums">
-                    {job.vacancies_count || 1} {(job.vacancies_count || 1) === 1 ? 'position' : 'positions'}
-                  </p>
-                </div>
-              </div>
-
-              {job.salary_visibility === 'public' && (job.salary_min || job.salary_max) && (
-                <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800 tabular-nums">
-                  Remuneration: {job.salary_currency || 'LKR'}{' '}
-                  {job.salary_min ? job.salary_min.toLocaleString() : ''}
-                  {job.salary_min && job.salary_max ? ' - ' : ''}
-                  {job.salary_max ? job.salary_max.toLocaleString() : ''} / {job.salary_period || 'monthly'}
-                </div>
+          <div className="mt-6 max-w-4xl">
+            <div className="flex flex-wrap items-center gap-2.5 text-sm text-[#C8CDD8]">
+              {job.company && (
+                <Link
+                  href={`/company/${job.company.slug}`}
+                  className="inline-flex items-center gap-2 font-bold text-white transition hover:text-[#60A5FA]"
+                >
+                  <Building2 className="h-4 w-4 text-[#0055FF]" />
+                  {job.company.name}
+                  {job.company.is_verified && (
+                    <BadgeCheck
+                      className="h-4 w-4 text-[#60A5FA]"
+                      aria-label="Verified Employer"
+                    />
+                  )}
+                </Link>
               )}
+              <span className="text-white/30">·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-4 w-4 text-[#60A5FA]" />
+                {job.district}, Sri Lanka
+              </span>
+              {job.trade_category && (
+                <>
+                  <span className="text-white/30">·</span>
+                  <span className="font-semibold text-[#93B5FF]">{job.trade_category.name}</span>
+                </>
+              )}
+            </div>
 
-              <div className="mt-6 border-t border-[#F0F0F2] pt-6">
-                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+            <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl lg:text-[54px]">
+              {job.title}
+            </h1>
+
+            {job.salary_visibility === 'public' && (job.salary_min || job.salary_max) && (
+              <div className="mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-5 py-2 text-base font-bold text-emerald-300 tabular-nums">
+                Remuneration: {job.salary_currency || 'LKR'}{' '}
+                {job.salary_min ? job.salary_min.toLocaleString() : ''}
+                {job.salary_min && job.salary_max ? ' - ' : ''}
+                {job.salary_max ? job.salary_max.toLocaleString() : ''} /{' '}
+                {job.salary_period || 'monthly'}
+              </div>
+            )}
+          </div>
+
+          {/* Spacious Charcoal Key-Facts Grid */}
+          <div className="mt-8 grid gap-4 rounded-2xl border border-white/[0.12] bg-[#252830] p-5 sm:grid-cols-2 lg:grid-cols-4 lg:p-6">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
+                Employment Type
+              </span>
+              <p className="mt-1.5 text-base font-extrabold text-white">{empInfo.label}</p>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
+                Work Location
+              </span>
+              <p className="mt-1.5 text-base font-extrabold text-white">
+                {job.location_detail ? `${job.location_detail}, ${job.district}` : job.district}
+              </p>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
+                Experience &amp; NVQ
+              </span>
+              <p className="mt-1.5 text-base font-extrabold text-white tabular-nums">
+                {job.min_years_experience}+ yrs
+                {job.min_nvq_level ? ` · Min NVQ ${job.min_nvq_level}` : ''}
+              </p>
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
+                Openings
+              </span>
+              <p className="mt-1.5 text-base font-extrabold text-white tabular-nums">
+                {job.vacancies_count || 1}{' '}
+                {(job.vacancies_count || 1) === 1 ? 'position' : 'positions'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Vacancy Narrative + Sticky Apply Column */}
+      <div className="blu-container py-12 lg:py-16">
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="space-y-8 lg:col-span-8">
+            <section className="rounded-3xl border border-[#E5E7EB] bg-white p-7 sm:p-10">
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#0055FF]">
                   Role Description &amp; Responsibilities
                 </h2>
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-[#252830]">
+                <p className="mt-4 whitespace-pre-line text-[17px] leading-[1.85] text-[#1D212A]">
                   {job.description}
                 </p>
               </div>
 
               {job.required_skills && job.required_skills.length > 0 && (
-                <div className="mt-6 border-t border-[#F0F0F2] pt-6">
-                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+                <div className="mt-9 border-t border-[#E5E7EB] pt-8">
+                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#525866]">
                     Required Technical Skills
                   </h2>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap gap-2.5">
                     {job.required_skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-full border border-[#E5E7EB] bg-[#F7F6F2] px-3 py-1 text-xs font-semibold text-[#111318]"
+                        className="rounded-full border border-[#D2D2D7] bg-[#F7F6F2] px-4 py-2 text-sm font-semibold text-[#111318]"
                       >
                         {skill}
                       </span>
@@ -224,14 +253,14 @@ export default async function JobDetailPage({
               )}
 
               {job.required_qualifications && job.required_qualifications.length > 0 && (
-                <div className="mt-6 border-t border-[#F0F0F2] pt-6">
-                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+                <div className="mt-9 border-t border-[#E5E7EB] pt-8">
+                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#525866]">
                     Preferred Qualifications &amp; Certifications
                   </h2>
-                  <ul className="mt-3 space-y-2 text-sm text-[#252830]">
+                  <ul className="mt-4 space-y-3 text-base text-[#1D212A]">
                     {job.required_qualifications.map((q) => (
-                      <li key={q} className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0055FF]" />
+                      <li key={q} className="flex items-start gap-3">
+                        <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[#0055FF]" />
                         <span>{q}</span>
                       </li>
                     ))}
@@ -240,78 +269,76 @@ export default async function JobDetailPage({
               )}
 
               {job.application_instructions && (
-                <div className="mt-6 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-4 text-xs leading-relaxed text-[#374151]">
-                  <p className="font-bold text-[#111318]">Application Notes from Employer</p>
-                  <p className="mt-1 whitespace-pre-line">{job.application_instructions}</p>
+                <div className="mt-9 rounded-2xl border border-[#D2D2D7] bg-[#F7F6F2] p-6 text-[15px] leading-relaxed text-[#252830]">
+                  <p className="font-display text-base font-extrabold text-[#111318]">
+                    Application Notes from Employer
+                  </p>
+                  <p className="mt-2 whitespace-pre-line">{job.application_instructions}</p>
                 </div>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-[#F0F0F2] pt-4 text-xs text-[#6E6E73]">
+              <div className="mt-9 flex flex-wrap items-center gap-5 border-t border-[#E5E7EB] pt-6 text-sm text-[#525866]">
                 {job.published_at && (
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar className="h-3.5 w-3.5" />
-                    Posted {new Date(job.published_at).toLocaleDateString('en-LK')}
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-4 w-4 text-[#6E6E73]" />
+                    Posted {new Date(job.published_at).toLocaleDateString()}
                   </span>
                 )}
                 {job.expires_at && (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    Deadline {new Date(job.expires_at).toLocaleDateString('en-LK')}
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="h-4 w-4 text-[#6E6E73]" />
+                    Deadline {new Date(job.expires_at).toLocaleDateString()}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1">
-                  <Users className="h-3.5 w-3.5" />
-                  {job.applications_count || 0} applicants
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Users className="h-4 w-4 text-[#6E6E73]" />
+                  {job.applications_count} applicants
                 </span>
               </div>
             </section>
           </div>
 
-          {/* Right Apply & Employer Sidebar */}
-          <aside className="space-y-6 lg:col-span-4">
-            <OneTapApplyPanel opportunity={job} />
+          {/* Right Sticky Apply & Employer Column */}
+          <div className="space-y-6 lg:col-span-4">
+            <div className="lg:sticky lg:top-28 space-y-6">
+              <OneTapApplyPanel opportunity={job} />
 
-            {job.company && (
-              <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
-                  Hiring Organization
-                </p>
-                <div className="flex items-center gap-3">
-                  {job.company.logo_url ? (
-                    <img
-                      src={job.company.logo_url}
-                      alt={job.company.name}
-                      className="h-12 w-12 rounded-xl border border-[#E5E7EB] object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#111318] font-display text-sm font-bold text-white">
+              {job.company && (
+                <div className="rounded-3xl border border-[#E5E7EB] bg-white p-7">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#525866]">
+                    Hiring Organization
+                  </p>
+                  <div className="mt-4 flex items-center gap-3.5">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1D212A] font-display text-base font-extrabold text-white">
                       {job.company.name.slice(0, 2).toUpperCase()}
                     </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-base font-bold text-[#111318]">
-                      {job.company.name}
-                    </p>
-                    <p className="text-xs text-[#525866]">
-                      {job.company.is_verified ? 'Verified Employer' : 'Self-Declared Company'}
-                    </p>
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-lg font-extrabold text-[#111318]">
+                        {job.company.name}
+                      </p>
+                      <p className="text-sm text-[#4B5563]">
+                        {job.company.is_verified ? 'Verified Employer' : 'Registered Organization'}
+                      </p>
+                    </div>
                   </div>
+                  <div className="mt-4 flex items-center gap-2 text-sm text-[#4B5563]">
+                    <MapPin className="h-4 w-4 text-[#0055FF]" />
+                    <span>
+                      {job.company.district || job.district} ·{' '}
+                      {job.company.industry || 'Skilled Trades'}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/company/${job.company.slug}`}
+                    className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#D2D2D7] bg-[#F7F6F2] px-5 py-3 text-sm font-semibold text-[#111318] transition hover:border-[#1D212A] hover:bg-white"
+                  >
+                    <Briefcase className="h-4 w-4" />
+                    View Company Profile
+                  </Link>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-[#525866]">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {job.company.district || 'Sri Lanka'}
-                  {job.company.industry ? ` · ${job.company.industry}` : ''}
-                </div>
-                <Link
-                  href={`/company/${job.company.slug}`}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
-                >
-                  <Briefcase className="h-3.5 w-3.5" />
-                  View Company Profile
-                </Link>
-              </div>
-            )}
-          </aside>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

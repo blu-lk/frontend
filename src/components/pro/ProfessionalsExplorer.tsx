@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   BadgeCheck,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { useLocale } from '@/lib/i18n';
+import { BluSelect, type BluSelectOption } from '@/components/ui/BluSelect';
 import type { ProfessionalSummary, TaxonomiesBootstrap } from '@/types/pro';
 
 interface Props {
@@ -135,137 +136,159 @@ export function ProfessionalsExplorer({
 
   const priorityTrades = taxonomies.categories.filter((c) => c.tier === 1);
 
+  const tradeOptions: BluSelectOption[] = useMemo(
+    () => [
+      { value: '', label: 'All Skilled Trades' },
+      ...taxonomies.categories
+        .filter((c) => c.tier === 1)
+        .map((c) => ({ value: c.slug, label: c.name, group: 'Priority Technical Trades' })),
+      ...taxonomies.categories
+        .filter((c) => c.tier > 1)
+        .map((c) => ({ value: c.slug, label: c.name, group: 'All Other Trades' })),
+    ],
+    [taxonomies.categories]
+  );
+
+  const skillOptions: BluSelectOption[] = useMemo(
+    () => [
+      { value: '', label: 'Any Skill' },
+      ...visibleSkills.map((s) => ({ value: s.slug, label: s.name })),
+    ],
+    [visibleSkills]
+  );
+
+  const districtOptions: BluSelectOption[] = useMemo(
+    () => [
+      { value: '', label: 'All Sri Lanka (25 Districts)' },
+      ...taxonomies.districts.map((d) => ({ value: d, label: d })),
+    ],
+    [taxonomies.districts]
+  );
+
+  const expOptions: BluSelectOption[] = [
+    { value: '', label: 'Any' },
+    { value: '1', label: '1+ yrs' },
+    { value: '3', label: '3+ yrs' },
+    { value: '5', label: '5+ yrs' },
+    { value: '10', label: '10+ yrs' },
+  ];
+
+  const nvqOptions: BluSelectOption[] = useMemo(
+    () => [
+      { value: '', label: 'Any' },
+      { value: 'any', label: 'Has NVQ' },
+      ...taxonomies.nvq_levels.map((n) => ({ value: n.code, label: `NVQ ${n.code}` })),
+    ],
+    [taxonomies.nvq_levels]
+  );
+
+  const verifiedOptions: BluSelectOption[] = [
+    { value: '', label: 'All Published Profiles' },
+    { value: 'any', label: 'Any Blu Verification' },
+    { value: 'identity', label: 'Identity Verified (NIC + Selfie)' },
+    { value: 'qualification', label: 'Qualification Verified (NVQ/Cert)' },
+  ];
+
+  const sortOptions: BluSelectOption[] = [
+    { value: 'featured', label: 'Most Complete' },
+    { value: 'experience', label: 'Most Experienced' },
+    { value: 'newest', label: 'Recently Published' },
+  ];
+
   const renderFilterForm = () => (
     <div className="space-y-5">
       {!lockedCategorySlug && (
         <div>
-          <label className="block text-xs font-semibold text-[#111318]">Profession / Trade</label>
-          <select aria-label="Profession / Trade"
+          <label className="mb-1.5 block text-sm font-semibold text-[#111318]">
+            Profession / Trade
+          </label>
+          <BluSelect
+            ariaLabel="Profession / Trade"
             value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
+            onChange={(val) => {
+              setCategory(val);
               setSkill('');
             }}
-            className="blu-input mt-1.5 text-xs"
-          >
-            <option value="">All Skilled Trades</option>
-            <optgroup label="Priority Technical Trades">
-              {taxonomies.categories
-                .filter((c) => c.tier === 1)
-                .map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-            </optgroup>
-            <optgroup label="All Other Trades">
-              {taxonomies.categories
-                .filter((c) => c.tier > 1)
-                .map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-            </optgroup>
-          </select>
+            options={tradeOptions}
+            placeholder="All Skilled Trades"
+          />
         </div>
       )}
 
       <div>
-        <label className="block text-xs font-semibold text-[#111318]">Skill</label>
-        <select aria-label="Skill"
+        <label className="mb-1.5 block text-sm font-semibold text-[#111318]">Skill</label>
+        <BluSelect
+          ariaLabel="Skill"
           value={skill}
-          onChange={(e) => setSkill(e.target.value)}
-          className="blu-input mt-1.5 text-xs"
-        >
-          <option value="">Any Skill</option>
-          {visibleSkills.map((s) => (
-            <option key={s.slug} value={s.slug}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+          onChange={setSkill}
+          options={skillOptions}
+          placeholder="Any Skill"
+        />
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#111318]">Specialization</label>
+        <label className="mb-1.5 block text-sm font-semibold text-[#111318]">Specialization</label>
         <input
           type="text"
           value={specialization}
           onChange={(e) => setSpecialization(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && fetchResults(1)}
           placeholder="e.g. VRF, Hybrid Solar, EV"
-          className="blu-input mt-1.5 text-xs"
+          className="blu-input"
         />
       </div>
 
       {!lockedDistrict && (
         <div>
-          <label className="block text-xs font-semibold text-[#111318]">District</label>
-          <select aria-label="District"
+          <label className="mb-1.5 block text-sm font-semibold text-[#111318]">District</label>
+          <BluSelect
+            ariaLabel="District"
             value={district}
-            onChange={(e) => setDistrict(e.target.value)}
-            className="blu-input mt-1.5 text-xs"
-          >
-            <option value="">All Sri Lanka (25 Districts)</option>
-            {taxonomies.districts.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+            onChange={setDistrict}
+            options={districtOptions}
+            placeholder="All Sri Lanka (25 Districts)"
+          />
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold text-[#111318]">Min Experience</label>
-          <select aria-label="Min Experience"
+          <label className="mb-1.5 block text-sm font-semibold text-[#111318]">
+            Min Experience
+          </label>
+          <BluSelect
+            ariaLabel="Min Experience"
             value={minExp}
-            onChange={(e) => setMinExp(e.target.value)}
-            className="blu-input mt-1.5 text-xs"
-          >
-            <option value="">Any</option>
-            <option value="1">1+ yrs</option>
-            <option value="3">3+ yrs</option>
-            <option value="5">5+ yrs</option>
-            <option value="10">10+ yrs</option>
-          </select>
+            onChange={setMinExp}
+            options={expOptions}
+            placeholder="Any"
+          />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#111318]">NVQ Level</label>
-          <select aria-label="NVQ Level"
+          <label className="mb-1.5 block text-sm font-semibold text-[#111318]">NVQ Level</label>
+          <BluSelect
+            ariaLabel="NVQ Level"
             value={nvqLevel}
-            onChange={(e) => setNvqLevel(e.target.value)}
-            className="blu-input mt-1.5 text-xs"
-          >
-            <option value="">Any</option>
-            <option value="any">Has NVQ</option>
-            {taxonomies.nvq_levels.map((n) => (
-              <option key={n.code} value={n.code}>
-                NVQ {n.code}
-              </option>
-            ))}
-          </select>
+            onChange={setNvqLevel}
+            options={nvqOptions}
+            placeholder="Any"
+          />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#111318]">Verification</label>
-        <select aria-label="Verification"
+        <label className="mb-1.5 block text-sm font-semibold text-[#111318]">Verification</label>
+        <BluSelect
+          ariaLabel="Verification"
           value={verified}
-          onChange={(e) => setVerified(e.target.value)}
-          className="blu-input mt-1.5 text-xs"
-        >
-          <option value="">All Published Profiles</option>
-          <option value="any">Any Blu Verification</option>
-          <option value="identity">Identity Verified (NIC + Selfie)</option>
-          <option value="qualification">Qualification Verified (NVQ/Cert)</option>
-        </select>
+          onChange={setVerified}
+          options={verifiedOptions}
+          placeholder="All Published Profiles"
+        />
       </div>
 
-      <div className="space-y-2 border-t border-[#E5E7EB] pt-4">
-        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#111318]">
+      <div className="space-y-3 border-t border-[#E5E7EB] pt-5">
+        <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-[#111318]">
           <input
             type="checkbox"
             checked={openToWork}
@@ -274,7 +297,7 @@ export function ProfessionalsExplorer({
           />
           Open to full-time work
         </label>
-        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#111318]">
+        <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-[#111318]">
           <input
             type="checkbox"
             checked={contractOnly}
@@ -288,7 +311,7 @@ export function ProfessionalsExplorer({
       <button
         type="button"
         onClick={clearFilters}
-        className="w-full rounded-full border border-[#D2D2D7] py-2 text-xs font-semibold text-[#525866] transition hover:border-[#111318] hover:text-[#111318]"
+        className="min-h-[46px] w-full rounded-full border border-[#D2D2D7] py-2.5 text-sm font-semibold text-[#525866] transition hover:border-[#111318] hover:text-[#111318]"
       >
         Reset Filters
       </button>
@@ -296,60 +319,61 @@ export function ProfessionalsExplorer({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Top Search & Priority Trade Chips */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             fetchResults(1);
           }}
-          className="flex flex-col gap-2.5 sm:flex-row"
+          className="flex flex-col gap-3 sm:flex-row sm:items-center"
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
             <input
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search by name, trade, skill, or city..."
-              className="blu-input pl-10"
+              className="blu-input pl-11"
             />
           </div>
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as typeof sort)}
-            aria-label="Sort professionals"
-            className="blu-input sm:w-44"
-          >
-            <option value="featured">Most Complete</option>
-            <option value="experience">Most Experienced</option>
-            <option value="newest">Recently Published</option>
-          </select>
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center rounded-xl bg-[#111318] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0055FF]"
-          >
-            Search
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D2D2D7] px-4 py-2.5 text-sm font-semibold text-[#111318] lg:hidden"
-          >
-            <Filter className="h-4 w-4" />
-            Filters
-          </button>
+          <div className="sm:w-52">
+            <BluSelect
+              ariaLabel="Sort professionals"
+              value={sort}
+              onChange={(val) => setSort(val as typeof sort)}
+              options={sortOptions}
+              placeholder="Most Complete"
+            />
+          </div>
+          <div className="flex gap-2.5">
+            <button
+              type="submit"
+              className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-[#1D212A] px-6 py-3 text-[15px] font-semibold text-white transition hover:bg-[#0055FF] sm:flex-none"
+            >
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(true)}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#D2D2D7] bg-white px-4 py-3 text-[15px] font-semibold text-[#111318] lg:hidden"
+            >
+              <Filter className="h-4 w-4" />
+              Filters
+            </button>
+          </div>
         </form>
 
         {!lockedCategorySlug && priorityTrades.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 blu-no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
             <button
               type="button"
               onClick={() => setCategory('')}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
                 category === ''
-                  ? 'bg-[#111318] text-white'
+                  ? 'bg-[#1D212A] text-white'
                   : 'bg-[#F7F6F2] text-[#525866] hover:text-[#111318]'
               }`}
             >
@@ -360,7 +384,7 @@ export function ProfessionalsExplorer({
                 key={t.slug}
                 type="button"
                 onClick={() => setCategory(t.slug)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
                   category === t.slug
                     ? 'bg-[#0055FF] text-white'
                     : 'bg-[#F7F6F2] text-[#525866] hover:text-[#111318]'
@@ -374,82 +398,82 @@ export function ProfessionalsExplorer({
       </div>
 
       {/* Main Split Grid: Filters Sidebar + Results */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <aside className="hidden rounded-2xl border border-[#E5E7EB] bg-white p-5 lg:col-span-3 lg:block lg:self-start lg:sticky lg:top-24">
-          <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+      <div className="grid gap-7 lg:grid-cols-12">
+        <aside className="hidden rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm lg:col-span-3 lg:block lg:self-start lg:sticky lg:top-24">
+          <h2 className="mb-5 text-xs font-bold uppercase tracking-[0.18em] text-[#525866]">
             Filter Directory
           </h2>
           {renderFilterForm()}
         </aside>
 
-        <div className="lg:col-span-9">
-          <div className="mb-4 flex items-center justify-between text-xs text-[#525866]">
+        <div className="min-w-0 lg:col-span-9">
+          <div className="mb-5 flex items-center justify-between text-sm text-[#525866]">
             <span>
               {loading
                 ? 'Searching verified directory...'
                 : `${meta.total} published ${meta.total === 1 ? 'professional' : 'professionals'} found`}
             </span>
-            <span className="hidden sm:inline">
+            <span className="hidden sm:inline font-medium">
               Page {meta.current_page} of {Math.max(1, meta.last_page)}
             </span>
           </div>
 
           {items.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               {items.map((pro) => (
                 <Link
                   key={pro.slug}
                   href={`/in/${pro.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 transition hover:border-[#111318]"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-7 transition duration-200 hover:-translate-y-0.5 hover:border-[#252830] hover:shadow-[0_18px_40px_-20px_rgba(17,19,24,0.18)]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex min-w-0 items-center gap-4">
                         {pro.avatar_url ? (
                           <img
                             src={resolveMediaUrl(pro.avatar_url) || ''}
                             alt={pro.name}
-                            className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[#E5E7EB]"
+                            className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-[#E5E7EB]"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#111318] font-display text-sm font-bold text-white">
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#1D212A] font-display text-base font-bold text-white">
                             {pro.name.slice(0, 2).toUpperCase()}
                           </div>
                         )}
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <h3 className="truncate font-display text-base font-bold text-[#111318] group-hover:text-[#0055FF]">
+                            <h3 className="truncate font-display text-lg font-bold text-[#111318] group-hover:text-[#0055FF]">
                               {pro.name}
                             </h3>
                             {pro.verification.identity_verified && (
                               <BadgeCheck
-                                className="h-4 w-4 shrink-0 text-[#0055FF]"
+                                className="h-[18px] w-[18px] shrink-0 text-[#0055FF]"
                                 aria-label="Identity Verified"
                               />
                             )}
                           </div>
-                          <p className="text-xs text-[#525866] line-clamp-1">
+                          <p className="mt-0.5 line-clamp-1 text-sm text-[#525866]">
                             {pro.headline || pro.primary_category?.name}
                           </p>
                         </div>
                       </div>
                       {pro.open_to_work && (
-                        <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                           Open to Work
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[#525866]">
+                    <div className="mt-4 flex flex-wrap items-center gap-2.5 text-sm text-[#525866]">
                       {pro.primary_category && (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#111318]">
-                          <Briefcase className="h-3.5 w-3.5 text-[#6E6E73]" />
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#111318]">
+                          <Briefcase className="h-4 w-4 text-[#6E6E73]" />
                           {pro.primary_category.name}
                         </span>
                       )}
                       {pro.district && (
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-[#6E6E73]" />
+                          <MapPin className="h-4 w-4 text-[#6E6E73]" />
                           {pro.district}
                         </span>
                       )}
@@ -457,31 +481,31 @@ export function ProfessionalsExplorer({
                     </div>
 
                     {/* Verification & NVQ Badges */}
-                    <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                    <div className="mt-4 flex flex-wrap gap-2 text-xs">
                       {pro.verification.identity_verified && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 font-semibold text-[#0055FF]">
-                          <ShieldCheck className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-3 py-1 font-semibold text-[#0055FF]">
+                          <ShieldCheck className="h-3.5 w-3.5" />
                           Identity Verified
                         </span>
                       )}
                       {pro.verification.qualification_verified && (
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
+                        <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">
                           Qualification Verified
                         </span>
                       )}
                       {pro.highest_nvq_level && (
-                        <span className="rounded-full bg-[#F7F6F2] px-2.5 py-0.5 font-semibold text-[#111318]">
+                        <span className="rounded-full bg-[#F7F6F2] px-3 py-1 font-semibold text-[#111318]">
                           NVQ {pro.highest_nvq_level}
                         </span>
                       )}
                     </div>
 
                     {pro.skills.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
+                      <div className="mt-3.5 flex flex-wrap gap-2">
                         {pro.skills.slice(0, 4).map((s) => (
                           <span
                             key={s.slug}
-                            className="rounded-lg bg-[#F7F6F2] px-2 py-0.5 text-[11px] font-medium text-[#525866]"
+                            className="rounded-lg bg-[#F7F6F2] px-2.5 py-1 text-xs font-medium text-[#525866]"
                           >
                             {s.name}
                           </span>
@@ -490,25 +514,25 @@ export function ProfessionalsExplorer({
                     )}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#F0F0F2] pt-3 text-xs">
+                  <div className="mt-6 flex items-center justify-between border-t border-[#F0F0F2] pt-4 text-sm">
                     <span className="text-[#6E6E73]">
                       {pro.projects_count} portfolio {pro.projects_count === 1 ? 'project' : 'projects'}
                     </span>
-                    <span className="font-semibold text-[#0055FF]">View Profile</span>
+                    <span className="font-semibold text-[#0055FF]">View Profile →</span>
                   </div>
                 </Link>
               ))}
             </div>
           ) : (
-            <div className="rounded-3xl border border-[#E5E7EB] bg-white p-10 text-center">
-              <h3 className="font-display text-lg font-bold text-[#111318]">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-white p-12 text-center">
+              <h3 className="font-display text-2xl font-bold text-[#111318]">
                 No published professionals match these filters yet
               </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm text-[#525866]">
+              <p className="mx-auto mt-3 max-w-lg text-base text-[#525866]">
                 Try clearing a filter or broadening your district. Are you a skilled technician in
                 this trade? Publish your verified Blu Profile for free.
               </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <button type="button" onClick={clearFilters} className="blu-btn-outline">
                   Clear Filters
                 </button>
@@ -521,27 +545,27 @@ export function ProfessionalsExplorer({
 
           {/* Pagination */}
           {meta.last_page > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-2">
+            <div className="mt-10 flex items-center justify-center gap-3">
               <button
                 type="button"
                 disabled={page <= 1 || loading}
                 onClick={() => fetchResults(page - 1)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] disabled:opacity-40"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-5 py-2 text-sm font-semibold text-[#111318] disabled:opacity-40"
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
+                <ChevronLeft className="h-4 w-4" />
                 Previous
               </button>
-              <span className="px-3 text-xs font-semibold text-[#525866]">
+              <span className="px-3 text-sm font-semibold text-[#525866]">
                 {page} / {meta.last_page}
               </span>
               <button
                 type="button"
                 disabled={page >= meta.last_page || loading}
                 onClick={() => fetchResults(page + 1)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] disabled:opacity-40"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-5 py-2 text-sm font-semibold text-[#111318] disabled:opacity-40"
               >
                 Next
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           )}
@@ -550,17 +574,17 @@ export function ProfessionalsExplorer({
 
       {/* Mobile Filter Sheet */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 lg:hidden">
-          <div className="h-full w-full max-w-sm overflow-y-auto bg-white p-6">
-            <div className="mb-5 flex items-center justify-between border-b border-[#E5E7EB] pb-4">
-              <h2 className="font-display text-lg font-bold text-[#111318]">Filter Directory</h2>
+        <div className="fixed inset-0 z-[60] flex justify-end bg-black/55 backdrop-blur-sm lg:hidden">
+          <div className="h-full w-full max-w-sm overflow-y-auto bg-white p-6 pb-44">
+            <div className="mb-6 flex items-center justify-between border-b border-[#E5E7EB] pb-4">
+              <h2 className="font-display text-xl font-bold text-[#111318]">Filter Directory</h2>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="rounded-full bg-[#F5F5F7] p-2 text-[#111318]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#111318]"
                 aria-label="Close filters"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
             {renderFilterForm()}
@@ -570,7 +594,7 @@ export function ProfessionalsExplorer({
                 fetchResults(1);
                 setMobileFiltersOpen(false);
               }}
-              className="mt-5 w-full rounded-full bg-[#0055FF] py-3 text-sm font-semibold text-white"
+              className="mt-6 min-h-[50px] w-full rounded-full bg-[#0055FF] py-3.5 text-base font-semibold text-white shadow-sm"
             >
               Apply Filters
             </button>

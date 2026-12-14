@@ -59,22 +59,34 @@ export default async function ProfessionalsDirectoryPage({
   }
 
   return (
-    <div className="bg-[#F7F6F2] py-10 lg:py-14">
-      <div className="blu-container">
-        <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
+    <div className="bg-[#F7F6F2] pb-20">
+      {/* Charcoal Architectural Header */}
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.14]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
+            backgroundSize: '64px 64px',
+          }}
+        />
+        <div className="blu-container relative">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
             Sri Lanka Skilled Workforce Directory
           </p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.035em] text-white sm:text-5xl lg:text-[54px]">
             Discover Skilled Professionals
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#525866]">
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
             Filter published professionals by trade, skill, Sri Lankan district, NVQ qualification,
             experience, and availability. Private contact details are protected by each
             professional&apos;s privacy settings.
           </p>
         </div>
+      </section>
 
+      <div className="blu-container pt-8 lg:pt-10">
         <ProfessionalsExplorer
           initialProfessionals={initialPros}
           initialMeta={initialMeta}

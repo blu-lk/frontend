@@ -118,53 +118,53 @@ export default async function PublicCompanyProfilePage({
       <JsonLd data={orgSchema} />
 
       {/* Cover Banner */}
-      <div className="relative h-48 w-full overflow-hidden bg-[#111318] sm:h-64">
+      <div className="relative h-48 w-full overflow-hidden bg-[#181C23] sm:h-64">
         {company.cover_url ? (
           <img src={company.cover_url} alt={company.name} className="h-full w-full object-cover opacity-85" />
         ) : (
-          <div className="h-full w-full bg-[linear-gradient(135deg,#111318_0%,#1D2432_100%)]" />
+          <div className="h-full w-full bg-[linear-gradient(135deg,#181C23_0%,#252830_100%)]" />
         )}
       </div>
 
       <div className="blu-container -mt-14 relative z-10">
         {/* Identity Header Card */}
-        <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+        <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-9">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               {company.logo_url ? (
                 <img
                   src={company.logo_url}
                   alt={company.name}
-                  className="h-20 w-20 shrink-0 rounded-2xl border border-[#E5E7EB] bg-white object-cover"
+                  className="h-24 w-24 shrink-0 rounded-2xl border border-[#E5E7EB] bg-white object-cover"
                 />
               ) : (
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#111318] font-display text-2xl font-bold text-white">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-[#1D212A] font-display text-3xl font-bold text-white">
                   {company.name.slice(0, 2).toUpperCase()}
                 </div>
               )}
 
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-3xl">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
                     {company.name}
                   </h1>
                   {company.is_verified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-xs font-bold text-[#0055FF]">
-                      <BadgeCheck className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-3 py-1 text-xs font-bold text-[#0055FF]">
+                      <BadgeCheck className="h-4 w-4" />
                       Verified Employer
                     </span>
                   ) : (
-                    <span className="rounded-full bg-[#F5F5F7] px-2.5 py-0.5 text-xs font-semibold text-[#6E6E73]">
+                    <span className="rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#6E6E73]">
                       Unverified Company
                     </span>
                   )}
                 </div>
 
                 {company.tagline && (
-                  <p className="mt-1 text-sm text-[#525866]">{company.tagline}</p>
+                  <p className="mt-1.5 text-base text-[#525866]">{company.tagline}</p>
                 )}
 
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#525866]">
+                <div className="mt-3 flex flex-wrap items-center gap-3.5 text-sm text-[#525866]">
                   {company.industry && (
                     <span className="inline-flex items-center gap-1 font-medium text-[#111318]">
                       <Building2 className="h-3.5 w-3.5 text-[#0055FF]" />
@@ -220,11 +220,11 @@ export default async function PublicCompanyProfilePage({
           <div className="space-y-7 lg:col-span-8">
             {/* About */}
             {company.description && (
-              <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+              <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-9">
                 <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
                   About {company.name}
                 </h2>
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-[#252830]">
+                <p className="mt-4 whitespace-pre-line text-base leading-[1.8] text-[#252830]">
                   {company.description}
                 </p>
               </section>

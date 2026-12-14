@@ -64,48 +64,60 @@ export default async function JobsDirectoryPage({
   }
 
   return (
-    <div className="bg-[#F7F6F2] py-12 lg:py-16">
-      <div className="blu-container">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
-              Blu Careers · Domestic Sri Lanka Opportunities
-            </p>
-            <h1 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-5xl">
-              Career Opportunities for Skilled Professionals
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-[#525866] sm:text-base">
-              Full-time employment, fixed-term contracts, technical apprenticeships, and vocational
-              placements from Sri Lankan engineering firms and contractors. Apply in one tap with
-              your Blu Profile.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              href="/companies/register"
-              className="inline-flex items-center gap-2 rounded-full bg-[#111318] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0055FF]"
-            >
-              Hire Skilled Talent
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+    <div className="bg-[#F7F6F2] pb-20">
+      {/* Charcoal Architectural Header */}
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.14]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
+            backgroundSize: '64px 64px',
+          }}
+        />
+        <div className="blu-container relative">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
+                Blu Careers · Domestic Sri Lanka Opportunities
+              </p>
+              <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.035em] text-white sm:text-5xl lg:text-[54px]">
+                Career Opportunities for Skilled Professionals
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
+                Full-time employment, fixed-term contracts, technical apprenticeships, and
+                vocational placements from Sri Lankan engineering firms and contractors. Apply in
+                one tap with your Blu Profile.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/companies/register"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#0055FF] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
+              >
+                Hire Skilled Talent
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div className="mt-8">
-          <JobsExplorer
-            initialJobs={jobs}
-            total={total}
-            taxonomies={taxonomies}
-            initialFilters={{
-              q: sp.q,
-              trade: sp.trade,
-              district: sp.district,
-              employment_type: sp.employment_type,
-              min_nvq: sp.min_nvq,
-              verified_company_only: sp.verified_company_only === '1',
-            }}
-          />
-        </div>
+      <div className="blu-container pt-8 lg:pt-10">
+        <JobsExplorer
+          initialJobs={jobs}
+          total={total}
+          taxonomies={taxonomies}
+          initialFilters={{
+            q: sp.q,
+            trade: sp.trade,
+            district: sp.district,
+            employment_type: sp.employment_type,
+            min_nvq: sp.min_nvq,
+            verified_company_only: sp.verified_company_only === '1',
+          }}
+        />
       </div>
     </div>
   );

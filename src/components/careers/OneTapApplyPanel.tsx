@@ -97,14 +97,14 @@ export function OneTapApplyPanel({
 
   if (!opportunity.accepting_applications) {
     return (
-      <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6">
-        <p className="text-sm font-bold text-[#111318]">Applications Closed</p>
-        <p className="mt-1 text-xs leading-relaxed text-[#525866]">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-white p-7">
+        <p className="font-display text-lg font-extrabold text-[#111318]">Applications Closed</p>
+        <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
           This vacancy is closed or expired and is no longer accepting applications.
         </p>
         <Link
           href="/jobs"
-          className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[#111318] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0055FF]"
+          className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#1D212A] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0055FF]"
         >
           Browse Open Roles
         </Link>
@@ -114,19 +114,19 @@ export function OneTapApplyPanel({
 
   return (
     <>
-      <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-        <h2 className="font-display text-base font-bold text-[#111318]">
+      <div className="space-y-5 rounded-3xl border border-[#E5E7EB] bg-white p-7">
+        <h2 className="font-display text-xl font-extrabold text-[#111318]">
           Apply with your Blu Profile
         </h2>
-        <p className="text-xs leading-relaxed text-[#525866]">
+        <p className="text-[15px] leading-relaxed text-[#4B5563]">
           Submit your verified skills, experience, NVQ qualifications, and selected portfolio
           projects in one tap. Private NIC scans and selfies are never shared.
         </p>
 
         {applied ? (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 space-y-2">
+          <div className="space-y-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
             <div className="flex items-center gap-2 font-bold">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
               Application Submitted ({applicationStatus.replace('_', ' ')})
             </div>
             <p className="text-emerald-800">
@@ -134,17 +134,17 @@ export function OneTapApplyPanel({
             </p>
             <Link
               href="/dashboard"
-              className="inline-flex font-semibold text-[#0055FF] hover:underline"
+              className="inline-flex font-bold text-[#0055FF] hover:underline"
             >
               Open My Applications →
             </Link>
           </div>
         ) : authenticated ? (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0055FF] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0044CC]"
+              className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#0055FF] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#0044CC]"
             >
               <Send className="h-4 w-4" />
               One-Tap Apply with Blu Profile
@@ -152,31 +152,31 @@ export function OneTapApplyPanel({
             <button
               type="button"
               onClick={toggleSave}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-5 py-2.5 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-6 py-3 text-sm font-semibold text-[#111318] hover:border-[#1D212A]"
             >
               {saved ? <BookmarkCheck className="h-4 w-4 text-[#0055FF]" /> : <Bookmark className="h-4 w-4" />}
               {saved ? 'Saved to My Opportunities' : 'Save Opportunity'}
             </button>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <Link
               href={`/sign-in?next=${encodeURIComponent(`/jobs/${opportunity.slug}`)}`}
-              className="inline-flex w-full items-center justify-center rounded-full bg-[#0055FF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0044CC]"
+              className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#0055FF] px-6 py-3.5 text-base font-semibold text-white hover:bg-[#0044CC]"
             >
               Sign In to Apply
             </Link>
             <Link
               href={`/sign-up?next=${encodeURIComponent(`/jobs/${opportunity.slug}`)}`}
-              className="inline-flex w-full items-center justify-center rounded-full border border-[#D2D2D7] bg-white px-5 py-2.5 text-xs font-semibold text-[#111318]"
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#D2D2D7] bg-white px-6 py-3 text-sm font-semibold text-[#111318] hover:border-[#1D212A]"
             >
               Create Free Blu Profile
             </Link>
           </div>
         )}
 
-        <div className="flex items-start gap-2 border-t border-[#F0F0F2] pt-3 text-[11px] text-[#6E6E73]">
-          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0055FF]" />
+        <div className="flex items-start gap-2.5 border-t border-[#E5E7EB] pt-4 text-xs leading-relaxed text-[#525866]">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#0055FF]" />
           <span>
             Blu captures a snapshot of your permitted profile fields when you apply. Future profile
             edits will not alter submitted records.

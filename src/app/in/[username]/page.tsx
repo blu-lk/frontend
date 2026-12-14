@@ -106,7 +106,7 @@ export default async function PublicProfessionalProfilePage({
       {profile.is_indexable && <JsonLd data={personJsonLd} />}
 
       {/* Cover Banner */}
-      <div className="h-44 w-full overflow-hidden bg-[#111318] sm:h-56">
+      <div className="h-48 w-full overflow-hidden bg-[#181C23] sm:h-60">
         {profile.cover_url ? (
           <img
             src={resolveMediaUrl(profile.cover_url) || ''}
@@ -114,51 +114,51 @@ export default async function PublicProfessionalProfilePage({
             className="h-full w-full object-cover opacity-90"
           />
         ) : (
-          <div className="h-full w-full bg-gradient-to-r from-[#111318] via-[#1C2230] to-[#111318]" />
+          <div className="h-full w-full bg-gradient-to-r from-[#181C23] via-[#252830] to-[#181C23]" />
         )}
       </div>
 
       <div className="blu-container -mt-14 sm:-mt-16">
         {/* Identity Header Card */}
-        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-9">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
               {profile.avatar_url ? (
                 <img
                   src={resolveMediaUrl(profile.avatar_url) || ''}
                   alt={profile.name}
-                  className="h-24 w-24 rounded-2xl border-4 border-white object-cover shadow-sm sm:h-28 sm:w-28"
+                  className="h-24 w-24 rounded-2xl border-4 border-white object-cover shadow-sm sm:h-32 sm:w-32"
                 />
               ) : (
-                <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-white bg-[#111318] font-display text-2xl font-bold text-white shadow-sm sm:h-28 sm:w-28">
+                <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-white bg-[#1D212A] font-display text-3xl font-bold text-white shadow-sm sm:h-32 sm:w-32">
                   {profile.name.slice(0, 2).toUpperCase()}
                 </div>
               )}
 
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-3xl">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
                     {profile.name}
                   </h1>
                   {profile.verification.identity_verified && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#0055FF]">
-                      <BadgeCheck className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-3 py-1 text-xs font-semibold text-[#0055FF]">
+                      <BadgeCheck className="h-4 w-4" />
                       Identity Verified
                     </span>
                   )}
                   {profile.verification.qualification_verified && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                      <ShieldCheck className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                      <ShieldCheck className="h-4 w-4" />
                       Qualification Verified
                     </span>
                   )}
                 </div>
 
-                <p className="mt-1 text-base font-medium text-[#374151]">
+                <p className="mt-1.5 text-base font-medium text-[#374151] sm:text-lg">
                   {profile.headline || profile.primary_category?.name}
                 </p>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#525866]">
+                <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm text-[#525866]">
                   {profile.primary_category && (
                     <Link
                       href={`/professionals/${profile.primary_category.slug}`}
@@ -225,11 +225,11 @@ export default async function PublicProfessionalProfilePage({
           <div className="space-y-6 lg:col-span-8">
             {/* About */}
             {profile.bio && (
-              <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+              <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#525866]">
                   About
                 </h2>
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-[1.75] text-[#252830]">
+                <p className="mt-4 whitespace-pre-line text-base leading-[1.8] text-[#252830]">
                   {profile.bio}
                 </p>
                 {profile.specializations.length > 0 && (

@@ -96,13 +96,24 @@ export default function ProfessionalOnboardingPage() {
           if (me.profile.published && me.profile.public_opted_in_at) {
             setPublicationConsent(true);
           }
-        } else if (me.legacy_prefill) {
-          setName(me.legacy_prefill.name || user?.display_name || '');
-          setSlug(me.legacy_prefill.suggested_slug || '');
-          setHeadline(me.legacy_prefill.headline || '');
-          setBio(me.legacy_prefill.bio || '');
-          setWhatsapp(me.legacy_prefill.whatsapp_number || '');
-          setIsLegacyWorker(Boolean(me.legacy_prefill.is_legacy_worker));
+        } else {
+          const urlHandle =
+            typeof window !== 'undefined'
+              ? (new URLSearchParams(window.location.search).get('handle') || '')
+                  .toLowerCase()
+                  .replace(/[^a-z0-9-]/g, '')
+                  .slice(0, 40)
+              : '';
+          if (me.legacy_prefill) {
+            setName(me.legacy_prefill.name || user?.display_name || '');
+            setSlug(urlHandle || me.legacy_prefill.suggested_slug || '');
+            setHeadline(me.legacy_prefill.headline || '');
+            setBio(me.legacy_prefill.bio || '');
+            setWhatsapp(me.legacy_prefill.whatsapp_number || '');
+            setIsLegacyWorker(Boolean(me.legacy_prefill.is_legacy_worker));
+          } else if (urlHandle) {
+            setSlug(urlHandle);
+          }
         }
       })
       .catch(() => {})

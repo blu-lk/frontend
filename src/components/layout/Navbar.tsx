@@ -21,7 +21,14 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const dashboardHref = getDashboardHomeForUser(user);
-  const isDarkHero = pathname === '/';
+  const isDarkHero =
+    pathname === '/' ||
+    pathname === '/professionals' ||
+    pathname === '/jobs' ||
+    pathname === '/companies' ||
+    (pathname.startsWith('/jobs/') &&
+      !pathname.startsWith('/jobs/category/') &&
+      !pathname.startsWith('/jobs/location/'));
 
   const navLinks = [
     { href: '/professionals', label: dict.nav.professionals },
@@ -37,21 +44,21 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 h-[72px] border-b backdrop-blur-2xl transition-colors print:hidden ${
+      className={`sticky top-0 z-50 h-[84px] border-b backdrop-blur-2xl transition-colors print:hidden ${
         isDarkHero
-          ? 'border-white/[0.08] bg-[#111318]/90 text-white'
-          : 'border-black/[0.06] bg-white/88 text-[#111318]'
+          ? 'border-white/[0.1] bg-[#181C23]/95 text-white'
+          : 'border-[#E5E7EB] bg-white/95 text-[#111318]'
       }`}
     >
       <div className="blu-container flex h-full items-center justify-between gap-4">
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+        <Link href="/" className="group flex shrink-0 items-center gap-3">
           <img
             src="/images/blu-logo.png"
             alt="Blu"
-            className="h-9 w-9 rounded-full object-contain transition-transform duration-300 group-hover:scale-105"
+            className="h-11 w-11 rounded-full object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <span
-            className={`font-display text-[21px] font-extrabold tracking-[-0.035em] ${
+            className={`font-display text-[26px] font-extrabold tracking-[-0.035em] ${
               isDarkHero ? 'text-white' : 'text-[#111318]'
             }`}
           >
@@ -59,21 +66,24 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+        <nav
+          className="hidden items-center gap-5 xl:gap-8 lg:flex"
+          aria-label="Main navigation"
+        >
           {navLinks.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-[13.5px] font-semibold tracking-[-0.01em] transition-colors ${
+                className={`whitespace-nowrap text-[15.5px] font-semibold tracking-[-0.01em] transition-colors ${
                   active
                     ? isDarkHero
                       ? 'text-[#60A5FA]'
                       : 'text-[#0055FF]'
                     : isDarkHero
-                      ? 'text-[#C8CDD8] hover:text-white'
-                      : 'text-[#1D1D1F]/75 hover:text-[#111318]'
+                      ? 'text-[#D1D5DB] hover:text-white'
+                      : 'text-[#252830] hover:text-[#0055FF]'
                 }`}
               >
                 {link.label}
@@ -82,13 +92,13 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3.5 lg:flex">
           {/* Trilingual Language Switcher */}
           <div
-            className={`inline-flex items-center rounded-full border p-0.5 ${
+            className={`inline-flex items-center rounded-full border p-1 ${
               isDarkHero
-                ? 'border-white/[0.12] bg-[#181C24]'
-                : 'border-[#E5E7EB] bg-[#F7F6F2]'
+                ? 'border-white/[0.14] bg-[#252830]'
+                : 'border-[#D2D2D7] bg-[#F7F6F2]'
             }`}
             role="group"
             aria-label="Language"
@@ -98,13 +108,13 @@ export function Navbar() {
                 key={item.code}
                 type="button"
                 onClick={() => setLocale(item.code)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold transition ${
                   locale === item.code
                     ? isDarkHero
                       ? 'bg-white text-[#111318]'
-                      : 'bg-[#111318] text-white'
+                      : 'bg-[#1D212A] text-white'
                     : isDarkHero
-                      ? 'text-[#9CA3AF] hover:text-white'
+                      ? 'text-[#B4BAC6] hover:text-white'
                       : 'text-[#525866] hover:text-[#111318]'
                 }`}
               >
@@ -117,22 +127,22 @@ export function Navbar() {
             <>
               <Link
                 href={dashboardHref}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition ${
+                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[14.5px] font-semibold transition ${
                   isDarkHero
-                    ? 'border border-white/15 bg-white/10 text-white hover:bg-white/15'
-                    : 'bg-[#F5F5F7] text-[#111318] hover:bg-[#E8E8ED]'
+                    ? 'border border-white/15 bg-[#252830] text-white hover:bg-[#323743]'
+                    : 'bg-[#F5F5F7] text-[#111318] hover:bg-[#E5E7EB]'
                 }`}
               >
-                <LayoutDashboard className="h-3.5 w-3.5 text-[#0055FF]" />
+                <LayoutDashboard className="h-4 w-4 text-[#0055FF]" />
                 <span>{dict.nav.dashboard}</span>
               </Link>
               <button
                 type="button"
                 onClick={() => logout()}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition ${
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition ${
                   isDarkHero
-                    ? 'text-[#9CA3AF] hover:bg-white/10 hover:text-rose-400'
-                    : 'text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-rose-600'
+                    ? 'text-[#B4BAC6] hover:bg-white/10 hover:text-rose-400'
+                    : 'text-[#525866] hover:bg-[#F5F5F7] hover:text-rose-600'
                 }`}
                 title="Sign out"
                 aria-label="Sign out"
@@ -144,17 +154,17 @@ export function Navbar() {
             <>
               <Link
                 href="/sign-in"
-                className={`px-3 py-1.5 text-[13.5px] font-semibold transition ${
+                className={`whitespace-nowrap px-3 py-2 text-[15px] font-semibold transition ${
                   isDarkHero
-                    ? 'text-[#C8CDD8] hover:text-white'
-                    : 'text-[#1D1D1F]/80 hover:text-[#111318]'
+                    ? 'text-[#D1D5DB] hover:text-white'
+                    : 'text-[#252830] hover:text-[#0055FF]'
                 }`}
               >
                 {dict.nav.signIn}
               </Link>
               <Link
                 href="/sign-up"
-                className="rounded-full bg-[#0055FF] px-5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#1A6BFF]"
+                className="whitespace-nowrap rounded-full bg-[#0055FF] px-6 py-2.5 text-[15px] font-semibold text-white transition hover:bg-[#1A6BFF]"
               >
                 {dict.nav.joinBlu}
               </Link>
@@ -163,11 +173,11 @@ export function Navbar() {
         </div>
 
         {/* Mobile Actions */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex shrink-0 items-center gap-2.5 lg:hidden">
           {!loading && !user && (
             <Link
               href="/sign-up"
-              className="rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white"
+              className="whitespace-nowrap rounded-full bg-[#0055FF] px-4 py-2 text-sm font-semibold text-white"
             >
               {dict.nav.joinBlu}
             </Link>
@@ -175,40 +185,40 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition ${
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition ${
               isDarkHero
-                ? 'border border-white/15 bg-white/5 text-white'
+                ? 'border border-white/15 bg-[#252830] text-white'
                 : 'bg-[#F5F5F7] text-[#111318]'
             }`}
             aria-label="Toggle navigation"
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
         <div
-          className={`border-b px-6 py-6 backdrop-blur-2xl lg:hidden ${
+          className={`max-h-[calc(100vh-84px)] overflow-y-auto border-b px-6 py-6 backdrop-blur-2xl lg:hidden ${
             isDarkHero
-              ? 'border-white/[0.08] bg-[#111318]/98 text-white'
-              : 'border-black/[0.08] bg-white/95 text-[#111318]'
+              ? 'border-white/[0.1] bg-[#181C23] text-white'
+              : 'border-[#E5E7EB] bg-white text-[#111318]'
           }`}
         >
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-5 flex items-center justify-between">
             <span
-              className={`text-xs font-semibold uppercase tracking-wider ${
-                isDarkHero ? 'text-[#9CA3AF]' : 'text-[#6E6E73]'
+              className={`text-xs font-bold uppercase tracking-wider ${
+                isDarkHero ? 'text-[#B4BAC6]' : 'text-[#525866]'
               }`}
             >
               Language
             </span>
             <div
-              className={`inline-flex items-center rounded-full border p-0.5 ${
+              className={`inline-flex items-center rounded-full border p-1 ${
                 isDarkHero
-                  ? 'border-white/15 bg-[#181C24]'
-                  : 'border-[#E5E7EB] bg-[#F7F6F2]'
+                  ? 'border-white/15 bg-[#252830]'
+                  : 'border-[#D2D2D7] bg-[#F7F6F2]'
               }`}
             >
               {LOCALES.map((item) => (
@@ -216,13 +226,13 @@ export function Navbar() {
                   key={item.code}
                   type="button"
                   onClick={() => setLocale(item.code)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
                     locale === item.code
                       ? isDarkHero
                         ? 'bg-white text-[#111318]'
-                        : 'bg-[#111318] text-white'
+                        : 'bg-[#1D212A] text-white'
                       : isDarkHero
-                        ? 'text-[#9CA3AF]'
+                        ? 'text-[#B4BAC6]'
                         : 'text-[#525866]'
                   }`}
                 >
@@ -234,7 +244,7 @@ export function Navbar() {
 
           <div
             className={`flex flex-col divide-y ${
-              isDarkHero ? 'divide-white/[0.08]' : 'divide-[#F5F5F7]'
+              isDarkHero ? 'divide-white/[0.08]' : 'divide-[#E5E7EB]'
             }`}
           >
             {navLinks.map((link) => {
@@ -244,7 +254,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`py-3.5 text-base font-medium ${
+                  className={`py-4 text-lg font-semibold ${
                     active
                       ? isDarkHero
                         ? 'text-[#60A5FA]'
@@ -261,8 +271,8 @@ export function Navbar() {
           </div>
 
           <div
-            className={`mt-5 flex flex-col gap-2.5 border-t pt-5 ${
-              isDarkHero ? 'border-white/[0.08]' : 'border-[#E5E5EA]'
+            className={`mt-6 flex flex-col gap-3 border-t pt-6 ${
+              isDarkHero ? 'border-white/[0.1]' : 'border-[#E5E7EB]'
             }`}
           >
             {user ? (
@@ -270,9 +280,9 @@ export function Navbar() {
                 <Link
                   href={dashboardHref}
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center rounded-full bg-[#0055FF] py-3 text-sm font-semibold text-white"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#0055FF] py-3.5 text-base font-semibold text-white"
                 >
-                  Open Dashboard
+                  {dict.nav.dashboard}
                 </Link>
                 <button
                   type="button"
@@ -280,7 +290,7 @@ export function Navbar() {
                     setMobileOpen(false);
                     logout();
                   }}
-                  className={`inline-flex w-full items-center justify-center rounded-full border py-3 text-sm font-semibold ${
+                  className={`inline-flex min-h-[48px] w-full items-center justify-center rounded-full border py-3.5 text-base font-semibold ${
                     isDarkHero
                       ? 'border-white/20 text-white'
                       : 'border-[#D2D2D7] text-[#111318]'
@@ -294,7 +304,7 @@ export function Navbar() {
                 <Link
                   href="/sign-in"
                   onClick={() => setMobileOpen(false)}
-                  className={`inline-flex w-full items-center justify-center rounded-full border py-3 text-sm font-semibold ${
+                  className={`inline-flex min-h-[48px] w-full items-center justify-center rounded-full border py-3.5 text-base font-semibold ${
                     isDarkHero
                       ? 'border-white/20 text-white'
                       : 'border-[#D2D2D7] text-[#111318]'
@@ -305,7 +315,7 @@ export function Navbar() {
                 <Link
                   href="/sign-up"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center rounded-full bg-[#0055FF] py-3 text-sm font-semibold text-white"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#0055FF] py-3.5 text-base font-semibold text-white"
                 >
                   {dict.nav.joinBlu}
                 </Link>

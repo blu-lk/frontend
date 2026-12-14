@@ -1,13 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import QRCode from 'qrcode';
 import {
   ArrowRight,
   BadgeCheck,
   Briefcase,
   CheckCircle2,
+  Copy,
   FileText,
+  Globe,
   Lock,
   MapPin,
   QrCode,
@@ -16,7 +19,7 @@ import {
 } from 'lucide-react';
 
 type ShowcaseTab = 'profile' | 'card' | 'careers';
-type CardTheme = 'graphite' | 'cobalt' | 'alabaster';
+type CardTheme = 'charcoal' | 'cobalt' | 'alabaster';
 
 const TABS: { id: ShowcaseTab; code: string; label: string; caption: string }[] = [
   {
@@ -29,7 +32,7 @@ const TABS: { id: ShowcaseTab; code: string; label: string; caption: string }[] 
     id: 'card',
     code: '02',
     label: 'Digital Blu Card',
-    caption: 'QR, vCard & WhatsApp sharing synced live',
+    caption: 'Live QR code, vCard & WhatsApp sharing',
   },
   {
     id: 'careers',
@@ -39,28 +42,153 @@ const TABS: { id: ShowcaseTab; code: string; label: string; caption: string }[] 
   },
 ];
 
+const HANDLE_PRESETS = [
+  { handle: 'ruwan-electrical', name: 'Ruwan Bandara', trade: 'NVQ L4 Industrial & 3-Phase Electrician', district: 'Colombo' },
+  { handle: 'amila-hvac', name: 'Amila Jayasinghe', trade: 'Commercial VRF & Inverter HVAC Technician', district: 'Gampaha' },
+  { handle: 'nimal-solar', name: 'Nimal Perera', trade: 'Grid-Tied & Hybrid Solar PV Installer', district: 'Kandy' },
+];
+
+function sanitizeHandle(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9-\s]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 36);
+}
+
+function titleCaseFromHandle(slug: string): string {
+  const preset = HANDLE_PRESETS.find((p) => p.handle === slug);
+  if (preset) return preset.name;
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ') || 'Your Full Name';
+}
+
 export function BluIdentityShowcase() {
   const [activeTab, setActiveTab] = useState<ShowcaseTab>('profile');
-  const [cardTheme, setCardTheme] = useState<CardTheme>('graphite');
+  const [cardTheme, setCardTheme] = useState<CardTheme>('charcoal');
+  const [rawHandle, setRawHandle] = useState('ruwan-electrical');
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [copied, setCopied] = useState(false);
+
+  const normalizedSlug = sanitizeHandle(rawHandle) || 'your-handle';
+  const handleValid = normalizedSlug.length >= 3 && /^[a-z0-9][a-z0-9-]{1,34}[a-z0-9]$/.test(normalizedSlug);
+  const presetMatch = HANDLE_PRESETS.find((p) => p.handle === normalizedSlug);
+  const displayName = titleCaseFromHandle(normalizedSlug);
+  const displayHeadline = presetMatch?.trade || 'Skilled Technical Professional · Sri Lanka';
+  const displayDistrict = presetMatch?.district || 'Colombo';
+  const canonicalUrl = `https://blu.lk/in/${normalizedSlug}`;
+  const initials = displayName
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  useEffect(() => {
+    let cancelled = false;
+    QRCode.toDataURL(canonicalUrl, {
+      width: 180,
+      margin: 1,
+      color: { dark: '#111318', light: '#FFFFFF' },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [canonicalUrl]);
+
+  function copyPreviewUrl() {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(canonicalUrl).catch(() => {});
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
+  }
 
   return (
-    <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-      {/* Left: Architectural Copy & Tab Switcher */}
-      <div className="lg:col-span-5">
-        <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#60A5FA]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#0055FF]" />
-          One Identity · Every Channel
+    <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
+      {/* Left: Architectural Copy, Live URL Handle Builder & Tab Switcher */}
+      <div className="min-w-0 lg:col-span-5">
+        <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
+          <span className="h-2 w-2 rounded-full bg-[#0055FF]" />
+          Live URL Handle Preview
         </p>
-        <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.035em] text-white sm:text-4xl lg:text-[44px]">
-          Everything a skilled career runs on.
+        <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl">
+          Try your permanent blu.lk/in/ handle live.
         </h2>
-        <p className="mt-4 text-[15.5px] leading-[1.7] text-[#A1A7B3]">
-          Update your profile once. Your public portfolio, QR Blu Card, multilingual PDF CV, and
-          one-tap job applications stay synchronized automatically while you control privacy.
+        <p className="mt-4 text-base leading-[1.7] text-[#C8CDD8] sm:text-[17px]">
+          Type your name or trade below to see how your permanent Blu URL, live scannable QR Blu
+          Card, and one-tap application snapshot work together.
         </p>
 
+        {/* Interactive Handle Input Box */}
+        <div className="mt-7 rounded-2xl border border-white/[0.15] bg-[#252830] p-4 sm:p-5">
+          <label
+            htmlFor="live-blu-handle-input"
+            className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-[#93B5FF]"
+          >
+            <span>Customize Preview Handle</span>
+            <span className={handleValid ? 'text-emerald-400' : 'text-amber-300'}>
+              {handleValid ? 'Valid format' : 'Min 3 chars'}
+            </span>
+          </label>
+          <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 items-center rounded-xl border border-white/15 bg-[#181C23] px-3.5 py-3 focus-within:border-[#0055FF]">
+              <span className="shrink-0 font-mono text-sm font-semibold text-[#8C94A3]">
+                blu.lk/in/
+              </span>
+              <input
+                id="live-blu-handle-input"
+                type="text"
+                value={rawHandle}
+                onChange={(e) => setRawHandle(e.target.value)}
+                placeholder="your-name-trade"
+                className="min-w-0 flex-1 bg-transparent font-mono text-sm font-bold text-white placeholder:text-[#6E7685] focus:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={copyPreviewUrl}
+              className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#181C23] px-4 text-xs font-semibold text-white transition hover:border-white/40"
+              aria-label="Copy preview URL"
+            >
+              <Copy className="h-3.5 w-3.5 text-[#60A5FA]" />
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-[#9CA3AF]">Try:</span>
+            {HANDLE_PRESETS.map((p) => (
+              <button
+                key={p.handle}
+                type="button"
+                onClick={() => setRawHandle(p.handle)}
+                className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition ${
+                  normalizedSlug === p.handle
+                    ? 'bg-[#0055FF] text-white'
+                    : 'bg-[#181C23] text-[#C8CDD8] hover:text-white'
+                }`}
+              >
+                {p.handle}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Interactive Tab Selector */}
-        <div className="mt-8 space-y-2.5" role="tablist" aria-label="Blu platform previews">
+        <div className="mt-6 space-y-2.5" role="tablist" aria-label="Blu platform previews">
           {TABS.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -70,26 +198,28 @@ export function BluIdentityShowcase() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(item.id)}
-                className={`group flex w-full items-start gap-4 rounded-xl border px-4 py-3.5 text-left transition ${
+                className={`group flex w-full items-start gap-4 rounded-2xl border px-5 py-4 text-left transition ${
                   active
-                    ? 'border-[#0055FF] bg-[#181C24] text-white'
-                    : 'border-white/[0.08] bg-white/[0.02] text-[#A1A7B3] hover:border-white/20 hover:text-white'
+                    ? 'border-[#0055FF] bg-[#252830] text-white'
+                    : 'border-white/[0.1] bg-[#1D212A]/80 text-[#B4BAC6] hover:border-white/25 hover:text-white'
                 }`}
               >
                 <span
-                  className={`mt-0.5 font-mono text-xs font-bold ${
-                    active ? 'text-[#60A5FA]' : 'text-[#6E7685]'
+                  className={`mt-0.5 font-mono text-sm font-bold ${
+                    active ? 'text-[#60A5FA]' : 'text-[#8C94A3]'
                   }`}
                 >
                   {item.code}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-sm font-bold text-white">{item.label}</p>
-                  <p className="mt-0.5 text-xs text-[#9CA3AF]">{item.caption}</p>
+                  <p className="font-display text-base font-extrabold text-white">{item.label}</p>
+                  <p className="mt-0.5 text-sm text-[#B4BAC6]">{item.caption}</p>
                 </div>
                 <ArrowRight
                   className={`mt-1 h-4 w-4 shrink-0 transition ${
-                    active ? 'translate-x-0.5 text-[#0055FF]' : 'text-white/20 group-hover:text-white/60'
+                    active
+                      ? 'translate-x-0.5 text-[#0055FF]'
+                      : 'text-white/25 group-hover:text-white/70'
                   }`}
                 />
               </button>
@@ -97,40 +227,37 @@ export function BluIdentityShowcase() {
           })}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-3.5">
           <Link
-            href="/sign-up"
-            className="inline-flex items-center gap-2 rounded-full bg-[#0055FF] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A6BFF]"
+            href={`/sign-up?handle=${encodeURIComponent(normalizedSlug)}`}
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#0055FF] px-7 py-3.5 text-base font-semibold text-white transition hover:bg-[#1A6BFF]"
           >
-            Claim Your blu.lk/in/ URL
+            Claim blu.lk/in/{normalizedSlug}
             <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/onboarding"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white"
-          >
-            Preview Onboarding
           </Link>
         </div>
       </div>
 
-      {/* Right: NestJS-Style Dark Architectural Preview Window */}
-      <div className="lg:col-span-7">
-        <div className="overflow-hidden rounded-2xl border border-white/[0.12] bg-[#161922] shadow-[0_32px_80px_-28px_rgba(0,0,0,0.75)]">
-          {/* Window Chrome Header */}
-          <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#111318] px-5 py-3.5">
+      {/* Right: Charcoal Architectural Live Preview Window */}
+      <div className="min-w-0 lg:col-span-7">
+        <div className="overflow-hidden rounded-3xl border border-white/[0.14] bg-[#252830] shadow-[0_32px_80px_-28px_rgba(0,0,0,0.75)]">
+          {/* Browser Chrome Header showing Live Handle */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] bg-[#181C23] px-5 py-4">
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#0055FF]" />
+              <span className="h-3 w-3 rounded-full bg-white/20" />
+              <span className="h-3 w-3 rounded-full bg-white/20" />
+              <span className="h-3 w-3 rounded-full bg-[#0055FF]" />
             </div>
-            <div className="rounded-md border border-white/[0.08] bg-[#181C24] px-3 py-1 font-mono text-[11px] text-[#B4BAC6]">
-              {activeTab === 'profile' && 'blu.lk/in/your-handle'}
-              {activeTab === 'card' && 'blu.lk/in/your-handle/card'}
-              {activeTab === 'careers' && 'blu.lk/jobs/apply · Snapshot Preview'}
+            <div className="flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-white/[0.1] bg-[#252830] px-3.5 py-1.5 font-mono text-xs text-white">
+              <Globe className="h-3.5 w-3.5 shrink-0 text-[#60A5FA]" />
+              <span className="truncate">
+                {activeTab === 'profile' && `blu.lk/in/${normalizedSlug}`}
+                {activeTab === 'card' && `blu.lk/in/${normalizedSlug}/card`}
+                {activeTab === 'careers' && `blu.lk/jobs/apply · ${normalizedSlug}`}
+              </span>
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#60A5FA]">
-              Specimen
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
+              Live Preview
             </span>
           </div>
 
@@ -138,71 +265,97 @@ export function BluIdentityShowcase() {
           <div className="p-6 sm:p-8">
             {activeTab === 'profile' && (
               <div className="space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-6">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-[#0055FF]/15 font-display text-lg font-extrabold text-[#93B5FF]">
-                      IN
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.1] pb-6">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-[#0055FF]/20 font-display text-xl font-extrabold text-[#93B5FF]">
+                      {initials}
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-display text-xl font-bold text-white">Your Full Name</p>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#93B5FF]">
+                        <p className="font-display text-2xl font-extrabold text-white">
+                          {displayName}
+                        </p>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/25 px-3 py-1 text-xs font-bold text-[#93B5FF]">
                           <BadgeCheck className="h-3.5 w-3.5" />
                           Identity Verified
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-[#B4BAC6]">
-                        NVQ Level 4 Industrial &amp; 3-Phase Electrical Technician
-                      </p>
-                      <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[#8C94A3]">
-                        <MapPin className="h-3.5 w-3.5 text-[#0055FF]" />
-                        Colombo District · English, සිංහල &amp; தமிழ்
+                      <p className="mt-1 text-base text-[#D1D5DB]">{displayHeadline}</p>
+                      <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-[#9CA3AF]">
+                        <MapPin className="h-4 w-4 text-[#0055FF]" />
+                        {displayDistrict} District · English, සිංහල &amp; தமிழ்
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-bold text-emerald-300">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
                     Open to Work
                   </span>
                 </div>
 
+                {/* Live Canonical URL + Real Scannable QR Preview Strip */}
+                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.1] bg-[#181C23] p-5 sm:flex-row sm:items-center">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
+                      Your Shareable Public Profile URL
+                    </p>
+                    <p className="mt-1.5 break-all font-mono text-base font-bold text-white">
+                      {canonicalUrl}
+                    </p>
+                    <p className="mt-1 text-xs text-[#9CA3AF]">
+                      Works on WhatsApp previews, Google Search, printed cards, and PDF CVs.
+                    </p>
+                  </div>
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5">
+                    {qrDataUrl ? (
+                      <img
+                        src={qrDataUrl}
+                        alt={`QR code for ${canonicalUrl}`}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <QrCode className="h-12 w-12 text-[#111318]" />
+                    )}
+                  </div>
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-xl border border-white/[0.08] bg-[#111318] p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#60A5FA]">
+                  <div className="rounded-2xl border border-white/[0.1] bg-[#181C23] p-5">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
                       Verified Credentials
                     </p>
-                    <div className="mt-3 space-y-2.5 text-xs">
-                      <div className="flex items-center justify-between text-white">
-                        <span>NVQ Level 4 Electrical</span>
-                        <span className="font-semibold text-emerald-300">Verified</span>
+                    <div className="mt-3.5 space-y-2.5 text-sm">
+                      <div className="flex items-center justify-between gap-2 text-white">
+                        <span>NVQ Level 4 Trade Cert</span>
+                        <span className="font-bold text-emerald-300">Verified</span>
                       </div>
-                      <div className="flex items-center justify-between text-[#B4BAC6]">
+                      <div className="flex items-center justify-between gap-2 text-[#D1D5DB]">
                         <span>Employer Affiliation</span>
-                        <span className="font-semibold text-emerald-300">Confirmed</span>
+                        <span className="font-bold text-emerald-300">Confirmed</span>
                       </div>
-                      <div className="flex items-center justify-between text-[#B4BAC6]">
-                        <span>Additional Trade Skills</span>
-                        <span className="text-[#8C94A3]">Self-Declared</span>
+                      <div className="flex items-center justify-between gap-2 text-[#B4BAC6]">
+                        <span>Additional Skills</span>
+                        <span className="text-[#9CA3AF]">Self-Declared</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-white/[0.08] bg-[#111318] p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#60A5FA]">
-                      Proof of Work &amp; Exports
+                  <div className="rounded-2xl border border-white/[0.1] bg-[#181C23] p-5">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
+                      Included Automatically
                     </p>
-                    <ul className="mt-3 space-y-2 text-xs text-[#D1D5DB]">
+                    <ul className="mt-3.5 space-y-2.5 text-sm text-[#D1D5DB]">
                       <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#0055FF]" />
-                        Before &amp; After site project gallery (EXIF stripped)
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0055FF]" />
+                        Before &amp; After gallery (EXIF stripped)
                       </li>
                       <li className="flex items-center gap-2">
-                        <FileText className="h-3.5 w-3.5 text-[#0055FF]" />
-                        Instant multilingual A4 PDF CV download
+                        <FileText className="h-4 w-4 shrink-0 text-[#0055FF]" />
+                        Instant multilingual A4 PDF CV
                       </li>
                       <li className="flex items-center gap-2">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#0055FF]" />
-                        Explicit opt-in visibility &amp; instant unpublish
+                        <ShieldCheck className="h-4 w-4 shrink-0 text-[#0055FF]" />
+                        Private until explicit opt-in
                       </li>
                     </ul>
                   </div>
@@ -211,19 +364,19 @@ export function BluIdentityShowcase() {
             )}
 
             {activeTab === 'card' && (
-              <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#B4BAC6]">Live Card Theme Switcher</p>
-                  <div className="inline-flex rounded-full border border-white/10 bg-[#111318] p-1 text-[11px] font-semibold">
-                    {(['graphite', 'cobalt', 'alabaster'] as CardTheme[]).map((t) => (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-[#D1D5DB]">Live Card Theme Switcher</p>
+                  <div className="inline-flex rounded-full border border-white/15 bg-[#181C23] p-1 text-xs font-bold">
+                    {(['charcoal', 'cobalt', 'alabaster'] as CardTheme[]).map((t) => (
                       <button
                         key={t}
                         type="button"
                         onClick={() => setCardTheme(t)}
-                        className={`rounded-full px-3 py-1 capitalize transition ${
+                        className={`rounded-full px-3.5 py-1.5 capitalize transition ${
                           cardTheme === t
                             ? 'bg-[#0055FF] text-white'
-                            : 'text-[#9CA3AF] hover:text-white'
+                            : 'text-[#B4BAC6] hover:text-white'
                         }`}
                       >
                         {t}
@@ -233,29 +386,29 @@ export function BluIdentityShowcase() {
                 </div>
 
                 <div
-                  className={`rounded-2xl border p-6 transition-colors ${
-                    cardTheme === 'graphite'
-                      ? 'border-white/15 bg-[#111318] text-white'
+                  className={`rounded-2xl border p-6 sm:p-7 transition-colors ${
+                    cardTheme === 'charcoal'
+                      ? 'border-white/15 bg-[#181C23] text-white'
                       : cardTheme === 'cobalt'
                         ? 'border-[#3B82F6] bg-[#0055FF] text-white'
                         : 'border-[#E5E7EB] bg-[#F7F6F2] text-[#111318]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <img src="/images/blu-logo.png" alt="Blu" className="h-6 w-6 rounded-full" />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <img src="/images/blu-logo.png" alt="Blu" className="h-7 w-7 rounded-full" />
                       <span
-                        className={`text-[11px] font-bold uppercase tracking-[0.18em] ${
-                          cardTheme === 'alabaster' ? 'text-[#0055FF]' : 'text-white/80'
+                        className={`text-xs font-bold uppercase tracking-[0.18em] ${
+                          cardTheme === 'alabaster' ? 'text-[#0055FF]' : 'text-white/90'
                         }`}
                       >
                         Blu Card
                       </span>
                     </div>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
                         cardTheme === 'alabaster'
-                          ? 'bg-[#111318] text-white'
+                          ? 'bg-[#1D212A] text-white'
                           : 'bg-white/15 text-white'
                       }`}
                     >
@@ -263,34 +416,44 @@ export function BluIdentityShowcase() {
                     </span>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                      <p className="font-display text-2xl font-extrabold">Your Full Name</p>
+                  <div className="mt-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+                    <div className="min-w-0">
+                      <p className="font-display text-2xl font-extrabold sm:text-3xl">
+                        {displayName}
+                      </p>
                       <p
-                        className={`mt-1 text-xs ${
-                          cardTheme === 'alabaster' ? 'text-[#525866]' : 'text-white/80'
+                        className={`mt-1.5 text-sm ${
+                          cardTheme === 'alabaster' ? 'text-[#4B5563]' : 'text-white/85'
                         }`}
                       >
-                        Primary Trade · District · NVQ Status
+                        {displayHeadline} · {displayDistrict}
                       </p>
-                      <p className="mt-4 font-mono text-xs font-semibold">
-                        blu.lk/in/your-handle
+                      <p className="mt-4 break-all font-mono text-sm font-bold">
+                        blu.lk/in/{normalizedSlug}
                       </p>
                     </div>
-                    <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white text-[#111318] shadow-sm">
-                      <QrCode className="h-10 w-10" />
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
+                      {qrDataUrl ? (
+                        <img
+                          src={qrDataUrl}
+                          alt={`QR code for ${canonicalUrl}`}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <QrCode className="h-12 w-12 text-[#111318]" />
+                      )}
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-[#D1D5DB]">
-                  <div className="rounded-lg border border-white/[0.08] bg-[#111318] py-2.5">
+                <div className="grid grid-cols-1 gap-2.5 text-center text-sm font-semibold text-[#E5E7EB] sm:grid-cols-3">
+                  <div className="rounded-xl border border-white/[0.1] bg-[#181C23] py-3">
                     Save .VCF Contact
                   </div>
-                  <div className="rounded-lg border border-white/[0.08] bg-[#111318] py-2.5">
+                  <div className="rounded-xl border border-white/[0.1] bg-[#181C23] py-3">
                     Share on WhatsApp
                   </div>
-                  <div className="rounded-lg border border-white/[0.08] bg-[#111318] py-2.5">
+                  <div className="rounded-xl border border-white/[0.1] bg-[#181C23] py-3">
                     Print PDF Card
                   </div>
                 </div>
@@ -299,41 +462,42 @@ export function BluIdentityShowcase() {
 
             {activeTab === 'careers' && (
               <div className="space-y-5">
-                <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-5">
+                <div className="flex items-start justify-between gap-3 border-b border-white/[0.1] pb-5">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#60A5FA]">
-                      One-Tap Domestic Application
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
+                      One-Tap Domestic Application · blu.lk/in/{normalizedSlug}
                     </p>
-                    <p className="mt-1 font-display text-lg font-bold text-white">
+                    <p className="mt-1.5 font-display text-xl font-extrabold text-white">
                       Senior 3-Phase Electrical Technician
                     </p>
-                    <p className="mt-0.5 text-xs text-[#9CA3AF]">
-                      Verified Sri Lankan Engineering Employer · Colombo District · Full-Time
+                    <p className="mt-1 text-sm text-[#B4BAC6]">
+                      Verified Sri Lankan Engineering Employer · {displayDistrict} · Full-Time
                     </p>
                   </div>
-                  <Briefcase className="h-5 w-5 shrink-0 text-[#0055FF]" />
+                  <Briefcase className="h-6 w-6 shrink-0 text-[#0055FF]" />
                 </div>
 
-                <div className="space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#111318] px-4 py-3 text-white">
-                    <span className="inline-flex items-center gap-2">
-                      <UserCheck className="h-4 w-4 text-emerald-400" />
-                      Permitted Profile, Skills, NVQ &amp; Selected Portfolio
+                <div className="space-y-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#181C23] px-4 py-3.5 text-white">
+                    <span className="inline-flex items-center gap-2.5">
+                      <UserCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                      Permitted Profile, Skills, NVQ &amp; Portfolio
                     </span>
-                    <span className="font-semibold text-emerald-300">Included</span>
+                    <span className="font-bold text-emerald-300">Included</span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#111318] px-4 py-3 text-[#B4BAC6]">
-                    <span className="inline-flex items-center gap-2">
-                      <Lock className="h-4 w-4 text-[#60A5FA]" />
-                      Private NIC Scans, Selfies &amp; KYC Vault Files
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#181C23] px-4 py-3.5 text-[#D1D5DB]">
+                    <span className="inline-flex items-center gap-2.5">
+                      <Lock className="h-4 w-4 shrink-0 text-[#60A5FA]" />
+                      Private NIC Scans, Selfies &amp; KYC Files
                     </span>
-                    <span className="font-semibold text-[#93B5FF]">Never Shared</span>
+                    <span className="font-bold text-[#93B5FF]">Never Shared</span>
                   </div>
                 </div>
 
-                <p className="rounded-xl border border-[#0055FF]/30 bg-[#0055FF]/10 px-4 py-3 text-xs leading-relaxed text-[#CBD5E1]">
-                  Blu freezes an immutable snapshot when you apply so later profile updates never
-                  silently alter your submitted application history.
+                <p className="rounded-xl border border-[#0055FF]/35 bg-[#0055FF]/15 px-5 py-4 text-sm leading-relaxed text-[#E2E8F0]">
+                  Blu freezes an immutable snapshot of{' '}
+                  <strong className="font-mono text-white">blu.lk/in/{normalizedSlug}</strong> when
+                  you apply so later profile edits never silently alter past applications.
                 </p>
               </div>
             )}
