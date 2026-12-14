@@ -1,0 +1,76 @@
+name: Package Blu Frontend Release Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release identifier (e.g. v2.0.0-rc1)'
+        required: true
+        default: 'v2.0.0-rc1'
+      site_url:
+        description: 'Public site URL baked into NEXT_PUBLIC_SITE_URL'
+        required: true
+        default: 'https://blu.lk'
+      api_url:
+        description: 'Public API URL baked into NEXT_PUBLIC_API_URL'
+        required: true
+        default: 'https://api.blu.lk'
+      media_url:
+        description: 'Public media base URL baked into NEXT_PUBLIC_MEDIA_URL'
+        required: true
+        default: 'https://api.blu.lk'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      BLU_NEXT_OUTPUT: 'standalone'
+      NEXT_PUBLIC_SITE_URL: ${{ github.event.inputs.site_url }}
+      NEXT_PUBLIC_API_URL: ${{ github.event.inputs.api_url }}
+      NEXT_PUBLIC_MEDIA_URL: ${{ github.event.inputs.media_url }}
+      BLU_API_INTERNAL_URL: ${{ github.event.inputs.api_url }}
+      NEXT_PUBLIC_FEATURE_MARKETPLACE: 'false'
+      NEXT_PUBLIC_FEATURE_CAREERS: 'true'
+      NEXT_PUBLIC_FEATURE_NETWORK: 'true'
+      NEXT_PUBLIC_FEATURE_OVERSEAS_JOBS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install and audit production dependencies
+        run: |
+          npm ci
+          npm audit --omit=dev
+
+      - name: Typecheck, lint, and build standalone Next.js 15 bundle
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run build
+
+      - name: Assemble standalone Node.js release archive
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          mkdir -p /tmp/blu-fe-stage /tmp/blu-fe-release
+          cp -R .next/standalone/. /tmp/blu-fe-stage/
+          mkdir -p /tmp/blu-fe-stage/.next
+          cp -R .next/static /tmp/blu-fe-stage/.next/static
+          cp -R public /tmp/blu-fe-stage/public
+          tar -C /tmp/blu-fe-stage -czf "/tmp/blu-fe-release/blu-frontend-${RELEASE_TAG}.tar.gz" .
+          sha256sum "/tmp/blu-fe-release/blu-frontend-${RELEASE_TAG}.tar.gz" > "/tmp/blu-fe-release/blu-frontend-${RELEASE_TAG}.sha256"
+
+      - name: Upload verified frontend standalone artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blu-frontend-${{ github.event.inputs.release_tag }}
+          path: /tmp/blu-fe-release/
+          retention-days: 14

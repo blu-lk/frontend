@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Optional standalone bundle (`node .next/standalone/server.js`) for cPanel Passenger or lean VPS deploys.
+  ...(process.env.BLU_NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   // Next's middleware adapter normalizes loopback redirects to localhost, losing host-only cookies.
   skipMiddlewareUrlNormalize: process.env.NEXT_PUBLIC_SITE_URL?.startsWith('http://127.0.0.1:') ?? false,
   images: {
