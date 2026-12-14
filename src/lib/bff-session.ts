@@ -1,9 +1,13 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
+function getAuthoritativeSiteUrl(): string {
+  return (process.env.BLU_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || '').trim();
+}
+
 const IS_PROD = process.env.NODE_ENV === 'production';
 const IS_LOCAL_HTTP = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(
-  process.env.NEXT_PUBLIC_SITE_URL || ''
+  getAuthoritativeSiteUrl()
 );
 export const USE_SECURE_COOKIES = IS_PROD && !IS_LOCAL_HTTP;
 
@@ -188,7 +192,7 @@ export async function verifyOriginAndCsrf(
   }
 
   // The configured public origin is authoritative even behind a reverse proxy.
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  const configured = getAuthoritativeSiteUrl();
   if (IS_PROD && !configured) {
     return NextResponse.json({ status: false, message: 'Site origin unavailable.' }, { status: 503 });
   }

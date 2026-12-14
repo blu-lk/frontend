@@ -58,13 +58,13 @@ function addDays(isoDate: string, days: number): string {
 }
 
 export default function WarrantyCertificatePage() {
-  const [certNo, setCertNo] = useState(() => `BLU-WRT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
+  const [certNo, setCertNo] = useState('BLU-WRT-2026-0001');
   const [techName, setTechName] = useState('Kasun Perera · Colombo CoolCare');
   const [techPhone, setTechPhone] = useState('+94 77 123 4567');
   const [trade, setTrade] = useState('AC Servicing & Repair');
   const [customerName, setCustomerName] = useState('Dilshan Fernando');
   const [customerAddress, setCustomerAddress] = useState('42 Nawala Road, Colombo 05');
-  const [completedDate, setCompletedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [completedDate, setCompletedDate] = useState('2026-01-01');
   const [warrantyDays, setWarrantyDays] = useState(90);
   const [laborFee, setLaborFee] = useState(6500);
   const [workSummary, setWorkSummary] = useState(
@@ -85,6 +85,12 @@ export default function WarrantyCertificatePage() {
   const [techSig, setTechSig] = useState('');
   const [customerSig, setCustomerSig] = useState('');
   const [exporting, setExporting] = useState(false);
+
+  useEffect(() => {
+    const now = new Date();
+    setCompletedDate(now.toISOString().slice(0, 10));
+    setCertNo(`BLU-WRT-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
+  }, []);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -460,6 +466,7 @@ export default function WarrantyCertificatePage() {
                 />
                 <button
                   type="button"
+                  aria-label={`Remove ${pt.name || 'part'}`}
                   onClick={() => setParts((prev) => prev.filter((x) => x.id !== pt.id))}
                   className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg"
                 >

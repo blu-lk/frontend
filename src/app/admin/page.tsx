@@ -129,7 +129,20 @@ interface AdminKycDoc {
   verification_type: string;
   document_type: string;
   status: string;
-  user?: { display_name?: string; email?: string };
+  user?: { first_name?: string; last_name?: string; display_name?: string; email?: string };
+}
+
+function extractList<T>(payload: unknown): T[] {
+  if (Array.isArray(payload)) return payload as T[];
+  if (payload && typeof payload === 'object') {
+    const record = payload as { data?: unknown };
+    if (Array.isArray(record.data)) return record.data as T[];
+    if (record.data && typeof record.data === 'object') {
+      const nested = (record.data as { data?: unknown }).data;
+      if (Array.isArray(nested)) return nested as T[];
+    }
+  }
+  return [];
 }
 
 interface AdminEmployerInquiry {
@@ -196,15 +209,15 @@ export default function AdminModerationConsolePage() {
         apiFetch<{ data?: AdminAuditRow[] }>('/api/v1/admin/audit-history'),
       ]);
       if (ov.status === 'fulfilled' && ov.value.metrics) setMetrics(ov.value.metrics);
-      if (profs.status === 'fulfilled') setProfiles(profs.value.data || []);
-      if (quals.status === 'fulfilled') setQualifications(quals.value.data || []);
-      if (reps.status === 'fulfilled') setReports(reps.value.data || []);
-      if (kyc.status === 'fulfilled') setKycDocs(kyc.value.data || []);
-      if (emps.status === 'fulfilled') setInquiries(emps.value.data || []);
-      if (comps.status === 'fulfilled') setCompanies(comps.value.data || []);
-      if (opps.status === 'fulfilled') setOpportunities(opps.value.data || []);
-      if (recs.status === 'fulfilled') setRecommendations(recs.value.data || []);
-      if (aud.status === 'fulfilled') setAuditLogs(aud.value.data || []);
+      if (profs.status === 'fulfilled') setProfiles(extractList<AdminProfileRow>(profs.value));
+      if (quals.status === 'fulfilled') setQualifications(extractList<AdminQualificationRow>(quals.value));
+      if (reps.status === 'fulfilled') setReports(extractList<AdminReportRow>(reps.value));
+      if (kyc.status === 'fulfilled') setKycDocs(extractList<AdminKycDoc>(kyc.value));
+      if (emps.status === 'fulfilled') setInquiries(extractList<AdminEmployerInquiry>(emps.value));
+      if (comps.status === 'fulfilled') setCompanies(extractList<AdminCompanyRow>(comps.value));
+      if (opps.status === 'fulfilled') setOpportunities(extractList<AdminOpportunityRow>(opps.value));
+      if (recs.status === 'fulfilled') setRecommendations(extractList<AdminRecommendationRow>(recs.value));
+      if (aud.status === 'fulfilled') setAuditLogs(extractList<AdminAuditRow>(aud.value));
     } finally {
       setBusy(false);
     }
@@ -554,7 +567,11 @@ export default function AdminModerationConsolePage() {
                   <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
                       <p className="font-bold text-[#111318]">
-                        {d.user?.display_name || `User #${d.user_id}`} · {d.document_type}
+                        {[d.user?.first_name, d.user?.last_name].filter(Boolean).join(' ') ||
+                          d.user?.display_name ||
+                          d.user?.email ||
+                          `User #${d.user_id}`}{' '}
+                        · {d.document_type}
                       </p>
                       <p className="text-[#525866]">
                         {d.verification_type} · Status: <strong>{d.status}</strong>

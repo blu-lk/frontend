@@ -45,6 +45,13 @@ async function handleProxy(
   if (acceptLang) {
     headers.set('Accept-Language', acceptLang);
   }
+  const clientIp =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for') ||
+    request.headers.get('x-real-ip');
+  if (clientIp) {
+    headers.set('X-Forwarded-For', clientIp);
+  }
   if (session?.token) {
     headers.set('Authorization', `Bearer ${session.token}`);
   }

@@ -93,18 +93,18 @@ export function DashboardShell({
       </div>
 
       {/* Grouped Navigation */}
-      <div className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
         {groups.map((groupName) => {
           const items = navItems.filter((i) => (i.group || 'Workspace') === groupName);
           return (
             <div key={groupName}>
-              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9CA3AF]">
+              <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9CA3AF]">
                 {groupName}
               </div>
               <nav className="space-y-0.5">
                 {items.map((item) => {
                   const active = activeId === item.id;
-                  const cls = `flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors ${
+                  const cls = `flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                     active
                       ? 'bg-[#0055FF] text-white'
                       : 'text-[#D1D5DB] hover:bg-[#1C2029] hover:text-white'

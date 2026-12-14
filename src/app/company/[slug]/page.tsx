@@ -259,7 +259,7 @@ export default async function PublicCompanyProfilePage({
                           {job.title}
                         </h3>
                         <p className="mt-1 text-xs text-[#525866]">
-                          {job.employment_type.replace('_', ' ')} · {job.district}, Sri Lanka
+                          <span className="capitalize">{job.employment_type.replace('_', '-')}</span> · {job.district}, Sri Lanka
                           {job.min_nvq_level ? ` · Min NVQ ${job.min_nvq_level}` : ''}
                         </p>
                       </div>

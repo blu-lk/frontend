@@ -20,11 +20,17 @@ export async function POST(request: Request) {
     body.account_intent ||
     (body.user_type === 'user' ? 'employer' : 'professional');
 
+  const clientIp =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for') ||
+    request.headers.get('x-real-ip');
+
   const upstream = await fetch(`${getBackendBaseUrl()}/api/v1/auth/register`, {
     method: 'POST',
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
+      ...(clientIp ? { 'X-Forwarded-For': clientIp } : {}),
     },
     body: JSON.stringify({
       first_name: body.first_name,

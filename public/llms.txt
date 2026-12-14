@@ -9,7 +9,7 @@
 - District-Filtered Opportunities: https://blu.lk/jobs/location/{district}
 - Employer & Engineering Companies Directory: https://blu.lk/companies
 - Public Company Pages: https://blu.lk/company/{slug}
-- Register an Employer Organization: https://blu.lk/companies/register
+- Employer & Partner Onboarding Overview: https://blu.lk/employers
 - Trade Categories (15+ Trades, Priority in Electrical, HVAC, Solar, Plumbing/MEP, Automotive): https://blu.lk/categories
 - Public Professional Profiles (Published by consent, with verification badges where applicable): https://blu.lk/in/{username}
 - Shareable Portfolio Projects: https://blu.lk/projects/{slug}

@@ -259,6 +259,7 @@ export default function BusinessStudioPage() {
                     />
                     <button
                       type="button"
+                      aria-label={`Remove ${item.description || 'line item'}`}
                       onClick={() => setItems((p) => p.filter((x) => x.id !== item.id))}
                       className="col-span-1 flex justify-center text-rose-500 hover:text-rose-700"
                     >

@@ -16,11 +16,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ status: false, message: 'Invalid JSON request body.' }, { status: 400 });
   }
 
+  const clientIp =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for') ||
+    request.headers.get('x-real-ip');
+
   const upstream = await fetch(`${getBackendBaseUrl()}/api/v1/auth/login`, {
     method: 'POST',
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
+      ...(clientIp ? { 'X-Forwarded-For': clientIp } : {}),
     },
     body: JSON.stringify({
       email: (body.email || '').trim().toLowerCase(),
