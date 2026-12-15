@@ -78,6 +78,10 @@ export default async function JobDetailPage({
   }
 
   const empInfo = EMP_MAP[job.employment_type] || { label: job.employment_type, schema: 'OTHER' };
+  const salarySummary =
+    job.salary_visibility === 'public' && (job.salary_min || job.salary_max)
+      ? `${job.salary_currency || 'LKR'} ${job.salary_min?.toLocaleString() || ''}${job.salary_min && job.salary_max ? ' - ' : ''}${job.salary_max?.toLocaleString() || ''} / ${job.salary_period || 'monthly'}`
+      : null;
 
   const jobPostingSchema = job.accepting_applications
     ? {
@@ -122,7 +126,7 @@ export default async function JobDetailPage({
     : null;
 
   return (
-    <div className="bg-[#F7F6F2] text-[#111318]">
+    <div className="bg-blu-warm pb-24 text-blu-ink lg:pb-0">
       {jobPostingSchema && <JsonLd data={jobPostingSchema} />}
 
       {/* Premium Deep Charcoal Job Header Banner */}
@@ -298,7 +302,7 @@ export default async function JobDetailPage({
           </div>
 
           {/* Right Sticky Apply & Employer Column */}
-          <div className="space-y-6 lg:col-span-4">
+          <div id="apply-panel" className="scroll-mt-24 space-y-6 lg:col-span-4">
             <div className="lg:sticky lg:top-28 space-y-6">
               <OneTapApplyPanel opportunity={job} />
 
@@ -338,6 +342,26 @@ export default async function JobDetailPage({
               )}
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Apply CTA Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-blu-border bg-white/95 px-5 py-3 shadow-blu-sheet backdrop-blur-xl pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden print:hidden">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-blu-inkMuted">
+              {empInfo.label} · {job.district}
+            </p>
+            <p className="truncate text-sm font-extrabold text-blu-ink tabular-nums">
+              {salarySummary || job.title}
+            </p>
+          </div>
+          <a
+            href="#apply-panel"
+            className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+          >
+            {job.has_applied ? 'View Application' : 'Review & Apply'}
+          </a>
         </div>
       </div>
     </div>

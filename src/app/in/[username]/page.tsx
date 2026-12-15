@@ -102,7 +102,7 @@ export default async function PublicProfessionalProfilePage({
   };
 
   return (
-    <div className="bg-[#F7F6F2] pb-20">
+    <div className="bg-blu-warm pb-28 lg:pb-20">
       {profile.is_indexable && <JsonLd data={personJsonLd} />}
 
       {/* Cover Banner */}
@@ -629,6 +629,26 @@ export default async function PublicProfessionalProfilePage({
               </Link>
             </div>
           </aside>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Identity Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-blu-border bg-white/95 px-5 py-3 shadow-blu-sheet backdrop-blur-xl pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden print:hidden">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-display text-sm font-extrabold text-blu-ink">
+              {profile.name}
+            </p>
+            <p className="truncate font-mono text-[11px] font-medium text-blu-inkMuted">
+              blu.lk/in/{profile.slug}
+            </p>
+          </div>
+          <Link
+            href={`/in/${profile.slug}/card`}
+            className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+          >
+            Open Blu Card
+          </Link>
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
+import { MobileBottomNav } from './MobileBottomNav';
 
 const AUTH_ROUTES = ['/sign-in', '/sign-up', '/forgot-password'];
 const STANDALONE_WORKSPACE_ROUTES = ['/account', '/dashboard', '/employer', '/admin', '/onboarding'];
@@ -76,12 +77,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col pb-[62px] lg:pb-0">
       <Navbar />
       <main id="blu-main-content" className="flex-1">
         {children}
       </main>
       <Footer />
-    </>
+      <MobileBottomNav />
+    </div>
   );
 }

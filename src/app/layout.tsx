@@ -1,9 +1,46 @@
 import type { Metadata } from 'next';
+import {
+  Inter,
+  JetBrains_Mono,
+  Manrope,
+  Noto_Sans_Sinhala,
+  Noto_Sans_Tamil,
+} from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth';
 import { LocaleProvider } from '@/lib/i18n';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-manrope',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
+const notoSinhala = Noto_Sans_Sinhala({
+  subsets: ['sinhala'],
+  variable: '--font-sinhala',
+  display: 'swap',
+});
+
+const notoTamil = Noto_Sans_Tamil({
+  subsets: ['tamil'],
+  variable: '--font-tamil',
+  display: 'swap',
+});
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
@@ -99,18 +136,14 @@ const orgJsonLd = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const fontVars = `${inter.variable} ${manrope.variable} ${jetbrainsMono.variable} ${notoSinhala.variable} ${notoTamil.variable}`;
+
   return (
-    <html lang="en">
+    <html lang="en" className={fontVars}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
         <JsonLd data={orgJsonLd} />
       </head>
-      <body className="min-h-screen flex flex-col font-sans bg-white text-[#111318] antialiased">
+      <body className="min-h-screen flex flex-col font-sans bg-blu-surface text-blu-ink antialiased">
         <LocaleProvider>
           <AuthProvider>
             <SiteChrome>{children}</SiteChrome>

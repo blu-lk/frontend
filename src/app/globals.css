@@ -3,21 +3,21 @@
 @tailwind utilities;
 
 :root {
-  /* Blu Architectural Charcoal, Graphite, Warm White & Electric Blue Palette */
+  /* Blu Hybrid Architectural Palette: Warm White + Deep Charcoal + Electric Blue */
   --blu-white: #FFFFFF;
   --blu-warm: #F7F6F2;
   --blu-studio-gray: #F5F5F7;
-  --blu-obsidian: #111318;
-  --blu-charcoal: #1D212A;
-  --blu-charcoal-elevated: #252830;
-  --blu-charcoal-border: #323743;
-  --blu-graphite: #1D1D1F;
-  --blu-secondary-graphite: #252830;
-  --blu-muted: #525866;
+  --blu-ink: #111318;
+  --blu-ink-secondary: #475569;
+  --blu-ink-muted: #64748B;
+  --blu-charcoal: #181C23;
+  --blu-charcoal-2: #222630;
+  --blu-charcoal-3: #2C313E;
   --blu-silver: #D2D2D7;
   --blu-hairline: #E5E7EB;
   --blu-electric: #0055FF;
   --blu-electric-hover: #0044CC;
+  --blu-verified: #059669;
   --blu-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -27,10 +27,10 @@
     color: #111318;
     font-size: 16px;
     overflow-x: clip;
+    scroll-behavior: smooth;
   }
 
   body {
-    font-family: "Inter", "Noto Sans Sinhala", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -40,7 +40,7 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: "Manrope", "Noto Sans Sinhala", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    @apply font-display;
     letter-spacing: -0.03em;
   }
 
@@ -52,12 +52,12 @@
   html[lang="ta"] h2,
   html[lang="ta"] h3 {
     letter-spacing: -0.005em;
-    line-height: 1.24;
+    line-height: 1.26;
   }
 
   html[lang="si"] body,
   html[lang="ta"] body {
-    line-height: 1.72;
+    line-height: 1.74;
   }
 
   ::selection {
@@ -71,28 +71,49 @@
     @apply mx-auto w-full max-w-[1340px] px-5 sm:px-8 lg:px-12;
   }
 
+  /* Disciplined 4-Step Typography Scale */
+  .type-display {
+    @apply font-display text-[38px] font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-[64px];
+  }
+
+  .type-h2 {
+    @apply font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-4xl lg:text-[42px];
+  }
+
+  .type-title {
+    @apply font-display text-lg font-extrabold leading-[1.3] tracking-[-0.02em] sm:text-[20px];
+  }
+
+  .type-body {
+    @apply text-[16px] leading-[1.68] sm:text-[16.5px];
+  }
+
+  .type-meta {
+    @apply font-mono text-[12px] font-semibold uppercase tracking-[0.14em];
+  }
+
   .blu-eyebrow {
-    @apply text-[13px] font-bold tracking-[0.06em] text-[#525866];
+    @apply font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-blu-electric;
   }
 
   .blu-btn-primary {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0055FF] px-7 py-3.5 text-[15px] font-semibold text-white transition-all duration-200 hover:bg-[#0044CC] active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-blu-electric px-7 py-3 text-[15px] font-semibold text-white transition-all duration-200 hover:bg-blu-electricHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45;
   }
 
   .blu-btn-dark {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#1D212A] px-7 py-3.5 text-[15px] font-semibold text-white transition-all duration-200 hover:bg-[#111318] active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-blu-charcoal px-7 py-3 text-[15px] font-semibold text-white transition-all duration-200 hover:bg-blu-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45;
   }
 
   .blu-btn-outline {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-6 py-3.5 text-[15px] font-semibold text-[#111318] transition-all duration-200 hover:border-[#1D212A] hover:bg-[#F7F6F2] disabled:opacity-45 disabled:pointer-events-none;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-blu-borderStrong bg-blu-surface px-6 py-3 text-[15px] font-semibold text-blu-ink transition-all duration-200 hover:border-blu-charcoal hover:bg-blu-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45;
   }
 
   .blu-card {
-    @apply rounded-2xl border border-[#E5E7EB] bg-white transition-all duration-300;
+    @apply rounded-card border border-blu-border bg-blu-surface transition-colors duration-200;
   }
 
   .blu-input {
-    @apply min-h-[48px] w-full rounded-xl border border-[#D2D2D7] bg-white px-4 py-3 text-[15.5px] text-[#111318] placeholder:text-[#6E6E73] transition focus:border-[#0055FF] focus:outline-none focus:ring-4 focus:ring-[#0055FF]/15;
+    @apply min-h-[48px] w-full rounded-control border border-blu-borderStrong bg-blu-surface px-4 py-3 text-[15.5px] text-blu-ink placeholder:text-blu-inkMuted transition focus:border-blu-electric focus:outline-none focus:ring-4 focus:ring-blu-electric/15 disabled:cursor-not-allowed disabled:bg-blu-warm disabled:opacity-60;
   }
 
   /* Consistent non-breaking styling for any native <select> elements */
@@ -100,7 +121,7 @@
     appearance: none;
     -webkit-appearance: none;
     padding-right: 2.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23525866' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
     background-size: 16px 16px;
@@ -119,7 +140,7 @@
   display: none;
 }
 
-/* Subtle ambient architectural lighting on Charcoal surfaces (no grid lines) */
+/* Subtle ambient depth on Charcoal surfaces (zero grid lines) */
 .blu-hero-glow {
   background: radial-gradient(
     55% 60% at 80% 22%,
