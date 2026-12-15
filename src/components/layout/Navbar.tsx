@@ -26,6 +26,7 @@ export function Navbar() {
     pathname === '/professionals' ||
     pathname === '/jobs' ||
     pathname === '/companies' ||
+    pathname === '/hardware' ||
     (pathname.startsWith('/jobs/') &&
       !pathname.startsWith('/jobs/category/') &&
       !pathname.startsWith('/jobs/location/'));
@@ -38,6 +39,7 @@ export function Navbar() {
           { href: '/companies', label: dict.nav.companies },
         ]
       : []),
+    { href: '/hardware', label: dict.nav.hardware },
     { href: '/tools', label: dict.nav.tradeTools },
     { href: '/blog', label: dict.nav.journal },
   ];
@@ -67,7 +69,7 @@ export function Navbar() {
         </Link>
 
         <nav
-          className="hidden items-center gap-5 xl:gap-8 lg:flex"
+          className="hidden items-center gap-4 xl:gap-7 lg:flex"
           aria-label="Main navigation"
         >
           {navLinks.map((link) => {

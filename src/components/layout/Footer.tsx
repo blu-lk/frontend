@@ -189,6 +189,11 @@ export function Footer() {
                     </Link>
                   </li>
                   <li>
+                    <Link href="/hardware" className="transition hover:text-white">
+                      Hardware Near Me
+                    </Link>
+                  </li>
+                  <li>
                     <Link href="/tools" className="transition hover:text-white">
                       Blu Trade Toolkit
                     </Link>

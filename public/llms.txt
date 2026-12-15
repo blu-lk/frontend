@@ -1,14 +1,16 @@
 # Blu Sri Lanka (https://blu.lk)
 
-> Blu is Sri Lanka's professional network, proof-of-work portfolio, employer discovery, and career opportunity platform built for skilled tradespeople, technicians, contractors, and vocational graduates.
+> Blu is Sri Lanka's professional network, proof-of-work portfolio, employer discovery, domestic career platform, and trade supply utility built for skilled tradespeople, technicians, contractors, and NVQ vocational graduates.
 
 ## Core Professional Platform
 - Discover Skilled Professionals: https://blu.lk/professionals
-- Career Opportunities (Domestic Sri Lanka): https://blu.lk/jobs
+- Trade & District Local Directories: https://blu.lk/professionals/{trade}/{district}
+- Domestic Career Opportunities: https://blu.lk/jobs
 - Trade-Filtered Opportunities: https://blu.lk/jobs/category/{trade}
 - District-Filtered Opportunities: https://blu.lk/jobs/location/{district}
 - Employer & Engineering Companies Directory: https://blu.lk/companies
 - Public Company Pages: https://blu.lk/company/{slug}
+- Hardware Stores & Trade Suppliers Near Me (25 Sri Lankan Districts): https://blu.lk/hardware
 - Employer & Partner Onboarding Overview: https://blu.lk/employers
 - Trade Categories (15+ Trades, Priority in Electrical, HVAC, Solar, Plumbing/MEP, Automotive): https://blu.lk/categories
 - Public Professional Profiles (Published by consent, with verification badges where applicable): https://blu.lk/in/{username}
@@ -28,8 +30,11 @@
 - Domestic Sri Lankan skilled employment opportunities are active; overseas recruitment remains disabled by default pending independent SLBFE regulatory verification.
 - Legacy home-services marketplace bookings and checkout workflows remain dormant.
 
-## Secondary Blu Trade Toolkit (Browser-Native & Free)
+## Blu Trade Toolkit (Browser-Native & Free)
 - Trade Toolkit Hub: https://blu.lk/tools
+- Wire Gauge, MCB & Voltage Drop Sizer (BS 7671 230V/400V): https://blu.lk/tools/wire-sizing
+- Solar PV & CEB Net-Metering Sizer (Sri Lanka): https://blu.lk/tools/solar
+- Site Inspection & Job Handover Checklist PDF: https://blu.lk/tools/handover
 - Signed Job Completion & Warranty Certificate: https://blu.lk/tools/warranty
 - LKR Invoices & Quotations: https://blu.lk/tools/business
 - 16 Trade & Material Estimators: https://blu.lk/tools/estimate

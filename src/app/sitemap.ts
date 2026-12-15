@@ -3,6 +3,16 @@ import { apiFetch } from '@/lib/api';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
+const PRIORITY_TRADES = [
+  'electrical-industrial-wiring',
+  'hvac-refrigeration',
+  'solar-renewable-energy',
+  'plumbing-mep',
+  'automotive-heavy-machinery',
+];
+
+const PRIORITY_DISTRICTS = ['colombo', 'gampaha', 'kandy', 'galle', 'kurunegala', 'matara'];
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static public routes — strictly excludes dormant marketplace & private dashboard URLs.
   const staticPaths = [
@@ -10,12 +20,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/professionals',
     '/jobs',
     '/companies',
+    '/hardware',
     '/categories',
     '/employers',
     '/blog',
     '/about',
     '/contact',
     '/tools',
+    '/tools/wire-sizing',
+    '/tools/solar',
+    '/tools/handover',
     '/tools/card',
     '/tools/portfolio',
     '/tools/warranty',
@@ -29,23 +43,60 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/tools/docs',
     '/tools/image',
     '/tools/qr',
-
   ];
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
     url: `${SITE_URL}${p}`,
     lastModified: new Date(),
     changeFrequency:
-      p === '' || p === '/professionals' || p === '/jobs' || p === '/companies' || p === '/blog'
+      p === '' ||
+      p === '/professionals' ||
+      p === '/jobs' ||
+      p === '/companies' ||
+      p === '/hardware' ||
+      p === '/blog'
         ? 'daily'
         : 'weekly',
     priority:
       p === ''
         ? 1.0
-        : p === '/professionals' || p === '/jobs' || p === '/companies' || p === '/categories'
+        : p === '/professionals' ||
+            p === '/jobs' ||
+            p === '/companies' ||
+            p === '/hardware' ||
+            p === '/categories'
           ? 0.9
-          : 0.7,
+          : p.startsWith('/tools/')
+            ? 0.78
+            : 0.75,
   }));
+
+  // Programmatic local SEO landing pages (Priority Trades × Top Sri Lankan Districts + Careers)
+  for (const trade of PRIORITY_TRADES) {
+    entries.push({
+      url: `${SITE_URL}/jobs/category/${trade}`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.85,
+    });
+    for (const district of PRIORITY_DISTRICTS) {
+      entries.push({
+        url: `${SITE_URL}/professionals/${trade}/${district}`,
+        lastModified: new Date(),
+        changeFrequency: 'weekly',
+        priority: 0.8,
+      });
+    }
+  }
+
+  for (const district of PRIORITY_DISTRICTS) {
+    entries.push({
+      url: `${SITE_URL}/jobs/location/${district}`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.85,
+    });
+  }
 
   for (const slug of ['privacy-policy', 'terms']) {
     const page = await apiFetch<{ content?: string }>(`/api/web/pages/${slug}`, { cache: 'no-store' }).catch(() => null);

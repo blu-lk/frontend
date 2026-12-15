@@ -48,7 +48,10 @@ const DEFAULT_PRIORITY_TRADES = [
 
 const CURATED_TOOLKIT = [
   { href: '/tools/warranty', label: 'Signed Warranty Certificate' },
+  { href: '/tools/handover', label: 'Site Handover Checklist' },
   { href: '/tools/business', label: 'LKR Invoices & Quotes' },
+  { href: '/tools/wire-sizing', label: 'Wire Gauge & MCB Sizer' },
+  { href: '/tools/solar', label: 'Solar PV & CEB Sizer' },
   { href: '/tools/estimate', label: '16 Trade Estimators' },
   { href: '/tools/studio', label: 'Before & After Studio' },
   { href: '/tools/sign', label: 'Visual PDF Signer' },

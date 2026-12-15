@@ -1,0 +1,374 @@
+'use client';
+
+import { useState } from 'react';
+import { CheckCircle2, ClipboardCheck, Copy, Plus, Printer, Trash2 } from 'lucide-react';
+import { ToolShell } from '@/components/tools/ToolShell';
+import { Button } from '@/components/ui/Button';
+
+type TradePresetId = 'electrical' | 'hvac' | 'solar' | 'plumbing';
+
+interface CheckItem {
+  id: string;
+  label: string;
+  status: 'pass' | 'na' | 'pending';
+  reading: string;
+}
+
+const PRESET_CHECKLISTS: Record<TradePresetId, { label: string; items: Omit<CheckItem, 'id'>[] }> = {
+  electrical: {
+    label: 'Electrical & 3-Phase DB',
+    items: [
+      { label: 'Earth loop impedance & earthing rod continuity tested', status: 'pass', reading: '< 2.0 Ω' },
+      { label: 'Insulation resistance (L-N, L-E, N-E @ 500V DC)', status: 'pass', reading: '> 100 MΩ' },
+      { label: '30mA RCD / RCCB trip time verified', status: 'pass', reading: '18 ms' },
+      { label: 'Phase rotation & load balance verified across R/Y/B', status: 'pass', reading: 'Balanced' },
+      { label: 'Circuit directory printed & fixed inside DB door', status: 'pass', reading: 'Labeled' },
+    ],
+  },
+  hvac: {
+    label: 'HVAC & Inverter AC',
+    items: [
+      { label: 'Nitrogen pressure leak test completed (30 min hold)', status: 'pass', reading: '400 PSI' },
+      { label: 'Deep vacuum pulled before refrigerant release', status: 'pass', reading: '< 500 microns' },
+      { label: 'Condensate drain gravity flow & leak test passed', status: 'pass', reading: 'Clear' },
+      { label: 'Supply vs return air delta-T verified at indoor unit', status: 'pass', reading: '11°C ΔT' },
+      { label: 'Running current & outdoor isolator verified', status: 'pass', reading: 'Normal A' },
+    ],
+  },
+  solar: {
+    label: 'Solar PV Commissioning',
+    items: [
+      { label: 'String Open-Circuit Voltage (Voc) & polarity verified', status: 'pass', reading: 'Within spec' },
+      { label: 'DC & AC Type 2 Surge Protection (SPD) installed', status: 'pass', reading: 'Verified' },
+      { label: 'Array frame & inverter dedicated earth pit tested', status: 'pass', reading: '< 5 Ω' },
+      { label: 'Anti-islanding & grid sync test completed', status: 'pass', reading: 'Passed' },
+      { label: 'Monitoring app paired & homeowner briefed on isolators', status: 'pass', reading: 'Handed over' },
+    ],
+  },
+  plumbing: {
+    label: 'Plumbing & MEP Pressure',
+    items: [
+      { label: 'Hydrostatic pressure test on PPR / CPVC supply lines', status: 'pass', reading: '6 Bar / 30 min' },
+      { label: 'Booster pump pressure switch cut-in / cut-out calibrated', status: 'pass', reading: '1.8 - 3.0 Bar' },
+      { label: 'All angle valves, mixers & trap seals checked for drips', status: 'pass', reading: 'Zero leaks' },
+      { label: 'Hot water solar/geyser safety relief valve tested', status: 'pass', reading: 'Verified' },
+    ],
+  },
+};
+
+export default function SiteHandoverToolPage() {
+  const [tradePreset, setTradePreset] = useState<TradePresetId>('electrical');
+  const [projectTitle, setProjectTitle] = useState('Commercial Distribution Board & Earthing Upgrade');
+  const [siteLocation, setSiteLocation] = useState('Colombo 03, Western Province');
+  const [techName, setTechName] = useState('Ruwan Bandara (NVQ L4)');
+  const [clientName, setClientName] = useState('Site Engineer / Property Owner');
+  const [handoverDate, setHandoverDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [notes, setNotes] = useState('All safety isolators demonstrated to client. Recommended annual preventive inspection.');
+  const [items, setItems] = useState<CheckItem[]>(() =>
+    PRESET_CHECKLISTS.electrical.items.map((it, i) => ({ ...it, id: `el-${i}` }))
+  );
+  const [newItemLabel, setNewItemLabel] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  function loadPreset(id: TradePresetId) {
+    setTradePreset(id);
+    setItems(PRESET_CHECKLISTS[id].items.map((it, i) => ({ ...it, id: `${id}-${i}` })));
+  }
+
+  function addItem() {
+    if (!newItemLabel.trim()) return;
+    setItems((prev) => [
+      ...prev,
+      { id: `custom-${Date.now()}`, label: newItemLabel.trim(), status: 'pass', reading: '' },
+    ]);
+    setNewItemLabel('');
+  }
+
+  function copyWhatsAppSummary() {
+    const passCount = items.filter((i) => i.status === 'pass').length;
+    const text = [
+      `BLU SITE COMMISSIONING & HANDOVER SUMMARY`,
+      `Project: ${projectTitle}`,
+      `Location: ${siteLocation} | Date: ${handoverDate}`,
+      `Technician: ${techName} | Client: ${clientName}`,
+      `Checks Passed: ${passCount}/${items.length}`,
+      ...items.map((it) => `• [${it.status.toUpperCase()}] ${it.label}${it.reading ? ` (${it.reading})` : ''}`),
+      notes ? `Notes: ${notes}` : '',
+      `Generated with Blu Trade Toolkit (blu.lk/tools/handover)`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  return (
+    <ToolShell
+      title="Site Inspection & Handover Checklist"
+      subtitle="Pre-built Sri Lankan commissioning checklists for Electrical, HVAC, Solar PV, and Plumbing with print-ready A4 client sign-off."
+      actions={
+        <>
+          <Button variant="outline" size="sm" onClick={copyWhatsAppSummary}>
+            <Copy className="h-4 w-4" />
+            {copied ? 'Copied Summary' : 'Copy WhatsApp Summary'}
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => window.print()}>
+            <Printer className="h-4 w-4" />
+            Print / Save A4 PDF
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left Interactive Builder (hidden in print) */}
+        <div className="space-y-5 rounded-panel border border-blu-border bg-blu-surface p-6 lg:col-span-5 print:hidden">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">Load Trade Checklist Preset</p>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.entries(PRESET_CHECKLISTS) as [TradePresetId, { label: string }][]).map(
+                ([id, info]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => loadPreset(id)}
+                    className={`min-h-[42px] rounded-control border px-3 py-2 text-xs font-semibold transition ${
+                      tradePreset === id
+                        ? 'border-blu-charcoal bg-blu-charcoal text-white'
+                        : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
+                    }`}
+                  >
+                    {info.label}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-blu-ink">Project / Job Title</label>
+              <input
+                type="text"
+                value={projectTitle}
+                onChange={(e) => setProjectTitle(e.target.value)}
+                className="blu-input"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-blu-ink">Site District / Area</label>
+                <input
+                  type="text"
+                  value={siteLocation}
+                  onChange={(e) => setSiteLocation(e.target.value)}
+                  className="blu-input"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-blu-ink">Handover Date</label>
+                <input
+                  type="date"
+                  value={handoverDate}
+                  onChange={(e) => setHandoverDate(e.target.value)}
+                  className="blu-input"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-blu-ink">Lead Technician</label>
+                <input
+                  type="text"
+                  value={techName}
+                  onChange={(e) => setTechName(e.target.value)}
+                  className="blu-input"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-blu-ink">Client / Representative</label>
+                <input
+                  type="text"
+                  value={clientName}
+                  onChange={(e) => setClientName(e.target.value)}
+                  className="blu-input"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 border-t border-blu-border pt-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-blu-inkMuted">
+              Inspection &amp; Test Points
+            </p>
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-control border border-blu-border bg-blu-warm/60 p-3 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-semibold text-blu-ink">{item.label}</p>
+                  <button
+                    type="button"
+                    aria-label="Remove check item"
+                    onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
+                    className="text-blu-inkMuted hover:text-blu-danger"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="flex items-center gap-2">
+                  {(['pass', 'na', 'pending'] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() =>
+                        setItems((prev) =>
+                          prev.map((x) => (x.id === item.id ? { ...x, status: st } : x))
+                        )
+                      }
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase ${
+                        item.status === st
+                          ? st === 'pass'
+                            ? 'bg-emerald-600 text-white'
+                            : st === 'na'
+                              ? 'bg-blu-charcoal text-white'
+                              : 'bg-amber-500 text-white'
+                          : 'bg-white text-blu-inkSecondary border border-blu-border'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                  <input
+                    type="text"
+                    value={item.reading}
+                    onChange={(e) =>
+                      setItems((prev) =>
+                        prev.map((x) => (x.id === item.id ? { ...x, reading: e.target.value } : x))
+                      )
+                    }
+                    placeholder="Test reading..."
+                    className="min-w-0 flex-1 rounded-lg border border-blu-border bg-white px-2.5 py-1 text-xs text-blu-ink"
+                  />
+                </div>
+              </div>
+            ))}
+
+            <div className="flex gap-2 pt-1">
+              <input
+                type="text"
+                value={newItemLabel}
+                onChange={(e) => setNewItemLabel(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && addItem()}
+                placeholder="Add custom check item..."
+                className="blu-input flex-1"
+              />
+              <Button variant="charcoal" size="md" onClick={addItem} className="rounded-control px-4">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-blu-ink">
+              Commissioning Remarks &amp; Maintenance Guidance
+            </label>
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="blu-input min-h-[72px]"
+            />
+          </div>
+        </div>
+
+        {/* Right Live A4 Handover Sign-Off Document */}
+        <div className="lg:col-span-7">
+          <div className="rounded-panel border border-blu-border bg-white p-7 shadow-blu-soft sm:p-10 print:border-none print:p-0 print:shadow-none">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-blu-charcoal pb-5">
+              <div>
+                <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.16em] text-blu-electric">
+                  <ClipboardCheck className="h-4 w-4" />
+                  Blu Site Commissioning &amp; Handover Record
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-extrabold text-blu-ink">
+                  {projectTitle || 'Technical Installation Handover'}
+                </h2>
+              </div>
+              <div className="text-right font-mono text-xs text-blu-inkSecondary">
+                <p className="font-bold text-blu-ink">{handoverDate}</p>
+                <p>{siteLocation}</p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-4 rounded-control bg-blu-warm p-4 text-sm">
+              <div>
+                <p className="font-mono text-[11px] uppercase text-blu-inkMuted">Lead Technician</p>
+                <p className="mt-0.5 font-bold text-blu-ink">{techName}</p>
+              </div>
+              <div>
+                <p className="font-mono text-[11px] uppercase text-blu-inkMuted">Client / Site Rep</p>
+                <p className="mt-0.5 font-bold text-blu-ink">{clientName}</p>
+              </div>
+            </div>
+
+            <table className="mt-6 w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-blu-border font-mono text-[11px] uppercase text-blu-inkMuted">
+                  <th className="py-2.5 pr-3">Inspection / Test Point</th>
+                  <th className="py-2.5 px-3">Reading / Value</th>
+                  <th className="py-2.5 pl-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-blu-border/70">
+                {items.map((item) => (
+                  <tr key={item.id}>
+                    <td className="py-3 pr-3 font-medium text-blu-ink">{item.label}</td>
+                    <td className="py-3 px-3 font-mono text-xs text-blu-inkSecondary">
+                      {item.reading || '-'}
+                    </td>
+                    <td className="py-3 pl-3 text-right">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                          item.status === 'pass'
+                            ? 'bg-blu-verifiedTint text-emerald-800'
+                            : item.status === 'na'
+                              ? 'bg-blu-warm text-blu-inkSecondary'
+                              : 'bg-amber-50 text-amber-800'
+                        }`}
+                      >
+                        {item.status === 'pass' && <CheckCircle2 className="h-3 w-3" />}
+                        {item.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {notes && (
+              <div className="mt-6 rounded-control border border-blu-border bg-blu-warm/50 p-4 text-xs leading-relaxed text-blu-inkSecondary">
+                <p className="font-bold uppercase tracking-wider text-blu-ink">Remarks</p>
+                <p className="mt-1">{notes}</p>
+              </div>
+            )}
+
+            <div className="mt-10 grid grid-cols-2 gap-8 border-t border-blu-border pt-8 text-xs text-blu-inkSecondary">
+              <div>
+                <div className="h-12 border-b border-dashed border-blu-borderStrong" />
+                <p className="mt-2 font-bold text-blu-ink">{techName}</p>
+                <p>Lead Technician Signature &amp; Date</p>
+              </div>
+              <div>
+                <div className="h-12 border-b border-dashed border-blu-borderStrong" />
+                <p className="mt-2 font-bold text-blu-ink">{clientName}</p>
+                <p>Client Acceptance Signature &amp; Date</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ToolShell>
+  );
+}

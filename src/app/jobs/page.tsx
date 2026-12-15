@@ -3,7 +3,43 @@ import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+const jobsDirectoryJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Skilled Trade Careers & Employment Opportunities in Sri Lanka',
+      url: `${SITE_URL}/jobs`,
+      description:
+        'Full-time employment, fixed-term contracts, technical apprenticeships, and vocational placements for electricians, HVAC technicians, solar installers, plumbers, and NVQ graduates across Sri Lanka.',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Careers', item: `${SITE_URL}/jobs` },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'How do technicians apply for jobs on Blu Careers?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Technicians apply in one tap using their existing Blu Professional Profile. Blu captures an immutable application snapshot of their chosen experience, NVQ qualifications, and portfolio projects while keeping private NIC scans strictly protected.',
+          },
+        },
+      ],
+    },
+  ],
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -65,6 +101,7 @@ export default async function JobsDirectoryPage({
 
   return (
     <div className="bg-[#F7F6F2] pb-20">
+      <JsonLd data={jobsDirectoryJsonLd} />
       {/* Charcoal Architectural Header */}
       <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
         <div className="blu-container relative">

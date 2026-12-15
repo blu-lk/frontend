@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Briefcase,
+  Cable,
   Calculator,
+  ClipboardCheck,
   Code2,
   FileSignature,
   FileSpreadsheet,
@@ -18,6 +20,7 @@ import {
   QrCode,
   Receipt,
   ShieldCheck,
+  Sun,
   Zap,
 } from 'lucide-react';
 
@@ -29,6 +32,9 @@ export const TOOL_SUITES = [
   { id: 'studio', group: 'trade', secondary: false, href: '/tools/studio', name: 'Before & After Studio', short: 'Studio', icon: Layers, desc: 'Before/after job photo slider, service promo posters & job cards.' },
   { id: 'sign', group: 'trade', secondary: false, href: '/tools/sign', name: 'Visual PDF Signer', short: 'Sign PDF', icon: FileSignature, desc: 'Draw or type your signature, place it visually on any PDF & download locally.' },
   { id: 'electricity', group: 'trade', secondary: false, href: '/tools/electricity', name: 'Electricity & AC Calculator', short: 'Power', icon: Zap, desc: 'Sri Lanka CEB domestic tariff & appliance LKR cost calculator with AC savings.' },
+  { id: 'wire-sizing', group: 'trade', secondary: false, href: '/tools/wire-sizing', name: 'Wire Gauge & MCB Sizer', short: 'Wire Sizer', icon: Cable, desc: 'BS 7671 230V/400V copper cable size, MCB rating, voltage drop & conduit calculator.' },
+  { id: 'solar', group: 'trade', secondary: false, href: '/tools/solar', name: 'Solar PV & CEB Sizer', short: 'Solar PV', icon: Sun, desc: 'Sri Lanka rooftop solar kWp, panel count, inverter phase & roof area estimator.' },
+  { id: 'handover', group: 'trade', secondary: false, href: '/tools/handover', name: 'Site Handover Checklist', short: 'Handover', icon: ClipboardCheck, desc: 'Trade commissioning checklists for Electrical, HVAC, Solar & Plumbing with A4 sign-off.' },
   { id: 'qr', group: 'trade', secondary: false, href: '/tools/qr', name: 'QR Studio', short: 'QR', icon: QrCode, desc: 'Live URL, Wi-Fi, WhatsApp, vCard, phone & text QR generator (PNG/SVG/PDF).' },
   // Supporting Document & Profile Utilities
   { id: 'pdf', group: 'docs', secondary: false, href: '/tools/pdf', name: 'PDF Studio', short: 'PDF', icon: FileText, desc: 'Merge, split, rotate, watermark, page numbers & images to PDF.' },
@@ -59,7 +65,7 @@ export function ToolShell({
 
   return (
     <div className="min-h-[calc(100vh-4.5rem)] bg-[#F7F6F2] pb-16">
-      <div className="sticky top-[68px] z-30 border-b border-black/[0.06] bg-white/85 backdrop-blur-2xl backdrop-saturate-[180%] print:hidden">
+      <div className="sticky top-[84px] z-30 border-b border-black/[0.06] bg-white/95 backdrop-blur-2xl backdrop-saturate-[180%] print:hidden">
         <div className="blu-container flex h-12 items-center justify-between gap-4">
           <div className="blu-no-scrollbar flex items-center gap-1 overflow-x-auto">
             <Link

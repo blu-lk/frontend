@@ -1,0 +1,318 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { BatteryCharging, Copy, Info, Printer, Sun } from 'lucide-react';
+import { ToolShell } from '@/components/tools/ToolShell';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+
+const IRRADIANCE_ZONES = [
+  { id: 'western', label: 'Colombo / Western & Southern (4.3 PSH)', psh: 4.3 },
+  { id: 'dry', label: 'Dry Zone / North & East (4.7 PSH)', psh: 4.7 },
+  { id: 'hill', label: 'Central / Hill Country (3.9 PSH)', psh: 3.9 },
+];
+
+export default function SolarSizerToolPage() {
+  const [monthlyUnits, setMonthlyUnits] = useState(350);
+  const [zoneId, setZoneId] = useState('western');
+  const [panelWatts, setPanelWatts] = useState(585);
+  const [systemType, setSystemType] = useState<'grid' | 'hybrid'>('grid');
+  const [batteryKwh, setBatteryKwh] = useState(10);
+  const [performanceRatio, setPerformanceRatio] = useState(0.82);
+  const [copied, setCopied] = useState(false);
+
+  const calc = useMemo(() => {
+    const zone = IRRADIANCE_ZONES.find((z) => z.id === zoneId) || IRRADIANCE_ZONES[0];
+    const kwhPerKwpPerMonth = zone.psh * 30 * performanceRatio;
+    const rawKwp = Math.max(1, (monthlyUnits || 0) / kwhPerKwpPerMonth);
+    const panelCount = Math.max(2, Math.ceil((rawKwp * 1000) / panelWatts));
+    const actualKwp = (panelCount * panelWatts) / 1000;
+    const estMonthlyKwh = Math.round(actualKwp * kwhPerKwpPerMonth);
+    const roofSqm = Math.ceil(panelCount * 2.65); // ~2.58m² per 585W panel + spacing
+    const roofSqft = Math.ceil(roofSqm * 10.764);
+
+    // Standard inverter step sizing
+    const inverterSteps = [3, 5, 6, 8, 10, 12, 15, 20, 25, 30, 50];
+    const inverterKw = inverterSteps.find((s) => s >= actualKwp * 0.92) ?? Math.ceil(actualKwp);
+    const needsThreePhase = inverterKw > 5;
+
+    // Indicative Sri Lankan market band (LKR/kWp reference only)
+    const basePerKwpLow = systemType === 'hybrid' ? 235000 : 175000;
+    const basePerKwpHigh = systemType === 'hybrid' ? 295000 : 225000;
+    const batteryAddon = systemType === 'hybrid' ? batteryKwh * 95000 : 0;
+    const capexLow = Math.round((actualKwp * basePerKwpLow + batteryAddon) / 10000) * 10000;
+    const capexHigh = Math.round((actualKwp * basePerKwpHigh + batteryAddon * 1.15) / 10000) * 10000;
+
+    return {
+      zone,
+      panelCount,
+      actualKwp,
+      estMonthlyKwh,
+      roofSqm,
+      roofSqft,
+      inverterKw,
+      needsThreePhase,
+      capexLow,
+      capexHigh,
+    };
+  }, [monthlyUnits, zoneId, panelWatts, systemType, batteryKwh, performanceRatio]);
+
+  function copyProposal() {
+    const text = [
+      `Blu Sri Lanka Solar PV Preliminary Sizing`,
+      `Target Usage: ${monthlyUnits} kWh/month | Zone: ${calc.zone.label}`,
+      `Recommended Array: ${calc.actualKwp.toFixed(2)} kWp (${calc.panelCount} × ${panelWatts}W panels)`,
+      `Inverter: ${calc.inverterKw} kW ${systemType === 'hybrid' ? 'Hybrid' : 'Grid-Tied'} (${calc.needsThreePhase ? '3-Phase CEB/LECO' : '1-Phase CEB/LECO'})`,
+      ...(systemType === 'hybrid' ? [`Battery Storage: ${batteryKwh} kWh LiFePO4`] : []),
+      `Estimated Generation: ~${calc.estMonthlyKwh} kWh / month`,
+      `Minimum Roof Area: ~${calc.roofSqft} sq ft (${calc.roofSqm} m²)`,
+      `Indicative Market Capex Band: LKR ${calc.capexLow.toLocaleString()} - ${calc.capexHigh.toLocaleString()}`,
+      `Prepared via Blu Trade Toolkit (blu.lk/tools/solar)`,
+    ].join('\n');
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  return (
+    <ToolShell
+      title="Solar PV & CEB Net-Metering Sizer"
+      subtitle="Size rooftop solar arrays, panel count, inverter phase requirements, roof area, and indicative LKR budgets for Sri Lanka."
+      actions={
+        <>
+          <Button variant="outline" size="sm" onClick={copyProposal}>
+            <Copy className="h-4 w-4" />
+            {copied ? 'Copied Summary' : 'Copy Client Summary'}
+          </Button>
+          <Button variant="charcoal" size="sm" onClick={() => window.print()}>
+            <Printer className="h-4 w-4" />
+            Print / PDF
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left Inputs */}
+        <div className="space-y-5 rounded-panel border border-blu-border bg-blu-surface p-6 lg:col-span-5">
+          <div>
+            <label className="mb-1.5 block text-sm font-semibold text-blu-ink">
+              Average Monthly CEB / LECO Usage (kWh Units)
+            </label>
+            <input
+              type="number"
+              min={60}
+              max={15000}
+              step={10}
+              value={monthlyUnits}
+              onChange={(e) => setMonthlyUnits(Math.max(30, Number(e.target.value) || 0))}
+              className="blu-input tabular-nums"
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[180, 350, 600, 1200, 2500].map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={() => setMonthlyUnits(u)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    monthlyUnits === u
+                      ? 'bg-blu-charcoal text-white'
+                      : 'bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
+                  }`}
+                >
+                  {u} units
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">Sri Lanka Climate / Sun Zone</p>
+            <div className="space-y-2">
+              {IRRADIANCE_ZONES.map((z) => (
+                <button
+                  key={z.id}
+                  type="button"
+                  onClick={() => setZoneId(z.id)}
+                  className={`flex min-h-[44px] w-full items-center justify-between rounded-control border px-4 py-2.5 text-left text-xs font-semibold transition ${
+                    zoneId === z.id
+                      ? 'border-blu-electric bg-blu-electricTint text-blu-electric'
+                      : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
+                  }`}
+                >
+                  <span>{z.label}</span>
+                  <span className="font-mono">{z.psh} h/day</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="mb-2 text-sm font-semibold text-blu-ink">System Architecture</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    ['grid', 'Grid-Tied'],
+                    ['hybrid', 'Hybrid'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setSystemType(id)}
+                    className={`min-h-[44px] rounded-control border text-xs font-semibold transition ${
+                      systemType === id
+                        ? 'border-blu-charcoal bg-blu-charcoal text-white'
+                        : 'border-blu-border bg-blu-warm text-blu-inkSecondary'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-sm font-semibold text-blu-ink">Panel Wattage</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[550, 585, 610, 660].map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => setPanelWatts(w)}
+                    className={`min-h-[38px] rounded-control border text-xs font-semibold tabular-nums transition ${
+                      panelWatts === w
+                        ? 'border-blu-electric bg-blu-electric text-white'
+                        : 'border-blu-border bg-blu-warm text-blu-inkSecondary'
+                    }`}
+                  >
+                    {w}W
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {systemType === 'hybrid' && (
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-blu-ink">
+                LiFePO4 Battery Capacity (kWh)
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {[5, 10, 15, 20].map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setBatteryKwh(k)}
+                    className={`min-h-[40px] rounded-full px-4 text-xs font-semibold tabular-nums ${
+                      batteryKwh === k
+                        ? 'bg-blu-electric text-white'
+                        : 'border border-blu-border bg-blu-warm text-blu-inkSecondary'
+                    }`}
+                  >
+                    {k} kWh
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-blu-ink">
+              <span>System Efficiency / Shade Factor</span>
+              <span className="font-mono text-xs text-blu-electric">
+                {Math.round(performanceRatio * 100)}%
+              </span>
+            </label>
+            <input
+              type="range"
+              min={0.7}
+              max={0.88}
+              step={0.02}
+              value={performanceRatio}
+              onChange={(e) => setPerformanceRatio(Number(e.target.value))}
+              className="w-full accent-blu-electric"
+            />
+          </div>
+        </div>
+
+        {/* Right Output Panel */}
+        <div className="space-y-5 lg:col-span-7">
+          <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
+                <Sun className="h-4 w-4 text-blu-electric" />
+                Recommended Rooftop Solar Configuration
+              </span>
+              <Badge variant={calc.needsThreePhase ? 'identity' : 'qualification'}>
+                {calc.needsThreePhase ? '3-Phase CEB / LECO Required (>5 kW)' : '1-Phase Eligible (≤5 kW)'}
+              </Badge>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
+                  Array Capacity
+                </p>
+                <p className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
+                  {calc.actualKwp.toFixed(2)} <span className="text-lg text-[#60A5FA]">kWp</span>
+                </p>
+                <p className="mt-1 text-xs text-blu-darkSecondary tabular-nums">
+                  {calc.panelCount} × {panelWatts}W panels
+                </p>
+              </div>
+
+              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
+                  Est. Monthly Yield
+                </p>
+                <p className="mt-2 font-display text-4xl font-extrabold text-emerald-400 tabular-nums">
+                  {calc.estMonthlyKwh}
+                </p>
+                <p className="mt-1 text-xs text-blu-darkSecondary">kWh units / month</p>
+              </div>
+
+              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
+                  Inverter &amp; Roof
+                </p>
+                <p className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
+                  {calc.inverterKw} <span className="text-lg text-[#60A5FA]">kW</span>
+                </p>
+                <p className="mt-1 text-xs text-blu-darkSecondary tabular-nums">
+                  ~{calc.roofSqft} sq ft ({calc.roofSqm} m²)
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 rounded-card border border-white/10 bg-white/[0.04] p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blu-darkMuted">
+                  <BatteryCharging className="h-4 w-4 text-blu-electric" />
+                  Indicative Sri Lanka Installed Budget Band
+                </span>
+                <span className="font-mono text-xs text-blu-darkMuted">Non-binding estimate</span>
+              </div>
+              <p className="mt-2 font-display text-2xl font-extrabold text-white tabular-nums sm:text-3xl">
+                LKR {calc.capexLow.toLocaleString()} - {calc.capexHigh.toLocaleString()}
+              </p>
+              <p className="mt-1.5 text-xs text-blu-darkSecondary">
+                Includes solar panels, {calc.inverterKw} kW{' '}
+                {systemType === 'hybrid' ? `hybrid inverter + ${batteryKwh} kWh LiFePO4 battery` : 'string inverter'},
+                mounting rail, DC/AC SPD protection, and standard earthing.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 rounded-panel border border-blu-border bg-blu-surface p-5 text-xs leading-relaxed text-blu-inkSecondary">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-blu-electric" />
+            <p>
+              Actual CEB / LECO net-metering or net-accounting approvals depend on local transformer
+              capacity, roof orientation, shading analysis, and current PUCSL tariff schedules.
+            </p>
+          </div>
+        </div>
+      </div>
+    </ToolShell>
+  );
+}
