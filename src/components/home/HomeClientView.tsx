@@ -147,105 +147,147 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
 
   return (
     <div className="bg-white text-[#111318]">
-      {/* 1. FULL-BLEED DEEP CHARCOAL / GRAPHITE ARCHITECTURAL HERO */}
-      <section className="relative overflow-x-clip bg-[#181C23] text-white">
-        <div className="blu-architectural-grid pointer-events-none absolute inset-0" />
+      {/* 1. CLEAN CHARCOAL ARCHITECTURAL SPLIT HERO (ZERO GRID LINES) */}
+      <section className="relative overflow-x-clip border-b border-white/[0.08] bg-[#181C23] text-white">
         <div className="blu-hero-glow pointer-events-none absolute inset-0" />
 
-        {/* Atmospheric Right-Side Documentary Backdrop seamlessly blended into Charcoal */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] lg:block">
-          <img
-            src="/images/editorial/circuit_repair_2.png"
-            alt=""
-            aria-hidden="true"
-            className="h-full w-full object-cover object-center opacity-48"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#181C23] via-[#181C23]/80 to-[#181C23]/20" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#181C23] via-transparent to-[#181C23]/55" />
-        </div>
+        <div className="blu-container relative z-10 py-14 sm:py-20 lg:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+            {/* Left 7 Columns: Editorial Headline, Primary Actions & Command Discovery Bar */}
+            <div className="min-w-0 lg:col-span-7">
+              <p className="inline-flex items-center gap-2.5 text-[13px] font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
+                <span className="h-2 w-2 rounded-full bg-[#0055FF]" />
+                {dict.home.kicker}
+              </p>
 
-        <div className="blu-container relative z-10 py-16 sm:py-24 lg:py-32">
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2.5 text-[13px] font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
-              <span className="h-2 w-2 rounded-full bg-[#0055FF]" />
-              {dict.home.kicker}
-            </p>
+              <h1 className="mt-6 font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.04em] text-white sm:text-6xl lg:text-[68px]">
+                {dict.home.heroLine1}
+                <br />
+                {dict.home.heroLine2}
+                <span className="text-[#0055FF]">.</span>
+              </h1>
 
-            <h1 className="mt-6 font-display text-[44px] font-extrabold leading-[1.03] tracking-[-0.04em] text-white sm:text-6xl lg:text-[74px]">
-              {dict.home.heroLine1}
-              <br />
-              {dict.home.heroLine2}
-              <span className="text-[#0055FF]">.</span>
-            </h1>
+              <p className="mt-6 max-w-xl text-[17.5px] leading-[1.7] text-[#C8CDD8] sm:text-[19.5px]">
+                {dict.home.heroSubtitle}
+              </p>
 
-            <p className="mt-6 max-w-2xl text-[18px] leading-[1.7] text-[#C8CDD8] sm:text-[20px]">
-              {dict.home.heroSubtitle}
-            </p>
-
-            {/* Dual-Pill Primary CTA Row */}
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link
-                href="/sign-up"
-                className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#0055FF] px-8 py-4 text-base font-semibold text-white transition hover:bg-[#1A6BFF]"
-              >
-                {dict.home.ctaPrimary}
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-              <Link
-                href="/professionals"
-                className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full border border-white/25 bg-[#252830]/70 px-8 py-4 text-base font-semibold text-white transition hover:border-white hover:bg-[#2E3440]"
-              >
-                {dict.home.ctaSecondary}
-              </Link>
-              <Link
-                href="/jobs"
-                className="inline-flex items-center justify-center gap-1.5 px-2 py-2.5 text-base font-semibold text-[#93B5FF] transition hover:text-white"
-              >
-                {dict.home.ctaCareers}
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            {/* Charcoal Command Discovery Bar with Custom Non-Breaking BluSelect Dropdown */}
-            <form
-              onSubmit={handleSearchSubmit}
-              className="mt-10 flex flex-col gap-3 rounded-2xl border border-white/[0.15] bg-[#252830]/95 p-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:flex-row sm:items-center"
-            >
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#9CA3AF]" />
-                <input
-                  type="text"
-                  name="q"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={dict.home.searchPlaceholder}
-                  aria-label="Search skilled professionals"
-                  className="min-h-[50px] w-full rounded-xl bg-transparent py-3 pl-12 pr-3 text-base text-white placeholder:text-[#9CA3AF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0055FF]"
-                />
+              {/* Dual-Pill Primary CTA Row */}
+              <div className="mt-9 flex flex-wrap items-center gap-3.5">
+                <Link
+                  href="/sign-up"
+                  className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#0055FF] px-8 py-4 text-base font-semibold text-white transition hover:bg-[#1A6BFF]"
+                >
+                  {dict.home.ctaPrimary}
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+                <Link
+                  href="/professionals"
+                  className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full border border-white/20 bg-[#252830] px-8 py-4 text-base font-semibold text-white transition hover:border-white/50 hover:bg-[#2F3440]"
+                >
+                  {dict.home.ctaSecondary}
+                </Link>
+                <Link
+                  href="/jobs"
+                  className="inline-flex items-center justify-center gap-1.5 px-2 py-2.5 text-base font-semibold text-[#93B5FF] transition hover:text-white"
+                >
+                  {dict.home.ctaCareers}
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
               </div>
 
-              <BluSelect
-                value={selectedDistrict}
-                onChange={setSelectedDistrict}
-                options={districtOptions}
-                ariaLabel="Filter by district"
-                name="district"
-                theme="dark"
-                size="lg"
-                className="w-full sm:w-52"
-              />
-
-              <button
-                type="submit"
-                className="inline-flex min-h-[50px] shrink-0 items-center justify-center rounded-xl bg-[#0055FF] px-7 py-3 text-base font-semibold text-white transition hover:bg-[#1A6BFF]"
+              {/* Charcoal Command Discovery Bar with Custom Non-Breaking BluSelect Dropdown */}
+              <form
+                onSubmit={handleSearchSubmit}
+                className="mt-9 flex flex-col gap-3 rounded-2xl border border-white/[0.14] bg-[#252830] p-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] sm:flex-row sm:items-center"
               >
-                {dict.home.searchButton}
-              </button>
-            </form>
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#9CA3AF]" />
+                  <input
+                    type="text"
+                    name="q"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={dict.home.searchPlaceholder}
+                    aria-label="Search skilled professionals"
+                    className="min-h-[50px] w-full rounded-xl bg-transparent py-3 pl-12 pr-3 text-base text-white placeholder:text-[#9CA3AF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0055FF]"
+                  />
+                </div>
 
-            <p className="mt-5 text-sm leading-relaxed text-[#9CA3AF]">
-              {dict.home.trustLine}
-            </p>
+                <BluSelect
+                  value={selectedDistrict}
+                  onChange={setSelectedDistrict}
+                  options={districtOptions}
+                  ariaLabel="Filter by district"
+                  name="district"
+                  theme="dark"
+                  size="lg"
+                  className="w-full sm:w-52"
+                />
+
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[50px] shrink-0 items-center justify-center rounded-xl bg-[#0055FF] px-7 py-3 text-base font-semibold text-white transition hover:bg-[#1A6BFF]"
+                >
+                  {dict.home.searchButton}
+                </button>
+              </form>
+
+              <p className="mt-5 text-sm leading-relaxed text-[#9CA3AF]">
+                {dict.home.trustLine}
+              </p>
+            </div>
+
+            {/* Right 5 Columns: Crisp Framed Documentary Sri Lankan Craftsman Portrait */}
+            <div className="min-w-0 lg:col-span-5">
+              <div className="overflow-hidden rounded-3xl border border-white/[0.12] bg-[#252830] shadow-[0_32px_80px_-28px_rgba(0,0,0,0.75)]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden lg:aspect-[4/4.4]">
+                  <img
+                    src="/images/studio/trade-craft.jpg"
+                    alt="Skilled Sri Lankan technical professional at work"
+                    className="h-full w-full object-cover object-center"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#181C23]/95 via-[#181C23]/45 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 sm:p-6">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs font-semibold text-[#93B5FF]">
+                        blu.lk/in/your-handle
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-white">
+                        Verified Profile · Portfolio · Digital Blu Card
+                      </p>
+                    </div>
+                    <Link
+                      href="/sign-up"
+                      aria-label="Claim your Blu handle"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0055FF] text-white transition hover:bg-[#1A6BFF]"
+                    >
+                      <ArrowUpRight className="h-5 w-5" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Grounded Quick-Access Priority Trade Strip */}
+                <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.08] bg-[#1D212A] px-5 py-4">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8C94A3]">
+                    Trades
+                  </span>
+                  {[
+                    { slug: 'electrical-industrial-wiring', label: 'Electrical' },
+                    { slug: 'hvac-refrigeration', label: 'HVAC' },
+                    { slug: 'solar-renewable-energy', label: 'Solar PV' },
+                    { slug: 'plumbing-mep', label: 'Plumbing & MEP' },
+                  ].map((item) => (
+                    <Link
+                      key={item.slug}
+                      href={`/professionals/${item.slug}`}
+                      className="rounded-full border border-white/[0.1] bg-[#252830] px-3 py-1 text-xs font-semibold text-[#E5E7EB] transition hover:border-[#0055FF] hover:text-white"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -333,7 +375,6 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
 
       {/* 3. INTERACTIVE CHARCOAL HANDLE & BLU CARD SHOWCASE */}
       <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-20 text-white lg:py-28">
-        <div className="blu-architectural-grid pointer-events-none absolute inset-0 opacity-60" />
         <div className="blu-container relative z-10">
           <BluIdentityShowcase />
         </div>
@@ -377,7 +418,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="blu-architectural-grid flex h-full w-full items-end bg-[#1D212A] p-6">
+                        <div className="flex h-full w-full items-end bg-gradient-to-br from-[#1D212A] to-[#252830] p-6">
                           <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#93B5FF]">
                             {pro.primary_category?.name || 'Blu Professional'}
                           </span>
@@ -640,7 +681,6 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
 
       {/* 6. DEEP CHARCOAL "BLU FOR EMPLOYERS & INSTITUTES" ENTERPRISE BAND */}
       <section className="relative overflow-hidden bg-[#1D212A] py-20 text-white lg:py-28">
-        <div className="blu-architectural-grid pointer-events-none absolute inset-0 opacity-60" />
         <div className="blu-container relative z-10 grid items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">

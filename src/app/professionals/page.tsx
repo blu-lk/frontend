@@ -62,15 +62,6 @@ export default async function ProfessionalsDirectoryPage({
     <div className="bg-[#F7F6F2] pb-20">
       {/* Charcoal Architectural Header */}
       <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.14]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
-          }}
-        />
         <div className="blu-container relative">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
             Sri Lanka Skilled Workforce Directory

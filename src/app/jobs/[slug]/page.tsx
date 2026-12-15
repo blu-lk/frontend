@@ -126,8 +126,7 @@ export default async function JobDetailPage({
       {jobPostingSchema && <JsonLd data={jobPostingSchema} />}
 
       {/* Premium Deep Charcoal Job Header Banner */}
-      <section className="relative overflow-hidden bg-[#181C23] py-12 text-white lg:py-16">
-        <div className="blu-architectural-grid pointer-events-none absolute inset-0 opacity-65" />
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-12 text-white lg:py-16">
         <div className="blu-container relative z-10">
           <Link
             href="/jobs"
