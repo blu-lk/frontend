@@ -21,10 +21,12 @@ interface ShortlistRow {
 export function EmployerTalentAndShortlistsTab({
   mode,
   companyId,
+  canRecruit = true,
   taxonomies,
 }: {
   mode: 'talent' | 'shortlists';
   companyId: number;
+  canRecruit?: boolean;
   taxonomies: TaxonomiesBootstrap;
 }) {
   const [q, setQ] = useState('');
@@ -254,22 +256,24 @@ export function EmployerTalentAndShortlistsTab({
                   </Link>
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => addToShortlist(pro.id)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#111318] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0055FF]"
-                  >
-                    <BookmarkPlus className="h-3.5 w-3.5" /> Shortlist
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOutreachTarget(pro)}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#111318] hover:border-[#0055FF]"
-                  >
-                    <Mail className="h-3.5 w-3.5" /> Contact Request
-                  </button>
-                </div>
+                {canRecruit && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => addToShortlist(pro.id)}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#111318] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0055FF]"
+                    >
+                      <BookmarkPlus className="h-3.5 w-3.5" /> Shortlist
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOutreachTarget(pro)}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#111318] hover:border-[#0055FF]"
+                    >
+                      <Mail className="h-3.5 w-3.5" /> Contact Request
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
             {talent.length === 0 && (

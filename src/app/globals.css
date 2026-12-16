@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 :root {
+  /* Typography family tokens (loaded via Google Fonts stylesheet with display=swap) */
+  --font-inter: 'Inter';
+  --font-manrope: 'Manrope';
+  --font-mono: 'JetBrains Mono';
+  --font-sinhala: 'Noto Sans Sinhala';
+  --font-tamil: 'Noto Sans Tamil';
+
   /* Blu Hybrid Architectural Palette: Warm White + Deep Charcoal + Electric Blue */
   --blu-white: #FFFFFF;
   --blu-warm: #F7F6F2;

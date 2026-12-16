@@ -3,12 +3,13 @@ import type { Metadata } from 'next';
 import { ArrowRight, BadgeCheck, Briefcase, Building2, MapPin, Users } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { CompaniesFilterBar } from '@/components/careers/CompaniesFilterBar';
+import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import type { CompanySummary } from '@/types/pro';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Companies & Employers in Sri Lanka | Blu',
+  title: 'Companies & Employers in Sri Lanka',
   description:
     'Explore verified MEP contractors, solar EPCs, engineering companies, workshops, and vocational employers hiring skilled technicians across Sri Lanka.',
   alternates: { canonical: '/companies' },
@@ -45,16 +46,7 @@ export default async function CompaniesDirectoryPage({
         <div className="blu-container relative">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
-                Blu Employer Network · Sri Lanka
-              </p>
-              <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.035em] text-white sm:text-5xl lg:text-[54px]">
-                Companies &amp; Employers
-              </h1>
-              <p className="mt-4 text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
-                Discover engineering contractors, solar EPCs, workshops, hospitality engineering
-                teams, and organizations building Sri Lanka&apos;s skilled workforce.
-              </p>
+              <LocalizedHeroCopy variant="companies" />
             </div>
             <div className="flex flex-wrap gap-3">
               <Link

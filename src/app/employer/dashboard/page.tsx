@@ -534,6 +534,7 @@ export default function EmployerDashboardPage() {
         <EmployerTalentAndShortlistsTab
           mode={tab}
           companyId={activeCompanyId}
+          canRecruit={Boolean(membership?.can_recruit)}
           taxonomies={taxonomies}
         />
       )}

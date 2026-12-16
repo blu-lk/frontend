@@ -54,7 +54,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${job.title} at ${job.company?.name || 'Employer'} (${job.district}) | Blu Careers`,
+    title: `${job.title} at ${job.company?.name || 'Employer'} (${job.district})`,
     description:
       job.description?.slice(0, 155) ||
       `${job.title} in ${job.district}, Sri Lanka. Apply using your Blu Professional Profile.`,

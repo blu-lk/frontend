@@ -22,6 +22,7 @@ import {
   MessageSquareQuote,
   Settings,
   ShieldCheck,
+  Trash2,
   Upload,
   UserCircle2,
   Users,
@@ -29,6 +30,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { isAdminUser, useAuth } from '@/lib/auth';
+import { useLocale } from '@/lib/i18n';
 import { compressImageForUpload, downloadProfessionalCvPdf } from '@/lib/cv-pdf';
 import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
 import { ProDashboardPortfolioTab } from '@/components/dashboard/ProDashboardPortfolioTab';
@@ -74,6 +76,7 @@ const TOOLKIT_LINKS = [
 export default function ProfessionalDashboardPage() {
   const router = useRouter();
   const { user, authenticated, loading, logout } = useAuth();
+  const { dict } = useLocale();
   const [tab, setTab] = useState<TabId>('overview');
   const [siteUrl, setSiteUrl] = useState(
     (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '')
@@ -81,7 +84,15 @@ export default function ProfessionalDashboardPage() {
 
   useEffect(() => {
     setSiteUrl(window.location.origin);
-    if (new URLSearchParams(window.location.search).get('tab') === 'settings') setTab('settings');
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    const validTabs: TabId[] = [
+      'overview', 'profile', 'skills', 'qualifications', 'portfolio',
+      'card', 'cv', 'network', 'recommendations', 'careers',
+      'notifications', 'verification', 'toolkit', 'settings',
+    ];
+    if (requested && validTabs.includes(requested as TabId)) {
+      setTab(requested as TabId);
+    }
   }, []);
 
   const [profile, setProfile] = useState<ProfessionalProfileDetail | null>(null);
@@ -275,22 +286,22 @@ export default function ProfessionalDashboardPage() {
   }
 
   const navItems: DashboardNavItem[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'Identity' },
-    { id: 'profile', label: 'My Profile', icon: UserCircle2, group: 'Identity' },
+    { id: 'overview', label: dict.dashboard.overview || 'Overview', icon: LayoutDashboard, group: 'Identity' },
+    { id: 'profile', label: dict.dashboard.myProfile || 'My Profile', icon: UserCircle2, group: 'Identity' },
     { id: 'skills', label: 'Skills & Experience', icon: Briefcase, group: 'Identity' },
     { id: 'qualifications', label: 'Qualifications', icon: Award, group: 'Identity' },
     {
       id: 'portfolio',
-      label: 'Portfolio',
+      label: dict.dashboard.portfolio || 'Portfolio',
       icon: FolderKanban,
       badge: profile?.projects.length || undefined,
       group: 'Showcase',
     },
-    { id: 'card', label: 'Blu Card', icon: IdCard, group: 'Showcase' },
+    { id: 'card', label: dict.dashboard.bluCard || 'Blu Card', icon: IdCard, group: 'Showcase' },
     { id: 'cv', label: 'CV Export', icon: FileText, group: 'Showcase' },
-    { id: 'network', label: 'My Network & Affiliations', icon: Users, group: 'Network & Careers' },
+    { id: 'network', label: dict.dashboard.myNetwork || 'My Network & Affiliations', icon: Users, group: 'Network & Careers' },
     { id: 'recommendations', label: 'Recommendations', icon: MessageSquareQuote, group: 'Network & Careers' },
-    { id: 'careers', label: 'Opportunities & Apps', icon: Compass, group: 'Network & Careers' },
+    { id: 'careers', label: dict.dashboard.opportunities || 'Opportunities & Apps', icon: Compass, group: 'Network & Careers' },
     {
       id: 'notifications',
       label: 'Notifications & Activity',
@@ -298,9 +309,9 @@ export default function ProfessionalDashboardPage() {
       badge: unreadNotifs || undefined,
       group: 'Network & Careers',
     },
-    { id: 'verification', label: 'Verification', icon: ShieldCheck, group: 'Trust & Tools' },
-    { id: 'toolkit', label: 'Trade Toolkit', icon: Wrench, group: 'Trust & Tools' },
-    { id: 'settings', label: 'Account & Privacy', icon: Settings, group: 'Trust & Tools' },
+    { id: 'verification', label: dict.dashboard.verification || 'Verification', icon: ShieldCheck, group: 'Trust & Tools' },
+    { id: 'toolkit', label: dict.dashboard.tradeTools || 'Trade Toolkit', icon: Wrench, group: 'Trust & Tools' },
+    { id: 'settings', label: dict.dashboard.settings || 'Account & Privacy', icon: Settings, group: 'Trust & Tools' },
   ];
 
   const publicProfileUrl = profile ? `${siteUrl}/in/${profile.slug}` : '';
@@ -419,6 +430,9 @@ export default function ProfessionalDashboardPage() {
             <Link href="/onboarding" className="blu-btn-primary">
               Launch Guided Onboarding
               <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/employer/dashboard" className="blu-btn-outline">
+              Open Employer Portal
             </Link>
             <Link href="/tools" className="blu-btn-outline">
               Open Trade Toolkit
@@ -786,6 +800,16 @@ export default function ProfessionalDashboardPage() {
                     className="blu-input mt-1 text-xs"
                   />
                 </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#111318]">Website / Portfolio URL</span>
+                  <input
+                    type="url"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    placeholder="https://..."
+                    className="blu-input mt-1 text-xs"
+                  />
+                </label>
               </div>
 
               <div className="flex flex-wrap gap-5 border-t border-[#E5E7EB] pt-4 text-xs font-semibold text-[#111318]">
@@ -988,14 +1012,54 @@ export default function ProfessionalDashboardPage() {
                   </p>
                 ) : (
                   <div className="mt-3 divide-y divide-[#F0F0F2] text-xs">
-                    {savedTools.map((item) => (
-                      <div key={item.id} className="flex items-center justify-between py-2.5">
-                        <span className="font-semibold text-[#111318]">{item.title}</span>
-                        <span className="rounded-full bg-[#F5F5F7] px-2.5 py-0.5 uppercase text-[#525866]">
-                          {item.kind}
-                        </span>
-                      </div>
-                    ))}
+                    {savedTools.map((item) => {
+                      const toolHref =
+                        item.kind === 'business'
+                          ? '/tools/business'
+                          : item.kind === 'sheets'
+                            ? '/tools/sheets'
+                            : item.kind === 'docs'
+                              ? '/tools/docs'
+                              : '/tools';
+                      return (
+                        <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                          <div className="min-w-0">
+                            <span className="font-semibold text-[#111318]">{item.title}</span>
+                            <span className="ml-2 rounded-full bg-[#F5F5F7] px-2.5 py-0.5 uppercase text-[#525866]">
+                              {item.kind}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Link
+                              href={toolHref}
+                              className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                            >
+                              Open
+                              <ExternalLink className="h-3 w-3" />
+                            </Link>
+                            <button
+                              type="button"
+                              aria-label={`Delete saved document ${item.title}`}
+                              onClick={async () => {
+                                try {
+                                  await apiFetch(`/api/tools/items/${item.id}`, { method: 'DELETE' });
+                                  setSavedTools((prev) => prev.filter((x) => x.id !== item.id));
+                                  setBannerMsg(`Removed saved document "${item.title}".`);
+                                } catch (err) {
+                                  setBannerErr(
+                                    err instanceof Error ? err.message : 'Unable to delete saved item.'
+                                  );
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 text-rose-600 hover:underline"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>

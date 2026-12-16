@@ -60,12 +60,12 @@ export default function VisualPdfSignerPage() {
   const [sigMode, setSigMode] = useState<SigMode>('draw');
   const [inkColor, setInkColor] = useState('#111318');
   const [drawnSigUrl, setDrawnSigUrl] = useState('');
-  const [typedName, setTypedName] = useState('Savi Saluwadana');
+  const [typedName, setTypedName] = useState('Authorized Signatory');
   const [typedSigUrl, setTypedSigUrl] = useState('');
 
   // Optional signer caption & stamp
   const [signerCaption, setSignerCaption] = useState('');
-  const [signDate, setSignDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [signDate, setSignDate] = useState('');
   const [stampText, setStampText] = useState('');
 
   // Placement coordinates (% from left & top of page)
@@ -80,6 +80,10 @@ export default function VisualPdfSignerPage() {
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setSignDate((prev) => prev || new Date().toISOString().slice(0, 10));
+  }, []);
 
   useEffect(() => {
     setTypedSigUrl(renderTypedSignaturePng(typedName, inkColor));
@@ -159,7 +163,7 @@ export default function VisualPdfSignerPage() {
     setStatusMsg('');
 
     try {
-      const doc = await PDFDocument.load(await pdfFile.arrayBuffer());
+      const doc = await PDFDocument.load(await pdfFile.arrayBuffer(), { ignoreEncryption: true });
       const pages = doc.getPages();
       const pageIdx = Math.min(pages.length - 1, Math.max(0, targetPage - 1));
       const page = pages[pageIdx];
@@ -339,8 +343,9 @@ export default function VisualPdfSignerPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Signer Name / Title (Optional)</label>
+                <label htmlFor="sign-caption" className="text-xs font-semibold text-[#1D1D1F]">Signer Name / Title (Optional)</label>
                 <input
+                  id="sign-caption"
                   value={signerCaption}
                   onChange={(e) => setSignerCaption(e.target.value)}
                   placeholder="e.g. Director, Blu"
@@ -348,8 +353,9 @@ export default function VisualPdfSignerPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Date</label>
+                <label htmlFor="sign-date" className="text-xs font-semibold text-[#1D1D1F]">Date</label>
                 <input
+                  id="sign-date"
                   type="date"
                   value={signDate}
                   onChange={(e) => setSignDate(e.target.value)}
@@ -357,8 +363,9 @@ export default function VisualPdfSignerPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-xs font-semibold text-[#1D1D1F]">Optional Stamp Label</label>
+                <label htmlFor="sign-stamp" className="text-xs font-semibold text-[#1D1D1F]">Optional Stamp Label</label>
                 <input
+                  id="sign-stamp"
                   value={stampText}
                   onChange={(e) => setStampText(e.target.value)}
                   placeholder="e.g. APPROVED, PAID, VERIFIED (leave blank for none)"
@@ -376,8 +383,9 @@ export default function VisualPdfSignerPage() {
               </span>
               {pageCount > 0 && (
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-[#6E6E73]">Page</span>
+                  <label htmlFor="sign-target-page" className="text-[#6E6E73]">Page</label>
                   <input
+                    id="sign-target-page"
                     type="number"
                     min={1}
                     max={pageCount}
@@ -420,11 +428,13 @@ export default function VisualPdfSignerPage() {
               <div className="flex-1 space-y-2.5 text-xs">
                 <div>
                   <div className="flex justify-between text-[#6E6E73]">
-                    <span>Horizontal (X)</span>
+                    <label htmlFor="sign-pos-x">Horizontal (X)</label>
                     <span className="font-semibold text-[#1D1D1F] tabular-nums">{posX}%</span>
                   </div>
                   <input
+                    id="sign-pos-x"
                     type="range"
+                    aria-label="Signature horizontal position X"
                     min={10}
                     max={90}
                     value={posX}
@@ -434,11 +444,13 @@ export default function VisualPdfSignerPage() {
                 </div>
                 <div>
                   <div className="flex justify-between text-[#6E6E73]">
-                    <span>Vertical (Y)</span>
+                    <label htmlFor="sign-pos-y">Vertical (Y)</label>
                     <span className="font-semibold text-[#1D1D1F] tabular-nums">{posY}%</span>
                   </div>
                   <input
+                    id="sign-pos-y"
                     type="range"
+                    aria-label="Signature vertical position Y"
                     min={10}
                     max={92}
                     value={posY}
@@ -448,11 +460,13 @@ export default function VisualPdfSignerPage() {
                 </div>
                 <div>
                   <div className="flex justify-between text-[#6E6E73]">
-                    <span>Signature Width</span>
+                    <label htmlFor="sign-width">Signature Width</label>
                     <span className="font-semibold text-[#1D1D1F] tabular-nums">{sigWidthPct}%</span>
                   </div>
                   <input
+                    id="sign-width"
                     type="range"
+                    aria-label="Signature width percentage"
                     min={14}
                     max={45}
                     value={sigWidthPct}

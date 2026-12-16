@@ -28,7 +28,8 @@ export default function SolarSizerToolPage() {
     const panelCount = Math.max(2, Math.ceil((rawKwp * 1000) / panelWatts));
     const actualKwp = (panelCount * panelWatts) / 1000;
     const estMonthlyKwh = Math.round(actualKwp * kwhPerKwpPerMonth);
-    const roofSqm = Math.ceil(panelCount * 2.65); // ~2.58m² per 585W panel + spacing
+    const areaPerPanel = panelWatts >= 640 ? 3.1 : panelWatts >= 580 ? 2.65 : 2.35;
+    const roofSqm = Math.ceil(panelCount * areaPerPanel);
     const roofSqft = Math.ceil(roofSqm * 10.764);
 
     // Standard inverter step sizing
@@ -95,16 +96,18 @@ export default function SolarSizerToolPage() {
         {/* Left Inputs */}
         <div className="space-y-5 rounded-panel border border-blu-border bg-blu-surface p-6 lg:col-span-5">
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-blu-ink">
+            <label htmlFor="solar-monthly-units" className="mb-1.5 block text-sm font-semibold text-blu-ink">
               Average Monthly CEB / LECO Usage (kWh Units)
             </label>
             <input
+              id="solar-monthly-units"
               type="number"
-              min={60}
+              min={30}
               max={15000}
               step={10}
               value={monthlyUnits}
-              onChange={(e) => setMonthlyUnits(Math.max(30, Number(e.target.value) || 0))}
+              onChange={(e) => setMonthlyUnits(Math.max(0, Number(e.target.value) || 0))}
+              onBlur={() => setMonthlyUnits((v) => Math.max(30, v || 30))}
               className="blu-input tabular-nums"
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -218,14 +221,16 @@ export default function SolarSizerToolPage() {
           )}
 
           <div>
-            <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-blu-ink">
+            <label htmlFor="solar-pr-range" className="mb-1.5 flex items-center justify-between text-sm font-semibold text-blu-ink">
               <span>System Efficiency / Shade Factor</span>
               <span className="font-mono text-xs text-blu-electric">
                 {Math.round(performanceRatio * 100)}%
               </span>
             </label>
             <input
+              id="solar-pr-range"
               type="range"
+              aria-label="System Efficiency / Shade Factor"
               min={0.7}
               max={0.88}
               step={0.02}

@@ -15,6 +15,7 @@ import {
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useLocale, type BluLocale } from '@/lib/i18n';
+import { getSriLankanPhoneError } from '@/lib/phone';
 import type { ProfessionalProfileDetail, TaxonomiesBootstrap } from '@/types/pro';
 
 export default function ProfessionalOnboardingPage() {
@@ -47,7 +48,11 @@ export default function ProfessionalOnboardingPage() {
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [taxonomyError, setTaxonomyError] = useState(false);
   const [loadingInit, setLoadingInit] = useState(true);
+  const [profileHydrated, setProfileHydrated] = useState(false);
+
+  const DRAFT_KEY = 'blu_onboarding_draft_v1';
 
   useEffect(() => {
     if (!loading && !authenticated) {
@@ -55,28 +60,38 @@ export default function ProfessionalOnboardingPage() {
     }
   }, [loading, authenticated, router]);
 
+  // Reload only localized trade taxonomy labels when language changes — NEVER wipe user form fields!
+  const fetchTaxonomies = (lang: BluLocale) => {
+    setTaxonomyError(false);
+    return apiFetch<TaxonomiesBootstrap>(`/api/v1/taxonomies/bootstrap?lang=${lang}`, { token: null })
+      .then((tax) => setTaxonomies(tax))
+      .catch(() => setTaxonomyError(true));
+  };
+
   useEffect(() => {
     if (!authenticated) return;
+    fetchTaxonomies(locale);
+  }, [authenticated, locale]);
+
+  // Hydrate existing profile or local draft ONCE per authenticated session
+  useEffect(() => {
+    if (!authenticated || profileHydrated) return;
     let active = true;
     setLoadingInit(true);
-    Promise.all([
-      apiFetch<TaxonomiesBootstrap>(`/api/v1/taxonomies/bootstrap?lang=${locale}`, { token: null }),
-      apiFetch<{
-        has_profile: boolean;
-        profile: ProfessionalProfileDetail | null;
-        legacy_prefill?: {
-          name?: string;
-          suggested_slug?: string;
-          headline?: string;
-          bio?: string;
-          whatsapp_number?: string;
-          is_legacy_worker?: boolean;
-        };
-      }>('/api/v1/me/profile'),
-    ])
-      .then(([tax, me]) => {
+    apiFetch<{
+      has_profile: boolean;
+      profile: ProfessionalProfileDetail | null;
+      legacy_prefill?: {
+        name?: string;
+        suggested_slug?: string;
+        headline?: string;
+        bio?: string;
+        whatsapp_number?: string;
+        is_legacy_worker?: boolean;
+      };
+    }>('/api/v1/me/profile')
+      .then((me) => {
         if (!active) return;
-        setTaxonomies(tax);
         if (me.has_profile && me.profile) {
           setName(me.profile.name || '');
           setSlug(me.profile.slug || '');
@@ -88,6 +103,12 @@ export default function ProfessionalOnboardingPage() {
           setWhatsapp(me.profile.whatsapp_number || me.profile.phone || '');
           setOpenToWork(Boolean(me.profile.open_to_work));
           setAvailableForContract(Boolean(me.profile.available_for_contract));
+          if (me.profile.visibility === 'unlisted' || me.profile.visibility === 'public') {
+            setVisibility(me.profile.visibility);
+          }
+          if (typeof me.profile.indexable === 'boolean') {
+            setIndexable(me.profile.indexable);
+          }
           if (me.profile.contact_preferences) {
             setShowWhatsapp(Boolean(me.profile.contact_preferences.show_whatsapp));
             setShowPhone(Boolean(me.profile.contact_preferences.show_phone));
@@ -104,17 +125,34 @@ export default function ProfessionalOnboardingPage() {
                   .replace(/[^a-z0-9-]/g, '')
                   .slice(0, 40)
               : '';
-          if (me.legacy_prefill) {
-            setName(me.legacy_prefill.name || user?.display_name || '');
-            setSlug(urlHandle || me.legacy_prefill.suggested_slug || '');
-            setHeadline(me.legacy_prefill.headline || '');
-            setBio(me.legacy_prefill.bio || '');
-            setWhatsapp(me.legacy_prefill.whatsapp_number || '');
-            setIsLegacyWorker(Boolean(me.legacy_prefill.is_legacy_worker));
-          } else if (urlHandle) {
-            setSlug(urlHandle);
+          let draft: Partial<{
+            name: string;
+            slug: string;
+            headline: string;
+            bio: string;
+            primaryCategoryId: number | '';
+            district: string;
+            yearsExperience: number;
+            whatsapp: string;
+          }> = {};
+          try {
+            const raw = window.localStorage.getItem(DRAFT_KEY);
+            if (raw) draft = JSON.parse(raw);
+          } catch {
+            // ignore storage errors
           }
+
+          setName(draft.name || me.legacy_prefill?.name || user?.display_name || '');
+          setSlug(urlHandle || draft.slug || me.legacy_prefill?.suggested_slug || '');
+          setHeadline(draft.headline || me.legacy_prefill?.headline || '');
+          setBio(draft.bio || me.legacy_prefill?.bio || '');
+          setWhatsapp(draft.whatsapp || me.legacy_prefill?.whatsapp_number || '');
+          if (draft.primaryCategoryId) setPrimaryCategoryId(draft.primaryCategoryId);
+          if (draft.district) setDistrict(draft.district);
+          if (typeof draft.yearsExperience === 'number') setYearsExperience(draft.yearsExperience);
+          if (me.legacy_prefill?.is_legacy_worker) setIsLegacyWorker(true);
         }
+        setProfileHydrated(true);
       })
       .catch(() => {})
       .finally(() => {
@@ -123,7 +161,20 @@ export default function ProfessionalOnboardingPage() {
     return () => {
       active = false;
     };
-  }, [authenticated, locale, user?.display_name]);
+  }, [authenticated, profileHydrated, user?.display_name]);
+
+  // Persist unsaved onboarding fields locally across reloads
+  useEffect(() => {
+    if (!profileHydrated) return;
+    try {
+      window.localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ name, slug, headline, bio, primaryCategoryId, district, yearsExperience, whatsapp })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [profileHydrated, name, slug, headline, bio, primaryCategoryId, district, yearsExperience, whatsapp]);
 
   const categories = taxonomies?.categories || [];
   const tier1 = categories.filter((c) => c.tier === 1);
@@ -138,6 +189,12 @@ export default function ProfessionalOnboardingPage() {
     }
     if (!name.trim() || !headline.trim()) {
       setError('Please enter your display name and a short professional headline.');
+      setStep(2);
+      return;
+    }
+    const phoneErr = getSriLankanPhoneError(whatsapp);
+    if (phoneErr) {
+      setError(phoneErr);
       setStep(2);
       return;
     }
@@ -183,6 +240,11 @@ export default function ProfessionalOnboardingPage() {
       }
 
       await refreshUser();
+      try {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // ignore
+      }
       router.push('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save your profile.');
@@ -236,10 +298,22 @@ export default function ProfessionalOnboardingPage() {
 
       <main className="blu-container max-w-3xl pt-8 sm:pt-12">
         {/* Progress Steps */}
+        {taxonomyError && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
+            <span>Unable to load trade categories right now. Your entered form fields are preserved.</span>
+            <button
+              type="button"
+              onClick={() => fetchTaxonomies(locale)}
+              className="rounded-full bg-amber-900 px-3 py-1 font-semibold text-white"
+            >
+              Retry
+            </button>
+          </div>
+        )}
         <div className="mb-7 grid grid-cols-3 gap-2 text-xs font-semibold">
           {[
             [1, dict.onboarding.stepTrade],
-            [2, 'Professional identity'],
+            [2, dict.onboarding.stepIdentity || 'Professional identity'],
             [3, dict.onboarding.stepConsent],
           ].map(([num, label]) => {
             const active = step === num;

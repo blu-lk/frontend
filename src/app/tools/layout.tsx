@@ -5,11 +5,11 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(
 
 export const metadata: Metadata = {
   title: {
-    default: 'Blu Trade Toolkit | Free Sri Lankan Contractor & Technician Utilities',
-    template: '%s | Blu Trade Toolkit',
+    default: 'Blu Trade Toolkit · Free Sri Lankan Technician Utilities',
+    template: '%s · Blu Trade Toolkit',
   },
   description:
-    'Free browser-native tools built for Sri Lankan electricians, HVAC technicians, solar engineers, plumbers, and contractors: Wire Gauge & MCB Sizer, Solar PV Sizer, Site Handover Checklist, Warranty Certificates, LKR Invoices, CEB Power Calculator, and PDF Signer.',
+    'Free browser-native tools for Sri Lankan electricians, HVAC, solar, and plumbing professionals: wire sizer, solar sizer, handover sheets, warranties, and LKR invoices.',
   keywords: [
     'wire gauge calculator Sri Lanka',
     'BS 7671 cable size MCB calculator',

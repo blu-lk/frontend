@@ -83,7 +83,7 @@ function RegisterCompanyInner() {
                 Sign In
               </Link>
               <Link
-                href="/sign-up?next=/companies/register"
+                href={`/sign-up?next=${encodeURIComponent('/companies/register' + (inviteToken ? `?invite=${inviteToken}` : ''))}`}
                 className="rounded-full border border-[#D2D2D7] bg-white px-6 py-2.5 text-xs font-semibold text-[#111318]"
               >
                 Create Account

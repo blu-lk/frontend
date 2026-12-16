@@ -350,6 +350,7 @@ export function HardwareFinderClient() {
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
             <input
               type="text"
+              aria-label="Search hardware item, brand, or town"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="Item, brand, or town (e.g. MCCB, R32 gas, Maharagama)..."
@@ -515,13 +516,20 @@ export function HardwareFinderClient() {
             <div className="mt-4 flex gap-2">
               <input
                 type="text"
+                aria-label="Add custom hardware item and quantity"
                 value={customItem}
                 onChange={(e) => setCustomItem(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addCustomItem()}
                 placeholder="Add item & qty (e.g. 6mm Earth × 10m)"
                 className="blu-input flex-1 text-sm"
               />
-              <Button variant="charcoal" size="md" onClick={addCustomItem} className="rounded-control px-3.5">
+              <Button
+                variant="charcoal"
+                size="md"
+                onClick={addCustomItem}
+                aria-label="Add item to shopping list"
+                className="rounded-control px-3.5"
+              >
                 <Plus className="h-4 w-4" />
               </Button>
             </div>

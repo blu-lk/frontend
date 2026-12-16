@@ -20,10 +20,11 @@ export default function DocsStudioPage() {
       id: 'welcome',
       title: 'Project Scope & Site Notes',
       body: '# Site Inspection Summary\n\n- Check main DB panel and earth leakage breaker\n- Inspect outdoor AC condenser mounting brackets\n- Confirm completion sign-off with homeowner\n\nNotes auto-save locally and can be synced to your Blu Cloud account anytime.',
-      updatedAt: new Date().toISOString(),
+      updatedAt: '',
     },
   ]);
   const [activeId, setActiveId] = useState('welcome');
+  const [storageReady, setStorageReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -37,16 +38,19 @@ export default function DocsStudioPage() {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      setStorageReady(true);
     }
   }, []);
 
   useEffect(() => {
+    if (!storageReady) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
     } catch {
       // ignore
     }
-  }, [notes]);
+  }, [notes, storageReady]);
 
   const active = notes.find((n) => n.id === activeId) || notes[0];
 
@@ -144,8 +148,8 @@ export default function DocsStudioPage() {
                       e.stopPropagation();
                       deleteDoc(n.id);
                     }}
-                    className="opacity-0 text-rose-500 group-hover:opacity-100"
-                    aria-label="Delete"
+                    className="text-rose-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                    aria-label={`Delete ${n.title || 'document'}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

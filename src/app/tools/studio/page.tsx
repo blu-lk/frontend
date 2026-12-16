@@ -22,7 +22,11 @@ export default function BluStudioPage() {
 
   function loadImg(file: File | undefined, setter: (v: string) => void) {
     if (!file) return;
-    setter(URL.createObjectURL(file));
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setter(reader.result);
+    };
+    reader.readAsDataURL(file);
   }
 
   useEffect(() => {
@@ -41,7 +45,7 @@ export default function BluStudioPage() {
 
     ctx.fillStyle = isWhite ? '#3769E8' : '#93B5FF';
     ctx.font = '700 22px system-ui, sans-serif';
-    ctx.fillText('BLU SRI LANKA SERVICE OFFER', 64, 120);
+    ctx.fillText('BLU SKILLED PROFESSIONAL SHOWCASE', 64, 120);
 
     ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
     ctx.font = '800 58px system-ui, sans-serif';
@@ -51,19 +55,21 @@ export default function BluStudioPage() {
     ctx.font = '500 26px system-ui, sans-serif';
     ctx.fillText(subline.slice(0, 56), 64, 282);
 
-    // Price pill
+    // Price / Scope pill (dynamically sized so long labels never overflow)
+    ctx.font = '800 36px system-ui, sans-serif';
+    const pillText = price.slice(0, 28);
+    const pillWidth = Math.min(c.width - 128, Math.max(240, ctx.measureText(pillText).width + 64));
     ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
     ctx.beginPath();
-    ctx.roundRect(64, 345, 290, 86, 20);
+    ctx.roundRect(64, 345, pillWidth, 86, 20);
     ctx.fill();
 
     ctx.fillStyle = isWhite ? '#FFFFFF' : '#0F1115';
-    ctx.font = '800 38px system-ui, sans-serif';
-    ctx.fillText(price, 94, 401);
+    ctx.fillText(pillText, 94, 401);
 
     ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
     ctx.font = '700 28px system-ui, sans-serif';
-    ctx.fillText(`Book / WhatsApp: ${phone}`, 64, 515);
+    ctx.fillText(`WhatsApp / Contact: ${phone}`, 64, 515);
   }, [tab, headline, subline, price, phone, posterBg]);
 
   function downloadPoster() {
@@ -115,9 +121,11 @@ export default function BluStudioPage() {
               <input type="file" accept="image/*" className="hidden" onChange={(e) => loadImg(e.target.files?.[0], setAfterUrl)} />
             </label>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">Slider Position: {splitPct}%</label>
+              <label htmlFor="studio-split-range" className="text-xs font-bold text-[#0F1115]">Slider Position: {splitPct}%</label>
               <input
+                id="studio-split-range"
                 type="range"
+                aria-label="Before and after split slider position"
                 min={0}
                 max={100}
                 value={splitPct}

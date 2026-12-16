@@ -207,9 +207,18 @@ export default function WarrantyCertificatePage() {
       });
       y -= 18;
 
+      let activePage = page;
+      const ensureSpace = (minY: number) => {
+        if (y < minY) {
+          activePage = pdfDoc.addPage([W, H]);
+          y = H - 56;
+        }
+      };
+
       for (const pt of parts) {
-        page.drawText(cleanAscii(pt.name).slice(0, 62), { x: M, y, size: 10, font: fontRegular, color: ink });
-        page.drawText(`LKR ${Number(pt.cost || 0).toLocaleString('en-LK')}`, {
+        ensureSpace(90);
+        activePage.drawText(cleanAscii(pt.name).slice(0, 62), { x: M, y, size: 10, font: fontRegular, color: ink });
+        activePage.drawText(`LKR ${Math.max(0, Number(pt.cost || 0)).toLocaleString('en-LK')}`, {
           x: W - M - 110,
           y,
           size: 10,
@@ -219,10 +228,11 @@ export default function WarrantyCertificatePage() {
         y -= 18;
       }
 
-      page.drawLine({ start: { x: M, y: y + 6 }, end: { x: W - M, y: y + 6 }, thickness: 1, color: ink });
+      ensureSpace(120);
+      activePage.drawLine({ start: { x: M, y: y + 6 }, end: { x: W - M, y: y + 6 }, thickness: 1, color: ink });
       y -= 12;
-      page.drawText('TOTAL SETTLED', { x: M, y, size: 11, font: fontBold, color: ink });
-      page.drawText(`LKR ${grandTotal.toLocaleString('en-LK')}`, {
+      activePage.drawText('TOTAL SETTLED', { x: M, y, size: 11, font: fontBold, color: ink });
+      activePage.drawText(`LKR ${grandTotal.toLocaleString('en-LK')}`, {
         x: W - M - 110,
         y,
         size: 12,
@@ -232,14 +242,19 @@ export default function WarrantyCertificatePage() {
       y -= 28;
 
       // Warranty Terms
-      page.drawText('WARRANTY TERMS', { x: M, y, size: 9, font: fontBold, color: muted });
+      ensureSpace(110);
+      activePage.drawText('WARRANTY TERMS', { x: M, y, size: 9, font: fontBold, color: muted });
       y -= 15;
       for (const line of wrapText(terms, 88)) {
-        page.drawText(line, { x: M, y, size: 9, font: fontRegular, color: muted });
+        ensureSpace(70);
+        activePage.drawText(line, { x: M, y, size: 9, font: fontRegular, color: muted });
         y -= 13;
       }
 
-      // Dual Signature Section at Bottom
+      // Dual Signature Section — automatically starts a fresh page if content approaches bottom
+      if (y < 210) {
+        activePage = pdfDoc.addPage([W, H]);
+      }
       const sigY = 128;
       const boxW = (W - M * 2 - 28) / 2;
 
@@ -251,23 +266,23 @@ export default function WarrantyCertificatePage() {
         const img = await pdfDoc.embedPng(bytes);
         const h = 52;
         const w = Math.min(boxW - 16, (h * img.width) / Math.max(1, img.height));
-        page.drawImage(img, { x: xPos + 6, y: sigY + 12, width: w, height: h });
+        activePage.drawImage(img, { x: xPos + 6, y: sigY + 12, width: w, height: h });
       };
 
       await embedSig(techSig, M);
       await embedSig(customerSig, M + boxW + 28);
 
-      page.drawLine({ start: { x: M, y: sigY }, end: { x: M + boxW, y: sigY }, thickness: 0.8, color: muted });
-      page.drawText('Technician Sign-Off', { x: M, y: sigY - 14, size: 8.5, font: fontBold, color: ink });
-      page.drawText(cleanAscii(techName).slice(0, 36), { x: M, y: sigY - 26, size: 8, font: fontRegular, color: muted });
+      activePage.drawLine({ start: { x: M, y: sigY }, end: { x: M + boxW, y: sigY }, thickness: 0.8, color: muted });
+      activePage.drawText('Technician Sign-Off', { x: M, y: sigY - 14, size: 8.5, font: fontBold, color: ink });
+      activePage.drawText(cleanAscii(techName).slice(0, 36), { x: M, y: sigY - 26, size: 8, font: fontRegular, color: muted });
 
       const rightX = M + boxW + 28;
-      page.drawLine({ start: { x: rightX, y: sigY }, end: { x: rightX + boxW, y: sigY }, thickness: 0.8, color: muted });
-      page.drawText('Customer Approval & Receipt', { x: rightX, y: sigY - 14, size: 8.5, font: fontBold, color: ink });
-      page.drawText(cleanAscii(customerName).slice(0, 36), { x: rightX, y: sigY - 26, size: 8, font: fontRegular, color: muted });
+      activePage.drawLine({ start: { x: rightX, y: sigY }, end: { x: rightX + boxW, y: sigY }, thickness: 0.8, color: muted });
+      activePage.drawText('Customer Approval & Receipt', { x: rightX, y: sigY - 14, size: 8.5, font: fontBold, color: ink });
+      activePage.drawText(cleanAscii(customerName).slice(0, 36), { x: rightX, y: sigY - 26, size: 8, font: fontRegular, color: muted });
 
       if (includeProfileBranding && myProfile) {
-        page.drawText(
+        activePage.drawText(
           cleanAscii(`Blu Professional Profile: blu.lk/in/${myProfile.slug}`),
           { x: M, y: 34, size: 8.5, font: fontBold, color: electric }
         );
@@ -364,36 +379,37 @@ export default function WarrantyCertificatePage() {
         <div className="blu-card p-6 space-y-5 lg:col-span-6">
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Certificate Reference</label>
-              <input value={certNo} onChange={(e) => setCertNo(e.target.value)} className="blu-input mt-1 !py-2 !text-xs font-mono" />
+              <label htmlFor="war-cert-no" className="text-xs font-semibold text-[#1D1D1F]">Certificate Reference</label>
+              <input id="war-cert-no" value={certNo} onChange={(e) => setCertNo(e.target.value)} className="blu-input mt-1 !py-2 !text-xs font-mono" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Service Trade</label>
-              <input value={trade} onChange={(e) => setTrade(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
+              <label htmlFor="war-trade" className="text-xs font-semibold text-[#1D1D1F]">Service Trade</label>
+              <input id="war-trade" value={trade} onChange={(e) => setTrade(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Technician / Company</label>
-              <input value={techName} onChange={(e) => setTechName(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
+              <label htmlFor="war-tech-name" className="text-xs font-semibold text-[#1D1D1F]">Technician / Company</label>
+              <input id="war-tech-name" value={techName} onChange={(e) => setTechName(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Technician Phone</label>
-              <input value={techPhone} onChange={(e) => setTechPhone(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
+              <label htmlFor="war-tech-phone" className="text-xs font-semibold text-[#1D1D1F]">Technician Phone</label>
+              <input id="war-tech-phone" value={techPhone} onChange={(e) => setTechPhone(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Customer Name</label>
-              <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
+              <label htmlFor="war-cust-name" className="text-xs font-semibold text-[#1D1D1F]">Customer Name</label>
+              <input id="war-cust-name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Property Address</label>
-              <input value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
+              <label htmlFor="war-cust-addr" className="text-xs font-semibold text-[#1D1D1F]">Property Address</label>
+              <input id="war-cust-addr" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Completion Date</label>
-              <input type="date" value={completedDate} onChange={(e) => setCompletedDate(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
+              <label htmlFor="war-date" className="text-xs font-semibold text-[#1D1D1F]">Completion Date</label>
+              <input id="war-date" type="date" value={completedDate} onChange={(e) => setCompletedDate(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Warranty Period</label>
+              <label htmlFor="war-period" className="text-xs font-semibold text-[#1D1D1F]">Warranty Period</label>
               <select
+                id="war-period"
                 value={warrantyDays}
                 onChange={(e) => setWarrantyDays(Number(e.target.value))}
                 className="blu-input mt-1 !py-2 !text-xs"
@@ -408,8 +424,8 @@ export default function WarrantyCertificatePage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[#1D1D1F]">Work Performed Summary</label>
-            <textarea rows={3} value={workSummary} onChange={(e) => setWorkSummary(e.target.value)} className="blu-input mt-1 !text-xs" />
+            <label htmlFor="war-summary" className="text-xs font-semibold text-[#1D1D1F]">Work Performed Summary</label>
+            <textarea id="war-summary" rows={3} value={workSummary} onChange={(e) => setWorkSummary(e.target.value)} className="blu-input mt-1 !text-xs" />
           </div>
 
           {/* Parts & Labor */}
@@ -430,19 +446,21 @@ export default function WarrantyCertificatePage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="flex-1 text-xs font-semibold text-[#1D1D1F]">Service / Labor Charge</span>
+              <label htmlFor="war-labor" className="flex-1 text-xs font-semibold text-[#1D1D1F]">Service / Labor Charge</label>
               <input
+                id="war-labor"
                 type="number"
                 min={0}
                 value={laborFee}
-                onChange={(e) => setLaborFee(Number(e.target.value) || 0)}
+                onChange={(e) => setLaborFee(Math.max(0, Number(e.target.value) || 0))}
                 className="blu-input w-36 !py-1.5 !text-xs text-right tabular-nums"
               />
             </div>
 
-            {parts.map((pt) => (
+            {parts.map((pt, idx) => (
               <div key={pt.id} className="flex items-center gap-2">
                 <input
+                  aria-label={`Spare part ${idx + 1} description`}
                   value={pt.name}
                   onChange={(e) =>
                     setParts((prev) =>
@@ -452,13 +470,14 @@ export default function WarrantyCertificatePage() {
                   className="blu-input flex-1 !py-1.5 !text-xs"
                 />
                 <input
+                  aria-label={`Spare part ${idx + 1} cost in LKR`}
                   type="number"
                   min={0}
                   value={pt.cost}
                   onChange={(e) =>
                     setParts((prev) =>
                       prev.map((x) =>
-                        x.id === pt.id ? { ...x, cost: Number(e.target.value) || 0 } : x
+                        x.id === pt.id ? { ...x, cost: Math.max(0, Number(e.target.value) || 0) } : x
                       )
                     )
                   }
@@ -477,8 +496,8 @@ export default function WarrantyCertificatePage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[#1D1D1F]">Warranty Terms</label>
-            <textarea rows={2} value={terms} onChange={(e) => setTerms(e.target.value)} className="blu-input mt-1 !text-xs" />
+            <label htmlFor="war-terms" className="text-xs font-semibold text-[#1D1D1F]">Warranty Terms</label>
+            <textarea id="war-terms" rows={2} value={terms} onChange={(e) => setTerms(e.target.value)} className="blu-input mt-1 !text-xs" />
           </div>
 
           {/* Dual Live Touch Signature Pads */}

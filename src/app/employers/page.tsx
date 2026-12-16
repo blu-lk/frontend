@@ -6,8 +6,11 @@ import { ArrowRight, Building2, CheckCircle2, GraduationCap, ShieldCheck } from 
 import { apiFetch } from '@/lib/api';
 
 const DISTRICTS = [
-  'Colombo', 'Gampaha', 'Kalutara', 'Kandy', 'Galle', 'Matara', 'Kurunegala',
-  'Jaffna', 'Ratnapura', 'Anuradhapura', 'Badulla', 'Batticaloa', 'Puttalam',
+  'Colombo', 'Gampaha', 'Kalutara', 'Kandy', 'Matale', 'Nuwara Eliya',
+  'Galle', 'Matara', 'Hambantota', 'Jaffna', 'Kilinochchi', 'Mannar',
+  'Vavuniya', 'Mullaitivu', 'Batticaloa', 'Ampara', 'Trincomalee',
+  'Kurunegala', 'Puttalam', 'Anuradhapura', 'Polonnaruwa', 'Badulla',
+  'Moneragala', 'Ratnapura', 'Kegalle',
 ];
 
 const TRADE_OPTIONS = [
@@ -153,17 +156,24 @@ export default function EmployersPage() {
                   </h2>
                   <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#525866]">
                     Reference #{submittedId}. Our Colombo partnerships team will reach out to{' '}
-                    <span className="font-semibold text-[#111318]">{email}</span> as verified
-                    Employer accounts open.
+                    <span className="font-semibold text-[#111318]">{email}</span> shortly. You can
+                    also register your Company Profile immediately to start recruiting.
                   </p>
                   <div className="mt-7 flex flex-wrap justify-center gap-3">
-                    <Link href="/professionals" className="blu-btn-primary">
-                      Explore Published Professionals
+                    <Link href="/companies/register" className="blu-btn-primary">
+                      Register Company Profile
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                     <button
                       type="button"
-                      onClick={() => setSubmittedId(null)}
+                      onClick={() => {
+                        setSubmittedId(null);
+                        setOrganizationName('');
+                        setContactName('');
+                        setEmail('');
+                        setPhone('');
+                        setNotes('');
+                      }}
                       className="blu-btn-outline"
                     >
                       Submit another inquiry

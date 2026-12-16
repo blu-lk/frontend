@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
+import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
 
@@ -44,9 +45,9 @@ const jobsDirectoryJsonLd = {
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Skilled Trade Opportunities & Careers in Sri Lanka | Blu Careers',
+  title: 'Skilled Trade Opportunities & Careers in Sri Lanka',
   description:
-    'Discover full-time, contract, and apprenticeship opportunities for electricians, HVAC technicians, solar installers, plumbers, mechanics, and NVQ graduates across Sri Lanka.',
+    'Discover full-time, contract, and apprenticeship roles for electricians, HVAC technicians, solar installers, plumbers, mechanics, and NVQ graduates across Sri Lanka.',
   alternates: { canonical: '/jobs' },
 };
 
@@ -107,17 +108,7 @@ export default async function JobsDirectoryPage({
         <div className="blu-container relative">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
-                Blu Careers · Domestic Sri Lanka Opportunities
-              </p>
-              <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.035em] text-white sm:text-5xl lg:text-[54px]">
-                Career Opportunities for Skilled Professionals
-              </h1>
-              <p className="mt-4 text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
-                Full-time employment, fixed-term contracts, technical apprenticeships, and
-                vocational placements from Sri Lankan engineering firms and contractors. Apply in
-                one tap with your Blu Profile.
-              </p>
+              <LocalizedHeroCopy variant="jobs" />
             </div>
             <div className="flex flex-wrap gap-3">
               <Link

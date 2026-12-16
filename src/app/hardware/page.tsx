@@ -2,14 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { HardwareFinderClient } from '@/components/hardware/HardwareFinderClient';
+import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
 export const metadata: Metadata = {
-  title: 'Hardware Stores & Trade Suppliers Near Me in Sri Lanka | Blu Hardware',
+  title: 'Hardware Stores & Trade Suppliers Near Me in Sri Lanka',
   description:
-    'Find electrical switchgear shops, plumbing & PPR depots, HVAC spare parts, solar PV suppliers, power tools, and hardware stores near you across all 25 districts of Sri Lanka.',
+    'Find electrical switchgear shops, plumbing & PPR depots, HVAC parts, solar PV suppliers, and hardware stores near you across all 25 districts of Sri Lanka.',
   keywords: [
     'hardware stores near me Sri Lanka',
     'electrical hardware Colombo Pettah',
@@ -79,17 +80,7 @@ export default function HardwareNearMePage() {
         <div className="blu-container relative">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
-                Blu Hardware &amp; Trade Supply · Sri Lanka
-              </p>
-              <h1 className="type-display mt-3 text-white">
-                Hardware &amp; Trade Suppliers Near You.
-              </h1>
-              <p className="mt-4 text-base leading-relaxed text-blu-darkSecondary sm:text-lg">
-                Locate electrical switchgear shops, plumbing &amp; PPR depots, HVAC parts, solar
-                distributors, and general hardware near your job site across all 25 districts of Sri
-                Lanka.
-              </p>
+              <LocalizedHeroCopy variant="hardware" />
             </div>
             <div className="flex flex-wrap gap-3">
               <Link

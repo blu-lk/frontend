@@ -9,6 +9,7 @@ import {
   Building2,
   CheckCircle2,
   ClipboardList,
+  ExternalLink,
   Flag,
   LayoutDashboard,
   Lock,
@@ -61,7 +62,14 @@ interface AdminCompanyRow {
   moderation_status: string;
   opportunities_count?: number;
   active_memberships_count?: number;
-  verification_records?: { id: number; br_reference?: string | null; document_type?: string; status: string }[];
+  verification_records?: {
+    id: number;
+    br_reference?: string | null;
+    document_type?: string;
+    original_name?: string | null;
+    file_url?: string | null;
+    status: string;
+  }[];
 }
 
 interface AdminOpportunityRow {
@@ -110,6 +118,12 @@ interface AdminQualificationRow {
   nvq_level?: string | null;
   verification_status: string;
   profile?: { id: number; slug: string; name: string };
+  verification_document?: {
+    id: number;
+    original_filename?: string | null;
+    file_url?: string | null;
+    status?: string;
+  } | null;
 }
 
 interface AdminReportRow {
@@ -128,6 +142,8 @@ interface AdminKycDoc {
   user_id: number;
   verification_type: string;
   document_type: string;
+  original_filename?: string | null;
+  file_url?: string | null;
   status: string;
   user?: { first_name?: string; last_name?: string; display_name?: string; email?: string };
 }
@@ -185,7 +201,10 @@ export default function AdminModerationConsolePage() {
   const [issuedInvites, setIssuedInvites] = useState<Record<number, string>>({});
   const [auditLogs, setAuditLogs] = useState<AdminAuditRow[]>([]);
   const [busy, setBusy] = useState(false);
+  const [mutatingKey, setMutatingKey] = useState<string | null>(null);
   const [flash, setFlash] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [reviewNote, setReviewNote] = useState('');
 
   // Standalone admin login state
   const [email, setEmail] = useState('');
@@ -246,134 +265,175 @@ export default function AdminModerationConsolePage() {
     }
   }
 
+  async function runAdminMutation(key: string, fn: () => Promise<void>) {
+    setMutatingKey(key);
+    setActionError('');
+    try {
+      await fn();
+      await loadAdminData();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Admin action failed. Please try again.');
+    } finally {
+      setMutatingKey(null);
+    }
+  }
+
   async function moderateProfile(id: number, action: 'restrict' | 'restore') {
     const reason =
-      action === 'restrict'
+      reviewNote.trim() ||
+      (action === 'restrict'
         ? 'Restricted by administrator pending compliance review.'
-        : 'Restriction lifted by administrator.';
-    await apiFetch(`/api/v1/admin/profiles/${id}/moderate`, {
-      method: 'POST',
-      body: JSON.stringify({ action, reason }),
+        : 'Restriction lifted by administrator.');
+    await runAdminMutation(`prof-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/profiles/${id}/moderate`, {
+        method: 'POST',
+        body: JSON.stringify({ action, reason }),
+      });
+      setFlash(`Profile #${id} ${action === 'restrict' ? 'restricted' : 'restored'}.`);
+      setReviewNote('');
     });
-    setFlash(`Profile #${id} ${action === 'restrict' ? 'restricted' : 'restored'}.`);
-    await loadAdminData();
   }
 
   async function suspendUser(userId: number, action: 'suspend' | 'reinstate') {
-    await apiFetch(`/api/v1/admin/users/${userId}/suspend`, {
-      method: 'POST',
-      body: JSON.stringify({
-        action,
-        reason:
-          action === 'suspend'
-            ? 'Suspended by Blu administrator for policy violation.'
-            : 'Account reinstated by Blu administrator.',
-      }),
+    if (
+      action === 'suspend' &&
+      typeof window !== 'undefined' &&
+      !window.confirm(`Suspend user account #${userId}? This will immediately revoke sessions and hide their profile.`)
+    ) {
+      return;
+    }
+    const reason =
+      reviewNote.trim() ||
+      (action === 'suspend'
+        ? 'Suspended by Blu administrator for policy violation.'
+        : 'Account reinstated by Blu administrator.');
+    await runAdminMutation(`user-${userId}`, async () => {
+      await apiFetch(`/api/v1/admin/users/${userId}/suspend`, {
+        method: 'POST',
+        body: JSON.stringify({ action, reason }),
+      });
+      setFlash(`User #${userId} ${action === 'suspend' ? 'suspended' : 'reinstated'}.`);
+      setReviewNote('');
     });
-    setFlash(`User #${userId} ${action === 'suspend' ? 'suspended' : 'reinstated'}.`);
-    await loadAdminData();
   }
 
   async function reviewQualification(id: number, decision: 'verified' | 'rejected') {
-    await apiFetch(`/api/v1/admin/qualifications/${id}/review`, {
-      method: 'POST',
-      body: JSON.stringify({
-        decision,
-        note:
-          decision === 'verified'
-            ? 'Certificate verified by Blu compliance.'
-            : 'Insufficient certificate documentation.',
-      }),
+    const note =
+      reviewNote.trim() ||
+      (decision === 'verified'
+        ? 'Certificate verified by Blu compliance.'
+        : 'Insufficient certificate documentation.');
+    await runAdminMutation(`qual-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/qualifications/${id}/review`, {
+        method: 'POST',
+        body: JSON.stringify({ decision, note }),
+      });
+      setFlash(`Qualification #${id} marked ${decision}.`);
+      setReviewNote('');
     });
-    setFlash(`Qualification #${id} marked ${decision}.`);
-    await loadAdminData();
   }
 
   async function reviewKycDoc(id: number, action: 'verify' | 'reject') {
-    await apiFetch(`/api/verification/documents/${id}/${action}`, {
-      method: 'POST',
-      body: JSON.stringify({
-        rejection_reason: action === 'reject' ? 'Document unclear or invalid.' : undefined,
-      }),
+    const rejectNote = reviewNote.trim() || 'Document unclear, cropped, or does not match applicant details.';
+    await runAdminMutation(`kyc-${id}`, async () => {
+      await apiFetch(`/api/verification/documents/${id}/${action}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          rejection_reason: action === 'reject' ? rejectNote : undefined,
+        }),
+      });
+      setFlash(`KYC Document #${id} ${action === 'verify' ? 'verified' : 'rejected'}.`);
+      setReviewNote('');
     });
-    setFlash(`KYC Document #${id} ${action === 'verify' ? 'verified' : 'rejected'}.`);
-    await loadAdminData();
   }
 
   async function resolveReport(id: number, status: 'resolved' | 'dismissed') {
-    await apiFetch(`/api/v1/admin/reports/${id}/resolve`, {
-      method: 'POST',
-      body: JSON.stringify({
-        status,
-        resolution_note:
-          status === 'resolved'
-            ? 'Reviewed and actioned by Blu moderation.'
-            : 'Reviewed; no policy violation identified.',
-      }),
+    const resolutionNote =
+      reviewNote.trim() ||
+      (status === 'resolved'
+        ? 'Reviewed and actioned by Blu moderation.'
+        : 'Reviewed; no policy violation identified.');
+    await runAdminMutation(`rep-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/reports/${id}/resolve`, {
+        method: 'POST',
+        body: JSON.stringify({ status, resolution_note: resolutionNote }),
+      });
+      setFlash(`Report #${id} marked ${status}.`);
+      setReviewNote('');
     });
-    setFlash(`Report #${id} marked ${status}.`);
-    await loadAdminData();
   }
 
   async function reviewCompanyVerification(id: number, decision: 'verified' | 'rejected') {
-    await apiFetch(`/api/v1/admin/companies/${id}/review-verification`, {
-      method: 'POST',
-      body: JSON.stringify({
-        decision,
-        note:
-          decision === 'verified'
-            ? 'Business registration documents verified by Blu administration.'
-            : 'Submitted registration documents require clarification.',
-      }),
+    const note =
+      reviewNote.trim() ||
+      (decision === 'verified'
+        ? 'Business registration documents verified by Blu administration.'
+        : 'Submitted registration documents require clarification.');
+    await runAdminMutation(`comp-ver-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/companies/${id}/review-verification`, {
+        method: 'POST',
+        body: JSON.stringify({ decision, note }),
+      });
+      setFlash(`Company #${id} verification marked ${decision}.`);
+      setReviewNote('');
     });
-    setFlash(`Company #${id} verification marked ${decision}.`);
-    await loadAdminData();
   }
 
   async function moderateCompany(id: number, moderation_status: 'active' | 'flagged' | 'suspended') {
-    await apiFetch(`/api/v1/admin/companies/${id}/moderate`, {
-      method: 'POST',
-      body: JSON.stringify({
-        moderation_status,
-        reason: `Company moderation status updated to ${moderation_status} by administrator.`,
-      }),
+    if (
+      moderation_status === 'suspended' &&
+      typeof window !== 'undefined' &&
+      !window.confirm(`Suspend company #${id}? All public listings and open roles will be hidden.`)
+    ) {
+      return;
+    }
+    const reason =
+      reviewNote.trim() || `Company moderation status updated to ${moderation_status} by administrator.`;
+    await runAdminMutation(`comp-mod-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/companies/${id}/moderate`, {
+        method: 'POST',
+        body: JSON.stringify({ moderation_status, reason }),
+      });
+      setFlash(`Company #${id} set to ${moderation_status}.`);
+      setReviewNote('');
     });
-    setFlash(`Company #${id} set to ${moderation_status}.`);
-    await loadAdminData();
   }
 
   async function moderateOpportunity(id: number, moderation_status: 'active' | 'flagged' | 'suspended') {
-    await apiFetch(`/api/v1/admin/opportunities/${id}/moderate`, {
-      method: 'POST',
-      body: JSON.stringify({
-        moderation_status,
-        reason: `Opportunity moderation status updated to ${moderation_status} by administrator.`,
-      }),
+    const reason =
+      reviewNote.trim() || `Opportunity moderation status updated to ${moderation_status} by administrator.`;
+    await runAdminMutation(`opp-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/opportunities/${id}/moderate`, {
+        method: 'POST',
+        body: JSON.stringify({ moderation_status, reason }),
+      });
+      setFlash(`Opportunity #${id} set to ${moderation_status}.`);
+      setReviewNote('');
     });
-    setFlash(`Opportunity #${id} set to ${moderation_status}.`);
-    await loadAdminData();
   }
 
   async function moderateRecommendation(id: number, moderation_status: 'active' | 'flagged' | 'removed') {
-    await apiFetch(`/api/v1/admin/recommendations/${id}/moderate`, {
-      method: 'POST',
-      body: JSON.stringify({
-        moderation_status,
-        reason: `Recommendation moderation status set to ${moderation_status} by administrator.`,
-      }),
+    const reason =
+      reviewNote.trim() || `Recommendation moderation status set to ${moderation_status} by administrator.`;
+    await runAdminMutation(`rec-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/recommendations/${id}/moderate`, {
+        method: 'POST',
+        body: JSON.stringify({ moderation_status, reason }),
+      });
+      setFlash(`Recommendation #${id} set to ${moderation_status}.`);
+      setReviewNote('');
     });
-    setFlash(`Recommendation #${id} set to ${moderation_status}.`);
-    await loadAdminData();
   }
 
   async function convertInquiryToInvite(id: number) {
-    const res = await apiFetch<{ onboarding_url: string }>(
-      `/api/v1/admin/employer-inquiries/${id}/convert-invite`,
-      { method: 'POST' }
-    );
-    setIssuedInvites((prev) => ({ ...prev, [id]: res.onboarding_url }));
-    setFlash(`Onboarding invitation issued for Inquiry #${id}.`);
-    await loadAdminData();
+    await runAdminMutation(`inq-${id}`, async () => {
+      const res = await apiFetch<{ onboarding_url: string }>(
+        `/api/v1/admin/employer-inquiries/${id}/convert-invite`,
+        { method: 'POST' }
+      );
+      setIssuedInvites((prev) => ({ ...prev, [id]: res.onboarding_url }));
+      setFlash(`Onboarding invitation issued for Inquiry #${id}.`);
+    });
   }
 
   if (loading) {
@@ -527,6 +587,27 @@ export default function AdminModerationConsolePage() {
             {flash}
           </div>
         )}
+        {actionError && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">
+            {actionError}
+          </div>
+        )}
+
+        {tab !== 'overview' && tab !== 'audit' && (
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white px-5 py-3.5">
+            <label htmlFor="admin-review-note" className="block text-[11px] font-bold uppercase tracking-wider text-[#525866]">
+              Optional Review / Rejection / Moderation Note (applies to your next action)
+            </label>
+            <input
+              id="admin-review-note"
+              type="text"
+              value={reviewNote}
+              onChange={(e) => setReviewNote(e.target.value)}
+              placeholder="Enter custom compliance reason (min 10 chars for KYC rejection)..."
+              className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] px-3.5 py-2 text-xs text-[#111318] focus:border-[#0055FF] focus:bg-white focus:outline-none"
+            />
+          </div>
+        )}
 
         {tab === 'overview' && metrics && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -576,20 +657,33 @@ export default function AdminModerationConsolePage() {
                       <p className="text-[#525866]">
                         {d.verification_type} · Status: <strong>{d.status}</strong>
                       </p>
+                      {d.file_url && (
+                        <a
+                          href={d.file_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          Inspect Private KYC Document (5-min signed link)
+                        </a>
+                      )}
                     </div>
                     {d.status === 'pending' && (
                       <div className="flex gap-2">
                         <button
                           type="button"
+                          disabled={mutatingKey === `kyc-${d.id}`}
                           onClick={() => reviewKycDoc(d.id, 'verify')}
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
+                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" /> Verify
                         </button>
                         <button
                           type="button"
+                          disabled={mutatingKey === `kyc-${d.id}`}
                           onClick={() => reviewKycDoc(d.id, 'reject')}
-                          className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
+                          className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
                         >
                           <XCircle className="h-3.5 w-3.5" /> Reject
                         </button>
@@ -620,23 +714,40 @@ export default function AdminModerationConsolePage() {
                       <p className="text-[#525866]">
                         {q.profile?.name} · {q.issuer} · Status: <strong>{q.verification_status}</strong>
                       </p>
+                      {q.verification_document?.file_url ? (
+                        <a
+                          href={q.verification_document.file_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          Inspect Certificate ({q.verification_document.original_filename || 'Signed link'})
+                        </a>
+                      ) : (
+                        <p className="mt-0.5 text-[11px] text-[#6E6E73]">No uploaded certificate attached (self-declared)</p>
+                      )}
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => reviewQualification(q.id, 'verified')}
-                        className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
-                      >
-                        Verify
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => reviewQualification(q.id, 'rejected')}
-                        className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
-                      >
-                        Reject
-                      </button>
-                    </div>
+                    {q.verification_status === 'pending' && (
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          disabled={mutatingKey === `qual-${q.id}`}
+                          onClick={() => reviewQualification(q.id, 'verified')}
+                          className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+                        >
+                          Verify
+                        </button>
+                        <button
+                          type="button"
+                          disabled={mutatingKey === `qual-${q.id}`}
+                          onClick={() => reviewQualification(q.id, 'rejected')}
+                          className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))
               )}
@@ -773,13 +884,29 @@ export default function AdminModerationConsolePage() {
                         <strong>{c.moderation_status}</strong> · {c.opportunities_count ?? 0} jobs
                       </p>
                       {c.verification_records && c.verification_records.length > 0 && (
-                        <p className="mt-0.5 text-[11px] text-[#6E6E73]">
-                          BR / Registration Ref:{' '}
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#6E6E73]">
+                          <span>
+                            BR / Registration Ref:{' '}
+                            {c.verification_records
+                              .map((r) => r.br_reference || r.document_type)
+                              .filter(Boolean)
+                              .join(', ') || 'Document uploaded'}
+                          </span>
                           {c.verification_records
-                            .map((r) => r.br_reference || r.document_type)
-                            .filter(Boolean)
-                            .join(', ') || 'Document uploaded'}
-                        </p>
+                            .filter((r) => Boolean(r.file_url))
+                            .map((r) => (
+                              <a
+                                key={r.id}
+                                href={r.file_url!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                Inspect BR File ({r.original_name || r.document_type || `#${r.id}`})
+                              </a>
+                            ))}
+                        </div>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2">

@@ -103,7 +103,7 @@ export default async function BlogDetailPage({
 
           <header className="mt-7 max-w-4xl">
             <div className="flex flex-wrap items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
-              <span className="text-[#0055FF]">Home &amp; Service Guide</span>
+              <span className="text-[#0055FF]">Blu Field &amp; Career Guide</span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" /> {mins} min read
               </span>

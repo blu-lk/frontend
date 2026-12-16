@@ -36,7 +36,9 @@ export function SignaturePad({
       ctx.lineWidth = 2.4;
       ctx.strokeStyle = inkColor;
     }
-  }, [height, inkColor]);
+    // Re-size canvas only when height changes so switching ink color never wipes drawn strokes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [height]);
 
   function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current!;

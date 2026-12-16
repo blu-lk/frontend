@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 
 export const metadata: Metadata = {
   title: 'About Blu',
@@ -36,12 +37,7 @@ export default function AboutPage() {
         <div className="blu-container">
           <div className="grid items-end gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
-                About Blu
-              </p>
-              <h1 className="mt-4 font-display text-4xl font-bold leading-[1.04] tracking-[-0.04em] text-[#111318] sm:text-6xl">
-                Giving Sri Lanka&apos;s skilled workforce a dignified professional identity.
-              </h1>
+              <LocalizedHeroCopy variant="about" theme="light" />
             </div>
             <div className="lg:col-span-5">
               <p className="text-base leading-relaxed text-[#525866] sm:text-lg">

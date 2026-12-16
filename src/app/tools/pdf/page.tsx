@@ -215,7 +215,7 @@ export default function PdfStudioPage() {
       if (mode === 'merge') {
         const merged = await PDFDocument.create();
         for (const file of files) {
-          const doc = await PDFDocument.load(await file.arrayBuffer());
+          const doc = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
           const copied = await merged.copyPages(doc, doc.getPageIndices());
           copied.forEach((p) => merged.addPage(p));
         }
@@ -223,7 +223,7 @@ export default function PdfStudioPage() {
         filename = 'blu-merged.pdf';
         summary = `Merged ${files.length} PDFs (${merged.getPageCount()} pages total).`;
       } else if (mode === 'split') {
-        const src = await PDFDocument.load(await files[0].arrayBuffer());
+        const src = await PDFDocument.load(await files[0].arrayBuffer(), { ignoreEncryption: true });
         const indices = parsePageSpec(pageRange, src.getPageCount());
         if (indices.length === 0) {
           throw new Error(`Enter valid page numbers between 1 and ${src.getPageCount()}.`);
@@ -235,7 +235,7 @@ export default function PdfStudioPage() {
         filename = 'blu-extracted.pdf';
         summary = `Extracted ${indices.length} page(s) from ${src.getPageCount()} total.`;
       } else if (mode === 'rotate') {
-        const doc = await PDFDocument.load(await files[0].arrayBuffer());
+        const doc = await PDFDocument.load(await files[0].arrayBuffer(), { ignoreEncryption: true });
         doc.getPages().forEach((page) => {
           page.setRotation(degrees((page.getRotation().angle + angle) % 360));
         });
@@ -243,13 +243,17 @@ export default function PdfStudioPage() {
         filename = 'blu-rotated.pdf';
         summary = `Rotated all ${doc.getPageCount()} pages by ${angle}°.`;
       } else if (mode === 'watermark') {
-        const doc = await PDFDocument.load(await files[0].arrayBuffer());
+        const doc = await PDFDocument.load(await files[0].arrayBuffer(), { ignoreEncryption: true });
         const font = await doc.embedFont(StandardFonts.HelveticaBold);
+        const safeWatermark = watermarkText.trim().replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
+        if (watermarkText.trim() && !safeWatermark) {
+          throw new Error('Watermark text currently supports English / Latin characters (WinAnsi PDF font).');
+        }
         const pages = doc.getPages();
         pages.forEach((page, i) => {
           const { width, height } = page.getSize();
-          if (watermarkText.trim()) {
-            page.drawText(watermarkText.trim(), {
+          if (safeWatermark) {
+            page.drawText(safeWatermark, {
               x: width * 0.16,
               y: height * 0.48,
               size: 42,
@@ -346,7 +350,14 @@ export default function PdfStudioPage() {
         {/* LEFT COLUMN (5 cols): Upload Queue + Settings + Actions */}
         <div className="space-y-6 lg:col-span-5">
           <div className="blu-card p-6">
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#0055FF]/35 bg-[#F5F5F7] p-8 text-center transition hover:border-[#0055FF] hover:bg-[#0055FF]/5">
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (e.dataTransfer.files?.length) onFilesSelected(e.dataTransfer.files);
+              }}
+              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#0055FF]/35 bg-[#F5F5F7] p-8 text-center transition hover:border-[#0055FF] hover:bg-[#0055FF]/5"
+            >
               <FileText className="h-9 w-9 text-[#0055FF]" />
               <span className="mt-3 text-sm font-semibold text-[#1D1D1F]">
                 {mode === 'images'

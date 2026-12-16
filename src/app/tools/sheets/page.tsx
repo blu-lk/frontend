@@ -33,7 +33,7 @@ function evalCell(
     return Number.isNaN(num) ? 0 : num;
   };
 
-  const expandRange = (start: string, end: string): number[] => {
+  const expandNumericRange = (start: string, end: string): number[] => {
     const m1 = start.match(/^([A-Z]+)(\d+)$/);
     const m2 = end.match(/^([A-Z]+)(\d+)$/);
     if (!m1 || !m2) return [];
@@ -45,29 +45,88 @@ function evalCell(
     const nums: number[] = [];
     for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
       for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
-        nums.push(resolveRef(`${COLS[c]}${r}`));
+        const key = `${COLS[c]}${r}`;
+        const rawCell = (grid[key] ?? '').trim();
+        if (!rawCell) continue;
+        const evaluated = rawCell.startsWith('=') ? evalCell(rawCell, grid, new Set([...visited, key])) : rawCell;
+        const num = Number(evaluated);
+        if (evaluated !== '' && Number.isFinite(num)) {
+          nums.push(num);
+        }
       }
     }
     return nums;
   };
 
-  try {
-    const fnMatch = expr.match(/^(SUM|AVG|AVERAGE|MIN|MAX|COUNT)\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
-    if (fnMatch) {
-      const [, fn, s, e] = fnMatch;
-      const vals = expandRange(s, e);
-      if (vals.length === 0) return '0';
-      if (fn === 'SUM') return String(vals.reduce((a, b) => a + b, 0));
-      if (fn === 'AVG' || fn === 'AVERAGE')
-        return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
-      if (fn === 'MIN') return String(Math.min(...vals));
-      if (fn === 'MAX') return String(Math.max(...vals));
-      if (fn === 'COUNT') return String(vals.length);
-    }
+  // Safe recursive-descent arithmetic evaluator (zero eval / Function)
+  const evalArithmetic = (input: string): number => {
+    const tokens = input.match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+    if (!tokens || tokens.join('') !== input.replace(/\s+/g, '')) return Number.NaN;
+    let idx = 0;
 
-    const replaced = expr.replace(/\b([A-Z]+\d+)\b/g, (_, ref) => String(resolveRef(ref)));
+    const parseExpr = (): number => {
+      let left = parseTerm();
+      while (idx < tokens.length && (tokens[idx] === '+' || tokens[idx] === '-')) {
+        const op = tokens[idx++];
+        const right = parseTerm();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    };
+
+    const parseTerm = (): number => {
+      let left = parseFactor();
+      while (idx < tokens.length && (tokens[idx] === '*' || tokens[idx] === '/')) {
+        const op = tokens[idx++];
+        const right = parseFactor();
+        left = op === '*' ? left * right : right === 0 ? Number.NaN : left / right;
+      }
+      return left;
+    };
+
+    const parseFactor = (): number => {
+      if (tokens[idx] === '-') {
+        idx++;
+        return -parseFactor();
+      }
+      if (tokens[idx] === '+') {
+        idx++;
+        return parseFactor();
+      }
+      if (tokens[idx] === '(') {
+        idx++;
+        const val = parseExpr();
+        if (tokens[idx] !== ')') return Number.NaN;
+        idx++;
+        return val;
+      }
+      const tok = tokens[idx++];
+      return tok !== undefined ? Number(tok) : Number.NaN;
+    };
+
+    const res = parseExpr();
+    return idx === tokens.length ? res : Number.NaN;
+  };
+
+  try {
+    // Expand range functions anywhere inside compound formulas (e.g. =SUM(D2:D4)*1.18)
+    const withRanges = expr.replace(
+      /\b(SUM|AVG|AVERAGE|MIN|MAX|COUNT)\(([A-Z]+\d+):([A-Z]+\d+)\)/g,
+      (_, fn: string, s: string, e: string) => {
+        const vals = expandNumericRange(s, e);
+        if (vals.length === 0) return '0';
+        if (fn === 'SUM') return String(vals.reduce((a, b) => a + b, 0));
+        if (fn === 'AVG' || fn === 'AVERAGE') return String(vals.reduce((a, b) => a + b, 0) / vals.length);
+        if (fn === 'MIN') return String(Math.min(...vals));
+        if (fn === 'MAX') return String(Math.max(...vals));
+        if (fn === 'COUNT') return String(vals.length);
+        return '0';
+      }
+    );
+
+    const replaced = withRanges.replace(/\b([A-Z]+\d+)\b/g, (_, ref) => String(resolveRef(ref)));
     if (!/^[0-9+\-*/().\s]+$/.test(replaced)) return '#ERR';
-    const result = Function(`"use strict"; return (${replaced});`)();
+    const result = evalArithmetic(replaced);
     return Number.isFinite(result) ? String(Math.round(result * 100) / 100) : '#ERR';
   } catch {
     return '#ERR';

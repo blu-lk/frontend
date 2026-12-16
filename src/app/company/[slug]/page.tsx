@@ -67,7 +67,7 @@ export async function generateMetadata({
   }
   const c = data.company;
   return {
-    title: `${c.name} | Company Profile on Blu`,
+    title: `${c.name} · Company Profile`,
     description:
       c.tagline ||
       c.description?.slice(0, 155) ||

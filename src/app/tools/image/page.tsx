@@ -46,16 +46,22 @@ export default function ImageStudioPage() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const safeW = Math.max(16, Math.min(6000, width || 16));
+    const safeH = Math.max(16, Math.min(6000, height || 16));
     const swapped = rotation % 180 !== 0;
-    canvas.width = swapped ? height : width;
-    canvas.height = swapped ? width : height;
+    canvas.width = swapped ? safeH : safeW;
+    canvas.height = swapped ? safeW : safeH;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (format === 'image/jpeg') {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.rotate((rotation * Math.PI) / 180);
     if (flipH) ctx.scale(-1, 1);
-    ctx.drawImage(imgEl, -width / 2, -height / 2, width, height);
+    ctx.drawImage(imgEl, -safeW / 2, -safeH / 2, safeW, safeH);
     ctx.restore();
 
     if (watermark.trim()) {
@@ -123,7 +129,15 @@ export default function ImageStudioPage() {
         {/* Preview Canvas */}
         <div className="blu-card p-6 lg:col-span-8">
           {!imgEl ? (
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blu-electric/35 bg-blu-cloud/35 py-20 text-center transition hover:border-blu-electric hover:bg-blu-electric/5">
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const dropped = e.dataTransfer.files?.[0];
+                if (dropped) loadFile(dropped);
+              }}
+              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blu-electric/35 bg-blu-cloud/35 py-20 text-center transition hover:border-blu-electric hover:bg-blu-electric/5"
+            >
               <ImageIcon className="h-12 w-12 text-blu-electric" />
               <span className="mt-3 text-sm font-bold text-blu-ink">
                 Drop an image (PNG, JPG, WebP) or click to upload

@@ -316,22 +316,40 @@ export default function PortfolioBuilderPage() {
   }
 
   function exportHtml() {
+    const esc = (v: string) =>
+      v
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    const safeImgSrc = (src: string) => {
+      if (!src) return '';
+      if (src.startsWith('data:image/') || src.startsWith('https://') || src.startsWith('http://')) {
+        return esc(src);
+      }
+      if (typeof window !== 'undefined' && src.startsWith('/')) {
+        return esc(`${window.location.origin}${src}`);
+      }
+      return '';
+    };
+    const safeAvatar = safeImgSrc(profilePhoto);
     const avatarTag =
-      showProfilePhoto && profilePhoto
-        ? `<img src="${profilePhoto}" alt="${name}" style="width:76px;height:76px;border-radius:16px;object-fit:cover;margin-bottom:12px;">`
+      showProfilePhoto && safeAvatar
+        ? `<img src="${safeAvatar}" alt="${esc(name)}" style="width:76px;height:76px;border-radius:16px;object-fit:cover;margin-bottom:12px;">`
         : '';
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${name} | Portfolio</title>
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(name)} | Portfolio</title>
 <style>body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#1D1D1F;line-height:1.6}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:20px}
 .card{border:1px solid #E5E5EA;border-radius:16px;overflow:hidden}.card img{width:100%;height:180px;object-fit:cover}
 .card-body{padding:16px}.chips span{display:inline-block;background:#F5F5F7;padding:6px 12px;border-radius:99px;margin:4px 6px 4px 0;font-size:13px;font-weight:600}</style></head>
-<body>${avatarTag}<h1>${name}</h1><p><strong>${headline}</strong> · ${city} · ${phone}</p><p>${bio}</p>
-<h2>Services Offered</h2><div class="chips">${services.map((s) => `<span>${s}</span>`).join('')}</div>
+<body>${avatarTag}<h1>${esc(name)}</h1><p><strong>${esc(headline)}</strong> · ${esc(city)} · ${esc(phone)}</p><p>${esc(bio)}</p>
+<h2>Services Offered</h2><div class="chips">${services.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
 <h2>Completed Projects</h2><div class="grid">${projects
-      .map(
-        (p) =>
-          `<div class="card">${p.image ? `<img src="${p.image}" alt="">` : ''}<div class="card-body"><h3>${p.title}</h3><small>${p.location}</small><p>${p.summary}</p></div></div>`
-      )
+      .map((p) => {
+        const imgSrc = safeImgSrc(p.image || '');
+        return `<div class="card">${imgSrc ? `<img src="${imgSrc}" alt="${esc(p.title)}">` : ''}<div class="card-body"><h3>${esc(p.title)}</h3><small>${esc(p.location)}</small><p>${esc(p.summary)}</p></div></div>`;
+      })
       .join('')}</div></body></html>`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);

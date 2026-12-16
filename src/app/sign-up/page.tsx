@@ -6,12 +6,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, Briefcase, Building2, Check, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useLocale } from '@/lib/i18n';
+import { getSriLankanPhoneError } from '@/lib/phone';
 
 function SignUpInner() {
   const router = useRouter();
   const params = useSearchParams();
   const { register } = useAuth();
-  const { locale } = useLocale();
+  const { locale, dict } = useLocale();
   const nextPath = params.get('next') || '/onboarding';
   const requestedHandle = (params.get('handle') || '')
     .toLowerCase()
@@ -32,6 +33,11 @@ function SignUpInner() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const phoneErr = getSriLankanPhoneError(phone);
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
@@ -46,16 +52,19 @@ function SignUpInner() {
         preferred_locale: locale,
       });
 
-      if (created) {
-        if (intent === 'employer') {
-          router.push(nextPath.startsWith('/companies/register') ? nextPath : '/companies/register');
+      if (!created) {
+        setError('Unable to complete registration. Please check your details and try again.');
+        return;
+      }
+
+      if (intent === 'employer') {
+        router.push(nextPath.startsWith('/companies/register') ? nextPath : '/companies/register');
+      } else {
+        const safeNext = /^\/(?![\/\\])/.test(nextPath) ? nextPath : '/onboarding';
+        if (requestedHandle && safeNext === '/onboarding') {
+          router.push(`/onboarding?handle=${encodeURIComponent(requestedHandle)}`);
         } else {
-          const safeNext = /^\/(?![\/\\])/.test(nextPath) ? nextPath : '/onboarding';
-          if (requestedHandle && safeNext === '/onboarding') {
-            router.push(`/onboarding?handle=${encodeURIComponent(requestedHandle)}`);
-          } else {
-            router.push(safeNext);
-          }
+          router.push(safeNext);
         }
       }
     } catch (err) {
@@ -73,7 +82,7 @@ function SignUpInner() {
             Join Blu Free
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
-            Create your Blu account
+            {dict.auth?.signUpTitle || 'Create your Blu account'}
           </h1>
           <p className="mt-2.5 text-base text-[#525866]">
             {intent === 'employer' ? 'Register your company and manage recruitment with your team.' : 'Create your professional profile and digital Blu Card.'}
@@ -207,7 +216,11 @@ function SignUpInner() {
               disabled={submitting}
               className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0055FF] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0044CC] disabled:opacity-60"
             >
-              {submitting ? 'Creating account...' : 'Continue to Profile Setup'}
+              {submitting
+                ? 'Creating account...'
+                : intent === 'employer'
+                  ? 'Continue to Company Registration'
+                  : 'Continue to Profile Setup'}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
@@ -219,7 +232,10 @@ function SignUpInner() {
 
           <p className="mt-4 text-center text-sm text-[#525866]">
             Already have a Blu account?{' '}
-            <Link href="/sign-in" className="font-semibold text-[#0055FF] hover:underline">
+            <Link
+              href={nextPath && nextPath !== '/onboarding' ? `/sign-in?next=${encodeURIComponent(nextPath)}` : '/sign-in'}
+              className="font-semibold text-[#0055FF] hover:underline"
+            >
               Sign in
             </Link>
           </p>

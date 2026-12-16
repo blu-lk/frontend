@@ -23,7 +23,7 @@ export function ProDashboardSettingsTab({
     profile?.visibility || 'private'
   );
   const [consent, setConsent] = useState(false);
-  const needsConsent = visibility !== 'private' && (!profile?.published || visibility !== profile.visibility);
+  const needsConsent = visibility !== 'private' && !profile?.published;
   const [indexable, setIndexable] = useState(Boolean(profile?.indexable));
   const [showWhatsapp, setShowWhatsapp] = useState(
     Boolean(profile?.contact_preferences?.show_whatsapp ?? false)
@@ -75,6 +75,9 @@ export function ProDashboardSettingsTab({
           },
         }),
       });
+      if (visibility === 'private' && profile.published) {
+        await apiFetch('/api/v1/me/profile/unpublish', { method: 'POST' });
+      }
       if (visibility !== 'private' && !profile.published) {
         await apiFetch('/api/v1/me/profile/opt-in-publish', {
           method: 'POST',
@@ -114,6 +117,10 @@ export function ProDashboardSettingsTab({
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
+    if (newPassword !== confirmPassword) {
+      setErr('New password and confirmation do not match.');
+      return;
+    }
     setBusy(true);
     setMsg('');
     setErr('');
@@ -139,6 +146,12 @@ export function ProDashboardSettingsTab({
 
   async function handleCloseAccount(e: React.FormEvent) {
     e.preventDefault();
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm('Are you sure you want to permanently close your Blu account? Your profile, portfolios, and KYC scans will be removed.')
+    ) {
+      return;
+    }
     setBusy(true);
     setErr('');
     try {

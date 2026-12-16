@@ -5,18 +5,27 @@
     "opportunities": "Opportunities",
     "companies": "Companies",
     "hardware": "Hardware",
-    "tradeTools": "Trade Tools",
+    "tradeTools": "Tools",
     "journal": "Journal",
     "forEmployers": "For Employers",
     "signIn": "Sign In",
     "joinBlu": "Join Blu",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "language": "Language",
+    "signOut": "Sign Out"
+  },
+  "mobileNav": {
+    "home": "Home",
+    "talent": "Talent",
+    "careers": "Careers",
+    "workspace": "Workspace",
+    "signIn": "Sign In"
   },
   "home": {
     "kicker": "Blu · Sri Lanka Skilled Workforce Network",
-    "heroLine1": "Hello, skilled",
-    "heroLine2": "professionals",
-    "heroSubtitle": "A modern professional platform for Sri Lanka's electricians, HVAC engineers, solar technicians, plumbers, mechanics, and NVQ graduates to showcase real work, share a verified Blu Card, and discover domestic careers.",
+    "heroLine1": "Real people. Real skills.",
+    "heroLine2": "Real work",
+    "heroSubtitle": "Sri Lanka's professional network for skilled tradespeople, employers, and verified talent. Build a credentialed Blu Profile, showcase completed projects, share your Blu Card, and discover domestic careers.",
     "ctaPrimary": "Create Free Profile",
     "ctaSecondary": "Explore Talent",
     "ctaCareers": "Browse Domestic Careers",
@@ -50,11 +59,36 @@
     "employersSecondary": "Employer Program Details",
     "toolkitEyebrow": "Secondary Utility Suite",
     "toolkitTitle": "Blu Trade Toolkit. Free browser-native field utilities.",
-    "toolkitSubtitle": "Generate signed job warranty certificates, LKR invoices and quotes, before/after visuals, and CEB electricity estimates right in your phone browser.",
+    "toolkitSubtitle": "Generate signed job warranty certificates, LKR invoices and quotes, BS 7671 cable sizing, solar sizing, and CEB electricity estimates right in your phone browser.",
     "toolkitLink": "Open Trade Toolkit",
     "journalEyebrow": "Editorial & Field Standards",
     "journalTitle": "Blu Journal",
     "journalLink": "Read all articles"
+  },
+  "auth": {
+    "signInTitle": "Sign in to your account",
+    "signInSubtitle": "Manage your Blu Professional Profile, portfolio projects, Blu Card, PDF CV, and Employer workspace.",
+    "signUpTitle": "Create your Blu account"
+  },
+  "pages": {
+    "prosEyebrow": "Sri Lanka Skilled Workforce Directory",
+    "prosTitle": "Discover Skilled Professionals",
+    "prosSubtitle": "Filter published professionals by trade, skill, Sri Lankan district, NVQ qualification, experience, and availability. Private contact details are protected by each professional's privacy settings.",
+    "jobsEyebrow": "Blu Careers · Domestic Sri Lanka Opportunities",
+    "jobsTitle": "Career Opportunities for Skilled Professionals",
+    "jobsSubtitle": "Full-time employment, fixed-term contracts, technical apprenticeships, and vocational placements from Sri Lankan engineering firms and contractors. Apply in one tap with your Blu Profile.",
+    "companiesEyebrow": "Verified & Registered Organizations",
+    "companiesTitle": "Companies & Employers",
+    "companiesSubtitle": "MEP contractors, solar EPCs, automotive workshops, engineering groups, and vocational institutes hiring skilled talent across Sri Lanka.",
+    "hardwareEyebrow": "Blu Hardware & Trade Supply · Sri Lanka",
+    "hardwareTitle": "Hardware & Trade Suppliers Near You.",
+    "hardwareSubtitle": "Locate electrical switchgear shops, plumbing & PPR depots, HVAC parts, solar distributors, and general hardware near your job site across all 25 districts of Sri Lanka.",
+    "aboutEyebrow": "About Blu Sri Lanka",
+    "aboutTitle": "Giving Sri Lanka's skilled workforce a dignified professional identity.",
+    "contactEyebrow": "Contact Blu Sri Lanka",
+    "contactTitle": "How can we help you today?",
+    "contactSubtitle": "Reach out to our Colombo team for professional profile support, NVQ and identity verification queries, hardware supplier listings, employer partnerships, or PDPA privacy requests.",
+    "languageNote": "Navigation and core headings are localized in English, සිංහල, and தமிழ். User-submitted profiles, employer vacancies, and engineering calculators remain in their original technical language."
   },
   "footer": {
     "dispatchEyebrow": "Stay Updated",
@@ -95,6 +129,7 @@
     "title": "Create your Blu Professional Profile",
     "stepAccount": "Create account",
     "stepTrade": "Choose trade & district",
+    "stepIdentity": "Professional identity",
     "stepConsent": "Review visibility & publish",
     "publishCta": "Publish Blu Profile",
     "saveDraft": "Save as Private Draft"

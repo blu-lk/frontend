@@ -1,16 +1,28 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, Check, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
+import { useLocale } from '@/lib/i18n';
 
 function SignInInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const { login } = useAuth();
+  const { user, authenticated, loading, login } = useAuth();
+  const { dict } = useLocale();
   const nextPath = params.get('next') || '';
+
+  useEffect(() => {
+    if (!loading && authenticated && user) {
+      if (nextPath && /^\/(?![\/\\])/.test(nextPath)) {
+        router.replace(nextPath);
+      } else {
+        router.replace(getDashboardHomeForUser(user));
+      }
+    }
+  }, [loading, authenticated, user, nextPath, router]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,11 +58,11 @@ function SignInInner() {
             Blu Professional Network
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
-            Sign in to your account
+            {dict.auth?.signInTitle || 'Sign in to your account'}
           </h1>
           <p className="mt-2 text-sm text-[#525866]">
-            Manage your Blu Professional Profile, portfolio projects, Blu Card, PDF CV, and Trade
-            Toolkit.
+            {dict.auth?.signInSubtitle ||
+              'Manage your Blu Professional Profile, portfolio projects, Blu Card, PDF CV, and Employer workspace.'}
           </p>
 
           {error && (
@@ -120,7 +132,10 @@ function SignInInner() {
 
           <p className="mt-6 text-center text-sm text-[#525866]">
             New to Blu?{' '}
-            <Link href="/sign-up" className="font-semibold text-[#0055FF] hover:underline">
+            <Link
+              href={nextPath ? `/sign-up?next=${encodeURIComponent(nextPath)}` : '/sign-up'}
+              className="font-semibold text-[#0055FF] hover:underline"
+            >
               Create a free professional profile
             </Link>
           </p>

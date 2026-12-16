@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Copy, Plus, Printer, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { Button } from '@/components/ui/Button';
@@ -12,74 +12,99 @@ interface CheckItem {
   label: string;
   status: 'pass' | 'na' | 'pending';
   reading: string;
+  placeholder: string;
 }
 
-const PRESET_CHECKLISTS: Record<TradePresetId, { label: string; items: Omit<CheckItem, 'id'>[] }> = {
+const PRESET_CHECKLISTS: Record<
+  TradePresetId,
+  { label: string; items: { label: string; placeholder: string }[] }
+> = {
   electrical: {
     label: 'Electrical & 3-Phase DB',
     items: [
-      { label: 'Earth loop impedance & earthing rod continuity tested', status: 'pass', reading: '< 2.0 Ω' },
-      { label: 'Insulation resistance (L-N, L-E, N-E @ 500V DC)', status: 'pass', reading: '> 100 MΩ' },
-      { label: '30mA RCD / RCCB trip time verified', status: 'pass', reading: '18 ms' },
-      { label: 'Phase rotation & load balance verified across R/Y/B', status: 'pass', reading: 'Balanced' },
-      { label: 'Circuit directory printed & fixed inside DB door', status: 'pass', reading: 'Labeled' },
+      { label: 'Earth loop impedance & earthing rod continuity tested', placeholder: 'e.g. 1.4 Ω' },
+      { label: 'Insulation resistance (L-N, L-E, N-E @ 500V DC)', placeholder: 'e.g. > 100 MΩ' },
+      { label: '30mA RCD / RCCB trip time verified', placeholder: 'e.g. 18 ms' },
+      { label: 'Phase rotation & load balance verified across R/Y/B', placeholder: 'e.g. Balanced' },
+      { label: 'Circuit directory printed & fixed inside DB door', placeholder: 'e.g. Labeled' },
     ],
   },
   hvac: {
     label: 'HVAC & Inverter AC',
     items: [
-      { label: 'Nitrogen pressure leak test completed (30 min hold)', status: 'pass', reading: '400 PSI' },
-      { label: 'Deep vacuum pulled before refrigerant release', status: 'pass', reading: '< 500 microns' },
-      { label: 'Condensate drain gravity flow & leak test passed', status: 'pass', reading: 'Clear' },
-      { label: 'Supply vs return air delta-T verified at indoor unit', status: 'pass', reading: '11°C ΔT' },
-      { label: 'Running current & outdoor isolator verified', status: 'pass', reading: 'Normal A' },
+      { label: 'Nitrogen pressure leak test completed (30 min hold)', placeholder: 'e.g. 400 PSI' },
+      { label: 'Deep vacuum pulled before refrigerant release', placeholder: 'e.g. 450 microns' },
+      { label: 'Condensate drain gravity flow & leak test passed', placeholder: 'e.g. Clear flow' },
+      { label: 'Supply vs return air delta-T verified at indoor unit', placeholder: 'e.g. 11°C ΔT' },
+      { label: 'Running current & outdoor isolator verified', placeholder: 'e.g. 5.4 A' },
     ],
   },
   solar: {
     label: 'Solar PV Commissioning',
     items: [
-      { label: 'String Open-Circuit Voltage (Voc) & polarity verified', status: 'pass', reading: 'Within spec' },
-      { label: 'DC & AC Type 2 Surge Protection (SPD) installed', status: 'pass', reading: 'Verified' },
-      { label: 'Array frame & inverter dedicated earth pit tested', status: 'pass', reading: '< 5 Ω' },
-      { label: 'Anti-islanding & grid sync test completed', status: 'pass', reading: 'Passed' },
-      { label: 'Monitoring app paired & homeowner briefed on isolators', status: 'pass', reading: 'Handed over' },
+      { label: 'String Open-Circuit Voltage (Voc) & polarity verified', placeholder: 'e.g. 385V DC' },
+      { label: 'DC & AC Type 2 Surge Protection (SPD) installed', placeholder: 'e.g. Verified' },
+      { label: 'Array frame & inverter dedicated earth pit tested', placeholder: 'e.g. 2.8 Ω' },
+      { label: 'Anti-islanding & grid sync test completed', placeholder: 'e.g. Passed' },
+      { label: 'Monitoring app paired & homeowner briefed on isolators', placeholder: 'e.g. Handed over' },
     ],
   },
   plumbing: {
     label: 'Plumbing & MEP Pressure',
     items: [
-      { label: 'Hydrostatic pressure test on PPR / CPVC supply lines', status: 'pass', reading: '6 Bar / 30 min' },
-      { label: 'Booster pump pressure switch cut-in / cut-out calibrated', status: 'pass', reading: '1.8 - 3.0 Bar' },
-      { label: 'All angle valves, mixers & trap seals checked for drips', status: 'pass', reading: 'Zero leaks' },
-      { label: 'Hot water solar/geyser safety relief valve tested', status: 'pass', reading: 'Verified' },
+      { label: 'Hydrostatic pressure test on PPR / CPVC supply lines', placeholder: 'e.g. 6 Bar / 30 min' },
+      { label: 'Booster pump pressure switch cut-in / cut-out calibrated', placeholder: 'e.g. 1.8 - 3.0 Bar' },
+      { label: 'All angle valves, mixers & trap seals checked for drips', placeholder: 'e.g. Zero leaks' },
+      { label: 'Hot water solar/geyser safety relief valve tested', placeholder: 'e.g. Verified' },
     ],
   },
 };
+
+function makePresetItems(id: TradePresetId): CheckItem[] {
+  return PRESET_CHECKLISTS[id].items.map((it, i) => ({
+    id: `${id}-${i}`,
+    label: it.label,
+    status: 'pending',
+    reading: '',
+    placeholder: it.placeholder,
+  }));
+}
 
 export default function SiteHandoverToolPage() {
   const [tradePreset, setTradePreset] = useState<TradePresetId>('electrical');
   const [projectTitle, setProjectTitle] = useState('Commercial Distribution Board & Earthing Upgrade');
   const [siteLocation, setSiteLocation] = useState('Colombo 03, Western Province');
-  const [techName, setTechName] = useState('Ruwan Bandara (NVQ L4)');
+  const [techName, setTechName] = useState('Lead Technician Name (NVQ L4)');
   const [clientName, setClientName] = useState('Site Engineer / Property Owner');
-  const [handoverDate, setHandoverDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [notes, setNotes] = useState('All safety isolators demonstrated to client. Recommended annual preventive inspection.');
-  const [items, setItems] = useState<CheckItem[]>(() =>
-    PRESET_CHECKLISTS.electrical.items.map((it, i) => ({ ...it, id: `el-${i}` }))
+  const [handoverDate, setHandoverDate] = useState('');
+  const [notes, setNotes] = useState(
+    'All safety isolators demonstrated to client. Recommended annual preventive inspection.'
   );
+  const [items, setItems] = useState<CheckItem[]>(() => makePresetItems('electrical'));
   const [newItemLabel, setNewItemLabel] = useState('');
   const [copied, setCopied] = useState(false);
 
+  // Hydrate client local date after mount to prevent SSR/client hydration mismatch (#418)
+  useEffect(() => {
+    setHandoverDate((prev) => prev || new Date().toISOString().slice(0, 10));
+  }, []);
+
   function loadPreset(id: TradePresetId) {
     setTradePreset(id);
-    setItems(PRESET_CHECKLISTS[id].items.map((it, i) => ({ ...it, id: `${id}-${i}` })));
+    setItems(makePresetItems(id));
   }
 
   function addItem() {
     if (!newItemLabel.trim()) return;
     setItems((prev) => [
       ...prev,
-      { id: `custom-${Date.now()}`, label: newItemLabel.trim(), status: 'pass', reading: '' },
+      {
+        id: `custom-${Date.now()}`,
+        label: newItemLabel.trim(),
+        status: 'pending',
+        reading: '',
+        placeholder: 'Measured reading...',
+      },
     ]);
     setNewItemLabel('');
   }
@@ -89,10 +114,12 @@ export default function SiteHandoverToolPage() {
     const text = [
       `BLU SITE COMMISSIONING & HANDOVER SUMMARY`,
       `Project: ${projectTitle}`,
-      `Location: ${siteLocation} | Date: ${handoverDate}`,
+      `Location: ${siteLocation} | Date: ${handoverDate || 'Pending'}`,
       `Technician: ${techName} | Client: ${clientName}`,
       `Checks Passed: ${passCount}/${items.length}`,
-      ...items.map((it) => `• [${it.status.toUpperCase()}] ${it.label}${it.reading ? ` (${it.reading})` : ''}`),
+      ...items.map(
+        (it) => `• [${it.status.toUpperCase()}] ${it.label}${it.reading ? ` (${it.reading})` : ''}`
+      ),
       notes ? `Notes: ${notes}` : '',
       `Generated with Blu Trade Toolkit (blu.lk/tools/handover)`,
     ]
@@ -147,8 +174,11 @@ export default function SiteHandoverToolPage() {
 
           <div className="space-y-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-blu-ink">Project / Job Title</label>
+              <label htmlFor="ho-project-title" className="mb-1 block text-xs font-semibold text-blu-ink">
+                Project / Job Title
+              </label>
               <input
+                id="ho-project-title"
                 type="text"
                 value={projectTitle}
                 onChange={(e) => setProjectTitle(e.target.value)}
@@ -157,8 +187,11 @@ export default function SiteHandoverToolPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-blu-ink">Site District / Area</label>
+                <label htmlFor="ho-site-location" className="mb-1 block text-xs font-semibold text-blu-ink">
+                  Site District / Area
+                </label>
                 <input
+                  id="ho-site-location"
                   type="text"
                   value={siteLocation}
                   onChange={(e) => setSiteLocation(e.target.value)}
@@ -166,8 +199,11 @@ export default function SiteHandoverToolPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-blu-ink">Handover Date</label>
+                <label htmlFor="ho-date" className="mb-1 block text-xs font-semibold text-blu-ink">
+                  Handover Date
+                </label>
                 <input
+                  id="ho-date"
                   type="date"
                   value={handoverDate}
                   onChange={(e) => setHandoverDate(e.target.value)}
@@ -177,8 +213,11 @@ export default function SiteHandoverToolPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-blu-ink">Lead Technician</label>
+                <label htmlFor="ho-tech-name" className="mb-1 block text-xs font-semibold text-blu-ink">
+                  Lead Technician
+                </label>
                 <input
+                  id="ho-tech-name"
                   type="text"
                   value={techName}
                   onChange={(e) => setTechName(e.target.value)}
@@ -186,8 +225,11 @@ export default function SiteHandoverToolPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-blu-ink">Client / Representative</label>
+                <label htmlFor="ho-client-name" className="mb-1 block text-xs font-semibold text-blu-ink">
+                  Client / Representative
+                </label>
                 <input
+                  id="ho-client-name"
                   type="text"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
@@ -198,19 +240,22 @@ export default function SiteHandoverToolPage() {
           </div>
 
           <div className="space-y-2.5 border-t border-blu-border pt-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-blu-inkMuted">
-              Inspection &amp; Test Points
-            </p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-wider text-blu-inkMuted">
+                Inspection &amp; Test Points
+              </p>
+              <span className="text-[11px] text-blu-inkMuted">Record actual site readings</span>
+            </div>
             {items.map((item) => (
               <div
                 key={item.id}
-                className="rounded-control border border-blu-border bg-blu-warm/60 p-3 space-y-2"
+                className="space-y-2 rounded-control border border-blu-border bg-blu-warm/60 p-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold text-blu-ink">{item.label}</p>
                   <button
                     type="button"
-                    aria-label="Remove check item"
+                    aria-label={`Remove check item: ${item.label}`}
                     onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
                     className="text-blu-inkMuted hover:text-blu-danger"
                   >
@@ -234,7 +279,7 @@ export default function SiteHandoverToolPage() {
                             : st === 'na'
                               ? 'bg-blu-charcoal text-white'
                               : 'bg-amber-500 text-white'
-                          : 'bg-white text-blu-inkSecondary border border-blu-border'
+                          : 'border border-blu-border bg-white text-blu-inkSecondary'
                       }`}
                     >
                       {st}
@@ -242,13 +287,14 @@ export default function SiteHandoverToolPage() {
                   ))}
                   <input
                     type="text"
+                    aria-label={`Test reading for ${item.label}`}
                     value={item.reading}
                     onChange={(e) =>
                       setItems((prev) =>
                         prev.map((x) => (x.id === item.id ? { ...x, reading: e.target.value } : x))
                       )
                     }
-                    placeholder="Test reading..."
+                    placeholder={item.placeholder}
                     className="min-w-0 flex-1 rounded-lg border border-blu-border bg-white px-2.5 py-1 text-xs text-blu-ink"
                   />
                 </div>
@@ -258,23 +304,31 @@ export default function SiteHandoverToolPage() {
             <div className="flex gap-2 pt-1">
               <input
                 type="text"
+                aria-label="Add custom check item"
                 value={newItemLabel}
                 onChange={(e) => setNewItemLabel(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addItem()}
                 placeholder="Add custom check item..."
                 className="blu-input flex-1"
               />
-              <Button variant="charcoal" size="md" onClick={addItem} className="rounded-control px-4">
+              <Button
+                variant="charcoal"
+                size="md"
+                onClick={addItem}
+                aria-label="Add custom check item"
+                className="rounded-control px-4"
+              >
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-blu-ink">
+            <label htmlFor="ho-notes" className="mb-1 block text-xs font-semibold text-blu-ink">
               Commissioning Remarks &amp; Maintenance Guidance
             </label>
             <textarea
+              id="ho-notes"
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -297,7 +351,7 @@ export default function SiteHandoverToolPage() {
                 </h2>
               </div>
               <div className="text-right font-mono text-xs text-blu-inkSecondary">
-                <p className="font-bold text-blu-ink">{handoverDate}</p>
+                <p className="font-bold text-blu-ink">{handoverDate || 'Date pending'}</p>
                 <p>{siteLocation}</p>
               </div>
             </div>

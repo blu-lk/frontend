@@ -60,6 +60,7 @@ export function CompaniesFilterBar({
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
         <input
           type="text"
+          aria-label="Search companies and employers"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search company name, industry, or district..."

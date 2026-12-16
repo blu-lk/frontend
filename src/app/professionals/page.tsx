@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { apiFetch } from '@/lib/api';
 import { ProfessionalsExplorer } from '@/components/pro/ProfessionalsExplorer';
+import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { ProfessionalSummary, TaxonomiesBootstrap } from '@/types/pro';
 
@@ -108,17 +109,7 @@ export default async function ProfessionalsDirectoryPage({
       {/* Charcoal Architectural Header */}
       <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
         <div className="blu-container relative">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
-            Sri Lanka Skilled Workforce Directory
-          </p>
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.035em] text-white sm:text-5xl lg:text-[54px]">
-            Discover Skilled Professionals
-          </h1>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
-            Filter published professionals by trade, skill, Sri Lankan district, NVQ qualification,
-            experience, and availability. Private contact details are protected by each
-            professional&apos;s privacy settings.
-          </p>
+          <LocalizedHeroCopy variant="pros" />
         </div>
       </section>
 

@@ -73,9 +73,11 @@ export default function BusinessStudioPage() {
   const [materials, setMaterials] = useState(6500);
   const [markupPct, setMarkupPct] = useState(25);
 
-  const subtotal = items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
-  const afterDiscount = Math.max(0, subtotal - discount);
-  const tax = (afterDiscount * taxRate) / 100;
+  const subtotal = items.reduce((s, i) => s + Math.max(0, i.qty) * Math.max(0, i.unitPrice), 0);
+  const safeDiscount = Math.max(0, discount || 0);
+  const safeTaxRate = Math.max(0, Math.min(100, taxRate || 0));
+  const afterDiscount = Math.max(0, subtotal - safeDiscount);
+  const tax = (afterDiscount * safeTaxRate) / 100;
   const total = afterDiscount + tax;
 
   const fmt = (n: number) =>
@@ -84,10 +86,10 @@ export default function BusinessStudioPage() {
   const grossProfit = revenue - cost;
   const profitMargin = revenue > 0 ? (grossProfit / revenue) * 100 : 0;
   const markupRatio = cost > 0 ? (grossProfit / cost) * 100 : 0;
-  const breakEvenUnits = unitMargin > 0 ? Math.ceil(fixedCosts / unitMargin) : 0;
-  const labourCost = workers * hours * hourlyRate;
-  const jobSubtotal = labourCost + materials;
-  const jobQuote = jobSubtotal * (1 + markupPct / 100);
+  const breakEvenUnits = unitMargin > 0 ? Math.ceil(Math.max(0, fixedCosts) / unitMargin) : null;
+  const labourCost = Math.max(0, workers) * Math.max(0, hours) * Math.max(0, hourlyRate);
+  const jobSubtotal = labourCost + Math.max(0, materials);
+  const jobQuote = jobSubtotal * (1 + Math.max(0, markupPct) / 100);
 
   return (
     <ToolShell
@@ -98,7 +100,7 @@ export default function BusinessStudioPage() {
           <CloudSaveButton
             kind="business"
             title={`${docType} ${docNumber}: ${toName}`}
-            payload={{ docType, docNumber, currency, fromName, toName, taxRate, discount, items, notes }}
+            payload={{ docType, docNumber, currency, fromName, fromDetails, toName, toDetails, taxRate: safeTaxRate, discount: safeDiscount, items, notes }}
           />
           {tab === 'invoice' && (
             <button
@@ -140,8 +142,9 @@ export default function BusinessStudioPage() {
           <div className="blu-card p-6 space-y-5 lg:col-span-6 print:hidden">
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Document Type</label>
+                <label htmlFor="biz-doc-type" className="text-xs font-semibold text-blu-graphite">Document Type</label>
                 <select
+                  id="biz-doc-type"
                   value={docType}
                   onChange={(e) => setDocType(e.target.value as 'INVOICE' | 'QUOTATION')}
                   className="blu-input mt-1"
@@ -151,16 +154,18 @@ export default function BusinessStudioPage() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Number</label>
+                <label htmlFor="biz-doc-num" className="text-xs font-semibold text-blu-graphite">Number</label>
                 <input
+                  id="biz-doc-num"
                   value={docNumber}
                   onChange={(e) => setDocNumber(e.target.value)}
                   className="blu-input mt-1"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Currency</label>
+                <label htmlFor="biz-currency" className="text-xs font-semibold text-blu-graphite">Currency</label>
                 <select
+                  id="biz-currency"
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as 'LKR' | 'USD')}
                   className="blu-input mt-1"
@@ -173,13 +178,15 @@ export default function BusinessStudioPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">From (Your Business)</label>
+                <label htmlFor="biz-from-name" className="text-xs font-semibold text-blu-graphite">From (Your Business)</label>
                 <input
+                  id="biz-from-name"
                   value={fromName}
                   onChange={(e) => setFromName(e.target.value)}
                   className="blu-input mt-1"
                 />
                 <textarea
+                  aria-label="Your business contact details"
                   rows={2}
                   value={fromDetails}
                   onChange={(e) => setFromDetails(e.target.value)}
@@ -187,13 +194,15 @@ export default function BusinessStudioPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Bill To (Client)</label>
+                <label htmlFor="biz-to-name" className="text-xs font-semibold text-blu-graphite">Bill To (Client)</label>
                 <input
+                  id="biz-to-name"
                   value={toName}
                   onChange={(e) => setToName(e.target.value)}
                   className="blu-input mt-1"
                 />
                 <textarea
+                  aria-label="Client billing details"
                   rows={2}
                   value={toDetails}
                   onChange={(e) => setToDetails(e.target.value)}
@@ -204,9 +213,9 @@ export default function BusinessStudioPage() {
 
             <div>
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold uppercase tracking-wider text-blu-muted">
+                <span className="text-xs font-bold uppercase tracking-wider text-blu-muted">
                   Line Items
-                </label>
+                </span>
                 <button
                   type="button"
                   onClick={() =>
@@ -222,9 +231,10 @@ export default function BusinessStudioPage() {
               </div>
 
               <div className="mt-2 space-y-2">
-                {items.map((item) => (
+                {items.map((item, idx) => (
                   <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
                     <input
+                      aria-label={`Line item ${idx + 1} description`}
                       value={item.description}
                       onChange={(e) =>
                         setItems((p) =>
@@ -234,24 +244,26 @@ export default function BusinessStudioPage() {
                       className="blu-input col-span-6 !py-2 text-xs"
                     />
                     <input
+                      aria-label={`Line item ${idx + 1} quantity`}
                       type="number"
                       min={1}
                       value={item.qty}
                       onChange={(e) =>
                         setItems((p) =>
-                          p.map((x) => (x.id === item.id ? { ...x, qty: Number(e.target.value) || 0 } : x))
+                          p.map((x) => (x.id === item.id ? { ...x, qty: Math.max(0, Number(e.target.value) || 0) } : x))
                         )
                       }
                       className="blu-input col-span-2 !py-2 text-xs"
                     />
                     <input
+                      aria-label={`Line item ${idx + 1} unit price`}
                       type="number"
                       min={0}
                       value={item.unitPrice}
                       onChange={(e) =>
                         setItems((p) =>
                           p.map((x) =>
-                            x.id === item.id ? { ...x, unitPrice: Number(e.target.value) || 0 } : x
+                            x.id === item.id ? { ...x, unitPrice: Math.max(0, Number(e.target.value) || 0) } : x
                           )
                         )
                       }
@@ -272,31 +284,34 @@ export default function BusinessStudioPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Discount ({currency})</label>
+                <label htmlFor="biz-discount" className="text-xs font-semibold text-blu-graphite">Discount ({currency})</label>
                 <input
+                  id="biz-discount"
                   type="number"
                   min={0}
                   value={discount}
-                  onChange={(e) => setDiscount(Number(e.target.value) || 0)}
+                  onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))}
                   className="blu-input mt-1"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">VAT / Tax (%)</label>
+                <label htmlFor="biz-tax" className="text-xs font-semibold text-blu-graphite">VAT / Tax (%)</label>
                 <input
+                  id="biz-tax"
                   type="number"
                   min={0}
                   max={50}
                   value={taxRate}
-                  onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
+                  onChange={(e) => setTaxRate(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
                   className="blu-input mt-1"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">Footer Notes</label>
+              <label htmlFor="biz-notes" className="text-xs font-semibold text-blu-graphite">Footer Notes</label>
               <textarea
+                id="biz-notes"
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -389,15 +404,15 @@ export default function BusinessStudioPage() {
                 <span>Subtotal</span>
                 <span>{fmt(subtotal)}</span>
               </div>
-              {discount > 0 && (
+              {safeDiscount > 0 && (
                 <div className="flex justify-between text-emerald-700">
                   <span>Discount</span>
-                  <span>-{fmt(discount)}</span>
+                  <span>-{fmt(safeDiscount)}</span>
                 </div>
               )}
-              {taxRate > 0 && (
+              {safeTaxRate > 0 && (
                 <div className="flex justify-between text-blu-readable">
-                  <span>Tax ({taxRate}%)</span>
+                  <span>Tax ({safeTaxRate}%)</span>
                   <span>{fmt(tax)}</span>
                 </div>
               )}
@@ -479,9 +494,15 @@ export default function BusinessStudioPage() {
             </div>
             <div className="rounded-2xl bg-blu-ink p-4 text-white">
               <div className="text-xs text-blu-inverseMuted">Jobs needed to break even</div>
-              <div className="mt-1 text-3xl font-extrabold text-blu-actionDark">
-                {breakEvenUnits.toLocaleString()} jobs
-              </div>
+              {breakEvenUnits === null ? (
+                <div className="mt-1 text-base font-bold text-rose-400">
+                  Unreachable: profit per job must be greater than LKR 0
+                </div>
+              ) : (
+                <div className="mt-1 text-3xl font-extrabold text-blu-actionDark tabular-nums">
+                  {breakEvenUnits.toLocaleString()} jobs
+                </div>
+              )}
             </div>
           </div>
 

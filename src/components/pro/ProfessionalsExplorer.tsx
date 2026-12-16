@@ -193,7 +193,7 @@ export function ProfessionalsExplorer({
 
   const districtOptions: BluSelectOption[] = useMemo(
     () => [
-      { value: '', label: 'All Sri Lanka (25 Districts)' },
+      { value: '', label: 'All 25 Districts' },
       ...taxonomies.districts.map((d) => ({ value: d, label: d })),
     ],
     [taxonomies.districts]
@@ -292,7 +292,7 @@ export function ProfessionalsExplorer({
             value={district}
             onChange={setDistrict}
             options={districtOptions}
-            placeholder="All Sri Lanka (25 Districts)"
+            placeholder="All 25 Districts"
           />
         </div>
       )}
@@ -373,6 +373,7 @@ export function ProfessionalsExplorer({
           onChange={(e) => setSpecialization(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && fetchResults(1)}
           placeholder="e.g. VRF, Hybrid Solar, EV"
+          aria-label="Filter by technical specialization"
           className="blu-input"
         />
       </div>
@@ -415,6 +416,7 @@ export function ProfessionalsExplorer({
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
             <input
               type="text"
+              aria-label="Search skilled professionals"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search by name, trade, skill, NVQ, or city..."

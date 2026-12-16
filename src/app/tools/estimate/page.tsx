@@ -305,23 +305,37 @@ export default function EstimateCalculatorsPage() {
             <p className="mt-1 text-sm text-[#4B5563]">{active.desc}</p>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {active.fields.map((f) => (
-                <div key={f.key}>
-                  <label className="text-xs font-bold text-[#0F1115]">{f.label}</label>
-                  <input
-                    type="number"
-                    step="any"
-                    value={currentMap[f.key]}
-                    onChange={(e) =>
-                      setValues((p) => ({
-                        ...p,
-                        [`${active.id}_${f.key}`]: Number(e.target.value) || 0,
-                      }))
-                    }
-                    className="blu-input mt-1.5 tabular-nums"
-                  />
-                </div>
-              ))}
+              {active.fields.map((f) => {
+                const inputId = `est-${active.id}-${f.key}`;
+                const maxCap =
+                  f.key === 'eff' ? 100 : f.key === 'hrs' || f.key === 'sun' ? 24 : undefined;
+                return (
+                  <div key={f.key}>
+                    <label htmlFor={inputId} className="text-xs font-bold text-[#0F1115]">
+                      {f.label}
+                    </label>
+                    <input
+                      id={inputId}
+                      type="number"
+                      min={0}
+                      max={maxCap}
+                      step="any"
+                      value={currentMap[f.key]}
+                      onChange={(e) => {
+                        const raw = Number(e.target.value);
+                        const clamped = Number.isFinite(raw)
+                          ? Math.max(0, maxCap !== undefined ? Math.min(maxCap, raw) : raw)
+                          : 0;
+                        setValues((p) => ({
+                          ...p,
+                          [`${active.id}_${f.key}`]: clamped,
+                        }));
+                      }}
+                      className="blu-input mt-1.5 tabular-nums"
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
 

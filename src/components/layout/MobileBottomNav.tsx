@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Briefcase, Home, UserCircle2, Users } from 'lucide-react';
 import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
+import { useLocale } from '@/lib/i18n';
 
 /**
  * Native-feeling thumb-zone bottom navigation bar for mobile viewports (< lg).
@@ -12,6 +13,7 @@ import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { user, loading } = useAuth();
+  const { dict } = useLocale();
   const dashboardHref = getDashboardHomeForUser(user);
 
   const isDetailWithStickyBar =
@@ -23,19 +25,22 @@ export function MobileBottomNav() {
   if (isDetailWithStickyBar) return null;
 
   const accountHref = !loading && user ? dashboardHref : '/sign-in';
-  const accountLabel = !loading && user ? 'Workspace' : 'Sign In';
+  const accountLabel =
+    !loading && user
+      ? dict.mobileNav?.workspace || 'Workspace'
+      : dict.mobileNav?.signIn || dict.nav.signIn;
 
   const items = [
-    { href: '/', label: 'Home', icon: Home, match: (p: string) => p === '/' },
+    { href: '/', label: dict.mobileNav?.home || 'Home', icon: Home, match: (p: string) => p === '/' },
     {
       href: '/professionals',
-      label: 'Talent',
+      label: dict.mobileNav?.talent || dict.nav.professionals,
       icon: Users,
       match: (p: string) => p === '/professionals' || p.startsWith('/professionals/'),
     },
     {
       href: '/jobs',
-      label: 'Careers',
+      label: dict.mobileNav?.careers || dict.nav.opportunities,
       icon: Briefcase,
       match: (p: string) => p === '/jobs' || p.startsWith('/jobs/'),
     },

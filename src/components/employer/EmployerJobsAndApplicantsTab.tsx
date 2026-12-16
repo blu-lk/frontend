@@ -69,6 +69,10 @@ export function EmployerJobsAndApplicantsTab({
 
   async function createJob(e: React.FormEvent) {
     e.preventDefault();
+    if (salaryMin && salaryMax && Number(salaryMax) < Number(salaryMin)) {
+      setErr('Maximum remuneration must be greater than or equal to minimum remuneration.');
+      return;
+    }
     setBusy(true);
     setMsg('');
     setErr('');

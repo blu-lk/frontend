@@ -55,13 +55,13 @@ export default function QrStudioPage() {
 
   // Phone, Text, URL, WhatsApp, Email
   const [phoneNum, setPhoneNum] = useState('+94 77 793 4540');
-  const [textVal, setTextVal] = useState('Welcome to Blu Sri Lanka. Call +94 777 934 540 for verified home care.');
-  const [urlVal, setUrlVal] = useState('https://blu.lk');
+  const [textVal, setTextVal] = useState('View my verified Sri Lanka trade profile and completed work on Blu: https://blu.lk/professionals');
+  const [urlVal, setUrlVal] = useState('https://blu.lk/professionals');
   const [waPhone, setWaPhone] = useState('94777934540');
-  const [waMsg, setWaMsg] = useState('Hi Blu, I would like to book a verified technician.');
+  const [waMsg, setWaMsg] = useState('Hi, I found your Blu Professional Profile and would like to discuss a project.');
   const [emailTo, setEmailTo] = useState('support@blu.lk');
-  const [emailSub, setEmailSub] = useState('Service Inquiry');
-  const [emailBody, setEmailBody] = useState('Hello Blu team,');
+  const [emailSub, setEmailSub] = useState('Project & Career Inquiry');
+  const [emailBody, setEmailBody] = useState('Hello,');
 
   // Style & Export Controls
   const [fg, setFg] = useState('#1D1D1F');
@@ -71,6 +71,7 @@ export default function QrStudioPage() {
   const [cardLabel, setCardLabel] = useState('Scan with your camera');
   const [dataUrl, setDataUrl] = useState('');
   const [svgStr, setSvgStr] = useState('');
+  const [qrError, setQrError] = useState('');
   const [copied, setCopied] = useState(false);
 
   const payload = (() => {
@@ -120,8 +121,14 @@ export default function QrStudioPage() {
       errorCorrectionLevel: ecLevel,
       color: { dark: fg, light: bg },
     })
-      .then(setDataUrl)
-      .catch(() => setDataUrl(''));
+      .then((u) => {
+        setDataUrl(u);
+        setQrError('');
+      })
+      .catch(() => {
+        setDataUrl('');
+        setQrError('Payload exceeds QR code capacity. Shorten text or lower error correction level.');
+      });
 
     QRCode.toString(payload, {
       type: 'svg',
@@ -258,8 +265,9 @@ export default function QrStudioPage() {
           {mode === 'wifi' && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Network Name (SSID)</label>
+                <label htmlFor="qr-wifi-ssid" className="text-xs font-semibold text-[#1D1D1F]">Network Name (SSID)</label>
                 <input
+                  id="qr-wifi-ssid"
                   value={wifiSsid}
                   onChange={(e) => setWifiSsid(e.target.value)}
                   placeholder="MyHome_WiFi"
@@ -267,8 +275,9 @@ export default function QrStudioPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Security Encryption</label>
+                <label htmlFor="qr-wifi-enc" className="text-xs font-semibold text-[#1D1D1F]">Security Encryption</label>
                 <select
+                  id="qr-wifi-enc"
                   value={wifiEnc}
                   onChange={(e) => setWifiEnc(e.target.value as 'WPA' | 'WEP' | 'nopass')}
                   className="blu-input mt-1.5"
@@ -280,9 +289,10 @@ export default function QrStudioPage() {
               </div>
               {wifiEnc !== 'nopass' && (
                 <div className="sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#1D1D1F]">Wi-Fi Password</label>
+                  <label htmlFor="qr-wifi-pass" className="text-xs font-semibold text-[#1D1D1F]">Wi-Fi Password</label>
                   <div className="relative mt-1.5">
                     <input
+                      id="qr-wifi-pass"
                       type={showWifiPass ? 'text' : 'password'}
                       value={wifiPass}
                       onChange={(e) => setWifiPass(e.target.value)}
@@ -486,6 +496,7 @@ export default function QrStudioPage() {
               </label>
               <div>
                 <input
+                  aria-label="PDF Card Caption"
                   value={cardLabel}
                   onChange={(e) => setCardLabel(e.target.value)}
                   placeholder="PDF Card Caption"
@@ -502,7 +513,13 @@ export default function QrStudioPage() {
             className="rounded-3xl border border-[#E5E5EA] p-6 shadow-blu-soft"
             style={{ backgroundColor: bg }}
           >
-            {dataUrl && <img src={dataUrl} alt="Live QR code" className="h-60 w-60 rounded-xl" />}
+            {dataUrl ? (
+              <img src={dataUrl} alt="Live QR code" className="h-60 w-60 rounded-xl" />
+            ) : (
+              <div className="flex h-60 w-60 items-center justify-center rounded-xl bg-rose-50 p-4 text-center text-xs font-semibold text-rose-700">
+                {qrError || 'Enter content to generate QR code'}
+              </div>
+            )}
           </div>
 
           <div className="mt-5 w-full rounded-xl bg-[#F5F5F7] px-3.5 py-2.5">

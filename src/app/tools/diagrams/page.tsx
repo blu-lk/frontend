@@ -23,11 +23,11 @@ const NODE_COLORS = ['#16191E', '#3769E8', '#0F766E', '#7C3AED', '#B45309'];
 
 export default function DiagramCanvasPage() {
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const [title, setTitle] = useState('Service Booking Workflow');
+  const [title, setTitle] = useState('Electrical Commissioning Workflow');
   const [nodes, setNodes] = useState<DiagramNode[]>([
-    { id: 'n1', label: 'Customer Request', x: 70, y: 120, color: '#16191E' },
-    { id: 'n2', label: 'Match Verified Pro', x: 310, y: 120, color: '#3769E8' },
-    { id: 'n3', label: 'Complete & PayHere', x: 550, y: 120, color: '#0F766E' },
+    { id: 'n1', label: 'Site Inspection', x: 70, y: 120, color: '#16191E' },
+    { id: 'n2', label: 'DB Wiring & Test', x: 310, y: 120, color: '#3769E8' },
+    { id: 'n3', label: 'Signed Handover', x: 550, y: 120, color: '#0F766E' },
   ]);
   const [edges, setEdges] = useState<DiagramEdge[]>([
     { id: 'e1', from: 'n1', to: 'n2' },

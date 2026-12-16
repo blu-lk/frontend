@@ -8,7 +8,8 @@ import type { BluBlog } from '@/types/blu';
 export const metadata: Metadata = {
   title: 'Blu Journal',
   description:
-    'Homes, maintenance, craftsmanship, and modern living across Sri Lanka. Published by Blu.',
+    'Field guides, NVQ career playbooks, technical standards, and craftsmanship stories for Sri Lanka skilled professionals.',
+  alternates: { canonical: '/blog' },
 };
 
 export const dynamic = 'force-dynamic';
@@ -45,7 +46,7 @@ export default async function BlogListPage() {
         <div className="blu-container">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6B7280]">
             <span>Blu Publication · Colombo, Sri Lanka</span>
-            <span>Home Care · Architecture · Craftsmanship</span>
+            <span>Skilled Trades · Engineering · Craftsmanship</span>
           </div>
 
           <div className="mt-8 grid items-end gap-8 lg:grid-cols-12">
@@ -54,12 +55,12 @@ export default async function BlogListPage() {
                 Blu Journal
               </h1>
               <p className="mt-2 font-serif text-2xl italic text-[#525866] sm:text-3xl">
-                Thoughtful guides for the spaces you live and work in.
+                Field guides and career insights for Sri Lanka&apos;s skilled workforce.
               </p>
             </div>
             <p className="text-sm leading-relaxed text-[#525866] lg:col-span-5">
-              Preventive home care schedules, realistic Sri Lankan LKR pricing notes, electrical
-              and cooling insights, and field playbooks for skilled service professionals.
+              Practical commissioning guides, NVQ credential pathways, BS 7671 electrical &amp; HVAC
+              insights, and portfolio playbooks for skilled technicians and engineering employers.
             </p>
           </div>
         </div>

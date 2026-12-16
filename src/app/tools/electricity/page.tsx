@@ -168,7 +168,12 @@ interface BillBreakdown {
   highestBlock: string;
 }
 
-function calculateSriLankaBill(rawUnits: number, rates: TariffRates, includeSscl: boolean): BillBreakdown {
+function calculateSriLankaBill(
+  rawUnits: number,
+  rates: TariffRates,
+  includeSscl: boolean,
+  billingDays = 30,
+): BillBreakdown {
   const units = Math.max(0, Math.round(rawUnits * 10) / 10);
   const slabs: SlabRow[] = [];
   let fixedCharge = 0;
@@ -244,7 +249,7 @@ function calculateSriLankaBill(rawUnits: number, rates: TariffRates, includeSscl
     sscl,
     total,
     avgPerKwh: units > 0 ? total / units : 0,
-    dailyCost: total / 30,
+    dailyCost: total / Math.max(1, billingDays),
     highestBlock,
   };
 }
@@ -307,26 +312,25 @@ export default function SriLankaElectricityCalculatorPage() {
   const activeTotalKwh = mode === 'builder' ? builderTotalKwh : quickUnits;
 
   const bill = useMemo(
-    () => calculateSriLankaBill(activeTotalKwh, rates, includeSscl),
-    [activeTotalKwh, rates, includeSscl],
+    () => calculateSriLankaBill(activeTotalKwh, rates, includeSscl, billingDays),
+    [activeTotalKwh, rates, includeSscl, billingDays],
   );
 
-  // Cooling / AC energy share for efficiency simulator
+  // Cooling / AC energy share for efficiency simulator (word-boundary regex avoids matching "Washing Machine" or "Inverter Refrigerator")
   const acMonthlyKwh = useMemo(() => {
     if (mode === 'builder') {
-      const explicitAc = applianceBreakdowns
-        .filter((a) => a.enabled && a.name.toLowerCase().includes('ac'))
+      return applianceBreakdowns
+        .filter((a) => a.enabled && /\bac\b|air\s*con/i.test(a.name))
         .reduce((sum, a) => sum + a.monthlyKwh, 0);
-      return explicitAc > 0 ? explicitAc : Math.max(0, builderTotalKwh * 0.45);
     }
     // In quick mode assume ~48% cooling share for homes > 120 kWh, ~25% otherwise
     return quickUnits > 120 ? quickUnits * 0.48 : quickUnits * 0.25;
-  }, [mode, applianceBreakdowns, builderTotalKwh, quickUnits]);
+  }, [mode, applianceBreakdowns, quickUnits]);
 
   const efficiencySummary = useMemo(() => {
     const savedKwh = (acMonthlyKwh * acEfficiencyGain) / 100;
     const optimizedUnits = Math.max(0, activeTotalKwh - savedKwh);
-    const optimizedBill = calculateSriLankaBill(optimizedUnits, rates, includeSscl);
+    const optimizedBill = calculateSriLankaBill(optimizedUnits, rates, includeSscl, billingDays);
     const monthlySavings = Math.max(0, bill.total - optimizedBill.total);
     const annualSavings = monthlySavings * 12;
     const paybackMonths = monthlySavings > 0 ? 6500 / monthlySavings : 0;
@@ -338,7 +342,7 @@ export default function SriLankaElectricityCalculatorPage() {
       annualSavings,
       paybackMonths,
     };
-  }, [acMonthlyKwh, acEfficiencyGain, activeTotalKwh, rates, includeSscl, bill.total]);
+  }, [acMonthlyKwh, acEfficiencyGain, activeTotalKwh, rates, includeSscl, billingDays, bill.total]);
 
   const sortedEnabledAppliances = useMemo(() => {
     return applianceBreakdowns
@@ -657,13 +661,18 @@ export default function SriLankaElectricityCalculatorPage() {
                 {(
                   [
                     ['lowBlock1', '0-30 kWh (<=60)'],
+                    ['lowFixed1', 'Fixed (0-30 kWh)'],
                     ['lowBlock2', '31-60 kWh (<=60)'],
+                    ['lowFixed2', 'Fixed (31-60 kWh)'],
                     ['stdBlock1', '0-60 kWh (>60)'],
                     ['stdBlock2', '61-90 kWh'],
+                    ['stdFixed2', 'Fixed (61-90 kWh)'],
                     ['stdBlock3', '91-120 kWh'],
+                    ['stdFixed3', 'Fixed (91-120 kWh)'],
                     ['stdBlock4', '121-180 kWh'],
+                    ['stdFixed4', 'Fixed (121-180 kWh)'],
                     ['stdBlock5', '181+ kWh'],
-                    ['stdFixed5', 'Fixed Charge (181+)'],
+                    ['stdFixed5', 'Fixed (181+ kWh)'],
                     ['ssclPercent', 'SSCL Tax (%)'],
                   ] as [keyof TariffRates, string][]
                 ).map(([key, label]) => (
@@ -770,6 +779,7 @@ export default function SriLankaElectricityCalculatorPage() {
                   <span>Cycle:</span>
                   <input
                     type="number"
+                    aria-label="Billing cycle days"
                     min={1}
                     max={60}
                     value={billingDays}
@@ -880,6 +890,7 @@ export default function SriLankaElectricityCalculatorPage() {
               >
                 <input
                   type="text"
+                  aria-label="Custom appliance name"
                   placeholder="Add appliance (e.g. EV Charger, Rice Cooker)"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
@@ -887,6 +898,7 @@ export default function SriLankaElectricityCalculatorPage() {
                 />
                 <input
                   type="number"
+                  aria-label="Custom appliance wattage"
                   min={1}
                   placeholder="Watts"
                   value={newWatts}
@@ -895,6 +907,7 @@ export default function SriLankaElectricityCalculatorPage() {
                 />
                 <input
                   type="number"
+                  aria-label="Custom appliance hours per day"
                   step="0.5"
                   min={0.1}
                   max={24}
@@ -904,6 +917,7 @@ export default function SriLankaElectricityCalculatorPage() {
                   className="rounded-lg border border-[#E5E5EA] bg-white px-2.5 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] tabular-nums sm:col-span-2"
                 />
                 <select
+                  aria-label="Custom appliance category"
                   value={newCat}
                   onChange={(e) => setNewCat(e.target.value as ApplianceCategory)}
                   className="rounded-lg border border-[#E5E5EA] bg-white px-2 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] sm:col-span-2"
@@ -1081,6 +1095,7 @@ export default function SriLankaElectricityCalculatorPage() {
               </div>
               <input
                 type="range"
+                aria-label="Cooling efficiency gain percentage"
                 min={5}
                 max={30}
                 step={1}

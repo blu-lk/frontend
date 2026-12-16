@@ -52,6 +52,7 @@ const CURATED_TOOLKIT = [
   { href: '/tools/business', label: 'LKR Invoices & Quotes' },
   { href: '/tools/wire-sizing', label: 'Wire Gauge & MCB Sizer' },
   { href: '/tools/solar', label: 'Solar PV & CEB Sizer' },
+  { href: '/hardware', label: 'Hardware Near Me' },
   { href: '/tools/estimate', label: '16 Trade Estimators' },
   { href: '/tools/studio', label: 'Before & After Studio' },
   { href: '/tools/sign', label: 'Visual PDF Signer' },
@@ -137,7 +138,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
             </p>
 
             <h1 className="mt-6 font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.04em] text-white sm:text-6xl lg:text-[72px]">
-              {dict.home.heroLine1}
+              {dict.home.heroLine1}{' '}
               <br />
               {dict.home.heroLine2}
               <span className="text-blu-electric">.</span>

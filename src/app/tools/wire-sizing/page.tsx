@@ -8,27 +8,47 @@ import { Badge } from '@/components/ui/Badge';
 
 interface CableSpec {
   mm2: number;
-  ampConduit: number;
-  ampClipped: number;
-  ampTrunking: number;
-  mvPerAm1P: number; // mV/A/m single-phase copper PVC (BS 7671 Table 4D1B reference)
-  mvPerAm3P: number; // mV/A/m three-phase copper PVC
+  // BS 7671 Table 4D1A reference ratings (70°C thermoplastic copper PVC, 30°C ambient)
+  // 2 loaded conductors (Single-phase 230V)
+  ampConduit1P: number;
+  ampTrunking1P: number;
+  ampClipped1P: number;
+  // 3 loaded conductors (Three-phase 400V)
+  ampConduit3P: number;
+  ampTrunking3P: number;
+  ampClipped3P: number;
+  // BS 7671 Table 4D1B voltage drop (mV/A/m)
+  mvPerAm1P: number;
+  mvPerAm3P: number;
   conduitMm: number;
 }
 
 const COPPER_CABLES: CableSpec[] = [
-  { mm2: 1.5, ampConduit: 17.5, ampClipped: 20, ampTrunking: 17.5, mvPerAm1P: 29, mvPerAm3P: 25, conduitMm: 20 },
-  { mm2: 2.5, ampConduit: 24, ampClipped: 27, ampTrunking: 24, mvPerAm1P: 18, mvPerAm3P: 15, conduitMm: 20 },
-  { mm2: 4, ampConduit: 32, ampClipped: 37, ampTrunking: 32, mvPerAm1P: 11, mvPerAm3P: 9.5, conduitMm: 20 },
-  { mm2: 6, ampConduit: 41, ampClipped: 47, ampTrunking: 41, mvPerAm1P: 7.3, mvPerAm3P: 6.4, conduitMm: 25 },
-  { mm2: 10, ampConduit: 57, ampClipped: 65, ampTrunking: 57, mvPerAm1P: 4.4, mvPerAm3P: 3.8, conduitMm: 25 },
-  { mm2: 16, ampConduit: 76, ampClipped: 87, ampTrunking: 76, mvPerAm1P: 2.8, mvPerAm3P: 2.4, conduitMm: 32 },
-  { mm2: 25, ampConduit: 101, ampClipped: 114, ampTrunking: 101, mvPerAm1P: 1.75, mvPerAm3P: 1.5, conduitMm: 32 },
-  { mm2: 35, ampConduit: 125, ampClipped: 141, ampTrunking: 125, mvPerAm1P: 1.25, mvPerAm3P: 1.1, conduitMm: 40 },
-  { mm2: 50, ampConduit: 151, ampClipped: 182, ampTrunking: 151, mvPerAm1P: 0.93, mvPerAm3P: 0.81, conduitMm: 50 },
+  { mm2: 1.5, ampConduit1P: 17.5, ampTrunking1P: 16.5, ampClipped1P: 20, ampConduit3P: 15.5, ampTrunking3P: 14.5, ampClipped3P: 18, mvPerAm1P: 29, mvPerAm3P: 25, conduitMm: 20 },
+  { mm2: 2.5, ampConduit1P: 24, ampTrunking1P: 22.5, ampClipped1P: 27, ampConduit3P: 21, ampTrunking3P: 19.5, ampClipped3P: 25, mvPerAm1P: 18, mvPerAm3P: 15, conduitMm: 20 },
+  { mm2: 4, ampConduit1P: 32, ampTrunking1P: 30, ampClipped1P: 37, ampConduit3P: 28, ampTrunking3P: 26, ampClipped3P: 33, mvPerAm1P: 11, mvPerAm3P: 9.5, conduitMm: 20 },
+  { mm2: 6, ampConduit1P: 41, ampTrunking1P: 38, ampClipped1P: 47, ampConduit3P: 36, ampTrunking3P: 33, ampClipped3P: 43, mvPerAm1P: 7.3, mvPerAm3P: 6.4, conduitMm: 25 },
+  { mm2: 10, ampConduit1P: 57, ampTrunking1P: 53, ampClipped1P: 65, ampConduit3P: 50, ampTrunking3P: 46, ampClipped3P: 59, mvPerAm1P: 4.4, mvPerAm3P: 3.8, conduitMm: 25 },
+  { mm2: 16, ampConduit1P: 76, ampTrunking1P: 71, ampClipped1P: 87, ampConduit3P: 68, ampTrunking3P: 62, ampClipped3P: 79, mvPerAm1P: 2.8, mvPerAm3P: 2.4, conduitMm: 32 },
+  { mm2: 25, ampConduit1P: 101, ampTrunking1P: 94, ampClipped1P: 114, ampConduit3P: 89, ampTrunking3P: 82, ampClipped3P: 104, mvPerAm1P: 1.75, mvPerAm3P: 1.5, conduitMm: 32 },
+  { mm2: 35, ampConduit1P: 125, ampTrunking1P: 116, ampClipped1P: 141, ampConduit3P: 110, ampTrunking3P: 101, ampClipped3P: 129, mvPerAm1P: 1.25, mvPerAm3P: 1.1, conduitMm: 40 },
+  { mm2: 50, ampConduit1P: 151, ampTrunking1P: 140, ampClipped1P: 182, ampConduit3P: 134, ampTrunking3P: 122, ampClipped3P: 167, mvPerAm1P: 0.93, mvPerAm3P: 0.81, conduitMm: 50 },
+  { mm2: 70, ampConduit1P: 192, ampTrunking1P: 178, ampClipped1P: 234, ampConduit3P: 171, ampTrunking3P: 155, ampClipped3P: 214, mvPerAm1P: 0.63, mvPerAm3P: 0.57, conduitMm: 50 },
+  { mm2: 95, ampConduit1P: 232, ampTrunking1P: 215, ampClipped1P: 284, ampConduit3P: 207, ampTrunking3P: 188, ampClipped3P: 261, mvPerAm1P: 0.46, mvPerAm3P: 0.43, conduitMm: 63 },
 ];
 
-const STANDARD_MCBS = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125];
+const STANDARD_BREAKERS = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250];
+
+function getAmpacity(c: CableSpec, phase: '1p' | '3p', method: 'conduit' | 'clipped' | 'trunking'): number {
+  if (phase === '3p') {
+    if (method === 'clipped') return c.ampClipped3P;
+    if (method === 'trunking') return c.ampTrunking3P;
+    return c.ampConduit3P;
+  }
+  if (method === 'clipped') return c.ampClipped1P;
+  if (method === 'trunking') return c.ampTrunking1P;
+  return c.ampConduit1P;
+}
 
 export default function WireSizingToolPage() {
   const [phase, setPhase] = useState<'1p' | '3p'>('1p');
@@ -43,29 +63,35 @@ export default function WireSizingToolPage() {
 
   const calc = useMemo(() => {
     const voltage = phase === '1p' ? 230 : 400;
-    const pf = Math.max(0.5, Math.min(1, powerFactor || 0.9));
+    const pf = Math.max(0.5, Math.min(1, Number.isFinite(powerFactor) ? powerFactor : 0.9));
+    const safeWatts = Math.max(50, Number.isFinite(loadWatts) ? loadWatts : 50);
+    const safeAmps = Math.max(0.5, Number.isFinite(loadAmps) ? loadAmps : 0.5);
+    const safeLen = Math.max(1, Math.min(500, Number.isFinite(lengthM) ? lengthM : 1));
+
     const ib =
       inputMode === 'amps'
-        ? Math.max(0.5, loadAmps || 0)
+        ? safeAmps
         : phase === '1p'
-          ? (loadWatts || 0) / (voltage * pf)
-          : (loadWatts || 0) / (Math.sqrt(3) * voltage * pf);
+          ? safeWatts / (voltage * pf)
+          : safeWatts / (Math.sqrt(3) * voltage * pf);
 
-    const mcb = STANDARD_MCBS.find((r) => r >= ib) ?? 125;
+    const matchedBreaker = STANDARD_BREAKERS.find((r) => r >= ib) ?? null;
+    const breakerExceedsRange = matchedBreaker === null;
+    const mcb = matchedBreaker ?? STANDARD_BREAKERS[STANDARD_BREAKERS.length - 1];
     const dropLimitPct = circuitType === 'lighting' ? 3 : 5;
     const dropLimitV = (voltage * dropLimitPct) / 100;
 
-    // Pick smallest copper cable that satisfies BOTH Iz >= In (MCB) AND voltage drop <= limit.
+    // Pick smallest copper cable satisfying BS 7671 Reg 433.1.1 (Ib <= In <= Iz) AND voltage drop <= limit.
     let chosen = COPPER_CABLES[COPPER_CABLES.length - 1];
     let upsizedForDrop = false;
     let firstAmpCable: CableSpec | null = null;
 
     for (const c of COPPER_CABLES) {
-      const iz = method === 'clipped' ? c.ampClipped : method === 'trunking' ? c.ampTrunking : c.ampConduit;
-      if (iz < mcb) continue;
+      const iz = getAmpacity(c, phase, method);
+      if (iz < mcb || iz < ib) continue;
       if (!firstAmpCable) firstAmpCable = c;
       const mv = phase === '1p' ? c.mvPerAm1P : c.mvPerAm3P;
-      const vDrop = (mv * ib * lengthM) / 1000;
+      const vDrop = (mv * ib * safeLen) / 1000;
       if (vDrop <= dropLimitV) {
         chosen = c;
         upsizedForDrop = Boolean(firstAmpCable && c.mm2 > firstAmpCable.mm2);
@@ -74,39 +100,59 @@ export default function WireSizingToolPage() {
     }
 
     const mvChosen = phase === '1p' ? chosen.mvPerAm1P : chosen.mvPerAm3P;
-    const actualDropV = (mvChosen * ib * lengthM) / 1000;
+    const actualDropV = (mvChosen * ib * safeLen) / 1000;
     const actualDropPct = (actualDropV / voltage) * 100;
-    const izChosen =
-      method === 'clipped'
-        ? chosen.ampClipped
-        : method === 'trunking'
-          ? chosen.ampTrunking
-          : chosen.ampConduit;
-    const pass = actualDropPct <= dropLimitPct && izChosen >= mcb;
+    const izChosen = getAmpacity(chosen, phase, method);
+
+    // BS 7671 safety check: Ib <= In <= Iz AND voltage drop <= limit AND within single-cable range
+    const ampacityOk = !breakerExceedsRange && mcb >= ib && izChosen >= mcb && izChosen >= ib;
+    const dropOk = actualDropPct <= dropLimitPct;
+    const pass = ampacityOk && dropOk;
+
+    const failReason = !ampacityOk
+      ? `Load (${ib.toFixed(1)}A) exceeds single-cable / breaker rating: use parallel conductors, armoured XLPE, or 3-phase feed`
+      : !dropOk
+        ? `Voltage drop (${actualDropPct.toFixed(2)}%) exceeds ${dropLimitPct}% BS 7671 limit`
+        : null;
+
+    const apparentPowerVa = phase === '1p' ? ib * voltage : Math.sqrt(3) * ib * voltage;
+    const curve =
+      circuitType === 'lighting'
+        ? 'Type B'
+        : apparentPowerVa >= 4000 || phase === '3p'
+          ? 'Type C'
+          : 'Type B';
 
     return {
       voltage,
       ib,
       mcb,
-      curve: circuitType === 'lighting' ? 'Type B' : loadWatts >= 4000 || phase === '3p' ? 'Type C' : 'Type B',
+      breakerType: mcb > 125 ? 'MCCB' : 'MCB',
+      breakerExceedsRange,
+      curve,
       chosen,
       izChosen,
       actualDropV,
       actualDropPct,
       dropLimitPct,
-      upsizedForDrop,
+      upsizedForDrop: pass && upsizedForDrop,
+      ampacityOk,
+      dropOk,
       pass,
+      failReason,
       earthMm2: chosen.mm2 <= 16 ? chosen.mm2 : Math.max(16, Math.ceil(chosen.mm2 / 2)),
     };
   }, [phase, inputMode, loadWatts, loadAmps, lengthM, method, circuitType, powerFactor]);
 
   function copySpec() {
     const lines = [
-      `Blu Electrical Cable & MCB Sizing (Sri Lanka ${calc.voltage}V ${phase === '1p' ? '1-Phase' : '3-Phase'})`,
-      `Design Current (Ib): ${calc.ib.toFixed(1)} A | Run Length: ${lengthM} m`,
-      `Recommended Breaker: ${calc.mcb}A ${calc.curve} ${phase === '1p' ? 'SP/DP MCB' : 'TP/TPN MCB'}`,
-      `Copper PVC Cable: ${calc.chosen.mm2} mm² (Iz = ${calc.izChosen}A) | Earth: ${calc.earthMm2} mm²`,
-      `Voltage Drop: ${calc.actualDropV.toFixed(2)}V (${calc.actualDropPct.toFixed(2)}% vs ${calc.dropLimitPct}% limit - ${calc.pass ? 'PASS' : 'CHECK'})`,
+      `Blu Electrical Cable & Breaker Sizing (Sri Lanka ${calc.voltage}V ${phase === '1p' ? '1-Phase' : '3-Phase'})`,
+      `Design Current (Ib): ${calc.ib.toFixed(1)} A | Run Length: ${lengthM} m | Method: ${method}`,
+      calc.ampacityOk
+        ? `Recommended Breaker (In): ${calc.mcb}A ${calc.curve} ${phase === '1p' ? 'SP/DP' : 'TP/TPN'} ${calc.breakerType}`
+        : `WARNING: Load ${calc.ib.toFixed(1)}A exceeds max table rating (parallel feed / busbar required)`,
+      `Copper PVC Cable: ${calc.chosen.mm2} mm² (Iz = ${calc.izChosen}A) | Earth CPC: ${calc.earthMm2} mm²`,
+      `Voltage Drop: ${calc.actualDropV.toFixed(2)}V (${calc.actualDropPct.toFixed(2)}% vs ${calc.dropLimitPct}% limit - ${calc.pass ? 'PASS' : 'FAIL'})`,
       `Recommended Conduit: ${calc.chosen.conduitMm} mm PVC`,
       `Generated with Blu Trade Toolkit (blu.lk/tools/wire-sizing)`,
     ].join('\n');
@@ -162,7 +208,9 @@ export default function WireSizingToolPage() {
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="text-sm font-semibold text-blu-ink">Circuit Load</label>
+              <label htmlFor="wire-load-input" className="text-sm font-semibold text-blu-ink">
+                Circuit Load
+              </label>
               <div className="inline-flex rounded-full border border-blu-border bg-blu-warm p-0.5 text-xs">
                 <button
                   type="button"
@@ -186,22 +234,24 @@ export default function WireSizingToolPage() {
             </div>
             {inputMode === 'watts' ? (
               <input
+                id="wire-load-input"
                 type="number"
                 min={50}
-                max={80000}
+                max={120000}
                 step={50}
                 value={loadWatts}
-                onChange={(e) => setLoadWatts(Number(e.target.value) || 0)}
+                onChange={(e) => setLoadWatts(Math.max(0, Number(e.target.value) || 0))}
                 className="blu-input tabular-nums"
               />
             ) : (
               <input
+                id="wire-load-input"
                 type="number"
                 min={1}
-                max={125}
+                max={400}
                 step={1}
                 value={loadAmps}
-                onChange={(e) => setLoadAmps(Number(e.target.value) || 0)}
+                onChange={(e) => setLoadAmps(Math.max(0, Number(e.target.value) || 0))}
                 className="blu-input tabular-nums"
               />
             )}
@@ -230,29 +280,31 @@ export default function WireSizingToolPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-blu-ink">
+              <label htmlFor="wire-length-input" className="mb-1.5 block text-sm font-semibold text-blu-ink">
                 Cable Run Length (m)
               </label>
               <input
+                id="wire-length-input"
                 type="number"
                 min={1}
-                max={250}
+                max={500}
                 value={lengthM}
                 onChange={(e) => setLengthM(Math.max(1, Number(e.target.value) || 1))}
                 className="blu-input tabular-nums"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-blu-ink">
+              <label htmlFor="wire-pf-input" className="mb-1.5 block text-sm font-semibold text-blu-ink">
                 Power Factor
               </label>
               <input
+                id="wire-pf-input"
                 type="number"
-                min={0.6}
+                min={0.5}
                 max={1}
                 step={0.05}
                 value={powerFactor}
-                onChange={(e) => setPowerFactor(Number(e.target.value) || 0.9)}
+                onChange={(e) => setPowerFactor(Math.max(0.5, Math.min(1, Number(e.target.value) || 0.9)))}
                 className="blu-input tabular-nums"
               />
             </div>
@@ -316,30 +368,39 @@ export default function WireSizingToolPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
                 <Cable className="h-4 w-4 text-blu-electric" />
-                Recommended Copper PVC Sizing
+                Recommended Copper PVC Sizing ({phase === '1p' ? '2 Loaded Cores' : '3 Loaded Cores'})
               </div>
-              <Badge variant={calc.pass ? 'qualification' : 'selfDeclared'}>
-                {calc.pass ? (
-                  <>
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    BS 7671 Voltage Drop PASS
-                  </>
-                ) : (
-                  <>
-                    <ShieldAlert className="h-3.5 w-3.5" />
-                    Check Long Run / Parallel Feed
-                  </>
-                )}
-              </Badge>
+              {calc.pass ? (
+                <Badge variant="qualification">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  BS 7671 PASS (Ib ≤ In ≤ Iz)
+                </Badge>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200">
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  BS 7671 FAIL: Redesign Required
+                </span>
+              )}
             </div>
+
+            {calc.failReason && (
+              <div className="mt-4 rounded-control border border-rose-400/35 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-200">
+                {calc.failReason}
+              </div>
+            )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   Copper Cable Size
                 </p>
-                <p className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
-                  {calc.chosen.mm2} <span className="text-lg text-[#60A5FA]">mm²</span>
+                <p
+                  className={`mt-2 font-display text-4xl font-extrabold tabular-nums ${
+                    calc.ampacityOk ? 'text-white' : 'text-rose-400'
+                  }`}
+                >
+                  {calc.ampacityOk ? calc.chosen.mm2 : `>${calc.chosen.mm2}`}{' '}
+                  <span className="text-lg text-[#60A5FA]">mm²</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary">
                   Earth CPC: {calc.earthMm2} mm² · Iz {calc.izChosen}A
@@ -348,10 +409,15 @@ export default function WireSizingToolPage() {
 
               <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
-                  Breaker (MCB / MCCB)
+                  Breaker ({calc.breakerType})
                 </p>
-                <p className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
-                  {calc.mcb} <span className="text-lg text-[#60A5FA]">A</span>
+                <p
+                  className={`mt-2 font-display text-4xl font-extrabold tabular-nums ${
+                    calc.ampacityOk ? 'text-white' : 'text-rose-400'
+                  }`}
+                >
+                  {calc.breakerExceedsRange ? `>250` : calc.mcb}{' '}
+                  <span className="text-lg text-[#60A5FA]">A</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary">
                   {calc.curve} · {phase === '1p' ? 'SP / DP' : 'TP / TPN'}
@@ -362,7 +428,11 @@ export default function WireSizingToolPage() {
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   Voltage Drop
                 </p>
-                <p className="mt-2 font-display text-4xl font-extrabold text-emerald-400 tabular-nums">
+                <p
+                  className={`mt-2 font-display text-4xl font-extrabold tabular-nums ${
+                    calc.dropOk ? 'text-emerald-400' : 'text-rose-400'
+                  }`}
+                >
                   {calc.actualDropPct.toFixed(2)}
                   <span className="text-lg">%</span>
                 </p>
@@ -403,10 +473,10 @@ export default function WireSizingToolPage() {
           <div className="flex items-start gap-3 rounded-panel border border-blu-border bg-blu-surface p-5 text-xs leading-relaxed text-blu-inkSecondary">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-blu-electric" />
             <p>
-              Field reference based on 70°C thermoplastic copper PVC cables (IET BS 7671 / Sri Lanka
-              SLS guidelines) at 30°C ambient. Always apply grouping (Cg), ambient temperature (Ca,
-              especially for roof spaces above 35°C in Sri Lanka), and thermal insulation derating
-              factors before final commissioning.
+              Field reference based on 70°C thermoplastic copper PVC cables (IET BS 7671 Table 4D1A &amp;
+              4D1B / Sri Lanka SLS guidelines) at 30°C ambient. Always apply grouping (Cg), ambient
+              temperature (Ca, especially for roof spaces above 35°C in Sri Lanka), and thermal
+              insulation derating factors before final commissioning.
             </p>
           </div>
         </div>

@@ -200,25 +200,28 @@ export default async function PublicProfessionalProfilePage({
               </div>
 
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-4xl">
-                    {profile.name}
-                  </h1>
-                  {profile.verification.identity_verified && (
-                    <Badge variant="identity">
-                      <BadgeCheck className="h-3.5 w-3.5" />
-                      Identity Verified
-                    </Badge>
-                  )}
-                  {profile.verification.qualification_verified && (
-                    <Badge variant="qualification">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      Qualification Verified
-                    </Badge>
-                  )}
-                </div>
+                <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-4xl">
+                  {profile.name}
+                </h1>
 
-                <p className="mt-2 text-base font-medium text-blu-inkSecondary sm:text-lg">
+                {(profile.verification.identity_verified || profile.verification.qualification_verified) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {profile.verification.identity_verified && (
+                      <Badge variant="identity">
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                        Identity Verified
+                      </Badge>
+                    )}
+                    {profile.verification.qualification_verified && (
+                      <Badge variant="qualification">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        Qualification Verified
+                      </Badge>
+                    )}
+                  </div>
+                )}
+
+                <p className="mt-2.5 text-base font-medium text-blu-inkSecondary sm:text-lg">
                   {profile.headline || profile.primary_category?.name}
                 </p>
 

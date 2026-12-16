@@ -31,7 +31,7 @@ export function Navbar() {
       !pathname.startsWith('/jobs/category/') &&
       !pathname.startsWith('/jobs/location/'));
 
-  const navLinks = [
+  const primaryNavLinks = [
     { href: '/professionals', label: dict.nav.professionals },
     ...(BLU_FEATURES.careers
       ? [
@@ -39,28 +39,33 @@ export function Navbar() {
           { href: '/companies', label: dict.nav.companies },
         ]
       : []),
-    { href: '/hardware', label: dict.nav.hardware },
+  ];
+
+  const utilityNavLinks = [
     { href: '/tools', label: dict.nav.tradeTools },
+    { href: '/hardware', label: dict.nav.hardware },
     { href: '/blog', label: dict.nav.journal },
   ];
 
+  const navLinks = [...primaryNavLinks, ...utilityNavLinks];
+
   return (
     <header
-      className={`sticky top-0 z-50 h-[84px] border-b backdrop-blur-2xl transition-colors print:hidden ${
+      className={`sticky top-0 z-50 h-[80px] border-b backdrop-blur-2xl transition-colors print:hidden ${
         isDarkHero
           ? 'border-white/[0.1] bg-[#181C23]/95 text-white'
           : 'border-[#E5E7EB] bg-white/95 text-[#111318]'
       }`}
     >
-      <div className="blu-container flex h-full items-center justify-between gap-4">
-        <Link href="/" className="group flex shrink-0 items-center gap-3">
+      <div className="blu-container flex h-full items-center justify-between gap-2 xl:gap-4">
+        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           <img
             src="/images/blu-logo.png"
             alt="Blu"
-            className="h-11 w-11 rounded-full object-contain transition-transform duration-300 group-hover:scale-105"
+            className="h-10 w-10 rounded-full object-contain transition-transform duration-300 group-hover:scale-105 xl:h-11 xl:w-11"
           />
           <span
-            className={`font-display text-[26px] font-extrabold tracking-[-0.035em] ${
+            className={`font-display text-[23px] font-extrabold tracking-[-0.035em] xl:text-[26px] ${
               isDarkHero ? 'text-white' : 'text-[#111318]'
             }`}
           >
@@ -69,23 +74,49 @@ export function Navbar() {
         </Link>
 
         <nav
-          className="hidden items-center gap-4 xl:gap-7 lg:flex"
+          className="hidden min-w-0 items-center gap-3 xl:gap-6 lg:flex"
           aria-label="Main navigation"
         >
-          {navLinks.map((link) => {
+          {primaryNavLinks.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap text-[15.5px] font-semibold tracking-[-0.01em] transition-colors ${
+                className={`whitespace-nowrap text-[13.5px] font-semibold tracking-[-0.01em] transition-colors xl:text-[15px] ${
                   active
                     ? isDarkHero
                       ? 'text-[#60A5FA]'
                       : 'text-[#0055FF]'
                     : isDarkHero
-                      ? 'text-[#D1D5DB] hover:text-white'
-                      : 'text-[#252830] hover:text-[#0055FF]'
+                      ? 'text-[#F3F5F9] hover:text-white'
+                      : 'text-[#111318] hover:text-[#0055FF]'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+
+          <span
+            aria-hidden="true"
+            className={`h-4 w-px shrink-0 ${isDarkHero ? 'bg-white/15' : 'bg-[#D2D2D7]'}`}
+          />
+
+          {utilityNavLinks.map((link) => {
+            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`whitespace-nowrap text-[13px] font-medium tracking-[-0.01em] transition-colors xl:text-[14.5px] ${
+                  active
+                    ? isDarkHero
+                      ? 'text-[#60A5FA]'
+                      : 'text-[#0055FF]'
+                    : isDarkHero
+                      ? 'text-[#B4BAC6] hover:text-white'
+                      : 'text-[#525866] hover:text-[#0055FF]'
                 }`}
               >
                 {link.label}
@@ -94,10 +125,10 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-3.5 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 xl:gap-3 lg:flex">
           {/* Trilingual Language Switcher */}
           <div
-            className={`inline-flex items-center rounded-full border p-1 ${
+            className={`inline-flex items-center rounded-full border p-0.5 xl:p-1 ${
               isDarkHero
                 ? 'border-white/[0.14] bg-[#252830]'
                 : 'border-[#D2D2D7] bg-[#F7F6F2]'
@@ -110,7 +141,7 @@ export function Navbar() {
                 key={item.code}
                 type="button"
                 onClick={() => setLocale(item.code)}
-                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold transition ${
+                className={`whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-bold transition xl:px-2.5 xl:text-xs ${
                   locale === item.code
                     ? isDarkHero
                       ? 'bg-white text-[#111318]'
@@ -129,7 +160,7 @@ export function Navbar() {
             <>
               <Link
                 href={dashboardHref}
-                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[14.5px] font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition xl:px-5 xl:py-2.5 xl:text-[14.5px] ${
                   isDarkHero
                     ? 'border border-white/15 bg-[#252830] text-white hover:bg-[#323743]'
                     : 'bg-[#F5F5F7] text-[#111318] hover:bg-[#E5E7EB]'
@@ -141,7 +172,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => logout()}
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition ${
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition xl:h-10 xl:w-10 ${
                   isDarkHero
                     ? 'text-[#B4BAC6] hover:bg-white/10 hover:text-rose-400'
                     : 'text-[#525866] hover:bg-[#F5F5F7] hover:text-rose-600'
@@ -156,7 +187,7 @@ export function Navbar() {
             <>
               <Link
                 href="/sign-in"
-                className={`whitespace-nowrap px-3 py-2 text-[15px] font-semibold transition ${
+                className={`whitespace-nowrap px-2 py-2 text-[13.5px] font-semibold transition xl:px-3 xl:text-[15px] ${
                   isDarkHero
                     ? 'text-[#D1D5DB] hover:text-white'
                     : 'text-[#252830] hover:text-[#0055FF]'
@@ -166,7 +197,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/sign-up"
-                className="whitespace-nowrap rounded-full bg-[#0055FF] px-6 py-2.5 text-[15px] font-semibold text-white transition hover:bg-[#1A6BFF]"
+                className="whitespace-nowrap rounded-full bg-[#0055FF] px-4 py-2 text-[13.5px] font-semibold text-white transition hover:bg-[#1A6BFF] xl:px-5 xl:py-2.5 xl:text-[15px]"
               >
                 {dict.nav.joinBlu}
               </Link>
@@ -214,7 +245,7 @@ export function Navbar() {
                 isDarkHero ? 'text-[#B4BAC6]' : 'text-[#525866]'
               }`}
             >
-              Language
+              {dict.nav.language || 'Language'}
             </span>
             <div
               className={`inline-flex items-center rounded-full border p-1 ${
@@ -298,7 +329,7 @@ export function Navbar() {
                       : 'border-[#D2D2D7] text-[#111318]'
                   }`}
                 >
-                  Sign Out
+                  {dict.nav.signOut || 'Sign Out'}
                 </button>
               </>
             ) : (
