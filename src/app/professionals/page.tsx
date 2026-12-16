@@ -3,6 +3,7 @@ import { apiFetch } from '@/lib/api';
 import { ProfessionalsExplorer } from '@/components/pro/ProfessionalsExplorer';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { SriLankaDirectoryIndex } from '@/components/seo/SriLankaDirectoryIndex';
 import type { ProfessionalSummary, TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
@@ -120,6 +121,7 @@ export default async function ProfessionalsDirectoryPage({
           taxonomies={taxonomies}
           initialFilters={{ q, category, district, skill, nvq_level: nvq, verified }}
         />
+        <SriLankaDirectoryIndex mode="professionals" />
       </div>
     </div>
   );

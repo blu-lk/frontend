@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/api';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { SriLankaDirectoryIndex } from '@/components/seo/SriLankaDirectoryIndex';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
@@ -137,6 +138,7 @@ export default async function JobsDirectoryPage({
             verified_company_only: sp.verified_company_only === '1',
           }}
         />
+        <SriLankaDirectoryIndex mode="jobs" />
       </div>
     </div>
   );

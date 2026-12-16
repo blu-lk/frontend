@@ -1,0 +1,57 @@
+# Blu Sri Lanka — Full Structured Reference (llms-full.txt)
+
+Canonical URL: https://blu.lk
+Operator: Blu Innovations (Private) Limited (Colombo, Sri Lanka)
+Contact: support@blu.lk | +94 777 934 540
+Languages: English (en-LK), Sinhala (si-LK), Tamil (ta-LK)
+
+## 1. Mission & Product Identity
+Blu is Sri Lanka's dedicated professional network, visual proof-of-work portfolio platform, employer discovery directory, domestic skilled-careers hub, and browser-native trade toolkit built for blue-collar workers, skilled tradespeople, technicians, independent contractors, and NVQ vocational graduates.
+
+Tagline: Real people. Real skills. Real work.
+
+Blu is NOT a consumer handyman bidding marketplace or on-demand booking app. Legacy home-services checkout, booking carts, and consumer mobile app downloads are intentionally dormant (`BLU_MARKETPLACE_ENABLED=false`, `BLU_PAYHERE_CHECKOUT_ENABLED=false`).
+
+## 2. Core Platform Modules
+- **Blu Profile (`/in/{username}`):** Permanent worker-owned professional URL with headline, primary trade, district, years of experience, work history, NVQ/TVEC/NAITA/VTA/CGTTI qualifications, before/after portfolio projects, verified employer affiliations, and privacy-controlled contact sharing.
+- **Integrated Blu Card (`/in/{username}/card`):** Mobile-ready digital business card with QR code, vCard (.vcf) download, WhatsApp share link, printable business card, and multilingual PDF CV generator.
+- **Professionals Directory (`/professionals`):** Search and filter consenting skilled professionals across all 25 Sri Lankan districts by trade, skill, NVQ level, minimum experience, Identity/Qualification verification, Open-to-Work availability, and Contract Readiness.
+- **Blu Careers (`/jobs`):** Domestic Sri Lankan skilled employment, fixed-term contracts, apprenticeships, and vocational placements with transparent LKR remuneration where provided and one-tap application using a Blu Profile snapshot. Overseas job listings remain disabled (`BLU_OVERSEAS_JOBS_ENABLED=false`).
+- **Employer & Company Profiles (`/companies`, `/company/{slug}`):** Verified company pages, open vacancies, verified employee affiliations, talent discovery, applicant management, and shortlists.
+- **Hardware Stores & Trade Suppliers Near Me (`/hardware`):** Geolocation and 25-district proximity search for Sri Lankan electrical switchgear, plumbing/MEP, HVAC/R32 refrigerant, solar PV, and power tool supply depots, paired with a WhatsApp jobsite materials checklist.
+
+## 3. Priority Technical Trades & National Coverage
+Priority initial focus trades (with extensible taxonomy for 15+ trades):
+1. Electrical & Industrial Wiring (`/professionals/electrical-industrial-wiring`)
+2. HVAC & Refrigeration (`/professionals/hvac-refrigeration`)
+3. Solar PV & Renewable Energy (`/professionals/solar-renewable-energy`)
+4. Plumbing & MEP Systems (`/professionals/plumbing-mep`)
+5. Automotive & Heavy Machinery (`/professionals/automotive-heavy-machinery`)
+
+All 25 Sri Lankan districts are supported, with dedicated local SEO discovery pages for major urban and regional trade hubs including Colombo, Gampaha, Kalutara, Kandy, Galle, Kurunegala, Matara, Jaffna, Puttalam, Ratnapura, Anuradhapura, and Batticaloa.
+
+## 4. Verification Transparency Standards
+Blu clearly separates verified credentials from self-declared profile items:
+- **Identity Verified:** Government NIC and live selfie reviewed privately by Blu moderators (files stored on private disk, served only via short-lived signed URLs, never publicly exposed).
+- **Qualification Verified:** NVQ (Levels 1–7), TVEC, VTA, NAITA, CGTTI, SLGTI, or trade licenses inspected by Blu administration.
+- **Employer Verified:** Sri Lankan business registration documents inspected by Blu administration.
+- **Verified Affiliation:** Employment history confirmed by an authorized representative of the employer company on Blu; editing verified core details automatically resets affiliation status to self-declared.
+
+## 5. Free Browser-Native Blu Trade Toolkit (`/tools`)
+All 16 public trade tools run privately in the browser with zero mandatory paywall:
+- Wire Gauge, MCB & Voltage Drop Sizer (IET BS 7671 230V 1-Phase / 400V 3-Phase): https://blu.lk/tools/wire-sizing
+- Solar PV & CEB Net-Metering ROI Sizer (Sri Lanka): https://blu.lk/tools/solar
+- Site Inspection & Job Handover Checklist PDF: https://blu.lk/tools/handover
+- Signed Job Completion & Warranty Certificate Generator: https://blu.lk/tools/warranty
+- LKR Invoice & Quotation Builder: https://blu.lk/tools/business
+- 16 Trade & Material Estimators: https://blu.lk/tools/estimate
+- Sri Lanka CEB Domestic Electricity & AC Efficiency Calculator: https://blu.lk/tools/electricity
+- Before & After Project Visual Studio: https://blu.lk/tools/studio
+- Visual PDF Signer & Stamping Studio: https://blu.lk/tools/sign
+- QR Code Studio (URL, WhatsApp, Wi-Fi, vCard, Phone): https://blu.lk/tools/qr
+- Digital Business Card Studio: https://blu.lk/tools/card
+- Trade Portfolio & CV Builder: https://blu.lk/tools/portfolio
+- PDF Merge, Split & Watermark Studio: https://blu.lk/tools/pdf
+- Image Optimizer & WebP/JPEG Converter: https://blu.lk/tools/image
+- Formula Spreadsheets (LKR BOQ & Takeoffs): https://blu.lk/tools/sheets
+- Trade Docs & Site Notes: https://blu.lk/tools/docs

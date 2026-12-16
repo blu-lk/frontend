@@ -146,8 +146,8 @@ function SignInInner() {
       <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111318] p-12 text-white lg:col-span-6 lg:flex">
         <div className="overflow-hidden rounded-2xl border border-white/10">
           <img
-            src="/images/studio/trade-electrical.jpg"
-            alt="Skilled electrical technician on site in Sri Lanka"
+            src="/images/placeholders/editorial-workforce.svg"
+            alt="Blu Sri Lanka portable career identity preview"
             className="aspect-[16/10] w-full object-cover"
           />
         </div>

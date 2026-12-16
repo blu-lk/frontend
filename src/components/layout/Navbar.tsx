@@ -45,6 +45,7 @@ export function Navbar() {
     { href: '/tools', label: dict.nav.tradeTools },
     { href: '/hardware', label: dict.nav.hardware },
     { href: '/blog', label: dict.nav.journal },
+    { href: '/contact', label: dict.nav.contact || 'Contact' },
   ];
 
   const navLinks = [...primaryNavLinks, ...utilityNavLinks];
@@ -74,7 +75,7 @@ export function Navbar() {
         </Link>
 
         <nav
-          className="hidden min-w-0 items-center gap-3 xl:gap-6 lg:flex"
+          className="hidden min-w-0 items-center gap-2.5 xl:gap-5 lg:flex"
           aria-label="Main navigation"
         >
           {primaryNavLinks.map((link) => {
@@ -83,7 +84,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap text-[13.5px] font-semibold tracking-[-0.01em] transition-colors xl:text-[15px] ${
+                className={`whitespace-nowrap text-[13px] font-semibold tracking-[-0.01em] transition-colors xl:text-[15px] ${
                   active
                     ? isDarkHero
                       ? 'text-[#60A5FA]'
@@ -109,7 +110,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap text-[13px] font-medium tracking-[-0.01em] transition-colors xl:text-[14.5px] ${
+                className={`whitespace-nowrap text-[12.5px] font-medium tracking-[-0.01em] transition-colors xl:text-[14.5px] ${
                   active
                     ? isDarkHero
                       ? 'text-[#60A5FA]'
@@ -125,7 +126,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-2 xl:gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-1.5 xl:gap-3 lg:flex">
           {/* Trilingual Language Switcher */}
           <div
             className={`inline-flex items-center rounded-full border p-0.5 xl:p-1 ${
@@ -187,7 +188,7 @@ export function Navbar() {
             <>
               <Link
                 href="/sign-in"
-                className={`whitespace-nowrap px-2 py-2 text-[13.5px] font-semibold transition xl:px-3 xl:text-[15px] ${
+                className={`whitespace-nowrap px-1.5 py-2 text-[13px] font-semibold transition xl:px-3 xl:text-[15px] ${
                   isDarkHero
                     ? 'text-[#D1D5DB] hover:text-white'
                     : 'text-[#252830] hover:text-[#0055FF]'
@@ -197,7 +198,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/sign-up"
-                className="whitespace-nowrap rounded-full bg-[#0055FF] px-4 py-2 text-[13.5px] font-semibold text-white transition hover:bg-[#1A6BFF] xl:px-5 xl:py-2.5 xl:text-[15px]"
+                className="whitespace-nowrap rounded-full bg-[#0055FF] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#1A6BFF] xl:px-5 xl:py-2.5 xl:text-[15px]"
               >
                 {dict.nav.joinBlu}
               </Link>

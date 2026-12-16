@@ -207,15 +207,15 @@ export function JobsExplorer({
         </div>
 
         {/* Desktop Secondary Filter Row */}
-        <div className="mt-5 hidden flex-col gap-4 border-t border-blu-border/70 pt-4 md:flex lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2">
+        <div className="mt-5 hidden flex-col gap-4 border-t border-[#ECEEF2] pt-4 md:flex lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setEmpType('')}
-              className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`min-h-[36px] rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 empType === ''
-                  ? 'bg-blu-charcoal text-white'
-                  : 'bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
+                  ? 'border-[#111318] bg-[#111318] text-white'
+                  : 'border-[#E2E4E9] bg-white text-[#4B5563] hover:border-[#111318] hover:text-[#111318]'
               }`}
             >
               All Types
@@ -225,10 +225,10 @@ export function JobsExplorer({
                 key={key}
                 type="button"
                 onClick={() => setEmpType(key)}
-                className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                className={`min-h-[36px] rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                   empType === key
-                    ? 'bg-blu-electric text-white'
-                    : 'bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
+                    ? 'border-[#111318] bg-[#111318] text-white'
+                    : 'border-[#E2E4E9] bg-white text-[#4B5563] hover:border-[#111318] hover:text-[#111318]'
                 }`}
               >
                 {label}
@@ -236,7 +236,7 @@ export function JobsExplorer({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             <div className="w-48">
               <BluSelect
                 ariaLabel="Minimum NVQ level"
@@ -246,12 +246,12 @@ export function JobsExplorer({
                 placeholder="Any NVQ Level"
               />
             </div>
-            <label className="flex min-h-[44px] cursor-pointer items-center gap-2 font-semibold text-blu-ink">
+            <label className="flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#DCE0E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318]">
               <input
                 type="checkbox"
                 checked={verifiedOnly}
                 onChange={(e) => setVerifiedOnly(e.target.checked)}
-                className="h-4 w-4 rounded accent-blu-electric"
+                className="h-3.5 w-3.5 rounded accent-[#111318]"
               />
               Verified Employers Only
             </label>

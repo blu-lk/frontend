@@ -21,7 +21,13 @@ function SignUpInner() {
     .replace(/^-|-$/g, '')
     .slice(0, 40);
 
-  const [intent, setIntent] = useState<'professional' | 'employer'>((params.get('next') || '').startsWith('/companies/register') ? 'employer' : 'professional');
+  const [intent, setIntent] = useState<'professional' | 'employer'>(
+    params.get('intent') === 'employer' ||
+      (params.get('next') || '').startsWith('/companies/register') ||
+      (params.get('next') || '').startsWith('/employer')
+      ? 'employer'
+      : 'professional'
+  );
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -246,8 +252,8 @@ function SignUpInner() {
       <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111318] p-12 text-white lg:col-span-6 lg:flex">
         <div className="overflow-hidden rounded-2xl border border-white/10">
           <img
-            src="/images/studio/trade-craft.jpg"
-            alt="Skilled craftsman working in Sri Lanka"
+            src="/images/placeholders/editorial-workforce.svg"
+            alt="Blu Sri Lanka professional profile and portfolio preview"
             className="aspect-[16/10] w-full object-cover"
           />
         </div>

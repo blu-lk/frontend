@@ -3,7 +3,17 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { ProfessionalsExplorer } from '@/components/pro/ProfessionalsExplorer';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { ProfessionalSummary, TaxonomiesBootstrap } from '@/types/pro';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+function toTitleCase(slug: string): string {
+  return decodeURIComponent(slug)
+    .split('-')
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''))
+    .join(' ');
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -58,10 +68,30 @@ export default async function TradeDirectoryLandingPage({
   }
 
   const matched = taxonomies.categories.find((c) => c.slug === trade);
-  const title = matched?.name || trade.replace(/-/g, ' ');
+  const title = matched?.name || toTitleCase(trade);
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: `${title} Professionals in Sri Lanka`,
+        url: `${SITE_URL}/professionals/${trade}`,
+        description: `Verified ${title.toLowerCase()} professionals, portfolios, and NVQ credentials across Sri Lanka on Blu.`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Professionals', item: `${SITE_URL}/professionals` },
+          { '@type': 'ListItem', position: 3, name: title, item: `${SITE_URL}/professionals/${trade}` },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="bg-[#F7F6F2] py-10 lg:py-14">
+      <JsonLd data={jsonLd} />
       <div className="blu-container">
         <nav className="mb-4 flex items-center gap-1.5 text-xs font-medium text-[#525866]" aria-label="Breadcrumb">
           <Link href="/professionals" className="hover:text-[#111318]">

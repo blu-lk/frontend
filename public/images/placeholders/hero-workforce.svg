@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <defs>
+    <radialGradient id="bluHeroGlow" cx="72%" cy="38%" r="54%">
+      <stop offset="0%" stop-color="#0055FF" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#1D4ED8" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#111318" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="surfaceGrad" x1="0" y1="0" x2="1200" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111318"/>
+      <stop offset="55%" stop-color="#151922"/>
+      <stop offset="100%" stop-color="#0D1016"/>
+    </linearGradient>
+    <linearGradient id="cardFrame" x1="560" y1="120" x2="1100" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="760" fill="url(#surfaceGrad)"/>
+  <rect width="1200" height="760" fill="url(#bluHeroGlow)"/>
+
+  <!-- Subtle architectural elevation arcs (replaces legacy home-repair photography) -->
+  <circle cx="870" cy="360" r="290" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+  <circle cx="870" cy="360" r="205" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="4 8"/>
+  <circle cx="870" cy="360" r="122" stroke="#0055FF" stroke-opacity="0.32" stroke-width="1.2"/>
+
+  <!-- Structural hairline axes -->
+  <line x1="520" y1="360" x2="1160" y2="360" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+  <line x1="870" y1="60" x2="870" y2="690" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+
+  <!-- Architectural placeholder frame panels -->
+  <rect x="610" y="138" width="510" height="320" rx="20" fill="#181C25" fill-opacity="0.72" stroke="url(#cardFrame)" stroke-width="1.2"/>
+  <rect x="640" y="170" width="164" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.14"/>
+  <rect x="640" y="194" width="248" height="16" rx="6" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="640" y="224" width="196" height="9" rx="4.5" fill="#9CA3AF" fill-opacity="0.24"/>
+
+  <!-- Precision media frame placeholder inside architectural card -->
+  <rect x="640" y="256" width="450" height="172" rx="14" fill="#10131A" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+  <path d="M640 398 L772 322 L862 374 L978 298 L1090 380 L1090 428 L640 428 Z" fill="#1B2130" fill-opacity="0.8"/>
+  <circle cx="716" cy="304" r="18" fill="#0055FF" fill-opacity="0.28" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="1.2"/>
+
+  <!-- Secondary stacked credential card silhouette -->
+  <rect x="690" y="484" width="430" height="132" rx="18" fill="#161A23" fill-opacity="0.82" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.2"/>
+  <circle cx="744" cy="550" r="24" fill="#232938" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+  <circle cx="761" cy="567" r="7" fill="#0055FF"/>
+  <rect x="786" y="532" width="176" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="786" y="556" width="124" height="9" rx="4.5" fill="#9CA3AF" fill-opacity="0.22"/>
+  <rect x="996" y="535" width="94" height="28" rx="8" fill="#0055FF" fill-opacity="0.20" stroke="#60A5FA" stroke-opacity="0.35" stroke-width="1"/>
+
+  <!-- Precision corner registration ticks -->
+  <path d="M584 114 H600 M584 114 V130" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M1144 636 H1128 M1144 636 V620" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="1.5"/>
+  <circle cx="870" cy="360" r="4" fill="#0055FF"/>
+</svg>

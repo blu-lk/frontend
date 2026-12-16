@@ -10,13 +10,13 @@ export type BadgeVariant =
   | 'neutral';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  identity: 'bg-blu-electricTint text-blu-electric border border-blu-electric/20',
-  qualification: 'bg-blu-verifiedTint text-blu-verified border border-blu-verified/20',
-  openToWork: 'bg-blu-verifiedTint text-emerald-800 border border-emerald-200',
-  charcoal: 'bg-blu-charcoal text-white border border-blu-charcoal',
-  salary: 'bg-blu-verifiedTint text-emerald-800 border border-emerald-200 tabular-nums',
-  selfDeclared: 'bg-blu-warm text-blu-inkSecondary border border-blu-border',
-  neutral: 'bg-blu-warm text-blu-ink border border-blu-border/70',
+  identity: 'bg-[#F4F7FF] text-[#1D4ED8] border border-[#DCE6FF]',
+  qualification: 'bg-[#F5F6F8] text-[#1F2937] border border-[#DCE0E8]',
+  openToWork: 'bg-white text-[#111318] border border-[#D4D7DF] shadow-[0_1px_1px_rgba(17,19,24,0.04)]',
+  charcoal: 'bg-[#111318] text-white border border-[#111318]',
+  salary: 'bg-[#F5F6F8] text-[#111318] border border-[#DFE3EA] tabular-nums',
+  selfDeclared: 'bg-[#FAF9F7] text-[#525866] border border-[#E5E7EB]',
+  neutral: 'bg-[#F6F6F4] text-[#374151] border border-[#E5E7EB]',
 };
 
 export function Badge({
@@ -30,10 +30,13 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold leading-none ${VARIANT_CLASSES[variant]} ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-semibold tracking-[-0.01em] leading-none ${VARIANT_CLASSES[variant]} ${className}`.trim()}
     >
       {variant === 'openToWork' && (
-        <span className="h-1.5 w-1.5 rounded-full bg-blu-verified" aria-hidden="true" />
+        <span
+          className="h-1.5 w-1.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20"
+          aria-hidden="true"
+        />
       )}
       {children}
     </span>

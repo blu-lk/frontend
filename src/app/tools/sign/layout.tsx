@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
+import { ToolJsonLd } from '@/components/seo/ToolJsonLd';
 
 export const metadata: Metadata = {
   title: 'Visual PDF Signer & Stamp Tool',
   description: 'Draw or type signatures and stamp PDF contracts, BOQs, and job completion certificates privately inside your browser.',
   alternates: { canonical: '/tools/sign' },
+  openGraph: {
+    title: 'Visual PDF Signer & Stamp Tool | Blu',
+    description: 'Draw or type signatures and stamp PDF contracts, BOQs, and job completion certificates privately inside your browser.',
+    url: '/tools/sign',
+  },
 };
 
 export default function RouteMetadataLayout({
@@ -11,5 +17,14 @@ export default function RouteMetadataLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <ToolJsonLd
+        name="Visual PDF Signer & Stamp Tool"
+        description="Draw or type signatures and stamp PDF contracts, BOQs, and job completion certificates privately inside your browser."
+        path="/tools/sign"
+      />
+      {children}
+    </>
+  );
 }

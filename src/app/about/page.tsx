@@ -2,11 +2,35 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
+import { JsonLd } from '@/components/seo/JsonLd';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
 export const metadata: Metadata = {
   title: 'About Blu',
   description:
     'Learn about Blu Innovations (Private) Limited in Sri Lanka: building digital professional identity, proof-of-work portfolios, Blu Cards, and trade tools for skilled workers.',
+  alternates: { canonical: '/about' },
+};
+
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      name: 'About Blu Sri Lanka',
+      url: `${SITE_URL}/about`,
+      description:
+        'Blu Innovations (Private) Limited builds digital professional identity, proof-of-work portfolios, Blu Cards, and trade tools for Sri Lanka skilled professionals.',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE_URL}/about` },
+      ],
+    },
+  ],
 };
 
 const VERIFICATION_STANDARDS = [
@@ -33,6 +57,7 @@ const VERIFICATION_STANDARDS = [
 export default function AboutPage() {
   return (
     <div className="bg-white text-[#111318]">
+      <JsonLd data={aboutJsonLd} />
       <section className="border-b border-[#E5E7EB] bg-[#F7F6F2] py-16 lg:py-24">
         <div className="blu-container">
           <div className="grid items-end gap-12 lg:grid-cols-12">
@@ -58,10 +83,10 @@ export default function AboutPage() {
           </div>
 
           <div className="mt-14 grid gap-6 lg:grid-cols-12">
-            <div className="aspect-[16/9] overflow-hidden rounded-2xl bg-[#111318] lg:col-span-8">
+            <div className="aspect-[16/9] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#111318] lg:col-span-8">
               <img
-                src="/images/studio/trade-craft.jpg"
-                alt="Skilled Sri Lankan technician documenting completed craftsmanship"
+                src="/images/placeholders/editorial-workforce.svg"
+                alt="Blu Sri Lanka professional identity and skilled workforce platform preview"
                 className="h-full w-full object-cover"
               />
             </div>

@@ -118,16 +118,16 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
       <section className="relative flex min-h-[590px] items-center overflow-x-clip border-b border-white/10 bg-blu-charcoal text-white lg:min-h-[690px]">
         <div className="blu-hero-glow pointer-events-none absolute inset-0" />
 
-        {/* Full-bleed documentary Sri Lankan craftsmanship backdrop smoothly blended into Charcoal */}
-        <div className="pointer-events-none absolute inset-0 lg:left-[34%]">
+        {/* Architectural workforce visual placeholder smoothly blended into Charcoal */}
+        <div className="pointer-events-none absolute inset-0 lg:left-[28%]">
           <img
-            src="/images/studio/trade-craft.jpg"
+            src="/images/placeholders/hero-workforce.svg"
             alt=""
             aria-hidden="true"
-            className="h-full w-full object-cover object-[65%_center] opacity-25 lg:opacity-60"
+            className="h-full w-full object-cover object-right opacity-85 lg:opacity-95"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-blu-charcoal via-blu-charcoal/80 to-blu-charcoal/15" />
-          <div className="absolute inset-0 bg-gradient-to-t from-blu-charcoal via-transparent to-blu-charcoal/60" />
+          <div className="absolute inset-0 bg-gradient-to-r from-blu-charcoal via-blu-charcoal/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-blu-charcoal via-transparent to-blu-charcoal/40" />
         </div>
 
         <div className="blu-container relative z-10 py-16 sm:py-24 lg:py-28">
@@ -224,15 +224,15 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
             </Link>
           </div>
 
-          {/* Horizontal Snap Trade Filter Ribbon (replaces 5 repetitive numbered template boxes) */}
-          <div className="mt-8 flex items-center gap-2 overflow-x-auto pb-2 blu-no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
+          {/* Architectural Underline Trade Tabs */}
+          <div className="mt-8 flex items-center gap-6 overflow-x-auto border-b border-[#E5E7EB] blu-no-scrollbar">
             <button
               type="button"
               onClick={() => setActiveTradeFilter('')}
-              className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`shrink-0 whitespace-nowrap border-b-2 pb-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 activeTradeFilter === ''
-                  ? 'bg-blu-charcoal text-white'
-                  : 'border border-blu-border bg-blu-warm text-blu-inkSecondary hover:border-blu-charcoal hover:text-blu-ink'
+                  ? 'border-[#111318] text-[#111318]'
+                  : 'border-transparent text-[#6B7280] hover:text-[#111318]'
               }`}
             >
               All Trades
@@ -244,10 +244,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   key={t.slug}
                   type="button"
                   onClick={() => setActiveTradeFilter(active ? '' : t.slug)}
-                  className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                  className={`shrink-0 whitespace-nowrap border-b-2 pb-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                     active
-                      ? 'bg-blu-electric text-white'
-                      : 'border border-blu-border bg-blu-warm text-blu-inkSecondary hover:border-blu-charcoal hover:text-blu-ink'
+                      ? 'border-[#111318] text-[#111318]'
+                      : 'border-transparent text-[#6B7280] hover:text-[#111318]'
                   }`}
                 >
                   {t.name}
@@ -256,7 +256,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
             })}
             <Link
               href="/categories"
-              className="ml-auto hidden shrink-0 items-center gap-1 text-sm font-semibold text-blu-electric hover:underline lg:inline-flex"
+              className="ml-auto hidden shrink-0 items-center gap-1 pb-3.5 text-sm font-semibold text-blu-electric hover:underline lg:inline-flex"
             >
               {dict.home.tradesAllLink}
               <ArrowUpRight className="h-4 w-4" />

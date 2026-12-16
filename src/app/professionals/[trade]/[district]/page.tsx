@@ -3,7 +3,17 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { ProfessionalsExplorer } from '@/components/pro/ProfessionalsExplorer';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { ProfessionalSummary, TaxonomiesBootstrap } from '@/types/pro';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+function toTitleCase(slug: string): string {
+  return decodeURIComponent(slug)
+    .split('-')
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''))
+    .join(' ');
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -13,11 +23,11 @@ export async function generateMetadata({
   params: Promise<{ trade: string; district: string }>;
 }): Promise<Metadata> {
   const { trade, district } = await params;
-  const tradeLabel = trade.replace(/-/g, ' ');
-  const districtLabel = decodeURIComponent(district);
+  const tradeLabel = toTitleCase(trade);
+  const districtLabel = toTitleCase(district);
   return {
     title: `${tradeLabel} in ${districtLabel}, Sri Lanka`,
-    description: `Explore verified ${tradeLabel} professionals, portfolios, and NVQ credentials in ${districtLabel}, Sri Lanka on Blu.`,
+    description: `Explore verified ${tradeLabel.toLowerCase()} professionals, proof-of-work portfolios, and NVQ credentials in ${districtLabel}, Sri Lanka on Blu.`,
     alternates: { canonical: `/professionals/${trade}/${district}` },
   };
 }
@@ -62,10 +72,36 @@ export default async function TradeDistrictDirectoryPage({
   }
 
   const matched = taxonomies.categories.find((c) => c.slug === trade);
-  const title = matched?.name || trade.replace(/-/g, ' ');
+  const title = matched?.name || toTitleCase(trade);
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: `${title} in ${districtName}, Sri Lanka`,
+        url: `${SITE_URL}/professionals/${trade}/${district}`,
+        description: `Verified ${title.toLowerCase()} technicians and project portfolios in ${districtName}, Sri Lanka.`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Professionals', item: `${SITE_URL}/professionals` },
+          { '@type': 'ListItem', position: 3, name: title, item: `${SITE_URL}/professionals/${trade}` },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: districtName,
+            item: `${SITE_URL}/professionals/${trade}/${district}`,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="bg-[#F7F6F2] py-10 lg:py-14">
+      <JsonLd data={jsonLd} />
       <div className="blu-container">
         <nav className="mb-4 flex items-center gap-1.5 text-xs font-medium text-[#525866]" aria-label="Breadcrumb">
           <Link href="/professionals" className="hover:text-[#111318]">

@@ -1,30 +1,23 @@
 import { resolveMediaUrl } from './api';
 
 const STUDIO_FALLBACK_PHOTOS = [
-  '/images/studio/hero-residence.jpg',
-  '/images/studio/trade-cooling.jpg',
-  '/images/studio/trade-electrical.jpg',
-  '/images/studio/trade-cleaning.jpg',
-  '/images/studio/trade-craft.jpg',
+  '/images/placeholders/editorial-workforce.svg',
+  '/images/placeholders/hero-workforce.svg',
 ];
 
 const EDITORIAL_BLOG_PHOTOS = [
-  '/images/studio/hero-residence.jpg',
-  '/images/studio/trade-cleaning.jpg',
-  '/images/studio/trade-cooling.jpg',
-  '/images/studio/trade-electrical.jpg',
-  '/images/studio/trade-craft.jpg',
-  '/images/editorial/how_often_should_you_repaint.png',
+  '/images/placeholders/editorial-workforce.svg',
+  '/images/placeholders/hero-workforce.svg',
 ];
 
 const CATEGORY_PHOTO_MAP: [RegExp, string][] = [
-  [/appliance|ac|cool|hvac/i, '/images/studio/trade-cooling.jpg'],
-  [/electr|light|power|wire/i, '/images/studio/trade-electrical.jpg'],
-  [/clean|hygiene|sanit|kitchen/i, '/images/studio/trade-cleaning.jpg'],
-  [/repair|plumb|handy|carp|fix|maint/i, '/images/studio/trade-craft.jpg'],
-  [/paint|decor|wood|furnit|home/i, '/images/studio/hero-residence.jpg'],
-  [/outdoor|garden|property|moving|deliver/i, '/images/editorial/wooden_chair_restoration_1.png'],
-  [/beauty|wellness|event|life|cook|care/i, '/images/studio/trade-cleaning.jpg'],
+  [/appliance|ac|cool|hvac/i, '/images/placeholders/editorial-workforce.svg'],
+  [/electr|light|power|wire/i, '/images/placeholders/editorial-workforce.svg'],
+  [/clean|hygiene|sanit|kitchen/i, '/images/placeholders/editorial-workforce.svg'],
+  [/repair|plumb|handy|carp|fix|maint/i, '/images/placeholders/editorial-workforce.svg'],
+  [/paint|decor|wood|furnit|home/i, '/images/placeholders/editorial-workforce.svg'],
+  [/outdoor|garden|property|moving|deliver/i, '/images/placeholders/editorial-workforce.svg'],
+  [/beauty|wellness|event|life|cook|care/i, '/images/placeholders/editorial-workforce.svg'],
 ];
 
 export function isPlaceholderAsset(url?: string | null): boolean {

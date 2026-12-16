@@ -43,6 +43,8 @@ export const metadata: Metadata = {
       'max-video-preview': -1,
     },
   },
+  applicationName: 'Blu',
+  category: 'Professional Network',
   authors: [{ name: 'Blu Innovations (Private) Limited', url: SITE_URL }],
   creator: 'Blu',
   publisher: 'Blu',
@@ -51,26 +53,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_LK',
+    alternateLocale: ['si_LK', 'ta_LK'],
     url: SITE_URL,
     siteName: 'Blu',
     title: 'Blu | Professional Identity & Portfolios for Skilled Trades in Sri Lanka',
     description:
       'Build your verified professional profile, share proof-of-work portfolios and digital Blu Cards, and showcase NVQ credentials across Sri Lanka.',
-    images: [
-      {
-        url: '/images/studio/trade-electrical.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Blu Professional Network for Skilled Workers in Sri Lanka',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Blu | Professional Network for Skilled Workers in Sri Lanka',
     description:
       'Verified professional profiles, proof-of-work portfolios, digital Blu Cards, and trade tools built for Sri Lanka skilled professionals.',
-    images: ['/images/studio/trade-electrical.jpg'],
   },
   other: {
     'geo.region': 'LK',
@@ -92,8 +86,19 @@ const orgJsonLd = {
       legalName: 'Blu Innovations (Private) Limited',
       url: SITE_URL,
       logo: `${SITE_URL}/images/blu-logo.png`,
+      description:
+        'Sri Lanka professional network, proof-of-work portfolio platform, employer discovery, domestic careers, and browser-native trade calculators for skilled tradespeople and NVQ graduates.',
       email: 'support@blu.lk',
       telephone: '+94777934540',
+      knowsLanguage: ['English', 'Sinhala', 'Tamil'],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: '+94-777-934-540',
+        email: 'support@blu.lk',
+        contactType: 'customer support',
+        areaServed: 'LK',
+        availableLanguage: ['English', 'Sinhala', 'Tamil'],
+      },
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Colombo',
@@ -106,6 +111,7 @@ const orgJsonLd = {
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: 'Blu',
+      inLanguage: ['en-LK', 'si-LK', 'ta-LK'],
       publisher: { '@id': `${SITE_URL}/#organization` },
       potentialAction: {
         '@type': 'SearchAction',

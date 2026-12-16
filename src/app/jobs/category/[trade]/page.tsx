@@ -3,7 +3,17 @@ import type { Metadata } from 'next';
 import { ArrowLeft } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+function toTitleCase(slug: string): string {
+  return decodeURIComponent(slug)
+    .split('-')
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''))
+    .join(' ');
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -13,9 +23,10 @@ export async function generateMetadata({
   params: Promise<{ trade: string }>;
 }): Promise<Metadata> {
   const { trade } = await params;
-  const label = trade.replace(/-/g, ' ');
+  const label = toTitleCase(trade);
   return {
-    title: `${label} Jobs in Sri Lanka | Blu Careers`,
+    title: `${label} Jobs in Sri Lanka`,
+    description: `Browse verified domestic ${label.toLowerCase()} employment, fixed-term contracts, and apprenticeships across Sri Lanka on Blu Careers.`,
     alternates: { canonical: `/jobs/category/${trade}` },
   };
 }
@@ -55,9 +66,35 @@ export default async function JobsByCategoryPage({
   }
 
   const matchedCat = taxonomies.categories.find((c) => c.slug === trade);
+  const categoryTitle = matchedCat?.name || toTitleCase(trade);
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: `${categoryTitle} Jobs in Sri Lanka`,
+        url: `${SITE_URL}/jobs/category/${trade}`,
+        description: `Domestic ${categoryTitle.toLowerCase()} employment, contracts, and NVQ apprenticeships across Sri Lanka.`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Opportunities', item: `${SITE_URL}/jobs` },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: categoryTitle,
+            item: `${SITE_URL}/jobs/category/${trade}`,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="bg-[#F7F6F2] py-12 lg:py-16">
+      <JsonLd data={jsonLd} />
       <div className="blu-container">
         <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]">
           <ArrowLeft className="h-3.5 w-3.5" /> All Opportunities

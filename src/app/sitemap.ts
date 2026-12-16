@@ -11,7 +11,20 @@ const PRIORITY_TRADES = [
   'automotive-heavy-machinery',
 ];
 
-const PRIORITY_DISTRICTS = ['colombo', 'gampaha', 'kandy', 'galle', 'kurunegala', 'matara'];
+const PRIORITY_DISTRICTS = [
+  'colombo',
+  'gampaha',
+  'kalutara',
+  'kandy',
+  'galle',
+  'kurunegala',
+  'matara',
+  'jaffna',
+  'puttalam',
+  'ratnapura',
+  'anuradhapura',
+  'batticaloa',
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static public routes — strictly excludes dormant marketplace & private dashboard URLs.
@@ -133,6 +146,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
           changeFrequency: 'weekly',
           priority: 0.85,
+        });
+        entries.push({
+          url: `${SITE_URL}/in/${p.slug}/card`,
+          lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
+          changeFrequency: 'monthly',
+          priority: 0.72,
         });
       }
       for (const proj of sitemapRes.value.projects || []) {

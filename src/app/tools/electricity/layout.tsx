@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
+import { ToolJsonLd } from '@/components/seo/ToolJsonLd';
 
 export const metadata: Metadata = {
   title: 'Sri Lanka CEB Electricity Bill & AC Cost Calculator',
   description: 'Calculate monthly CEB domestic electricity bills in LKR across tariff blocks and compare inverter vs non-inverter AC running costs.',
   alternates: { canonical: '/tools/electricity' },
+  openGraph: {
+    title: 'Sri Lanka CEB Electricity Bill & AC Cost Calculator | Blu',
+    description: 'Calculate monthly CEB domestic electricity bills in LKR across tariff blocks and compare inverter vs non-inverter AC running costs.',
+    url: '/tools/electricity',
+  },
 };
 
 export default function RouteMetadataLayout({
@@ -11,5 +17,14 @@ export default function RouteMetadataLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <ToolJsonLd
+        name="Sri Lanka CEB Electricity Bill & AC Cost Calculator"
+        description="Calculate monthly CEB domestic electricity bills in LKR across tariff blocks and compare inverter vs non-inverter AC running costs."
+        path="/tools/electricity"
+      />
+      {children}
+    </>
+  );
 }
