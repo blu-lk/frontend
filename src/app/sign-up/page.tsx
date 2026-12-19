@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowRight, Briefcase, Building2, Check, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useLocale } from '@/lib/i18n';
 import { getSriLankanPhoneError } from '@/lib/phone';
@@ -21,13 +21,12 @@ function SignUpInner() {
     .replace(/^-|-$/g, '')
     .slice(0, 40);
 
-  const [intent, setIntent] = useState<'professional' | 'employer'>(
+  const intent: 'professional' | 'employer' =
     params.get('intent') === 'employer' ||
-      (params.get('next') || '').startsWith('/companies/register') ||
-      (params.get('next') || '').startsWith('/employer')
+    (params.get('next') || '').startsWith('/companies/register') ||
+    (params.get('next') || '').startsWith('/employer')
       ? 'employer'
-      : 'professional'
-  );
+      : 'professional';
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -102,38 +101,6 @@ function SignUpInner() {
               </span>
             </div>
           )}
-
-          {/* Account Intent Switcher */}
-          <div className="mt-6 grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              aria-pressed={intent === 'professional'}
-              onClick={() => setIntent('professional')}
-              className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
-                intent === 'professional'
-                  ? 'border-[#0055FF] bg-[#0055FF]/5'
-                  : 'border-[#E5E7EB] bg-[#F7F6F2]/50 hover:border-[#111318]'
-              }`}
-            >
-              <Briefcase className="h-4 w-4 text-[#0055FF]" />
-              <span className="mt-2 text-xs font-bold text-[#111318]">Skilled Professional</span>
-              <span className="text-[11px] text-[#525866]">Profile, Portfolio, Card &amp; CV</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={intent === 'employer'}
-              onClick={() => setIntent('employer')}
-              className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
-                intent === 'employer'
-                  ? 'border-[#0055FF] bg-[#0055FF]/5'
-                  : 'border-[#E5E7EB] bg-[#F7F6F2]/50 hover:border-[#111318]'
-              }`}
-            >
-              <Building2 className="h-4 w-4 text-[#0055FF]" />
-              <span className="mt-2 text-xs font-bold text-[#111318]">Employer / Institute</span>
-              <span className="text-[11px] text-[#525866]">Company page &amp; hiring</span>
-            </button>
-          </div>
 
           {error && (
             <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">

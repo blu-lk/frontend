@@ -6,18 +6,12 @@ import { useState } from 'react';
 import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
 import { BLU_FEATURES } from '@/lib/features';
-import { useLocale, type BluLocale } from '@/lib/i18n';
-
-const LOCALES: { code: BluLocale; short: string }[] = [
-  { code: 'en', short: 'EN' },
-  { code: 'si', short: 'සිං' },
-  { code: 'ta', short: 'தமி' },
-];
+import { useLocale } from '@/lib/i18n';
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, logout, loading } = useAuth();
-  const { locale, dict, setLocale } = useLocale();
+  const { dict } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const dashboardHref = getDashboardHomeForUser(user);
@@ -127,36 +121,6 @@ export function Navbar() {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-1.5 xl:gap-3 lg:flex">
-          {/* Trilingual Language Switcher */}
-          <div
-            className={`inline-flex items-center rounded-full border p-0.5 xl:p-1 ${
-              isDarkHero
-                ? 'border-white/[0.14] bg-[#252830]'
-                : 'border-[#D2D2D7] bg-[#F7F6F2]'
-            }`}
-            role="group"
-            aria-label="Language"
-          >
-            {LOCALES.map((item) => (
-              <button
-                key={item.code}
-                type="button"
-                onClick={() => setLocale(item.code)}
-                className={`whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-bold transition xl:px-2.5 xl:text-xs ${
-                  locale === item.code
-                    ? isDarkHero
-                      ? 'bg-white text-[#111318]'
-                      : 'bg-[#1D212A] text-white'
-                    : isDarkHero
-                      ? 'text-[#B4BAC6] hover:text-white'
-                      : 'text-[#525866] hover:text-[#111318]'
-                }`}
-              >
-                {item.short}
-              </button>
-            ))}
-          </div>
-
           {!loading && user ? (
             <>
               <Link
@@ -240,42 +204,6 @@ export function Navbar() {
               : 'border-[#E5E7EB] bg-white text-[#111318]'
           }`}
         >
-          <div className="mb-5 flex items-center justify-between">
-            <span
-              className={`text-xs font-bold uppercase tracking-wider ${
-                isDarkHero ? 'text-[#B4BAC6]' : 'text-[#525866]'
-              }`}
-            >
-              {dict.nav.language || 'Language'}
-            </span>
-            <div
-              className={`inline-flex items-center rounded-full border p-1 ${
-                isDarkHero
-                  ? 'border-white/15 bg-[#252830]'
-                  : 'border-[#D2D2D7] bg-[#F7F6F2]'
-              }`}
-            >
-              {LOCALES.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  onClick={() => setLocale(item.code)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                    locale === item.code
-                      ? isDarkHero
-                        ? 'bg-white text-[#111318]'
-                        : 'bg-[#1D212A] text-white'
-                      : isDarkHero
-                        ? 'text-[#B4BAC6]'
-                        : 'text-[#525866]'
-                  }`}
-                >
-                  {item.short}
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div
             className={`flex flex-col divide-y ${
               isDarkHero ? 'divide-white/[0.08]' : 'divide-[#E5E7EB]'

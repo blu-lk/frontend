@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { EyeOff, Globe, Lock, ShieldAlert } from 'lucide-react';
+import { EyeOff, Lock, ShieldAlert } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useLocale, type BluLocale } from '@/lib/i18n';
 import type { ProfessionalProfileDetail } from '@/types/pro';
 
 export function ProDashboardSettingsTab({
@@ -17,7 +16,6 @@ export function ProDashboardSettingsTab({
 }) {
   const router = useRouter();
   const { logout } = useAuth();
-  const { locale, setLocale } = useLocale();
 
   const [visibility, setVisibility] = useState<'public' | 'unlisted' | 'private'>(
     profile?.visibility || 'private'
@@ -288,40 +286,6 @@ export function ProDashboardSettingsTab({
           </button>
         </div>
       )}
-
-      {/* Language Preference */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#111318]">
-          <Globe className="h-4 w-4 text-[#0055FF]" />
-          Interface Language
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {(['en', 'si', 'ta'] as BluLocale[]).map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={async () => {
-                setLocale(code);
-                try {
-                  await apiFetch('/api/v1/me/account', {
-                    method: 'PATCH',
-                    body: JSON.stringify({ preferred_locale: code }),
-                  });
-                } catch {
-                  // local cookie still persists
-                }
-              }}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
-                locale === code
-                  ? 'bg-[#111318] text-white'
-                  : 'border border-[#D2D2D7] bg-white text-[#111318]'
-              }`}
-            >
-              {code === 'en' ? 'English' : code === 'si' ? 'සිංහල' : 'தமிழ்'}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* Password Rotation */}
       <form

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { useLocale, type BluLocale } from '@/lib/i18n';
+import { useLocale } from '@/lib/i18n';
 
 const PRIORITY_TRADE_LINKS = [
   { href: '/professionals/electrical-industrial-wiring', label: 'Electrical & Wiring' },
@@ -17,7 +17,7 @@ const PRIORITY_TRADE_LINKS = [
 export function Footer() {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'saving' | 'ok' | 'err'>('idle');
-  const { locale, dict, setLocale } = useLocale();
+  const { dict } = useLocale();
 
   async function subscribe(e: React.FormEvent) {
     e.preventDefault();
@@ -114,23 +114,6 @@ export function Footer() {
               <p className="mt-5 max-w-sm text-base leading-relaxed text-[#B4BAC6]">
                 {dict.footer.brandDesc}
               </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-2.5 text-sm">
-                {(['en', 'si', 'ta'] as BluLocale[]).map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => setLocale(code)}
-                    className={`rounded-full px-4 py-2 font-semibold transition ${
-                      locale === code
-                        ? 'bg-[#0055FF] text-white'
-                        : 'border border-white/15 bg-[#252830] text-[#D1D5DB] hover:border-white/35 hover:text-white'
-                    }`}
-                  >
-                    {code === 'en' ? 'English' : code === 'si' ? 'සිංහල' : 'தமிழ்'}
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Directory Columns */}

@@ -18,36 +18,17 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-function readLocaleCookie(): BluLocale {
-  if (typeof document === 'undefined') return 'en';
-  for (const part of document.cookie.split(';')) {
-    const trimmed = part.trim();
-    if (trimmed.startsWith('blu_locale=')) {
-      const value = decodeURIComponent(trimmed.slice('blu_locale='.length));
-      if (value === 'en' || value === 'si' || value === 'ta') return value;
-    }
-  }
-  return 'en';
-}
-
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<BluLocale>('en');
+  const [locale] = useState<BluLocale>('en');
 
   useEffect(() => {
-    const saved = readLocaleCookie();
-    setLocaleState(saved);
     if (typeof document !== 'undefined') {
-      document.documentElement.lang = saved;
+      document.documentElement.lang = 'en';
     }
   }, []);
 
-  const setLocale = useCallback((next: BluLocale) => {
-    setLocaleState(next);
-    if (typeof document !== 'undefined') {
-      const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = `blu_locale=${encodeURIComponent(next)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
-      document.documentElement.lang = next;
-    }
+  const setLocale = useCallback(() => {
+    // Multilingual toggle paused; keep English active until full translation coverage is ready.
   }, []);
 
   return (

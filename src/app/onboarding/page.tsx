@@ -21,7 +21,7 @@ import type { ProfessionalProfileDetail, TaxonomiesBootstrap } from '@/types/pro
 export default function ProfessionalOnboardingPage() {
   const router = useRouter();
   const { user, authenticated, loading, refreshUser } = useAuth();
-  const { locale, dict, setLocale } = useLocale();
+  const { locale, dict } = useLocale();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [taxonomies, setTaxonomies] = useState<TaxonomiesBootstrap | null>(null);
@@ -272,20 +272,6 @@ export default function ProfessionalOnboardingPage() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="inline-flex rounded-full border border-[#E5E7EB] bg-[#F7F6F2] p-0.5">
-              {(['en', 'si', 'ta'] as BluLocale[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLocale(code)}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    locale === code ? 'bg-[#111318] text-white' : 'text-[#525866]'
-                  }`}
-                >
-                  {code === 'en' ? 'EN' : code === 'si' ? 'සිං' : 'தமி'}
-                </button>
-              ))}
-            </div>
             <Link
               href="/dashboard"
               className="text-xs font-semibold text-[#525866] hover:text-[#111318]"
