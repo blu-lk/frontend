@@ -5,6 +5,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || request.url;
   const legacy: Record<string, string> = {
+    '/home': '/',
     '/service-list': '/professionals', '/category-list': '/categories',
     '/blog-list': '/blog', '/partner-with-blu': '/employers', '/about-us': '/about',
     '/contact-us': '/contact', '/privacy-policy': '/legal/privacy-policy',
@@ -113,6 +114,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/home',
     '/service-list', '/category-list', '/service-detail/:path*', '/worker-detail/:path*',
     '/blog-list', '/blog-details/:path*', '/partner-with-blu', '/about-us', '/contact-us',
     '/privacy-policy', '/term-conditions', '/refund-policy', '/help-support', '/data-deletion-request',

@@ -1,23 +1,24 @@
 import { resolveMediaUrl } from './api';
 
 const STUDIO_FALLBACK_PHOTOS = [
-  '/images/placeholders/editorial-workforce.svg',
-  '/images/placeholders/hero-workforce.svg',
+  '/images/workforce/electrical-craft.jpg',
+  '/images/workforce/solar-colombo.jpg',
+  '/images/workforce/hvac-plant.jpg',
+  '/images/workforce/hero-technician.jpg',
 ];
 
 const EDITORIAL_BLOG_PHOTOS = [
-  '/images/placeholders/editorial-workforce.svg',
-  '/images/placeholders/hero-workforce.svg',
+  '/images/workforce/electrical-craft.jpg',
+  '/images/workforce/solar-colombo.jpg',
+  '/images/workforce/hvac-plant.jpg',
+  '/images/workforce/hero-technician.jpg',
 ];
 
 const CATEGORY_PHOTO_MAP: [RegExp, string][] = [
-  [/appliance|ac|cool|hvac/i, '/images/placeholders/editorial-workforce.svg'],
-  [/electr|light|power|wire/i, '/images/placeholders/editorial-workforce.svg'],
-  [/clean|hygiene|sanit|kitchen/i, '/images/placeholders/editorial-workforce.svg'],
-  [/repair|plumb|handy|carp|fix|maint/i, '/images/placeholders/editorial-workforce.svg'],
-  [/paint|decor|wood|furnit|home/i, '/images/placeholders/editorial-workforce.svg'],
-  [/outdoor|garden|property|moving|deliver/i, '/images/placeholders/editorial-workforce.svg'],
-  [/beauty|wellness|event|life|cook|care/i, '/images/placeholders/editorial-workforce.svg'],
+  [/appliance|ac|cool|hvac|refrig/i, '/images/workforce/hvac-plant.jpg'],
+  [/solar|pv|renew|energy/i, '/images/workforce/solar-colombo.jpg'],
+  [/electr|light|power|wire|switch/i, '/images/workforce/electrical-craft.jpg'],
+  [/plumb|mep|mech|auto|weld|industr|maint/i, '/images/workforce/hero-technician.jpg'],
 ];
 
 export function isPlaceholderAsset(url?: string | null): boolean {

@@ -85,8 +85,8 @@ export default function AboutPage() {
           <div className="mt-14 grid gap-6 lg:grid-cols-12">
             <div className="aspect-[16/9] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#111318] lg:col-span-8">
               <img
-                src="/images/placeholders/editorial-workforce.svg"
-                alt="Blu Sri Lanka professional identity and skilled workforce platform preview"
+                src="/images/workforce/solar-colombo.jpg"
+                alt="Sri Lankan solar PV technician inspecting a commercial rooftop array in Colombo"
                 className="h-full w-full object-cover"
               />
             </div>

@@ -252,8 +252,8 @@ function SignUpInner() {
       <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111318] p-12 text-white lg:col-span-6 lg:flex">
         <div className="overflow-hidden rounded-2xl border border-white/10">
           <img
-            src="/images/placeholders/editorial-workforce.svg"
-            alt="Blu Sri Lanka professional profile and portfolio preview"
+            src="/images/workforce/hvac-plant.jpg"
+            alt="Sri Lankan HVAC and MEP mechanical technician commissioning commercial cooling equipment"
             className="aspect-[16/10] w-full object-cover"
           />
         </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -143,18 +143,18 @@ export function ProfessionalsExplorer({
     [q, category, specialization, skill, district, minExp, nvqLevel, verified, openToWork, contractOnly, sort, locale]
   );
 
-  // Trigger refresh when filters change (skip duplicate initial mount fetch).
-  const [mounted, setMounted] = useState(false);
+  // Trigger refresh only when filters actually change (never wipe initial SSR results on mount).
+  const isInitialMount = useRef(true);
   useEffect(() => {
-    if (!mounted) {
-      setMounted(true);
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
       return;
     }
     const timer = setTimeout(() => {
       fetchResults(1);
     }, 200);
     return () => clearTimeout(timer);
-  }, [category, skill, district, minExp, nvqLevel, verified, openToWork, contractOnly, sort, locale, fetchResults, mounted]);
+  }, [category, skill, district, minExp, nvqLevel, verified, openToWork, contractOnly, sort, locale, fetchResults]);
 
   const clearFilters = () => {
     setQ('');

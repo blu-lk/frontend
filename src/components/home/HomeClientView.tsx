@@ -118,16 +118,16 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
       <section className="relative flex min-h-[590px] items-center overflow-x-clip border-b border-white/10 bg-blu-charcoal text-white lg:min-h-[690px]">
         <div className="blu-hero-glow pointer-events-none absolute inset-0" />
 
-        {/* Architectural workforce visual placeholder smoothly blended into Charcoal */}
-        <div className="pointer-events-none absolute inset-0 lg:left-[28%]">
+        {/* Authentic Sri Lankan skilled-workforce editorial photography blended cleanly into Charcoal */}
+        <div className="pointer-events-none absolute inset-0">
           <img
-            src="/images/placeholders/hero-workforce.svg"
+            src="/images/workforce/hero-technician.jpg"
             alt=""
             aria-hidden="true"
-            className="h-full w-full object-cover object-right opacity-85 lg:opacity-95"
+            className="h-full w-full object-cover object-[72%_25%] opacity-55 sm:opacity-75 lg:opacity-90"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-blu-charcoal via-blu-charcoal/70 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-blu-charcoal via-transparent to-blu-charcoal/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-blu-charcoal via-blu-charcoal/85 via-45% to-blu-charcoal/15" />
+          <div className="absolute inset-0 bg-gradient-to-t from-blu-charcoal via-transparent to-blu-charcoal/35" />
         </div>
 
         <div className="blu-container relative z-10 py-16 sm:py-24 lg:py-28">
