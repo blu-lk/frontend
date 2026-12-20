@@ -14,14 +14,11 @@ export interface LiveHardwareStore {
   phone: string | null;
   website: string | null;
   openingHours: string | null;
-  openNow: boolean | null;
-  rating: number | null;
-  reviewCount: number | null;
   lat: number;
   lng: number;
   distanceKm: number;
   mapsUrl: string;
-  source: 'google' | 'osm';
+  source: 'osm';
 }
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -47,110 +44,11 @@ function dedupeAndSort(stores: LiveHardwareStore[]): LiveHardwareStore[] {
     if (!store.name || store.name.trim().length < 2) continue;
     const key = `${normalizeNameKey(store.name)}_${Math.round(store.lat * 200)}_${Math.round(store.lng * 200)}`;
     const existing = seen.get(key);
-    if (!existing || (store.phone && !existing.phone) || (store.rating && !existing.rating)) {
+    if (!existing || (store.phone && !existing.phone)) {
       seen.set(key, store);
     }
   }
   return Array.from(seen.values()).sort((a, b) => a.distanceKm - b.distanceKm);
-}
-
-interface GooglePlaceItem {
-  id?: string;
-  displayName?: { text?: string };
-  formattedAddress?: string;
-  nationalPhoneNumber?: string;
-  internationalPhoneNumber?: string;
-  websiteUri?: string;
-  googleMapsUri?: string;
-  rating?: number;
-  userRatingCount?: number;
-  regularOpeningHours?: { openNow?: boolean; weekdayDescriptions?: string[] };
-  primaryTypeDisplayName?: { text?: string };
-  location?: { latitude?: number; longitude?: number };
-}
-
-async function fetchFromGooglePlaces(params: {
-  apiKey: string;
-  textQuery: string;
-  lat: number;
-  lng: number;
-  radiusMeters: number;
-  districtName: string;
-  categoryLabel: string;
-}): Promise<LiveHardwareStore[]> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 7000);
-  try {
-    const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Goog-Api-Key': params.apiKey,
-        'X-Goog-FieldMask': [
-          'places.id',
-          'places.displayName',
-          'places.formattedAddress',
-          'places.nationalPhoneNumber',
-          'places.internationalPhoneNumber',
-          'places.websiteUri',
-          'places.googleMapsUri',
-          'places.rating',
-          'places.userRatingCount',
-          'places.regularOpeningHours.openNow',
-          'places.primaryTypeDisplayName',
-          'places.location',
-        ].join(','),
-      },
-      body: JSON.stringify({
-        textQuery: params.textQuery,
-        regionCode: 'LK',
-        maxResultCount: 20,
-        locationBias: {
-          circle: {
-            center: { latitude: params.lat, longitude: params.lng },
-            radius: Math.min(params.radiusMeters, 50000),
-          },
-        },
-      }),
-    });
-
-    if (!res.ok) return [];
-    const data = (await res.json()) as { places?: GooglePlaceItem[] };
-    const places = data.places || [];
-
-    return places
-      .filter((p) => p.displayName?.text && p.location?.latitude && p.location?.longitude)
-      .map((p, idx) => {
-        const pLat = p.location!.latitude!;
-        const pLng = p.location!.longitude!;
-        const name = p.displayName!.text!.trim();
-        return {
-          id: `g_${p.id || idx}`,
-          name,
-          address: p.formattedAddress || `${params.districtName}, Sri Lanka`,
-          district: params.districtName,
-          categoryLabel: p.primaryTypeDisplayName?.text || params.categoryLabel,
-          phone: p.nationalPhoneNumber || p.internationalPhoneNumber || null,
-          website: p.websiteUri || null,
-          openingHours: null,
-          openNow: typeof p.regularOpeningHours?.openNow === 'boolean' ? p.regularOpeningHours.openNow : null,
-          rating: typeof p.rating === 'number' ? p.rating : null,
-          reviewCount: typeof p.userRatingCount === 'number' ? p.userRatingCount : null,
-          lat: pLat,
-          lng: pLng,
-          distanceKm: haversineKm(params.lat, params.lng, pLat, pLng),
-          mapsUrl:
-            p.googleMapsUri ||
-            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${p.formattedAddress || params.districtName} Sri Lanka`)}`,
-          source: 'google' as const,
-        };
-      });
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 interface OverpassElement {
@@ -223,7 +121,7 @@ interface NominatimItem {
   extratags?: Record<string, string>;
 }
 
-async function fetchNominatimFallback(params: {
+async function fetchNominatimStores(params: {
   query: string;
   lat: number;
   lng: number;
@@ -269,9 +167,6 @@ async function fetchNominatimFallback(params: {
           phone: extra.phone || extra['contact:phone'] || null,
           website: extra.website || extra['contact:website'] || null,
           openingHours: extra.opening_hours || null,
-          openNow: null,
-          rating: null,
-          reviewCount: null,
           lat: pLat,
           lng: pLng,
           distanceKm: haversineKm(params.lat, params.lng, pLat, pLng),
@@ -320,47 +215,7 @@ export async function GET(request: NextRequest) {
     .filter(Boolean)
     .join(' ');
 
-  // 1. Primary: Google Places API (New) when GOOGLE_PLACES_API_KEY or GOOGLE_MAPS_API_KEY is configured
-  const googleKey =
-    process.env.GOOGLE_PLACES_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
-
-  if (googleKey) {
-    const googleStores = await fetchFromGooglePlaces({
-      apiKey: googleKey,
-      textQuery,
-      lat,
-      lng,
-      radiusMeters,
-      districtName: districtMeta.name,
-      categoryLabel: category.shortLabel,
-    });
-
-    if (googleStores.length > 0) {
-      return NextResponse.json(
-        {
-          stores: dedupeAndSort(googleStores),
-          meta: {
-            source: 'google',
-            googlePlacesConfigured: true,
-            category: category.id,
-            categoryLabel: category.label,
-            district: districtMeta.name,
-            locationLabel: searchLocationLabel,
-            lat,
-            lng,
-            query: textQuery,
-          },
-        },
-        {
-          headers: {
-            'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400',
-          },
-        }
-      );
-    }
-  }
-
-  // 2. Live Zero-Key Fallback: OpenStreetMap Overpass + Nominatim live Sri Lanka stores
+  // 100% free live Sri Lanka directory via OpenStreetMap Overpass + Nominatim (zero paid API cost)
   const safeKw = keyword.replace(/["\\]/g, '').trim();
   const overpassQuery = `[out:json][timeout:10];
 (
@@ -372,7 +227,7 @@ out center 45;`;
 
   const [osmElements, nomStores] = await Promise.all([
     queryOverpass(overpassQuery),
-    fetchNominatimFallback({
+    fetchNominatimStores({
       query: [safeKw, category.id === 'all' ? 'hardware' : category.shortLabel, districtMeta.name]
         .filter(Boolean)
         .join(' '),
@@ -400,19 +255,15 @@ out center 45;`;
         phone: tags.phone || tags['contact:phone'] || tags['contact:mobile'] || null,
         website: tags.website || tags['contact:website'] || null,
         openingHours: tags.opening_hours || null,
-        openNow: null,
-        rating: null,
-        reviewCount: null,
         lat: pLat,
         lng: pLng,
         distanceKm: haversineKm(lat, lng, pLat, pLng),
         mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${tags['addr:street'] || districtMeta.name} Sri Lanka`)}`,
-        source: 'osm' as const,
+        source: 'osm',
       };
     })
     .filter((item): item is LiveHardwareStore => item !== null);
 
-  // Merge OSM + Nominatim and apply optional keyword filter cleanly
   let merged = dedupeAndSort([...osmStores, ...nomStores]);
 
   if (safeKw) {
@@ -428,7 +279,6 @@ out center 45;`;
     }
   }
 
-  // If a hyper-specific category is sparse in a rural area, broaden to nearby general hardware depots within 25km
   if (merged.length < 4 && category.id !== 'all') {
     const broaderQl = `[out:json][timeout:8];
 (
@@ -452,14 +302,11 @@ out center 25;`;
           phone: tags.phone || tags['contact:phone'] || null,
           website: tags.website || tags['contact:website'] || null,
           openingHours: tags.opening_hours || null,
-          openNow: null,
-          rating: null,
-          reviewCount: null,
           lat: pLat,
           lng: pLng,
           distanceKm: haversineKm(lat, lng, pLat, pLng),
           mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${districtMeta.name} Sri Lanka`)}`,
-          source: 'osm' as const,
+          source: 'osm',
         };
       })
       .filter((item): item is LiveHardwareStore => item !== null);
@@ -471,7 +318,6 @@ out center 25;`;
       stores: merged.slice(0, 24),
       meta: {
         source: 'osm',
-        googlePlacesConfigured: false,
         category: category.id,
         categoryLabel: category.label,
         district: districtMeta.name,

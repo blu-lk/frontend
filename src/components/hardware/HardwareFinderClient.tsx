@@ -7,6 +7,7 @@ import {
   Building2,
   Cable,
   Check,
+  CheckCircle2,
   Clock,
   Copy,
   Crosshair,
@@ -16,23 +17,26 @@ import {
   Globe,
   Hammer,
   MapPin,
+  MessageCircle,
   Navigation,
   Paintbrush,
   Phone,
   Plus,
   RefreshCw,
   Search,
+  Send,
   Share2,
-  Star,
   Store,
   Sun,
   Trash2,
   Wind,
   Wrench,
 } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { getSriLankanPhoneError } from '@/lib/phone';
 import { BluSelect, type BluSelectOption } from '@/components/ui/BluSelect';
 import { Badge } from '@/components/ui/Badge';
-import { Button, LinkButton } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import {
   findDistrictBySlugOrName,
   findHardwareCategory,
@@ -54,8 +58,7 @@ const CATEGORY_ICONS: Record<string, typeof Store> = {
 };
 
 interface SearchMeta {
-  source: 'google' | 'osm';
-  googlePlacesConfigured: boolean;
+  source: 'osm';
   category: string;
   categoryLabel: string;
   district: string;
@@ -81,12 +84,12 @@ export function HardwareFinderClient({
   const [locating, setLocating] = useState(false);
   const [geoStatus, setGeoStatus] = useState('');
 
-  // Live fetched hardware stores
+  // Live fetched hardware stores (100% free OSM + Google Maps Embed)
   const [stores, setStores] = useState<LiveHardwareStore[]>([]);
   const [meta, setMeta] = useState<SearchMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState('');
-  const [sortBy, setSortBy] = useState<'nearest' | 'rated' | 'phone'>('nearest');
+  const [sortBy, setSortBy] = useState<'nearest' | 'phone'>('nearest');
   const [showMap, setShowMap] = useState(true);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
@@ -97,6 +100,20 @@ export function HardwareFinderClient({
   ]);
   const [customItem, setCustomItem] = useState('');
   const [copiedList, setCopiedList] = useState(false);
+
+  // Inline "List Your Hardware Store" submission form -> sends directly to Blu Support (/api/contact-us)
+  const [storeName, setStoreName] = useState('');
+  const [ownerName, setOwnerName] = useState('');
+  const [storePhone, setStorePhone] = useState('');
+  const [storeEmail, setStoreEmail] = useState('');
+  const [storeDistrict, setStoreDistrict] = useState(normalizedInitial);
+  const [storeAddress, setStoreAddress] = useState('');
+  const [storeMapsLink, setStoreMapsLink] = useState('');
+  const [storeNotes, setStoreNotes] = useState('');
+  const [storeCategories, setStoreCategories] = useState<string[]>(['Electrical & Switchgear']);
+  const [listingSubmitting, setListingSubmitting] = useState(false);
+  const [listingSuccess, setListingSuccess] = useState(false);
+  const [listingError, setListingError] = useState('');
 
   const districtOptions: BluSelectOption[] = useMemo(
     () =>
@@ -149,7 +166,7 @@ export function HardwareFinderClient({
         setFetchError(
           err instanceof Error
             ? err.message
-            : 'Unable to reach live map directory. Use Open on Google Maps directly.'
+            : 'Unable to reach live map directory. Use Open Google Maps directly.'
         );
       } finally {
         setLoading(false);
@@ -242,13 +259,6 @@ export function HardwareFinderClient({
         return a.distanceKm - b.distanceKm;
       });
     }
-    if (sortBy === 'rated') {
-      return list.sort((a, b) => {
-        const diff = (b.rating ?? -1) - (a.rating ?? -1);
-        if (diff !== 0) return diff;
-        return a.distanceKm - b.distanceKm;
-      });
-    }
     return list.sort((a, b) => a.distanceKm - b.distanceKm);
   }, [stores, sortBy]);
 
@@ -280,6 +290,83 @@ export function HardwareFinderClient({
       `Blu Material Supply List (${district}):`,
       ...shoppingList.map((item, i) => `${i + 1}. ${item}`),
     ].join('\n')
+  )}`;
+
+  function toggleStoreCategory(label: string) {
+    setStoreCategories((prev) =>
+      prev.includes(label) ? prev.filter((x) => x !== label) : [...prev, label]
+    );
+  }
+
+  async function handleSubmitStoreListing(e: React.FormEvent) {
+    e.preventDefault();
+    const phoneErr = getSriLankanPhoneError(storePhone);
+    if (phoneErr) {
+      setListingError(phoneErr);
+      return;
+    }
+    setListingSubmitting(true);
+    setListingError('');
+    setListingSuccess(false);
+
+    const nameParts = ownerName.trim().split(/\s+/);
+    const firstName = nameParts[0] || storeName.trim();
+    const lastName = nameParts.slice(1).join(' ') || 'Hardware Partner';
+
+    const messageLines = [
+      `Store / Business Name: ${storeName.trim()}`,
+      `District: ${storeDistrict}`,
+      `Address / Town: ${storeAddress.trim()}`,
+      `Supply Categories: ${storeCategories.length > 0 ? storeCategories.join(', ') : 'General Hardware'}`,
+      `Phone / WhatsApp: ${storePhone.trim()}`,
+      storeMapsLink.trim() ? `Google Maps Link: ${storeMapsLink.trim()}` : null,
+      storeNotes.trim() ? `Brands / Notes: ${storeNotes.trim()}` : null,
+    ].filter(Boolean);
+
+    try {
+      await apiFetch('/api/contact-us', {
+        method: 'POST',
+        token: null,
+        body: JSON.stringify({
+          first_name: firstName,
+          last_name: lastName,
+          email: storeEmail.trim(),
+          phone_no: storePhone.trim(),
+          subject: `Hardware Store Listing: ${storeName.trim()} (${storeDistrict})`,
+          user_message: messageLines.join('\n'),
+        }),
+      });
+      setListingSuccess(true);
+      setStoreName('');
+      setOwnerName('');
+      setStorePhone('');
+      setStoreEmail('');
+      setStoreAddress('');
+      setStoreMapsLink('');
+      setStoreNotes('');
+    } catch (err) {
+      setListingError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to send your store details right now. You can also send them via WhatsApp below.'
+      );
+    } finally {
+      setListingSubmitting(false);
+    }
+  }
+
+  const supportWhatsAppHref = `https://wa.me/94777934540?text=${encodeURIComponent(
+    [
+      'Hi Blu Support, I would like to list my hardware store on Blu:',
+      storeName.trim() ? `Store: ${storeName.trim()}` : 'Store: ',
+      `District: ${storeDistrict}`,
+      storeAddress.trim() ? `Address: ${storeAddress.trim()}` : 'Address: ',
+      storeCategories.length > 0 ? `Categories: ${storeCategories.join(', ')}` : null,
+      storePhone.trim() ? `Phone: ${storePhone.trim()}` : null,
+      storeMapsLink.trim() ? `Maps: ${storeMapsLink.trim()}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n')
   )}`;
 
   return (
@@ -328,6 +415,7 @@ export function HardwareFinderClient({
               value={district}
               onChange={(val) => {
                 setDistrict(val);
+                setStoreDistrict(val);
                 setCoords(null);
               }}
               options={districtOptions}
@@ -387,13 +475,7 @@ export function HardwareFinderClient({
                 <p className="blu-eyebrow">
                   {activeCategory.label} · {coords ? 'Live GPS' : `${district} District`}
                 </p>
-                {meta && (
-                  <Badge variant={meta.source === 'google' ? 'openToWork' : 'identity'}>
-                    {meta.source === 'google'
-                      ? 'Live Google Places'
-                      : 'Live Map Directory'}
-                  </Badge>
-                )}
+                {meta && <Badge variant="identity">Live Map Directory</Badge>}
               </div>
               <h2 className="mt-1.5 font-display text-xl font-extrabold text-blu-ink sm:text-2xl">
                 {loading
@@ -447,7 +529,6 @@ export function HardwareFinderClient({
                 [
                   ['nearest', 'Nearest First'],
                   ['phone', 'With Phone'],
-                  ['rated', 'Top Rated'],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -572,33 +653,12 @@ export function HardwareFinderClient({
                       <span>{store.address}</span>
                     </p>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                      {store.rating !== null && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 font-bold tabular-nums text-amber-800">
-                          <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
-                          {store.rating.toFixed(1)}
-                          {store.reviewCount ? ` (${store.reviewCount})` : ''}
-                        </span>
-                      )}
-                      {store.openNow !== null && (
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold ${
-                            store.openNow
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-rose-50 text-rose-700'
-                          }`}
-                        >
-                          <Clock className="h-3 w-3" />
-                          {store.openNow ? 'Open Now' : 'Closed'}
-                        </span>
-                      )}
-                      {store.openingHours && store.openNow === null && (
-                        <span className="inline-flex items-center gap-1 text-blu-inkMuted">
-                          <Clock className="h-3 w-3" />
-                          <span className="line-clamp-1">{store.openingHours}</span>
-                        </span>
-                      )}
-                    </div>
+                    {store.openingHours && (
+                      <p className="mt-2.5 inline-flex items-center gap-1 text-xs text-blu-inkMuted">
+                        <Clock className="h-3 w-3 shrink-0" />
+                        <span className="line-clamp-1">{store.openingHours}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-blu-border/70 pt-3.5 text-xs font-semibold">
@@ -625,7 +685,7 @@ export function HardwareFinderClient({
                         href={store.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-inkSecondary transition hover:text-blu-ink"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-inkSecondary transition hover:text-blu-ink"
                       >
                         <Globe className="h-3 w-3" />
                         Site
@@ -638,7 +698,7 @@ export function HardwareFinderClient({
           )}
         </section>
 
-        {/* Right 4 Cols: Category-Aware Job-Site Shopping List + Hardware Partner Onboarding */}
+        {/* Right 4 Cols: Category-Aware Job-Site Shopping List + Quick Anchor CTA */}
         <aside className="space-y-6 lg:col-span-4">
           <div className="rounded-panel border border-blu-border bg-blu-surface p-6 shadow-blu-soft">
             <p className="type-meta text-blu-electric">
@@ -732,7 +792,7 @@ export function HardwareFinderClient({
             </div>
           </div>
 
-          {/* List Your Hardware Store CTA */}
+          {/* Direct Jump to List Your Hardware Store Form */}
           <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white">
             <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
               <Building2 className="h-4 w-4 text-blu-electric" />
@@ -742,23 +802,245 @@ export function HardwareFinderClient({
               Own a hardware store or trade depot in Sri Lanka?
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-blu-darkSecondary">
-              Claim your verified supplier listing on Blu so electricians, HVAC engineers, solar
-              installers, and contractors in {district} can message your counter directly.
+              Send your store details straight to Blu Support so electricians, HVAC engineers,
+              solar installers, and contractors in {district} can find your counter directly.
             </p>
             <div className="mt-5">
-              <LinkButton
-                href="/contact?topic=hardware-partner"
-                variant="primary"
-                size="md"
-                className="w-full"
+              <a
+                href="#list-hardware-store"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
               >
-                List Your Hardware Store
+                List Your Hardware Store Free
                 <ArrowRight className="h-4 w-4" />
-              </LinkButton>
+              </a>
             </div>
           </div>
         </aside>
       </div>
+
+      {/* Inline "List Your Hardware Store" Form — sends directly to Blu Support (support@blu.lk) */}
+      <section
+        id="list-hardware-store"
+        className="scroll-mt-24 rounded-panel border border-blu-border bg-blu-surface p-6 shadow-blu-soft sm:p-9"
+      >
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="blu-eyebrow">Free Supplier Directory Listing</p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-blu-ink sm:text-3xl">
+              List Your Hardware Store on Blu
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-blu-inkSecondary sm:text-base">
+              Submit your hardware shop, electrical switchgear outlet, plumbing depot, HVAC spare
+              parts counter, or solar PV distributorship. Your details go straight to our Colombo
+              support team (`support@blu.lk`) for verification and listing.
+            </p>
+
+            <div className="mt-6 space-y-3 rounded-card border border-blu-border bg-blu-warm/70 p-5 text-sm text-blu-inkSecondary">
+              <p className="font-semibold text-blu-ink">What gets listed:</p>
+              <ul className="space-y-2 text-xs leading-relaxed">
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
+                  Store name, district, street address &amp; Google Maps directions link
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
+                  Direct phone &amp; WhatsApp order counter button for contractors
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
+                  Trade specialties (Electrical, Plumbing, HVAC, Solar, Tools, Paint, Timber, Steel)
+                </li>
+              </ul>
+            </div>
+
+            <div className="mt-5">
+              <a
+                href={supportWhatsAppHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-50 px-5 py-2.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+              >
+                <MessageCircle className="h-4 w-4 text-emerald-600" />
+                Prefer WhatsApp? Send Store Details to +94 777 934 540
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            {listingSuccess && (
+              <div className="mb-5 flex items-start gap-3 rounded-card border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                <div>
+                  <p className="font-bold">Store details sent to Blu Support!</p>
+                  <p className="mt-0.5 text-xs">
+                    Our team has received your hardware store submission and will review and follow
+                    up shortly.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {listingError && (
+              <div className="mb-5 rounded-card border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+                {listingError}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitStoreListing} className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-semibold text-blu-ink">
+                    Hardware Store / Business Name *
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={storeName}
+                    onChange={(e) => setStoreName(e.target.value)}
+                    placeholder="e.g. Lanka Electrical & Hardware"
+                    className="blu-input mt-1.5"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-blu-ink">Contact Person Name *</span>
+                  <input
+                    type="text"
+                    required
+                    value={ownerName}
+                    onChange={(e) => setOwnerName(e.target.value)}
+                    placeholder="e.g. Nimal Perera"
+                    className="blu-input mt-1.5"
+                  />
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-semibold text-blu-ink">
+                    Phone / WhatsApp Number *
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    value={storePhone}
+                    onChange={(e) => setStorePhone(e.target.value)}
+                    placeholder="077 123 4567"
+                    className="blu-input mt-1.5"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-blu-ink">Email Address *</span>
+                  <input
+                    type="email"
+                    required
+                    value={storeEmail}
+                    onChange={(e) => setStoreEmail(e.target.value)}
+                    placeholder="store@example.lk"
+                    className="blu-input mt-1.5"
+                  />
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <span className="block text-xs font-semibold text-blu-ink">District *</span>
+                  <div className="mt-1.5">
+                    <BluSelect
+                      ariaLabel="Hardware store district"
+                      value={storeDistrict}
+                      onChange={setStoreDistrict}
+                      options={districtOptions}
+                    />
+                  </div>
+                </div>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-blu-ink">
+                    Town &amp; Street Address *
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={storeAddress}
+                    onChange={(e) => setStoreAddress(e.target.value)}
+                    placeholder="e.g. 42 High Level Rd, Maharagama"
+                    className="blu-input mt-1.5"
+                  />
+                </label>
+              </div>
+
+              <div>
+                <span className="block text-xs font-semibold text-blu-ink">
+                  Supply Categories Stocked
+                </span>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {HARDWARE_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => {
+                    const selected = storeCategories.includes(cat.label);
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => toggleStoreCategory(cat.label)}
+                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                          selected
+                            ? 'border-blu-electric bg-blu-electric text-white'
+                            : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:border-blu-charcoal hover:text-blu-ink'
+                        }`}
+                      >
+                        {selected && <Check className="h-3 w-3" />}
+                        {cat.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-semibold text-blu-ink">
+                    Google Maps Link (optional)
+                  </span>
+                  <input
+                    type="url"
+                    value={storeMapsLink}
+                    onChange={(e) => setStoreMapsLink(e.target.value)}
+                    placeholder="https://maps.google.com/..."
+                    className="blu-input mt-1.5"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-blu-ink">
+                    Key Brands / Hours (optional)
+                  </span>
+                  <input
+                    type="text"
+                    value={storeNotes}
+                    onChange={(e) => setStoreNotes(e.target.value)}
+                    placeholder="e.g. Kelani, ACL, S-Lon, Open Mon-Sat 8am-7pm"
+                    className="blu-input mt-1.5"
+                  />
+                </label>
+              </div>
+
+              <div className="pt-1">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  loading={listingSubmitting}
+                  className="w-full sm:w-auto"
+                >
+                  <Send className="h-4 w-4" />
+                  {listingSubmitting ? 'Sending to Blu Support...' : 'Submit Hardware Store Details'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
 
       {/* Browse Hardware Stores Across All 25 Districts of Sri Lanka (Local SEO + Fast Switching) */}
       <section className="rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">

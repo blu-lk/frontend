@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { HardwareFinderClient } from '@/components/hardware/HardwareFinderClient';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
@@ -102,13 +101,13 @@ export default function HardwareNearMePage() {
               <LocalizedHeroCopy variant="hardware" />
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/contact?topic=hardware-partner"
+              <a
+                href="#list-hardware-store"
                 className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
               >
                 List Your Hardware Store
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </a>
             </div>
           </div>
         </div>
