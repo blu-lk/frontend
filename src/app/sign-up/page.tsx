@@ -33,6 +33,7 @@ function SignUpInner() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -55,6 +56,7 @@ function SignUpInner() {
         user_type: intent === 'employer' ? 'user' : 'worker',
         contact_number: phone.trim() || undefined,
         preferred_locale: locale,
+        remember: rememberMe,
       });
 
       if (!created) {
@@ -171,17 +173,29 @@ function SignUpInner() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Create a strong password"
-                  className="blu-input pr-10"
+                  className="blu-input pr-20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
                   aria-label={showPw ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6E73]"
+                  aria-pressed={showPw}
+                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#525866] transition hover:bg-[#F3F4F6] hover:text-[#111318]"
                 >
-                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  <span>{showPw ? 'Hide' : 'Show'}</span>
                 </button>
               </div>
+            </label>
+
+            <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-xs font-medium text-[#525866]">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0055FF]"
+              />
+              <span>Keep me signed in for 7 days</span>
             </label>
 
             <button

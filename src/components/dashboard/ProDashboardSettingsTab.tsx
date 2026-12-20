@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { EyeOff, Lock, ShieldAlert } from 'lucide-react';
+import { Eye, EyeOff, Lock, ShieldAlert } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { ProfessionalProfileDetail } from '@/types/pro';
@@ -35,8 +35,10 @@ export function ProDashboardSettingsTab({
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showChangePw, setShowChangePw] = useState(false);
 
   const [closePassword, setClosePassword] = useState('');
+  const [showClosePw, setShowClosePw] = useState(false);
   const [legacyArchive, setLegacyArchive] = useState<{
     bookings: { id: number; date: string; status: string; total_amount: number }[];
     payments: { id: number; total_amount: number; payment_type: string; payment_status: string }[];
@@ -292,13 +294,23 @@ export function ProDashboardSettingsTab({
         onSubmit={handleChangePassword}
         className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4"
       >
-        <div className="flex items-center gap-2 text-sm font-bold text-[#111318]">
-          <Lock className="h-4 w-4 text-[#0055FF]" />
-          Change Password &amp; Rotate Sessions
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-[#111318]">
+            <Lock className="h-4 w-4 text-[#0055FF]" />
+            Change Password &amp; Rotate Sessions
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowChangePw((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] px-3 py-1 text-xs font-semibold text-[#525866] hover:border-[#111318] hover:text-[#111318]"
+          >
+            {showChangePw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {showChangePw ? 'Hide passwords' : 'Show passwords'}
+          </button>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <input
-            type="password"
+            type={showChangePw ? 'text' : 'password'}
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -306,7 +318,7 @@ export function ProDashboardSettingsTab({
             className="blu-input text-xs"
           />
           <input
-            type="password"
+            type={showChangePw ? 'text' : 'password'}
             required
             minLength={8}
             value={newPassword}
@@ -315,7 +327,7 @@ export function ProDashboardSettingsTab({
             className="blu-input text-xs"
           />
           <input
-            type="password"
+            type={showChangePw ? 'text' : 'password'}
             required
             minLength={8}
             value={confirmPassword}
@@ -361,14 +373,25 @@ export function ProDashboardSettingsTab({
           Blu retains historical financial records for accounting and reconciliation.
         </p>
         <div className="flex flex-wrap gap-2.5 pt-1">
-          <input
-            type="password"
-            required
-            value={closePassword}
-            onChange={(e) => setClosePassword(e.target.value)}
-            placeholder="Confirm password to close account"
-            className="blu-input max-w-xs bg-white text-xs"
-          />
+          <div className="relative w-full max-w-xs">
+            <input
+              type={showClosePw ? 'text' : 'password'}
+              required
+              value={closePassword}
+              onChange={(e) => setClosePassword(e.target.value)}
+              placeholder="Confirm password to close account"
+              className="blu-input bg-white pr-16 text-xs"
+            />
+            <button
+              type="button"
+              onClick={() => setShowClosePw((v) => !v)}
+              aria-label={showClosePw ? 'Hide password' : 'Show password'}
+              className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded px-1.5 py-1 text-[11px] font-semibold text-[#525866] hover:text-[#111318]"
+            >
+              {showClosePw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              <span>{showClosePw ? 'Hide' : 'Show'}</span>
+            </button>
+          </div>
           <button
             type="submit"
             disabled={busy}

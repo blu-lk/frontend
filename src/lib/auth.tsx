@@ -13,7 +13,7 @@ interface AuthContextValue {
    */
   token: string | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<BluUser>;
+  login: (email: string, password: string, remember?: boolean) => Promise<BluUser>;
   register: (payload: {
     first_name: string;
     last_name: string;
@@ -23,6 +23,7 @@ interface AuthContextValue {
     account_intent?: 'professional' | 'employer' | 'both';
     contact_number?: string;
     preferred_locale?: 'en' | 'si' | 'ta';
+    remember?: boolean;
   }) => Promise<BluUser | null>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -65,10 +66,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshUser();
   }, [refreshUser]);
 
-  const login = useCallback(async (email: string, password: string): Promise<BluUser> => {
+  const login = useCallback(async (email: string, password: string, remember = true): Promise<BluUser> => {
     const res = await apiFetch<{ status: boolean; user?: BluUser }>('/api/bff/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+      body: JSON.stringify({ email: email.trim().toLowerCase(), password, remember }),
     });
     if (!res.user) {
       throw new Error('Authentication succeeded but no account details were returned.');
@@ -87,6 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       account_intent?: 'professional' | 'employer' | 'both';
       contact_number?: string;
       preferred_locale?: 'en' | 'si' | 'ta';
+      remember?: boolean;
     }): Promise<BluUser | null> => {
       const res = await apiFetch<{ status: boolean; user?: BluUser }>('/api/bff/auth/register', {
         method: 'POST',

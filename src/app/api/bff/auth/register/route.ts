@@ -25,6 +25,8 @@ export async function POST(request: Request) {
     request.headers.get('x-forwarded-for') ||
     request.headers.get('x-real-ip');
 
+  const remember = body.remember !== false;
+
   const upstream = await fetch(`${getBackendBaseUrl()}/api/v1/auth/register`, {
     method: 'POST',
     headers: {
@@ -40,6 +42,7 @@ export async function POST(request: Request) {
       contact_number: body.contact_number,
       account_intent: accountIntent,
       preferred_locale: body.preferred_locale || 'en',
+      remember,
     }),
     cache: 'no-store',
   });
@@ -71,7 +74,8 @@ export async function POST(request: Request) {
       response,
       String(payload.token),
       payload.token_expires_at,
-      Boolean(user?.is_privileged)
+      Boolean(user?.is_privileged),
+      remember
     );
   }
 

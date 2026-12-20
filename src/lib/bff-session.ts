@@ -15,8 +15,8 @@ export const SESSION_COOKIE_NAME = USE_SECURE_COOKIES ? '__Host-blu_session' : '
 export const CSRF_COOKIE_NAME = 'blu_csrf';
 export const BFF_SESSION_SENTINEL = '__bff_cookie__';
 
-const DEFAULT_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
-const ADMIN_MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
+const DEFAULT_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days when remembered
+const ADMIN_MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours default when not remembered
 
 export interface BffSessionData {
   token: string;
@@ -124,9 +124,10 @@ export async function attachSessionCookies(
   response: NextResponse,
   token: string,
   expiresAtIso?: string | null,
-  isPrivileged = false
+  isPrivileged = false,
+  remember = true
 ): Promise<string> {
-  const fallbackMs = Date.now() + (isPrivileged ? ADMIN_MAX_AGE_SECONDS : DEFAULT_MAX_AGE_SECONDS) * 1000;
+  const fallbackMs = Date.now() + (remember ? DEFAULT_MAX_AGE_SECONDS : isPrivileged ? ADMIN_MAX_AGE_SECONDS : 60 * 60 * 24) * 1000;
   const parsedMs = expiresAtIso ? Date.parse(expiresAtIso) : Number.NaN;
   const expiresAt = Number.isFinite(parsedMs) && parsedMs > Date.now() ? parsedMs : fallbackMs;
   const maxAge = Math.max(60, Math.floor((expiresAt - Date.now()) / 1000));
@@ -139,7 +140,7 @@ export async function attachSessionCookies(
     secure: USE_SECURE_COOKIES,
     sameSite: 'lax',
     path: '/',
-    maxAge,
+    ...(remember ? { maxAge } : {}),
   });
 
   response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
@@ -147,7 +148,7 @@ export async function attachSessionCookies(
     secure: USE_SECURE_COOKIES,
     sameSite: 'lax',
     path: '/',
-    maxAge,
+    ...(remember ? { maxAge } : {}),
   });
 
   return csrfToken;

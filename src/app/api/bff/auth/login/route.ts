@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const csrfErr = await verifyOriginAndCsrf(request, { requireCsrfToken: false });
   if (csrfErr) return csrfErr;
 
-  let body: { email?: string; password?: string } = {};
+  let body: { email?: string; password?: string; remember?: boolean } = {};
   try {
     body = await request.json();
   } catch {
@@ -21,6 +21,8 @@ export async function POST(request: Request) {
     request.headers.get('x-forwarded-for') ||
     request.headers.get('x-real-ip');
 
+  const remember = body.remember !== false;
+
   const upstream = await fetch(`${getBackendBaseUrl()}/api/v1/auth/login`, {
     method: 'POST',
     headers: {
@@ -31,6 +33,7 @@ export async function POST(request: Request) {
     body: JSON.stringify({
       email: (body.email || '').trim().toLowerCase(),
       password: body.password || '',
+      remember,
     }),
     cache: 'no-store',
   });
@@ -56,6 +59,12 @@ export async function POST(request: Request) {
     token_expires_at: payload.token_expires_at ?? null,
   });
 
-  await attachSessionCookies(response, String(payload.token), payload.token_expires_at, isPrivileged);
+  await attachSessionCookies(
+    response,
+    String(payload.token),
+    payload.token_expires_at,
+    isPrivileged,
+    remember
+  );
   return response;
 }

@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   ClipboardList,
   ExternalLink,
+  Eye,
+  EyeOff,
   Flag,
   LayoutDashboard,
   Lock,
@@ -257,6 +259,8 @@ export default function AdminModerationConsolePage() {
   // Standalone admin login state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showAdminPw, setShowAdminPw] = useState(false);
+  const [rememberAdmin, setRememberAdmin] = useState(true);
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
 
@@ -303,7 +307,7 @@ export default function AdminModerationConsolePage() {
     setSigningIn(true);
     setAuthError('');
     try {
-      const signed = await login(email, password);
+      const signed = await login(email, password, rememberAdmin);
       if (!isAdminUser(signed)) {
         await logout();
         setAuthError('This account does not hold Blu Administrator permissions.');
@@ -598,13 +602,35 @@ export default function AdminModerationConsolePage() {
             </label>
             <label className="block">
               <span className="text-xs font-semibold text-[#D1D5DB]">Password</span>
+              <div className="relative mt-1.5">
+                <input
+                  type={showAdminPw ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-[#111318] py-2.5 pl-4 pr-20 text-sm text-white focus:border-[#0055FF] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAdminPw((v) => !v)}
+                  aria-label={showAdminPw ? 'Hide password' : 'Show password'}
+                  aria-pressed={showAdminPw}
+                  className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#9CA3AF] transition hover:bg-white/10 hover:text-white"
+                >
+                  {showAdminPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  <span>{showAdminPw ? 'Hide' : 'Show'}</span>
+                </button>
+              </div>
+            </label>
+            <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#D1D5DB]">
               <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#111318] px-4 py-2.5 text-sm text-white focus:border-[#0055FF] focus:outline-none"
+                type="checkbox"
+                checked={rememberAdmin}
+                onChange={(e) => setRememberAdmin(e.target.checked)}
+                className="h-4 w-4 rounded border-white/25 accent-[#0055FF]"
               />
+              <span>Keep me signed in for 7 days</span>
             </label>
             <button
               type="submit"
