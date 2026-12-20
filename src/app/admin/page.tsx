@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Award,
+  BookOpen,
   Briefcase,
   Building2,
   CheckCircle2,
@@ -13,8 +14,10 @@ import {
   Eye,
   EyeOff,
   Flag,
+  FolderKanban,
   LayoutDashboard,
   Lock,
+  Mail,
   MessageSquareQuote,
   Plus,
   RefreshCw,
@@ -23,26 +26,54 @@ import {
   ShieldCheck,
   Star,
   Store,
+  Tags,
   Trash2,
   Users,
+  Wrench,
   XCircle,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { isAdminUser, useAuth } from '@/lib/auth';
 import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
 import { HARDWARE_CATEGORIES, SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
+import {
+  AdminOverviewPanel,
+  type AdminInsightsPayload,
+} from '@/components/admin/AdminOverviewPanel';
+import {
+  AdminAudiencePanel,
+  AdminBlogsPanel,
+  AdminProjectsPanel,
+  AdminTaxonomyPanel,
+  AdminToolsPanel,
+  AdminUsersPanel,
+  type AdminBlogRow,
+  type AdminContactRow,
+  type AdminProjectRow,
+  type AdminSkillRow,
+  type AdminSubscriberRow,
+  type AdminToolRow,
+  type AdminTradeCategoryRow,
+  type AdminUserRow,
+} from '@/components/admin/AdminOperationsTabs';
 
 type AdminTab =
   | 'overview'
+  | 'users'
   | 'kyc'
   | 'qualifications'
+  | 'profiles'
+  | 'projects'
   | 'companies'
   | 'opportunities'
-  | 'recommendations'
-  | 'profiles'
-  | 'reports'
   | 'employers'
+  | 'blogs'
   | 'hardware'
+  | 'tools'
+  | 'taxonomy'
+  | 'audience'
+  | 'recommendations'
+  | 'reports'
   | 'audit';
 
 interface AdminHardwareStoreRow {
@@ -223,7 +254,16 @@ export default function AdminModerationConsolePage() {
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null);
+  const [insights, setInsights] = useState<AdminInsightsPayload | null>(null);
   const [profiles, setProfiles] = useState<AdminProfileRow[]>([]);
+  const [usersList, setUsersList] = useState<AdminUserRow[]>([]);
+  const [projectsList, setProjectsList] = useState<AdminProjectRow[]>([]);
+  const [blogsList, setBlogsList] = useState<AdminBlogRow[]>([]);
+  const [toolsList, setToolsList] = useState<AdminToolRow[]>([]);
+  const [subscribersList, setSubscribersList] = useState<AdminSubscriberRow[]>([]);
+  const [contactsList, setContactsList] = useState<AdminContactRow[]>([]);
+  const [taxCategories, setTaxCategories] = useState<AdminTradeCategoryRow[]>([]);
+  const [taxSkills, setTaxSkills] = useState<AdminSkillRow[]>([]);
   const [qualifications, setQualifications] = useState<AdminQualificationRow[]>([]);
   const [reports, setReports] = useState<AdminReportRow[]>([]);
   const [kycDocs, setKycDocs] = useState<AdminKycDoc[]>([]);
@@ -267,8 +307,29 @@ export default function AdminModerationConsolePage() {
   const loadAdminData = useCallback(async () => {
     setBusy(true);
     try {
-      const [ov, profs, quals, reps, kyc, emps, comps, opps, recs, hws, aud] = await Promise.allSettled([
+      const [
+        ov,
+        ins,
+        profs,
+        quals,
+        reps,
+        kyc,
+        emps,
+        comps,
+        opps,
+        recs,
+        hws,
+        aud,
+        blgs,
+        usrs,
+        prjs,
+        tls,
+        subs,
+        ctcs,
+        tax,
+      ] = await Promise.allSettled([
         apiFetch<{ metrics?: AdminMetrics }>('/api/v1/admin/overview'),
+        apiFetch<AdminInsightsPayload>('/api/v1/admin/insights'),
         apiFetch<{ data?: AdminProfileRow[] }>('/api/v1/admin/profiles'),
         apiFetch<{ data?: AdminQualificationRow[] }>('/api/v1/admin/qualifications'),
         apiFetch<{ data?: AdminReportRow[] }>('/api/v1/admin/reports'),
@@ -279,8 +340,16 @@ export default function AdminModerationConsolePage() {
         apiFetch<{ data?: AdminRecommendationRow[] }>('/api/v1/admin/recommendations'),
         apiFetch<{ data?: AdminHardwareStoreRow[] }>('/api/v1/admin/hardware-stores'),
         apiFetch<{ data?: AdminAuditRow[] }>('/api/v1/admin/audit-history'),
+        apiFetch<{ data?: AdminBlogRow[] }>('/api/v1/admin/blogs'),
+        apiFetch<{ data?: AdminUserRow[] }>('/api/v1/admin/users'),
+        apiFetch<{ data?: AdminProjectRow[] }>('/api/v1/admin/projects'),
+        apiFetch<{ data?: AdminToolRow[] }>('/api/v1/admin/tools'),
+        apiFetch<{ data?: AdminSubscriberRow[] }>('/api/v1/admin/subscribers'),
+        apiFetch<{ data?: AdminContactRow[] }>('/api/v1/admin/contact-messages'),
+        apiFetch<{ categories?: AdminTradeCategoryRow[]; skills?: AdminSkillRow[] }>('/api/v1/admin/taxonomies'),
       ]);
       if (ov.status === 'fulfilled' && ov.value.metrics) setMetrics(ov.value.metrics);
+      if (ins.status === 'fulfilled' && ins.value.summary) setInsights(ins.value);
       if (profs.status === 'fulfilled') setProfiles(extractList<AdminProfileRow>(profs.value));
       if (quals.status === 'fulfilled') setQualifications(extractList<AdminQualificationRow>(quals.value));
       if (reps.status === 'fulfilled') setReports(extractList<AdminReportRow>(reps.value));
@@ -291,6 +360,16 @@ export default function AdminModerationConsolePage() {
       if (recs.status === 'fulfilled') setRecommendations(extractList<AdminRecommendationRow>(recs.value));
       if (hws.status === 'fulfilled') setHardwareStores(extractList<AdminHardwareStoreRow>(hws.value));
       if (aud.status === 'fulfilled') setAuditLogs(extractList<AdminAuditRow>(aud.value));
+      if (blgs.status === 'fulfilled') setBlogsList(extractList<AdminBlogRow>(blgs.value));
+      if (usrs.status === 'fulfilled') setUsersList(extractList<AdminUserRow>(usrs.value));
+      if (prjs.status === 'fulfilled') setProjectsList(extractList<AdminProjectRow>(prjs.value));
+      if (tls.status === 'fulfilled') setToolsList(extractList<AdminToolRow>(tls.value));
+      if (subs.status === 'fulfilled') setSubscribersList(extractList<AdminSubscriberRow>(subs.value));
+      if (ctcs.status === 'fulfilled') setContactsList(extractList<AdminContactRow>(ctcs.value));
+      if (tax.status === 'fulfilled') {
+        setTaxCategories(tax.value.categories ?? []);
+        setTaxSkills(tax.value.skills ?? []);
+      }
     } finally {
       setBusy(false);
     }
@@ -653,21 +732,24 @@ export default function AdminModerationConsolePage() {
   }
 
   const navItems: DashboardNavItem[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'Governance' },
+    { id: 'overview', label: 'Command Overview', icon: LayoutDashboard, group: 'Command' },
+    { id: 'users', label: 'Users & Accounts', icon: Users, group: 'People & Trust' },
     {
       id: 'kyc',
       label: 'Identity Verification',
       icon: ShieldCheck,
       badge: metrics?.pending_kyc_documents || undefined,
-      group: 'Verification',
+      group: 'People & Trust',
     },
     {
       id: 'qualifications',
       label: 'NVQ & Qualifications',
       icon: Award,
       badge: metrics?.pending_qualifications || undefined,
-      group: 'Verification',
+      group: 'People & Trust',
     },
+    { id: 'profiles', label: 'Profile Moderation', icon: ShieldAlert, group: 'People & Trust' },
+    { id: 'projects', label: 'Portfolio Projects', icon: FolderKanban, group: 'People & Trust' },
     {
       id: 'companies',
       label: 'Companies & Verification',
@@ -682,41 +764,58 @@ export default function AdminModerationConsolePage() {
       group: 'Companies & Careers',
     },
     {
-      id: 'recommendations',
-      label: 'Recommendations',
-      icon: MessageSquareQuote,
-      group: 'Moderation',
-    },
-    { id: 'profiles', label: 'Profile Moderation', icon: Users, group: 'Moderation' },
-    {
-      id: 'reports',
-      label: 'Reported Content',
-      icon: Flag,
-      badge: metrics?.open_reports || undefined,
-      group: 'Moderation',
-    },
-    {
       id: 'employers',
       label: 'Employer Inquiries',
-      icon: Building2,
+      icon: Send,
       badge: metrics?.new_employer_inquiries || undefined,
-      group: 'Partnerships',
+      group: 'Companies & Careers',
     },
+    { id: 'blogs', label: 'Blu Journal / Blog', icon: BookOpen, group: 'Content & Supply' },
     {
       id: 'hardware',
       label: 'Hardware Stores',
       icon: Store,
       badge: metrics?.pending_hardware_stores || undefined,
-      group: 'Partnerships',
+      group: 'Content & Supply',
     },
-    { id: 'audit', label: 'Audit History', icon: ClipboardList, group: 'Governance' },
+    { id: 'tools', label: 'Trade Toolkit', icon: Wrench, group: 'Content & Supply' },
+    { id: 'taxonomy', label: 'Trades & Skills', icon: Tags, group: 'Content & Supply' },
+    {
+      id: 'audience',
+      label: 'Inbox & Subscribers',
+      icon: Mail,
+      badge: insights?.summary.unread_contact_messages || undefined,
+      group: 'Community & Governance',
+    },
+    {
+      id: 'recommendations',
+      label: 'Recommendations',
+      icon: MessageSquareQuote,
+      group: 'Community & Governance',
+    },
+    {
+      id: 'reports',
+      label: 'Reported Content',
+      icon: Flag,
+      badge: metrics?.open_reports || undefined,
+      group: 'Community & Governance',
+    },
+    { id: 'audit', label: 'Audit History', icon: ClipboardList, group: 'Community & Governance' },
   ];
+
+  const showReviewNoteBar =
+    tab !== 'overview' &&
+    tab !== 'audit' &&
+    tab !== 'blogs' &&
+    tab !== 'tools' &&
+    tab !== 'audience' &&
+    tab !== 'taxonomy';
 
   return (
     <DashboardShell
-      brandBadge="Admin Moderation"
+      brandBadge="Blu Operations"
       title={navItems.find((n) => n.id === tab)?.label || 'Admin'}
-      subtitle="Blu verification compliance, profile governance & immutable audit log"
+      subtitle="Blu Sri Lanka operations, publishing, verification compliance & immutable audit trail"
       user={user!}
       navItems={navItems}
       activeId={tab}
@@ -749,7 +848,7 @@ export default function AdminModerationConsolePage() {
           </div>
         )}
 
-        {tab !== 'overview' && tab !== 'audit' && (
+        {showReviewNoteBar && (
           <div className="rounded-2xl border border-[#E5E7EB] bg-white px-5 py-3.5">
             <label htmlFor="admin-review-note" className="block text-[11px] font-bold uppercase tracking-wider text-[#525866]">
               Optional Review / Rejection / Moderation Note (applies to your next action)
@@ -765,32 +864,71 @@ export default function AdminModerationConsolePage() {
           </div>
         )}
 
-        {tab === 'overview' && metrics && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ['Published Profiles', metrics.published_profiles],
-              ['Verified Companies', metrics.verified_companies ?? 0],
-              ['Open Opportunities', metrics.open_opportunities ?? 0],
-              ['Pending Company Reviews', metrics.pending_company_verifications ?? 0],
-              ['Published Projects', metrics.published_projects],
-              ['Pending Identity KYC', metrics.pending_kyc_documents],
-              ['Pending Qualifications', metrics.pending_qualifications],
-              ['Open Reports', metrics.open_reports],
-              ['Restricted Profiles', metrics.restricted_profiles],
-              ['Suspended Companies', metrics.suspended_companies ?? 0],
-              ['Employer Inquiries', metrics.new_employer_inquiries],
-              ['Pending Hardware Stores', metrics.pending_hardware_stores ?? 0],
-              ['Verified Hardware Stores', metrics.approved_hardware_stores ?? 0],
-              ['Total Profiles', metrics.total_profiles],
-            ].map(([label, val]) => (
-              <div key={String(label)} className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                <p className="text-xs font-semibold text-[#6E6E73]">{label as string}</p>
-                <p className="mt-1 font-display text-3xl font-bold text-[#111318] tabular-nums">
-                  {val as number}
-                </p>
-              </div>
-            ))}
-          </div>
+        {tab === 'overview' && (
+          <AdminOverviewPanel
+            metrics={metrics}
+            insights={insights}
+            onNavigate={(next) => setTab(next as AdminTab)}
+          />
+        )}
+
+        {tab === 'blogs' && (
+          <AdminBlogsPanel
+            blogs={blogsList}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+          />
+        )}
+
+        {tab === 'users' && (
+          <AdminUsersPanel
+            users={usersList}
+            currentAdminId={user?.id}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+          />
+        )}
+
+        {tab === 'projects' && (
+          <AdminProjectsPanel
+            projects={projectsList}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+          />
+        )}
+
+        {tab === 'tools' && (
+          <AdminToolsPanel
+            tools={toolsList}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+          />
+        )}
+
+        {tab === 'audience' && (
+          <AdminAudiencePanel
+            subscribers={subscribersList}
+            contacts={contactsList}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+          />
+        )}
+
+        {tab === 'taxonomy' && (
+          <AdminTaxonomyPanel
+            categories={taxCategories}
+            skills={taxSkills}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+          />
         )}
 
         {tab === 'kyc' && (

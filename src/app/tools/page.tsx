@@ -1,16 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, IdCard, Search } from 'lucide-react';
 import { TOOL_SUITES } from '@/components/tools/ToolShell';
+import { apiFetch } from '@/lib/api';
 
 export default function TradeToolkitHubPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'trade' | 'docs'>('all');
+  const [disabledTools, setDisabledTools] = useState<string[]>([]);
   const q = query.trim().toLowerCase();
 
-  const visibleSuites = TOOL_SUITES.filter((s) => !s.secondary);
+  useEffect(() => {
+    let active = true;
+    apiFetch<{ disabled_tools?: string[] }>('/api/v1/public/tools-config', { token: null })
+      .then((res) => {
+        if (active && Array.isArray(res.disabled_tools)) {
+          setDisabledTools(res.disabled_tools);
+        }
+      })
+      .catch(() => {
+        // Fallback: keep all default tools visible if config endpoint is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleSuites = TOOL_SUITES.filter(
+    (s) => !s.secondary && !disabledTools.includes(s.id)
+  );
   const tradeCount = visibleSuites.filter((s) => s.group === 'trade').length;
   const docsCount = visibleSuites.filter((s) => s.group === 'docs').length;
 

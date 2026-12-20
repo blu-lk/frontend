@@ -1,0 +1,1257 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import {
+  CheckCircle2,
+  Download,
+  Edit3,
+  ExternalLink,
+  Image as ImageIcon,
+  LogOut,
+  Mail,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+  UserCheck,
+  XCircle,
+} from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+
+export interface AdminBlogRow {
+  id: number;
+  title: string;
+  description: string;
+  excerpt?: string;
+  reading_minutes?: number;
+  tags?: string | null;
+  status: number;
+  is_featured: number;
+  total_views: number;
+  author_name?: string;
+  cover_url?: string | null;
+  created_at?: string | null;
+}
+
+export interface AdminUserRow {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  user_type: string;
+  account_intent?: string | null;
+  status: number;
+  is_email_verified: boolean;
+  is_identity_verified: boolean;
+  profile_slug?: string | null;
+  profile_published: boolean;
+  district?: string | null;
+  active_sessions: number;
+  created_at?: string | null;
+}
+
+export interface AdminProjectRow {
+  id: number;
+  slug: string;
+  title: string;
+  summary?: string | null;
+  district?: string | null;
+  trade?: string | null;
+  is_published: boolean;
+  moderation_status: string;
+  media_count: number;
+  cover_url?: string | null;
+  profile?: { id: number; name: string; slug: string } | null;
+}
+
+export interface AdminToolRow {
+  slug: string;
+  name: string;
+  group: string;
+  is_published: boolean;
+  saved_items_count: number;
+  url: string;
+}
+
+export interface AdminSubscriberRow {
+  id: number;
+  email: string;
+  source?: string | null;
+  status: string;
+  created_at?: string | null;
+}
+
+export interface AdminContactRow {
+  id: number;
+  first_name: string;
+  last_name?: string | null;
+  email: string;
+  phone_no?: string | null;
+  subject?: string | null;
+  user_message: string;
+  status: 'new' | 'read' | 'resolved' | string;
+  admin_note?: string | null;
+  created_at?: string | null;
+}
+
+export interface AdminTradeCategoryRow {
+  id: number;
+  slug: string;
+  name_en: string;
+  description_en?: string | null;
+  tier: number;
+  is_active: boolean | number;
+}
+
+export interface AdminSkillRow {
+  id: number;
+  trade_category_id?: number | null;
+  slug: string;
+  name_en: string;
+  is_active: boolean | number;
+}
+
+// ---------------------------------------------------------------------------
+// 1. BLU JOURNAL / BLOG MANAGEMENT
+// ---------------------------------------------------------------------------
+
+export function AdminBlogsPanel({
+  blogs,
+  mutatingKey,
+  runMutation,
+  setFlash,
+}: {
+  blogs: AdminBlogRow[];
+  mutatingKey: string | null;
+  runMutation: (key: string, fn: () => Promise<void>) => Promise<void>;
+  setFlash: (msg: string) => void;
+}) {
+  const [showEditor, setShowEditor] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [tags, setTags] = useState('');
+  const [status, setStatus] = useState<'1' | '0'>('1');
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [search, setSearch] = useState('');
+
+  function openNew() {
+    setEditingId(null);
+    setTitle('');
+    setDescription('');
+    setTags('');
+    setStatus('1');
+    setIsFeatured(false);
+    setCoverFile(null);
+    setShowEditor(true);
+  }
+
+  function openEdit(b: AdminBlogRow) {
+    setEditingId(b.id);
+    setTitle(b.title);
+    setDescription(b.description || '');
+    setTags(b.tags || '');
+    setStatus(b.status === 1 ? '1' : '0');
+    setIsFeatured(Boolean(b.is_featured));
+    setCoverFile(null);
+    setShowEditor(true);
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('title', title.trim());
+    formData.append('description', description);
+    formData.append('tags', tags.trim());
+    formData.append('status', status);
+    formData.append('is_featured', isFeatured ? '1' : '0');
+    if (coverFile) formData.append('cover_image', coverFile);
+
+    const path = editingId ? `/api/v1/admin/blogs/${editingId}` : '/api/v1/admin/blogs';
+    await runMutation('blog-save', async () => {
+      await apiFetch(path, { method: 'POST', body: formData });
+      setFlash(editingId ? `Journal article #${editingId} updated.` : 'New Journal article published.');
+      setShowEditor(false);
+      setEditingId(null);
+      setCoverFile(null);
+    });
+  }
+
+  async function togglePublish(b: AdminBlogRow) {
+    const next = b.status === 1 ? 0 : 1;
+    await runMutation(`blog-${b.id}`, async () => {
+      await apiFetch(`/api/v1/admin/blogs/${b.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: next }),
+      });
+      setFlash(`Article #${b.id} ${next === 1 ? 'published' : 'moved to draft'}.`);
+    });
+  }
+
+  async function deleteBlog(b: AdminBlogRow) {
+    if (typeof window !== 'undefined' && !window.confirm(`Delete article "${b.title}"?`)) return;
+    await runMutation(`blog-del-${b.id}`, async () => {
+      await apiFetch(`/api/v1/admin/blogs/${b.id}`, { method: 'DELETE' });
+      setFlash(`Article "${b.title}" deleted.`);
+    });
+  }
+
+  const filtered = blogs.filter((b) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return b.title.toLowerCase().includes(q) || (b.tags || '').toLowerCase().includes(q);
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-bold text-[#111318]">
+              Blu Journal &amp; SEO Blog Management ({blogs.length})
+            </h2>
+            <p className="mt-0.5 text-xs text-[#525866]">
+              Publish guides, NVQ career playbooks, and trade articles directly to blu.lk/blog with
+              instant cache refresh.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={showEditor ? () => setShowEditor(false) : openNew}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {showEditor ? 'Close Editor' : 'Write New Article'}
+          </button>
+        </div>
+
+        {showEditor && (
+          <form
+            onSubmit={handleSave}
+            className="mt-5 space-y-4 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5 text-xs"
+          >
+            <div className="flex items-center justify-between">
+              <p className="font-display text-sm font-bold text-[#111318]">
+                {editingId ? `Edit Journal Article #${editingId}` : 'Create New Journal Article'}
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="font-semibold text-[#111318]">Article Headline (SEO Title) *</span>
+                <input
+                  type="text"
+                  required
+                  minLength={4}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. Complete NVQ Level 4 Electrician Career & Salary Guide in Sri Lanka"
+                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs"
+                />
+              </label>
+              <label className="block">
+                <span className="font-semibold text-[#111318]">Tags (comma-separated)</span>
+                <input
+                  type="text"
+                  value={tags}
+                  onChange={(e) => setTags(e.target.value)}
+                  placeholder="electrical, nvq, colombo, careers"
+                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 py-2 text-xs"
+                />
+              </label>
+              <label className="block">
+                <span className="font-semibold text-[#111318]">Publication Status</span>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as '1' | '0')}
+                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 py-2 text-xs"
+                >
+                  <option value="1">Published (Live on /blog)</option>
+                  <option value="0">Draft (Hidden)</option>
+                </select>
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="font-semibold text-[#111318]">
+                  Cover Photograph (optional JPG/PNG/WebP, max 5MB)
+                </span>
+                <div className="mt-1 flex items-center gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#D2D2D7] bg-white px-3.5 py-2 font-semibold text-[#111318] hover:border-[#0055FF]">
+                    <ImageIcon className="h-3.5 w-3.5 text-[#0055FF]" />
+                    <span>{coverFile ? coverFile.name : 'Choose Cover Image'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
+                      className="hidden"
+                    />
+                  </label>
+                  {coverFile && (
+                    <button
+                      type="button"
+                      onClick={() => setCoverFile(null)}
+                      className="text-rose-600 hover:underline"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="font-semibold text-[#111318]">
+                  Article Content (Plain text or clean HTML) *
+                </span>
+                <textarea
+                  required
+                  minLength={20}
+                  rows={10}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Start with a clear quick answer for Google & AI Search, followed by structured sections..."
+                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white p-3.5 font-mono text-xs leading-relaxed"
+                />
+              </label>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 font-semibold text-[#111318]">
+                <input
+                  type="checkbox"
+                  checked={isFeatured}
+                  onChange={(e) => setIsFeatured(e.target.checked)}
+                />
+                Mark as Featured Cover Story
+              </label>
+              <button
+                type="submit"
+                disabled={mutatingKey === 'blog-save'}
+                className="rounded-full bg-[#111318] px-5 py-2 font-semibold text-white hover:bg-[#0055FF] disabled:opacity-60"
+              >
+                {mutatingKey === 'blog-save'
+                  ? 'Saving...'
+                  : editingId
+                    ? 'Save Changes'
+                    : 'Publish Article'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="relative mt-5 max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6E73]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter articles by title or tag..."
+            className="w-full rounded-full border border-[#E5E7EB] bg-[#F7F6F2] py-2 pl-9 pr-4 text-xs focus:border-[#0055FF] focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+          {filtered.length === 0 ? (
+            <p className="py-8 text-center text-[#6E6E73]">No Journal articles found.</p>
+          ) : (
+            filtered.map((b) => (
+              <div
+                key={b.id}
+                className="flex flex-col justify-between gap-4 py-4 lg:flex-row lg:items-center"
+              >
+                <div className="flex min-w-0 items-start gap-3.5">
+                  {b.cover_url ? (
+                    <img
+                      src={b.cover_url}
+                      alt={b.title}
+                      className="h-14 w-20 shrink-0 rounded-xl border border-[#E5E7EB] object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-[#111318] text-[10px] font-bold text-[#93B5FF]">
+                      AUTO PHOTO
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-bold text-[#111318]">{b.title}</p>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          b.status === 1
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {b.status === 1 ? 'Published' : 'Draft'}
+                      </span>
+                      {Boolean(b.is_featured) && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[#0055FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#0055FF]">
+                          <Star className="h-2.5 w-2.5 fill-[#0055FF]" /> Featured
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 line-clamp-1 text-[#525866]">{b.excerpt}</p>
+                    <p className="mt-0.5 text-[11px] text-[#6E6E73]">
+                      {b.author_name || 'Blu Editorial'} · {b.reading_minutes || 2} min read ·{' '}
+                      {b.total_views} views
+                      {b.tags ? ` · Tags: ${b.tags}` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Link
+                    href={`/blog/${b.id}`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#0055FF] hover:border-[#0055FF]"
+                  >
+                    Preview <ExternalLink className="h-3 w-3" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(b)}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#111318] hover:border-[#111318]"
+                  >
+                    <Edit3 className="h-3 w-3" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={mutatingKey === `blog-${b.id}`}
+                    onClick={() => togglePublish(b)}
+                    className="rounded-full bg-[#111318] px-3 py-1.5 font-semibold text-white hover:bg-[#0055FF]"
+                  >
+                    {b.status === 1 ? 'Unpublish' : 'Publish'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={mutatingKey === `blog-del-${b.id}`}
+                    onClick={() => deleteBlog(b)}
+                    className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100"
+                  >
+                    <Trash2 className="h-3 w-3" /> Delete
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 2. FULL USER MANAGEMENT
+// ---------------------------------------------------------------------------
+
+export function AdminUsersPanel({
+  users,
+  currentAdminId,
+  mutatingKey,
+  runMutation,
+  setFlash,
+  reviewNote,
+}: {
+  users: AdminUserRow[];
+  currentAdminId?: number;
+  mutatingKey: string | null;
+  runMutation: (key: string, fn: () => Promise<void>) => Promise<void>;
+  setFlash: (msg: string) => void;
+  reviewNote: string;
+}) {
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'all' | 'worker' | 'user' | 'admin'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
+
+  async function actOnUser(
+    u: AdminUserRow,
+    action: 'suspend' | 'reinstate' | 'verify_email' | 'revoke_sessions'
+  ) {
+    if (
+      action === 'suspend' &&
+      typeof window !== 'undefined' &&
+      !window.confirm(`Suspend ${u.email}? This revokes active sessions and hides their profile.`)
+    ) {
+      return;
+    }
+    await runMutation(`usr-${u.id}-${action}`, async () => {
+      await apiFetch(`/api/v1/admin/users/${u.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action, reason: reviewNote.trim() || undefined }),
+      });
+      setFlash(`Account ${u.email}: ${action.replace('_', ' ')} completed.`);
+    });
+  }
+
+  const filtered = users.filter((u) => {
+    if (roleFilter !== 'all' && u.user_type !== roleFilter) return false;
+    if (statusFilter === 'active' && u.status !== 1) return false;
+    if (statusFilter === 'suspended' && u.status === 1) return false;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      return (
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.phone || '').toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  return (
+    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-base font-bold text-[#111318]">
+            User Accounts Directory ({filtered.length} of {users.length})
+          </h2>
+          <p className="mt-0.5 text-xs text-[#525866]">
+            Search registered professionals, employers, and administrators; verify emails, force
+            sign-out, or suspend accounts.
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6E73]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, email, or phone..."
+            className="w-full rounded-full border border-[#E5E7EB] bg-[#F7F6F2] py-2 pl-9 pr-4 text-xs focus:border-[#0055FF] focus:bg-white focus:outline-none"
+          />
+        </div>
+        <div className="flex flex-wrap gap-1.5 font-semibold">
+          {(['all', 'worker', 'user', 'admin'] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setRoleFilter(r)}
+              className={`rounded-full px-3 py-1.5 capitalize ${
+                roleFilter === r
+                  ? 'bg-[#111318] text-white'
+                  : 'border border-[#E5E7EB] bg-[#F7F6F2] text-[#525866]'
+              }`}
+            >
+              {r === 'worker' ? 'Professionals' : r === 'user' ? 'Employers/Users' : r}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-1.5 font-semibold">
+          {(['all', 'active', 'suspended'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStatusFilter(s)}
+              className={`rounded-full px-3 py-1.5 capitalize ${
+                statusFilter === s
+                  ? 'bg-[#0055FF] text-white'
+                  : 'border border-[#E5E7EB] bg-white text-[#525866]'
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+        {filtered.length === 0 ? (
+          <p className="py-8 text-center text-[#6E6E73]">No user accounts match this filter.</p>
+        ) : (
+          filtered.map((u) => {
+            const isSelf = u.id === currentAdminId;
+            return (
+              <div
+                key={u.id}
+                className="flex flex-col justify-between gap-3 py-3.5 lg:flex-row lg:items-center"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-bold text-[#111318]">{u.name}</p>
+                    <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[10px] font-bold uppercase text-[#525866]">
+                      {u.user_type}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        u.status === 1
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-rose-100 text-rose-800'
+                      }`}
+                    >
+                      {u.status === 1 ? 'Active' : 'Suspended'}
+                    </span>
+                    {u.is_identity_verified && (
+                      <span className="rounded-full bg-[#0055FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#0055FF]">
+                        KYC Verified
+                      </span>
+                    )}
+                    {!u.is_email_verified && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                        Unverified Email
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[#525866]">
+                    {u.email}
+                    {u.phone ? ` · ${u.phone}` : ''}
+                    {u.district ? ` · ${u.district}` : ''} · {u.active_sessions} active session
+                    {u.active_sessions === 1 ? '' : 's'}
+                  </p>
+                  {u.profile_slug && (
+                    <Link
+                      href={`/in/${u.profile_slug}`}
+                      target="_blank"
+                      className="mt-0.5 inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                    >
+                      blu.lk/in/{u.profile_slug}{' '}
+                      ({u.profile_published ? 'Published' : 'Draft'})
+                      <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {!u.is_email_verified && (
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `usr-${u.id}-verify_email`}
+                      onClick={() => actOnUser(u, 'verify_email')}
+                      className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      <UserCheck className="h-3 w-3" /> Verify Email
+                    </button>
+                  )}
+                  {!isSelf && u.active_sessions > 0 && (
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `usr-${u.id}-revoke_sessions`}
+                      onClick={() => actOnUser(u, 'revoke_sessions')}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#111318] hover:border-[#111318]"
+                    >
+                      <LogOut className="h-3 w-3" /> Force Sign-Out
+                    </button>
+                  )}
+                  {!isSelf &&
+                    (u.status === 1 ? (
+                      <button
+                        type="button"
+                        disabled={mutatingKey === `usr-${u.id}-suspend`}
+                        onClick={() => actOnUser(u, 'suspend')}
+                        className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white hover:bg-rose-700"
+                      >
+                        Suspend
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={mutatingKey === `usr-${u.id}-reinstate`}
+                        onClick={() => actOnUser(u, 'reinstate')}
+                        className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+                      >
+                        Reinstate
+                      </button>
+                    ))}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 3. PORTFOLIO PROJECTS MODERATION
+// ---------------------------------------------------------------------------
+
+export function AdminProjectsPanel({
+  projects,
+  mutatingKey,
+  runMutation,
+  setFlash,
+  reviewNote,
+}: {
+  projects: AdminProjectRow[];
+  mutatingKey: string | null;
+  runMutation: (key: string, fn: () => Promise<void>) => Promise<void>;
+  setFlash: (msg: string) => void;
+  reviewNote: string;
+}) {
+  async function moderateProject(id: number, action: 'restrict' | 'restore') {
+    await runMutation(`proj-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/projects/${id}/moderate`, {
+        method: 'POST',
+        body: JSON.stringify({
+          action,
+          reason:
+            reviewNote.trim() ||
+            (action === 'restrict'
+              ? 'Restricted by administrator pending review.'
+              : 'Restored by administrator.'),
+        }),
+      });
+      setFlash(`Portfolio project #${id} ${action === 'restrict' ? 'restricted' : 'restored'}.`);
+    });
+  }
+
+  return (
+    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <h2 className="font-display text-base font-bold text-[#111318]">
+        Portfolio Projects Moderation ({projects.length})
+      </h2>
+      <p className="mt-0.5 text-xs text-[#525866]">
+        Inspect Before &amp; After proof-of-work showcases uploaded by professionals.
+      </p>
+      <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+        {projects.length === 0 ? (
+          <p className="py-8 text-center text-[#6E6E73]">No portfolio projects uploaded yet.</p>
+        ) : (
+          projects.map((p) => (
+            <div key={p.id} className="flex flex-wrap items-center justify-between gap-4 py-3.5">
+              <div className="flex items-start gap-3">
+                {p.cover_url ? (
+                  <img
+                    src={p.cover_url}
+                    alt={p.title}
+                    className="h-14 w-20 shrink-0 rounded-xl border border-[#E5E7EB] object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-[#F7F6F2] text-[10px] font-bold text-[#6E6E73]">
+                    {p.media_count} photos
+                  </div>
+                )}
+                <div>
+                  <p className="font-bold text-[#111318]">{p.title}</p>
+                  <p className="text-[#525866]">
+                    By {p.profile?.name || 'Professional'} · {p.trade || 'Skilled Trade'} ·{' '}
+                    {p.district || 'Sri Lanka'} · Moderation: <strong>{p.moderation_status}</strong>
+                  </p>
+                  {p.summary && <p className="mt-0.5 line-clamp-1 text-[#6E6E73]">{p.summary}</p>}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/projects/${p.slug}`}
+                  target="_blank"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#0055FF]"
+                >
+                  View <ExternalLink className="h-3 w-3" />
+                </Link>
+                {p.moderation_status !== 'restricted' ? (
+                  <button
+                    type="button"
+                    disabled={mutatingKey === `proj-${p.id}`}
+                    onClick={() => moderateProject(p.id, 'restrict')}
+                    className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
+                  >
+                    Restrict
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={mutatingKey === `proj-${p.id}`}
+                    onClick={() => moderateProject(p.id, 'restore')}
+                    className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
+                  >
+                    Restore
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 4. TRADE TOOLKIT PUBLISHING & USAGE
+// ---------------------------------------------------------------------------
+
+export function AdminToolsPanel({
+  tools,
+  mutatingKey,
+  runMutation,
+  setFlash,
+}: {
+  tools: AdminToolRow[];
+  mutatingKey: string | null;
+  runMutation: (key: string, fn: () => Promise<void>) => Promise<void>;
+  setFlash: (msg: string) => void;
+}) {
+  async function toggleTool(tool: AdminToolRow) {
+    const next = !tool.is_published;
+    await runMutation(`tool-${tool.slug}`, async () => {
+      await apiFetch(`/api/v1/admin/tools/${tool.slug}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_published: next }),
+      });
+      setFlash(`${tool.name} is now ${next ? 'Published on /tools' : 'Hidden from /tools'}.`);
+    });
+  }
+
+  return (
+    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <h2 className="font-display text-base font-bold text-[#111318]">
+        Blu Trade Toolkit Publishing &amp; Saved Usage ({tools.length} Tools)
+      </h2>
+      <p className="mt-0.5 text-xs text-[#525866]">
+        Publish or hide individual Trade Toolkit utilities live on blu.lk/tools and monitor real
+        saved-document counts.
+      </p>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {tools.map((tool) => (
+          <div
+            key={tool.slug}
+            className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/50 p-4 text-xs"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#525866]">
+                  {tool.group}
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                    tool.is_published
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {tool.is_published ? 'Published' : 'Hidden'}
+                </span>
+              </div>
+              <p className="mt-2.5 font-display text-sm font-bold text-[#111318]">{tool.name}</p>
+              <p className="mt-1 text-[11px] text-[#525866]">
+                {tool.saved_items_count} saved cloud{' '}
+                {tool.saved_items_count === 1 ? 'record' : 'records'}
+              </p>
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3">
+              <Link
+                href={tool.url}
+                target="_blank"
+                className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+              >
+                Open <ExternalLink className="h-3 w-3" />
+              </Link>
+              <button
+                type="button"
+                disabled={mutatingKey === `tool-${tool.slug}`}
+                onClick={() => toggleTool(tool)}
+                className={`rounded-full px-3.5 py-1.5 font-semibold transition ${
+                  tool.is_published
+                    ? 'border border-[#D2D2D7] bg-white text-[#111318] hover:border-rose-500 hover:text-rose-600'
+                    : 'bg-[#0055FF] text-white hover:bg-[#0044CC]'
+                }`}
+              >
+                {tool.is_published ? 'Hide Tool' : 'Publish Tool'}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 5. NEWSLETTER SUBSCRIBERS & CONTACT INBOX
+// ---------------------------------------------------------------------------
+
+export function AdminAudiencePanel({
+  subscribers,
+  contacts,
+  mutatingKey,
+  runMutation,
+  setFlash,
+}: {
+  subscribers: AdminSubscriberRow[];
+  contacts: AdminContactRow[];
+  mutatingKey: string | null;
+  runMutation: (key: string, fn: () => Promise<void>) => Promise<void>;
+  setFlash: (msg: string) => void;
+}) {
+  const [subTab, setSubTab] = useState<'contacts' | 'subscribers'>('contacts');
+
+  function exportSubscribersCsv() {
+    const lines = [
+      'Email,Source,Status,Subscribed At',
+      ...subscribers.map(
+        (s) =>
+          `"${s.email.replace(/"/g, '""')}","${s.source || 'footer'}","${s.status}","${s.created_at || ''}"`
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'blu-newsletter-subscribers.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function updateContactStatus(id: number, status: 'read' | 'resolved') {
+    await runMutation(`contact-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/contact-messages/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      setFlash(`Contact message #${id} marked ${status}.`);
+    });
+  }
+
+  async function removeSubscriber(id: number) {
+    await runMutation(`sub-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/subscribers/${id}`, { method: 'DELETE' });
+      setFlash('Subscriber removed.');
+    });
+  }
+
+  return (
+    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-full border border-[#E5E7EB] bg-[#F7F6F2] p-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setSubTab('contacts')}
+            className={`rounded-full px-4 py-1.5 ${
+              subTab === 'contacts' ? 'bg-[#111318] text-white' : 'text-[#525866]'
+            }`}
+          >
+            Contact Inbox ({contacts.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('subscribers')}
+            className={`rounded-full px-4 py-1.5 ${
+              subTab === 'subscribers' ? 'bg-[#111318] text-white' : 'text-[#525866]'
+            }`}
+          >
+            Newsletter Subscribers ({subscribers.length})
+          </button>
+        </div>
+
+        {subTab === 'subscribers' && subscribers.length > 0 && (
+          <button
+            type="button"
+            onClick={exportSubscribersCsv}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
+        )}
+      </div>
+
+      {subTab === 'contacts' ? (
+        <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+          {contacts.length === 0 ? (
+            <p className="py-8 text-center text-[#6E6E73]">
+              No inbound /contact messages recorded yet.
+            </p>
+          ) : (
+            contacts.map((c) => (
+              <div key={c.id} className="flex flex-col justify-between gap-3 py-4 lg:flex-row">
+                <div className="max-w-2xl space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-bold text-[#111318]">
+                      {c.subject || 'General Inquiry'}
+                    </p>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        c.status === 'resolved'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : c.status === 'read'
+                            ? 'bg-sky-100 text-sky-800'
+                            : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                  </div>
+                  <p className="text-[#525866]">
+                    From <strong>{[c.first_name, c.last_name].filter(Boolean).join(' ')}</strong> ·{' '}
+                    <a href={`mailto:${c.email}`} className="text-[#0055FF] hover:underline">
+                      {c.email}
+                    </a>
+                    {c.phone_no ? ` · ${c.phone_no}` : ''}
+                  </p>
+                  <p className="whitespace-pre-line text-[#252830]">{c.user_message}</p>
+                </div>
+                <div className="flex flex-wrap items-start gap-2">
+                  <a
+                    href={`mailto:${c.email}?subject=${encodeURIComponent(`Re: ${c.subject || 'Blu Sri Lanka Support'}`)}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#0055FF]"
+                  >
+                    <Mail className="h-3 w-3" /> Reply
+                  </a>
+                  {c.status === 'new' && (
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `contact-${c.id}`}
+                      onClick={() => updateContactStatus(c.id, 'read')}
+                      className="rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#111318]"
+                    >
+                      Mark Read
+                    </button>
+                  )}
+                  {c.status !== 'resolved' && (
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `contact-${c.id}`}
+                      onClick={() => updateContactStatus(c.id, 'resolved')}
+                      className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
+                    >
+                      <CheckCircle2 className="h-3 w-3" /> Resolve
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      ) : (
+        <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+          {subscribers.length === 0 ? (
+            <p className="py-8 text-center text-[#6E6E73]">
+              No newsletter subscribers captured yet.
+            </p>
+          ) : (
+            subscribers.map((s) => (
+              <div key={s.id} className="flex items-center justify-between gap-3 py-3">
+                <div>
+                  <p className="font-bold text-[#111318]">{s.email}</p>
+                  <p className="text-[11px] text-[#525866]">
+                    Source: {s.source || 'footer'} · Status: {s.status}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={mutatingKey === `sub-${s.id}`}
+                  onClick={() => removeSubscriber(s.id)}
+                  className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 font-semibold text-rose-700"
+                >
+                  <Trash2 className="h-3 w-3" /> Remove
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 6. TRADE CATEGORIES & SKILLS TAXONOMY MANAGER
+// ---------------------------------------------------------------------------
+
+export function AdminTaxonomyPanel({
+  categories,
+  skills,
+  mutatingKey,
+  runMutation,
+  setFlash,
+}: {
+  categories: AdminTradeCategoryRow[];
+  skills: AdminSkillRow[];
+  mutatingKey: string | null;
+  runMutation: (key: string, fn: () => Promise<void>) => Promise<void>;
+  setFlash: (msg: string) => void;
+}) {
+  const [catName, setCatName] = useState('');
+  const [catDesc, setCatDesc] = useState('');
+  const [catTier, setCatTier] = useState('2');
+  const [skillName, setSkillName] = useState('');
+  const [skillCatId, setSkillCatId] = useState('');
+
+  async function addCategory(e: React.FormEvent) {
+    e.preventDefault();
+    await runMutation('tax-cat-add', async () => {
+      await apiFetch('/api/v1/admin/trade-categories', {
+        method: 'POST',
+        body: JSON.stringify({
+          name_en: catName.trim(),
+          description_en: catDesc.trim() || null,
+          tier: Number(catTier),
+        }),
+      });
+      setFlash(`Trade category "${catName.trim()}" created.`);
+      setCatName('');
+      setCatDesc('');
+    });
+  }
+
+  async function toggleCategory(c: AdminTradeCategoryRow) {
+    const next = !Boolean(c.is_active);
+    await runMutation(`tax-cat-${c.id}`, async () => {
+      await apiFetch(`/api/v1/admin/trade-categories/${c.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_active: next }),
+      });
+      setFlash(`Category "${c.name_en}" ${next ? 'activated' : 'hidden'}.`);
+    });
+  }
+
+  async function addSkill(e: React.FormEvent) {
+    e.preventDefault();
+    await runMutation('tax-skill-add', async () => {
+      await apiFetch('/api/v1/admin/skills', {
+        method: 'POST',
+        body: JSON.stringify({
+          name_en: skillName.trim(),
+          trade_category_id: skillCatId ? Number(skillCatId) : null,
+        }),
+      });
+      setFlash(`Skill "${skillName.trim()}" added.`);
+      setSkillName('');
+    });
+  }
+
+  async function toggleSkill(s: AdminSkillRow) {
+    const next = !Boolean(s.is_active);
+    await runMutation(`tax-skill-${s.id}`, async () => {
+      await apiFetch(`/api/v1/admin/skills/${s.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_active: next }),
+      });
+      setFlash(`Skill "${s.name_en}" ${next ? 'enabled' : 'disabled'}.`);
+    });
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-12">
+      {/* Trade Categories */}
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-xs lg:col-span-7">
+        <h2 className="font-display text-base font-bold text-[#111318]">
+          Trade Categories ({categories.length})
+        </h2>
+        <form onSubmit={addCategory} className="mt-4 grid gap-2.5 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-12">
+          <input
+            type="text"
+            required
+            value={catName}
+            onChange={(e) => setCatName(e.target.value)}
+            placeholder="New trade category name..."
+            className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 sm:col-span-5"
+          />
+          <input
+            type="text"
+            value={catDesc}
+            onChange={(e) => setCatDesc(e.target.value)}
+            placeholder="Short description..."
+            className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 sm:col-span-4"
+          />
+          <select
+            value={catTier}
+            onChange={(e) => setCatTier(e.target.value)}
+            className="rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-2 sm:col-span-3"
+          >
+            <option value="1">Tier 1 (Priority)</option>
+            <option value="2">Tier 2</option>
+            <option value="3">Tier 3</option>
+          </select>
+          <button
+            type="submit"
+            disabled={mutatingKey === 'tax-cat-add'}
+            className="rounded-full bg-[#0055FF] px-4 py-2 font-semibold text-white sm:col-span-4"
+          >
+            + Add Category
+          </button>
+        </form>
+
+        <div className="mt-4 divide-y divide-[#F0F0F2]">
+          {categories.map((c) => {
+            const active = Boolean(c.is_active);
+            return (
+              <div key={c.id} className="flex items-center justify-between gap-3 py-3">
+                <div>
+                  <p className="font-bold text-[#111318]">
+                    {c.name_en}{' '}
+                    <span className="font-normal text-[#525866]">(Tier {c.tier})</span>
+                  </p>
+                  {c.description_en && (
+                    <p className="line-clamp-1 text-[11px] text-[#6E6E73]">{c.description_en}</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={mutatingKey === `tax-cat-${c.id}`}
+                  onClick={() => toggleCategory(c)}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${
+                    active
+                      ? 'bg-emerald-50 text-emerald-700 hover:bg-rose-50 hover:text-rose-700'
+                      : 'bg-rose-50 text-rose-700 hover:bg-emerald-50 hover:text-emerald-700'
+                  }`}
+                >
+                  {active ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+                  {active ? 'Active' : 'Hidden'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Skills */}
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-xs lg:col-span-5">
+        <h2 className="font-display text-base font-bold text-[#111318]">
+          Verified Trade Skills ({skills.length})
+        </h2>
+        <form onSubmit={addSkill} className="mt-4 space-y-2.5 rounded-xl bg-[#F7F6F2] p-4">
+          <input
+            type="text"
+            required
+            value={skillName}
+            onChange={(e) => setSkillName(e.target.value)}
+            placeholder="New skill (e.g. VRF Commissioning)..."
+            className="w-full rounded-lg border border-[#D2D2D7] bg-white px-3 py-2"
+          />
+          <select
+            value={skillCatId}
+            onChange={(e) => setSkillCatId(e.target.value)}
+            className="w-full rounded-lg border border-[#D2D2D7] bg-white px-3 py-2"
+          >
+            <option value="">General / All Trades</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name_en}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            disabled={mutatingKey === 'tax-skill-add'}
+            className="rounded-full bg-[#111318] px-4 py-2 font-semibold text-white hover:bg-[#0055FF]"
+          >
+            + Add Skill
+          </button>
+        </form>
+
+        <div className="mt-4 flex max-h-[460px] flex-wrap gap-1.5 overflow-y-auto">
+          {skills.map((s) => {
+            const active = Boolean(s.is_active);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                disabled={mutatingKey === `tax-skill-${s.id}`}
+                onClick={() => toggleSkill(s)}
+                className={`rounded-full border px-3 py-1 font-semibold transition ${
+                  active
+                    ? 'border-[#E5E7EB] bg-[#F7F6F2] text-[#111318] hover:border-rose-300'
+                    : 'border-rose-200 bg-rose-50 text-rose-600 line-through'
+                }`}
+              >
+                {s.name_en}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
