@@ -58,7 +58,8 @@ const CATEGORY_ICONS: Record<string, typeof Store> = {
 };
 
 interface SearchMeta {
-  source: 'osm';
+  source: 'osm' | 'blu+osm';
+  bluVerifiedCount?: number;
   category: string;
   categoryLabel: string;
   district: string;
@@ -101,7 +102,7 @@ export function HardwareFinderClient({
   const [customItem, setCustomItem] = useState('');
   const [copiedList, setCopiedList] = useState(false);
 
-  // Inline "List Your Hardware Store" submission form -> sends directly to Blu Support (/api/contact-us)
+  // Inline "List Your Hardware Store" submission form -> creates pending submission for Blu Admin approval
   const [storeName, setStoreName] = useState('');
   const [ownerName, setOwnerName] = useState('');
   const [storePhone, setStorePhone] = useState('');
@@ -110,7 +111,7 @@ export function HardwareFinderClient({
   const [storeAddress, setStoreAddress] = useState('');
   const [storeMapsLink, setStoreMapsLink] = useState('');
   const [storeNotes, setStoreNotes] = useState('');
-  const [storeCategories, setStoreCategories] = useState<string[]>(['Electrical & Switchgear']);
+  const [storeCategories, setStoreCategories] = useState<string[]>(['electrical']);
   const [listingSubmitting, setListingSubmitting] = useState(false);
   const [listingSuccess, setListingSuccess] = useState(false);
   const [listingError, setListingError] = useState('');
@@ -250,16 +251,21 @@ export function HardwareFinderClient({
   }, [coords, submittedKeyword, keyword, activeCategory.googleQuery, district]);
 
   const displayedStores = useMemo(() => {
-    const list = [...stores];
-    if (sortBy === 'phone') {
-      return list.sort((a, b) => {
-        const aHas = a.phone ? 1 : 0;
-        const bHas = b.phone ? 1 : 0;
-        if (bHas !== aHas) return bHas - aHas;
-        return a.distanceKm - b.distanceKm;
-      });
-    }
-    return list.sort((a, b) => a.distanceKm - b.distanceKm);
+    const blu = stores.filter((s) => s.source === 'blu');
+    const rest = stores.filter((s) => s.source !== 'blu');
+    const sortGroup = (arr: LiveHardwareStore[]) => {
+      const copy = [...arr];
+      if (sortBy === 'phone') {
+        return copy.sort((a, b) => {
+          const aHas = a.phone ? 1 : 0;
+          const bHas = b.phone ? 1 : 0;
+          if (bHas !== aHas) return bHas - aHas;
+          return a.distanceKm - b.distanceKm;
+        });
+      }
+      return copy.sort((a, b) => a.distanceKm - b.distanceKm);
+    };
+    return [...sortGroup(blu), ...sortGroup(rest)];
   }, [stores, sortBy]);
 
   function togglePresetItem(item: string) {
@@ -309,31 +315,21 @@ export function HardwareFinderClient({
     setListingError('');
     setListingSuccess(false);
 
-    const nameParts = ownerName.trim().split(/\s+/);
-    const firstName = nameParts[0] || storeName.trim();
-    const lastName = nameParts.slice(1).join(' ') || 'Hardware Partner';
-
-    const messageLines = [
-      `Store / Business Name: ${storeName.trim()}`,
-      `District: ${storeDistrict}`,
-      `Address / Town: ${storeAddress.trim()}`,
-      `Supply Categories: ${storeCategories.length > 0 ? storeCategories.join(', ') : 'General Hardware'}`,
-      `Phone / WhatsApp: ${storePhone.trim()}`,
-      storeMapsLink.trim() ? `Google Maps Link: ${storeMapsLink.trim()}` : null,
-      storeNotes.trim() ? `Brands / Notes: ${storeNotes.trim()}` : null,
-    ].filter(Boolean);
-
     try {
-      await apiFetch('/api/contact-us', {
+      await apiFetch('/api/v1/hardware-stores/submit', {
         method: 'POST',
         token: null,
         body: JSON.stringify({
-          first_name: firstName,
-          last_name: lastName,
-          email: storeEmail.trim(),
-          phone_no: storePhone.trim(),
-          subject: `Hardware Store Listing: ${storeName.trim()} (${storeDistrict})`,
-          user_message: messageLines.join('\n'),
+          name: storeName.trim(),
+          contact_name: ownerName.trim(),
+          phone: storePhone.trim(),
+          whatsapp: storePhone.trim(),
+          email: storeEmail.trim() || null,
+          district: storeDistrict,
+          address: storeAddress.trim(),
+          categories: storeCategories.length > 0 ? storeCategories : ['general'],
+          maps_url: storeMapsLink.trim() || null,
+          notes: storeNotes.trim() || null,
         }),
       });
       setListingSuccess(true);
@@ -348,7 +344,7 @@ export function HardwareFinderClient({
       setListingError(
         err instanceof Error
           ? err.message
-          : 'Unable to send your store details right now. You can also send them via WhatsApp below.'
+          : 'Unable to submit your store details right now. You can also send them via WhatsApp below.'
       );
     } finally {
       setListingSubmitting(false);
@@ -638,10 +634,17 @@ export function HardwareFinderClient({
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge variant="identity">{store.categoryLabel}</Badge>
-                      <span className="font-mono text-xs font-bold tabular-nums text-blu-inkMuted">
-                        {store.distanceKm} km
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {store.verified && (
+                          <Badge variant="openToWork">Blu Verified Partner</Badge>
+                        )}
+                        <Badge variant="identity">{store.categoryLabel}</Badge>
+                      </div>
+                      {store.distanceKm > 0 && (
+                        <span className="font-mono text-xs font-bold tabular-nums text-blu-inkMuted">
+                          {store.distanceKm} km
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="mt-3 font-display text-base font-extrabold leading-snug text-blu-ink">
@@ -652,6 +655,12 @@ export function HardwareFinderClient({
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-inkMuted" />
                       <span>{store.address}</span>
                     </p>
+
+                    {store.notes && (
+                      <p className="mt-2 line-clamp-2 text-xs text-blu-inkSecondary">
+                        {store.notes}
+                      </p>
+                    )}
 
                     {store.openingHours && (
                       <p className="mt-2.5 inline-flex items-center gap-1 text-xs text-blu-inkMuted">
@@ -678,6 +687,17 @@ export function HardwareFinderClient({
                       >
                         <Phone className="h-3 w-3 text-blu-electric" />
                         Call
+                      </a>
+                    )}
+                    {store.whatsapp && (
+                      <a
+                        href={`https://wa.me/${store.whatsapp.replace(/[^\d]/g, '').replace(/^0/, '94')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1.5 text-emerald-800 transition hover:bg-emerald-100"
+                      >
+                        <MessageCircle className="h-3 w-3 text-emerald-600" />
+                        WhatsApp
                       </a>
                     )}
                     {store.website && (
@@ -831,8 +851,9 @@ export function HardwareFinderClient({
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-blu-inkSecondary sm:text-base">
               Submit your hardware shop, electrical switchgear outlet, plumbing depot, HVAC spare
-              parts counter, or solar PV distributorship. Your details go straight to our Colombo
-              support team (`support@blu.lk`) for verification and listing.
+              parts counter, or solar PV distributorship. Submissions go directly to the Blu Admin
+              moderation queue. Once approved, your store appears at the top of the live directory
+              with a Verified Partner badge.
             </p>
 
             <div className="mt-6 space-y-3 rounded-card border border-blu-border bg-blu-warm/70 p-5 text-sm text-blu-inkSecondary">
@@ -871,10 +892,10 @@ export function HardwareFinderClient({
               <div className="mb-5 flex items-start gap-3 rounded-card border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <div>
-                  <p className="font-bold">Store details sent to Blu Support!</p>
+                  <p className="font-bold">Store submitted for Blu Admin review!</p>
                   <p className="mt-0.5 text-xs">
-                    Our team has received your hardware store submission and will review and follow
-                    up shortly.
+                    Once approved in the Blu Admin panel, your store will appear live with a
+                    Verified Partner badge across your district.
                   </p>
                 </div>
               </div>
@@ -977,12 +998,12 @@ export function HardwareFinderClient({
                 </span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {HARDWARE_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => {
-                    const selected = storeCategories.includes(cat.label);
+                    const selected = storeCategories.includes(cat.id);
                     return (
                       <button
                         key={cat.id}
                         type="button"
-                        onClick={() => toggleStoreCategory(cat.label)}
+                        onClick={() => toggleStoreCategory(cat.id)}
                         className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition ${
                           selected
                             ? 'border-blu-electric bg-blu-electric text-white'

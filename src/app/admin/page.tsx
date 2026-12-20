@@ -14,16 +14,21 @@ import {
   LayoutDashboard,
   Lock,
   MessageSquareQuote,
+  Plus,
   RefreshCw,
   Send,
   ShieldAlert,
   ShieldCheck,
+  Star,
+  Store,
+  Trash2,
   Users,
   XCircle,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { isAdminUser, useAuth } from '@/lib/auth';
 import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
+import { HARDWARE_CATEGORIES, SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
 
 type AdminTab =
   | 'overview'
@@ -35,7 +40,29 @@ type AdminTab =
   | 'profiles'
   | 'reports'
   | 'employers'
+  | 'hardware'
   | 'audit';
+
+interface AdminHardwareStoreRow {
+  id: number;
+  slug: string;
+  name: string;
+  contact_name: string;
+  phone: string;
+  whatsapp?: string | null;
+  email?: string | null;
+  district: string;
+  address: string;
+  categories?: string[];
+  maps_url?: string | null;
+  website?: string | null;
+  opening_hours?: string | null;
+  notes?: string | null;
+  status: 'pending' | 'approved' | 'rejected' | string;
+  is_featured: boolean;
+  review_notes?: string | null;
+  created_at?: string;
+}
 
 interface AdminMetrics {
   published_profiles: number;
@@ -50,6 +77,8 @@ interface AdminMetrics {
   pending_qualifications: number;
   open_reports: number;
   new_employer_inquiries: number;
+  pending_hardware_stores?: number;
+  approved_hardware_stores?: number;
 }
 
 interface AdminCompanyRow {
@@ -198,6 +227,21 @@ export default function AdminModerationConsolePage() {
   const [companies, setCompanies] = useState<AdminCompanyRow[]>([]);
   const [opportunities, setOpportunities] = useState<AdminOpportunityRow[]>([]);
   const [recommendations, setRecommendations] = useState<AdminRecommendationRow[]>([]);
+  const [hardwareStores, setHardwareStores] = useState<AdminHardwareStoreRow[]>([]);
+  const [hardwareFilter, setHardwareFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [showAddHardware, setShowAddHardware] = useState(false);
+  const [newHw, setNewHw] = useState({
+    name: '',
+    contact_name: '',
+    phone: '',
+    email: '',
+    district: 'Colombo',
+    address: '',
+    maps_url: '',
+    notes: '',
+    categories: ['electrical'] as string[],
+    is_featured: false,
+  });
   const [issuedInvites, setIssuedInvites] = useState<Record<number, string>>({});
   const [auditLogs, setAuditLogs] = useState<AdminAuditRow[]>([]);
   const [busy, setBusy] = useState(false);
@@ -215,7 +259,7 @@ export default function AdminModerationConsolePage() {
   const loadAdminData = useCallback(async () => {
     setBusy(true);
     try {
-      const [ov, profs, quals, reps, kyc, emps, comps, opps, recs, aud] = await Promise.allSettled([
+      const [ov, profs, quals, reps, kyc, emps, comps, opps, recs, hws, aud] = await Promise.allSettled([
         apiFetch<{ metrics?: AdminMetrics }>('/api/v1/admin/overview'),
         apiFetch<{ data?: AdminProfileRow[] }>('/api/v1/admin/profiles'),
         apiFetch<{ data?: AdminQualificationRow[] }>('/api/v1/admin/qualifications'),
@@ -225,6 +269,7 @@ export default function AdminModerationConsolePage() {
         apiFetch<{ data?: AdminCompanyRow[] }>('/api/v1/admin/companies'),
         apiFetch<{ data?: AdminOpportunityRow[] }>('/api/v1/admin/opportunities'),
         apiFetch<{ data?: AdminRecommendationRow[] }>('/api/v1/admin/recommendations'),
+        apiFetch<{ data?: AdminHardwareStoreRow[] }>('/api/v1/admin/hardware-stores'),
         apiFetch<{ data?: AdminAuditRow[] }>('/api/v1/admin/audit-history'),
       ]);
       if (ov.status === 'fulfilled' && ov.value.metrics) setMetrics(ov.value.metrics);
@@ -236,6 +281,7 @@ export default function AdminModerationConsolePage() {
       if (comps.status === 'fulfilled') setCompanies(extractList<AdminCompanyRow>(comps.value));
       if (opps.status === 'fulfilled') setOpportunities(extractList<AdminOpportunityRow>(opps.value));
       if (recs.status === 'fulfilled') setRecommendations(extractList<AdminRecommendationRow>(recs.value));
+      if (hws.status === 'fulfilled') setHardwareStores(extractList<AdminHardwareStoreRow>(hws.value));
       if (aud.status === 'fulfilled') setAuditLogs(extractList<AdminAuditRow>(aud.value));
     } finally {
       setBusy(false);
@@ -276,6 +322,77 @@ export default function AdminModerationConsolePage() {
     } finally {
       setMutatingKey(null);
     }
+  }
+
+  async function updateHardwareStore(
+    id: number,
+    payload: { status?: 'pending' | 'approved' | 'rejected'; is_featured?: boolean }
+  ) {
+    await runAdminMutation(`hw-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/hardware-stores/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          ...payload,
+          review_notes: reviewNote.trim() || undefined,
+        }),
+      });
+      setFlash(
+        payload.status
+          ? `Hardware store #${id} marked ${payload.status}.`
+          : `Hardware store #${id} updated.`
+      );
+      setReviewNote('');
+    });
+  }
+
+  async function deleteHardwareStore(id: number, name: string) {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Delete hardware store "${name}" permanently?`)
+    ) {
+      return;
+    }
+    await runAdminMutation(`hw-del-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/hardware-stores/${id}`, { method: 'DELETE' });
+      setFlash(`Hardware store "${name}" removed.`);
+    });
+  }
+
+  async function createAdminHardwareStore(e: React.FormEvent) {
+    e.preventDefault();
+    await runAdminMutation('hw-create', async () => {
+      await apiFetch('/api/v1/admin/hardware-stores', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: newHw.name.trim(),
+          contact_name: newHw.contact_name.trim(),
+          phone: newHw.phone.trim(),
+          whatsapp: newHw.phone.trim(),
+          email: newHw.email.trim() || null,
+          district: newHw.district,
+          address: newHw.address.trim(),
+          maps_url: newHw.maps_url.trim() || null,
+          notes: newHw.notes.trim() || null,
+          categories: newHw.categories.length > 0 ? newHw.categories : ['general'],
+          status: 'approved',
+          is_featured: newHw.is_featured,
+        }),
+      });
+      setFlash(`Verified hardware store "${newHw.name.trim()}" published.`);
+      setNewHw({
+        name: '',
+        contact_name: '',
+        phone: '',
+        email: '',
+        district: 'Colombo',
+        address: '',
+        maps_url: '',
+        notes: '',
+        categories: ['electrical'],
+        is_featured: false,
+      });
+      setShowAddHardware(false);
+    });
   }
 
   async function moderateProfile(id: number, action: 'restrict' | 'restore') {
@@ -553,6 +670,13 @@ export default function AdminModerationConsolePage() {
       badge: metrics?.new_employer_inquiries || undefined,
       group: 'Partnerships',
     },
+    {
+      id: 'hardware',
+      label: 'Hardware Stores',
+      icon: Store,
+      badge: metrics?.pending_hardware_stores || undefined,
+      group: 'Partnerships',
+    },
     { id: 'audit', label: 'Audit History', icon: ClipboardList, group: 'Governance' },
   ];
 
@@ -623,6 +747,8 @@ export default function AdminModerationConsolePage() {
               ['Restricted Profiles', metrics.restricted_profiles],
               ['Suspended Companies', metrics.suspended_companies ?? 0],
               ['Employer Inquiries', metrics.new_employer_inquiries],
+              ['Pending Hardware Stores', metrics.pending_hardware_stores ?? 0],
+              ['Verified Hardware Stores', metrics.approved_hardware_stores ?? 0],
               ['Total Profiles', metrics.total_profiles],
             ].map(([label, val]) => (
               <div key={String(label)} className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
@@ -1089,6 +1215,317 @@ export default function AdminModerationConsolePage() {
                   </div>
                 ))
               )}
+            </div>
+          </div>
+        )}
+
+        {tab === 'hardware' && (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#111318]">
+                    Hardware Stores &amp; Trade Suppliers ({hardwareStores.length})
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#525866]">
+                    Review stores submitted from /hardware. Approved stores appear live at the top
+                    of the directory with a Blu Verified Partner badge.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddHardware((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {showAddHardware ? 'Close Form' : 'Add Verified Store'}
+                </button>
+              </div>
+
+              {showAddHardware && (
+                <form
+                  onSubmit={createAdminHardwareStore}
+                  className="mt-5 grid gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5 text-xs sm:grid-cols-2"
+                >
+                  <label className="block">
+                    <span className="font-semibold text-[#111318]">Store Name *</span>
+                    <input
+                      type="text"
+                      required
+                      value={newHw.name}
+                      onChange={(e) => setNewHw((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="e.g. Pettah Switchgear Depot"
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-[#111318]">Contact Person *</span>
+                    <input
+                      type="text"
+                      required
+                      value={newHw.contact_name}
+                      onChange={(e) => setNewHw((p) => ({ ...p, contact_name: e.target.value }))}
+                      placeholder="Owner / Manager name"
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-[#111318]">Phone / WhatsApp *</span>
+                    <input
+                      type="text"
+                      required
+                      value={newHw.phone}
+                      onChange={(e) => setNewHw((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="077 123 4567"
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-[#111318]">Email (optional)</span>
+                    <input
+                      type="email"
+                      value={newHw.email}
+                      onChange={(e) => setNewHw((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="sales@store.lk"
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-[#111318]">District *</span>
+                    <select
+                      value={newHw.district}
+                      onChange={(e) => setNewHw((p) => ({ ...p, district: e.target.value }))}
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    >
+                      {SRI_LANKA_DISTRICTS_GEO.map((d) => (
+                        <option key={d.slug} value={d.name}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-[#111318]">Street Address *</span>
+                    <input
+                      type="text"
+                      required
+                      value={newHw.address}
+                      onChange={(e) => setNewHw((p) => ({ ...p, address: e.target.value }))}
+                      placeholder="42 1st Cross Street, Colombo 11"
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-[#111318]">Google Maps URL</span>
+                    <input
+                      type="url"
+                      value={newHw.maps_url}
+                      onChange={(e) => setNewHw((p) => ({ ...p, maps_url: e.target.value }))}
+                      placeholder="https://maps.google.com/..."
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-[#111318]">Brands / Notes</span>
+                    <input
+                      type="text"
+                      value={newHw.notes}
+                      onChange={(e) => setNewHw((p) => ({ ...p, notes: e.target.value }))}
+                      placeholder="Kelani, ACL, S-Lon, Open Mon-Sat"
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <div className="sm:col-span-2">
+                    <span className="block font-semibold text-[#111318]">Categories</span>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {HARDWARE_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => {
+                        const active = newHw.categories.includes(cat.id);
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() =>
+                              setNewHw((p) => ({
+                                ...p,
+                                categories: active
+                                  ? p.categories.filter((c) => c !== cat.id)
+                                  : [...p.categories, cat.id],
+                              }))
+                            }
+                            className={`rounded-full px-3 py-1 font-semibold ${
+                              active
+                                ? 'bg-[#0055FF] text-white'
+                                : 'border border-[#D2D2D7] bg-white text-[#525866]'
+                            }`}
+                          >
+                            {cat.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+                    <label className="inline-flex items-center gap-2 font-semibold text-[#111318]">
+                      <input
+                        type="checkbox"
+                        checked={newHw.is_featured}
+                        onChange={(e) => setNewHw((p) => ({ ...p, is_featured: e.target.checked }))}
+                      />
+                      Pin as Featured Partner Store
+                    </label>
+                    <button
+                      type="submit"
+                      disabled={mutatingKey === 'hw-create'}
+                      className="rounded-full bg-[#111318] px-5 py-2 font-semibold text-white hover:bg-[#0055FF] disabled:opacity-60"
+                    >
+                      {mutatingKey === 'hw-create' ? 'Publishing...' : 'Publish Verified Store'}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Status Filter Tabs */}
+              <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+                {(['all', 'pending', 'approved', 'rejected'] as const).map((st) => {
+                  const count =
+                    st === 'all'
+                      ? hardwareStores.length
+                      : hardwareStores.filter((h) => h.status === st).length;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setHardwareFilter(st)}
+                      className={`rounded-full px-3.5 py-1.5 capitalize transition ${
+                        hardwareFilter === st
+                          ? 'bg-[#111318] text-white'
+                          : 'border border-[#E5E7EB] bg-[#F7F6F2] text-[#525866] hover:text-[#111318]'
+                      }`}
+                    >
+                      {st} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Hardware Store Submissions List */}
+              <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+                {hardwareStores.filter((h) => hardwareFilter === 'all' || h.status === hardwareFilter)
+                  .length === 0 ? (
+                  <p className="py-8 text-center text-[#6E6E73]">
+                    No hardware store submissions in this view yet.
+                  </p>
+                ) : (
+                  hardwareStores
+                    .filter((h) => hardwareFilter === 'all' || h.status === hardwareFilter)
+                    .map((hw) => (
+                      <div
+                        key={hw.id}
+                        className="flex flex-col justify-between gap-4 py-4 lg:flex-row lg:items-start"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-bold text-[#111318]">{hw.name}</p>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                                hw.status === 'approved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : hw.status === 'rejected'
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {hw.status}
+                            </span>
+                            {hw.is_featured && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0055FF]">
+                                <Star className="h-3 w-3 fill-[#0055FF]" />
+                                Featured
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[#252830]">
+                            <strong>{hw.district}</strong> · {hw.address}
+                          </p>
+                          <p className="text-[#525866]">
+                            Contact: <strong>{hw.contact_name}</strong> · Phone: {hw.phone}
+                            {hw.email ? ` · ${hw.email}` : ''}
+                          </p>
+                          {hw.categories && hw.categories.length > 0 && (
+                            <div className="flex flex-wrap gap-1 pt-0.5">
+                              {hw.categories.map((cat) => (
+                                <span
+                                  key={cat}
+                                  className="rounded-full bg-[#F7F6F2] px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[#525866]"
+                                >
+                                  {cat}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {hw.notes && <p className="text-[#525866]">Notes: {hw.notes}</p>}
+                          {hw.maps_url && (
+                            <a
+                              href={hw.maps_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                            >
+                              Open submitted Google Maps link
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {hw.status !== 'approved' && (
+                            <button
+                              type="button"
+                              disabled={mutatingKey === `hw-${hw.id}`}
+                              onClick={() => updateHardwareStore(hw.id, { status: 'approved' })}
+                              className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Approve &amp; Publish
+                            </button>
+                          )}
+                          {hw.status !== 'rejected' && (
+                            <button
+                              type="button"
+                              disabled={mutatingKey === `hw-${hw.id}`}
+                              onClick={() => updateHardwareStore(hw.id, { status: 'rejected' })}
+                              className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3.5 py-1.5 font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                              Reject
+                            </button>
+                          )}
+                          {hw.status === 'approved' && (
+                            <button
+                              type="button"
+                              disabled={mutatingKey === `hw-${hw.id}`}
+                              onClick={() =>
+                                updateHardwareStore(hw.id, { is_featured: !hw.is_featured })
+                              }
+                              className="rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#111318] hover:border-[#111318]"
+                            >
+                              {hw.is_featured ? 'Unfeature' : 'Feature'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={mutatingKey === `hw-del-${hw.id}`}
+                            onClick={() => deleteHardwareStore(hw.id, hw.name)}
+                            className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                )}
+              </div>
             </div>
           </div>
         )}

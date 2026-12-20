@@ -14,11 +14,15 @@ export interface LiveHardwareStore {
   phone: string | null;
   website: string | null;
   openingHours: string | null;
+  notes?: string | null;
+  whatsapp?: string | null;
+  verified?: boolean;
+  isFeatured?: boolean;
   lat: number;
   lng: number;
   distanceKm: number;
   mapsUrl: string;
-  source: 'osm';
+  source: 'blu' | 'osm';
 }
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -181,6 +185,92 @@ async function fetchNominatimStores(params: {
   }
 }
 
+interface BluApprovedStorePayload {
+  id: number;
+  name: string;
+  district: string;
+  address: string;
+  phone?: string | null;
+  whatsapp?: string | null;
+  categories?: string[];
+  maps_url?: string | null;
+  website?: string | null;
+  opening_hours?: string | null;
+  notes?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  is_featured?: boolean;
+}
+
+async function fetchApprovedBluStores(params: {
+  districtName: string;
+  categoryId: string;
+  keyword: string;
+  lat: number;
+  lng: number;
+}): Promise<LiveHardwareStore[]> {
+  const apiBase = (
+    process.env.BLU_API_INTERNAL_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'https://api.blu.lk'
+  ).replace(/\/$/, '');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const qs = new URLSearchParams();
+    qs.set('district', params.districtName);
+    if (params.categoryId && params.categoryId !== 'all') qs.set('category', params.categoryId);
+    if (params.keyword) qs.set('q', params.keyword);
+
+    const res = await fetch(`${apiBase}/api/v1/hardware-stores?${qs.toString()}`, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data?: BluApprovedStorePayload[] };
+    const rows = Array.isArray(json.data) ? json.data : [];
+
+    return rows.map((row) => {
+      const pLat = typeof row.lat === 'number' ? row.lat : params.lat;
+      const pLng = typeof row.lng === 'number' ? row.lng : params.lng;
+      const firstCat = row.categories?.[0];
+      const catLabel = firstCat
+        ? findHardwareCategory(firstCat).shortLabel
+        : 'Hardware Partner';
+      return {
+        id: `blu_${row.id}`,
+        name: row.name,
+        address: row.address,
+        district: row.district,
+        categoryLabel: catLabel,
+        phone: row.phone || null,
+        whatsapp: row.whatsapp || row.phone || null,
+        website: row.website || null,
+        openingHours: row.opening_hours || null,
+        notes: row.notes || null,
+        verified: true,
+        isFeatured: Boolean(row.is_featured),
+        lat: pLat,
+        lng: pLng,
+        distanceKm:
+          typeof row.lat === 'number' && typeof row.lng === 'number'
+            ? haversineKm(params.lat, params.lng, pLat, pLng)
+            : 0,
+        mapsUrl:
+          row.maps_url ||
+          `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${row.name} ${row.address} ${row.district} Sri Lanka`)}`,
+        source: 'blu' as const,
+      };
+    });
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
   const categoryId = (sp.get('category') || 'all').trim().toLowerCase();
@@ -225,7 +315,14 @@ export async function GET(request: NextRequest) {
 );
 out center 45;`;
 
-  const [osmElements, nomStores] = await Promise.all([
+  const [bluStores, osmElements, nomStores] = await Promise.all([
+    fetchApprovedBluStores({
+      districtName: districtMeta.name,
+      categoryId: category.id,
+      keyword: safeKw,
+      lat,
+      lng,
+    }),
     queryOverpass(overpassQuery),
     fetchNominatimStores({
       query: [safeKw, category.id === 'all' ? 'hardware' : category.shortLabel, districtMeta.name]
@@ -313,11 +410,17 @@ out center 25;`;
     merged = dedupeAndSort([...merged, ...broadStores]);
   }
 
+  // Always pin admin-approved Blu Verified Hardware Stores at the very top
+  const bluKeys = new Set(bluStores.map((s) => normalizeNameKey(s.name)));
+  const nonDupOsm = merged.filter((s) => !bluKeys.has(normalizeNameKey(s.name)));
+  const combined = [...bluStores, ...nonDupOsm].slice(0, 28);
+
   return NextResponse.json(
     {
-      stores: merged.slice(0, 24),
+      stores: combined,
       meta: {
-        source: 'osm',
+        source: bluStores.length > 0 ? 'blu+osm' : 'osm',
+        bluVerifiedCount: bluStores.length,
         category: category.id,
         categoryLabel: category.label,
         district: districtMeta.name,
@@ -329,7 +432,7 @@ out center 25;`;
     },
     {
       headers: {
-        'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
       },
     }
   );
