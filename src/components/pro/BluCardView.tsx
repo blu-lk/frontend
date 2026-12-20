@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Image as ImageIcon,
   Mail,
   MapPin,
   MessageCircle,
@@ -18,6 +19,7 @@ import { resolveMediaUrl } from '@/lib/api';
 import {
   buildWhatsAppShareUrl,
   downloadBluCardPdf,
+  downloadBluCardPng,
   downloadQrPng,
   downloadVCard,
   generateQrDataUrl,
@@ -34,6 +36,7 @@ export function BluCardView({
   const [qrUrl, setQrUrl] = useState<string>('');
   const [copied, setCopied] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadingPng, setDownloadingPng] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +76,15 @@ export function BluCardView({
       await downloadBluCardPdf(card);
     } finally {
       setDownloadingPdf(false);
+    }
+  };
+
+  const handleDownloadPng = async () => {
+    setDownloadingPng(true);
+    try {
+      await downloadBluCardPng(card);
+    } finally {
+      setDownloadingPng(false);
     }
   };
 
@@ -217,6 +229,14 @@ export function BluCardView({
         </button>
         <button
           type="button"
+          onClick={copyProfileLink}
+          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318] sm:col-span-1"
+        >
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? 'Link Copied' : 'Copy Link'}
+        </button>
+        <button
+          type="button"
           onClick={handleDownloadPdf}
           disabled={downloadingPdf}
           className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318] disabled:opacity-60"
@@ -226,26 +246,27 @@ export function BluCardView({
         </button>
         <button
           type="button"
+          onClick={handleDownloadPng}
+          disabled={downloadingPng}
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318] disabled:opacity-60"
+        >
+          <ImageIcon className="h-3.5 w-3.5" />
+          {downloadingPng ? 'Building PNG...' : 'Download Card PNG'}
+        </button>
+        <button
+          type="button"
           onClick={() => downloadQrPng(card.canonical_url, card.slug)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318]"
+          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318] sm:col-span-1"
         >
           <QrCode className="h-3.5 w-3.5" />
           Download QR PNG
         </button>
-        <button
-          type="button"
-          onClick={copyProfileLink}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318]"
-        >
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? 'Link Copied' : 'Copy Link'}
-        </button>
         <a
           href={`/in/${card.slug}`}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0055FF] transition hover:border-[#0055FF]"
+          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0055FF] transition hover:border-[#0055FF] sm:col-span-3"
         >
           <ExternalLink className="h-3.5 w-3.5" />
-          Full Profile
+          View Full Profile
         </a>
       </div>
     </div>

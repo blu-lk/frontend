@@ -104,12 +104,12 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
     router.push(`/professionals${qs.toString() ? `?${qs.toString()}` : ''}`);
   }
 
-  // Adaptive grid columns so 1 or 2 real records never sit beside empty white voids
+  // Keep cards compact and proportional even when only 1 or 2 professionals are published
   const prosGridClass =
     visiblePros.length === 1
-      ? 'grid-cols-1'
+      ? 'grid-cols-1 max-w-[380px]'
       : visiblePros.length === 2
-        ? 'grid-cols-1 md:grid-cols-2'
+        ? 'grid-cols-1 sm:grid-cols-2 max-w-[780px]'
         : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
 
   return (
@@ -273,7 +273,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   className="group flex flex-col justify-between overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-blu-charcoal hover:shadow-blu-soft"
                 >
                   <div>
-                    <div className="aspect-[16/9] w-full overflow-hidden bg-blu-charcoal">
+                    <div className="h-28 w-full overflow-hidden bg-blu-charcoal sm:h-32">
                       {pro.featured_project_cover || pro.cover_url ? (
                         <img
                           src={resolveMediaUrl(pro.featured_project_cover || pro.cover_url) || ''}
@@ -281,7 +281,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-end bg-gradient-to-br from-blu-charcoal to-blu-charcoal2 p-6">
+                        <div className="flex h-full w-full items-end bg-gradient-to-br from-blu-charcoal to-blu-charcoal2 p-4">
                           <span className="type-meta text-blu-actionDark">
                             {pro.primary_category?.name || 'Blu Professional'}
                           </span>
@@ -289,17 +289,17 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                       )}
                     </div>
 
-                    <div className="p-6 sm:p-7">
+                    <div className="p-5">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3.5">
+                        <div className="flex min-w-0 items-center gap-3">
                           {pro.avatar_url ? (
                             <img
                               src={resolveMediaUrl(pro.avatar_url) || ''}
                               alt={pro.name}
-                              className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-blu-border"
+                              className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-blu-border"
                             />
                           ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blu-charcoal font-display text-base font-bold text-white">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blu-charcoal font-display text-sm font-bold text-white">
                               {pro.name.slice(0, 2).toUpperCase()}
                             </div>
                           )}
@@ -314,13 +314,13 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                         </div>
                         {pro.verification.identity_verified && (
                           <BadgeCheck
-                            className="h-6 w-6 shrink-0 text-blu-electric"
+                            className="h-5 w-5 shrink-0 text-blu-electric"
                             aria-label="Identity Verified"
                           />
                         )}
                       </div>
 
-                      <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-blu-inkSecondary">
+                      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-blu-inkSecondary">
                         {pro.district && (
                           <span className="inline-flex items-center gap-1.5 font-medium">
                             <MapPin className="h-4 w-4 text-blu-inkMuted" />
@@ -338,7 +338,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-blu-border/70 px-6 py-4 text-sm sm:px-7">
+                  <div className="flex items-center justify-between border-t border-blu-border/70 px-5 py-3.5 text-sm">
                     <span className="font-medium text-blu-inkMuted">
                       {pro.projects_count} portfolio{' '}
                       {pro.projects_count === 1 ? 'project' : 'projects'}
