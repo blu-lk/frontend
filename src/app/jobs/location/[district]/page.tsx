@@ -1,9 +1,14 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Store } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
 import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  findDistrictBySlugOrName,
+  SRI_LANKA_DISTRICTS_GEO,
+} from '@/lib/hardware-data';
+import { ALL_TRADE_SEO_PROFILES } from '@/lib/seo-trades';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
@@ -23,11 +28,29 @@ export async function generateMetadata({
   params: Promise<{ district: string }>;
 }): Promise<Metadata> {
   const { district } = await params;
-  const label = toTitleCase(district);
+  const meta = findDistrictBySlugOrName(district);
+  const label = meta?.name || toTitleCase(district);
+  const title = `Blue-Collar & Skilled Trade Jobs in ${label}, Sri Lanka`;
+  const description = `Find verified technician, electrician, HVAC, solar, plumbing, mechanic, welding, and NVQ jobs in ${label} District, Sri Lanka on Blu Careers.`;
+
   return {
-    title: `Skilled Trade Jobs in ${label}, Sri Lanka`,
-    description: `Open domestic technical employment, apprenticeships, and contract vacancies in ${label}, Sri Lanka on Blu Careers.`,
-    alternates: { canonical: `/jobs/location/${district}` },
+    title,
+    description,
+    keywords: [
+      `technician jobs in ${label}`,
+      `blue collar jobs ${label} Sri Lanka`,
+      `skilled worker vacancies ${label}`,
+      `electrician jobs ${label}`,
+      `NVQ jobs ${label}`,
+      'Blu Careers Sri Lanka',
+    ],
+    alternates: { canonical: `/jobs/location/${meta?.slug || district}` },
+    openGraph: {
+      type: 'website',
+      url: `${SITE_URL}/jobs/location/${meta?.slug || district}`,
+      title: `${title} | Blu`,
+      description,
+    },
   };
 }
 
@@ -37,10 +60,9 @@ export default async function JobsByDistrictPage({
   params: Promise<{ district: string }>;
 }) {
   const { district } = await params;
-  const normalizedDistrict = decodeURIComponent(district)
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(' ');
+  const meta = findDistrictBySlugOrName(district);
+  const normalizedDistrict = meta?.name || toTitleCase(district);
+  const districtSlug = meta?.slug || district.toLowerCase();
 
   let jobs: JobOpportunityItem[] = [];
   let total = 0;
@@ -75,9 +97,9 @@ export default async function JobsByDistrictPage({
     '@graph': [
       {
         '@type': 'CollectionPage',
-        name: `Skilled Trade Jobs in ${normalizedDistrict}, Sri Lanka`,
-        url: `${SITE_URL}/jobs/location/${district}`,
-        description: `Domestic skilled employment and vocational placements in ${normalizedDistrict}, Sri Lanka.`,
+        name: `Skilled Trade & Blue-Collar Jobs in ${normalizedDistrict}, Sri Lanka`,
+        url: `${SITE_URL}/jobs/location/${districtSlug}`,
+        description: `Domestic skilled employment, contracts, and NVQ vocational placements in ${normalizedDistrict}, Sri Lanka.`,
       },
       {
         '@type': 'BreadcrumbList',
@@ -88,7 +110,7 @@ export default async function JobsByDistrictPage({
             '@type': 'ListItem',
             position: 3,
             name: normalizedDistrict,
-            item: `${SITE_URL}/jobs/location/${district}`,
+            item: `${SITE_URL}/jobs/location/${districtSlug}`,
           },
         ],
       },
@@ -102,12 +124,33 @@ export default async function JobsByDistrictPage({
         <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]">
           <ArrowLeft className="h-3.5 w-3.5" /> All Opportunities
         </Link>
-        <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
-          Skilled Trade Jobs in {normalizedDistrict}
-        </h1>
-        <p className="mt-2 text-sm text-[#525866]">
-          Open domestic vacancies across {normalizedDistrict}, Sri Lanka.
-        </p>
+        <div className="mt-4 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
+              Skilled Trade Jobs in {normalizedDistrict}
+            </h1>
+            <p className="mt-2 text-sm text-[#525866]">
+              Open domestic vacancies, contracts, and apprenticeships across {normalizedDistrict}
+              {meta ? ` (${meta.hubHint})` : ''}, Sri Lanka.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/professionals?district=${encodeURIComponent(normalizedDistrict)}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+            >
+              {normalizedDistrict} Skilled Workers
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href={`/hardware/${districtSlug}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+            >
+              <Store className="h-3.5 w-3.5" />
+              {normalizedDistrict} Hardware
+            </Link>
+          </div>
+        </div>
         <div className="mt-8">
           <JobsExplorer
             initialJobs={jobs}
@@ -116,6 +159,43 @@ export default async function JobsByDistrictPage({
             initialFilters={{ district: normalizedDistrict }}
           />
         </div>
+
+        <section className="mt-12 grid gap-6 border-t border-[#E5E7EB] pt-8 md:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
+              Find Skilled Workers in {normalizedDistrict}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {ALL_TRADE_SEO_PROFILES.slice(0, 8).map((t) => (
+                <Link
+                  key={t.slug}
+                  href={`/professionals/${t.slug}/${districtSlug}`}
+                  className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
+                >
+                  {t.workerSingular} in {normalizedDistrict}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
+              Skilled Jobs in Other Sri Lankan Districts
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {SRI_LANKA_DISTRICTS_GEO.filter((d) => d.slug !== districtSlug)
+                .slice(0, 12)
+                .map((d) => (
+                  <Link
+                    key={d.slug}
+                    href={`/jobs/location/${d.slug}`}
+                    className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
+                  >
+                    {d.name} Jobs
+                  </Link>
+                ))}
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

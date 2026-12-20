@@ -12,26 +12,36 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(
 
 export const metadata: Metadata = {
   title: {
-    default: 'Blu | Professional Network & Portfolios for Sri Lanka Skilled Trades',
-    template: '%s | Blu',
+    default: 'Blu Sri Lanka | Find Verified Skilled Workers, Technicians & Blue-Collar Pros',
+    template: '%s | Blu Sri Lanka',
   },
   description:
-    'Build a verified professional identity, showcase completed work portfolios, share your digital Blu Card on WhatsApp, and connect with employers across Sri Lanka.',
+    'Sri Lanka\'s professional network for verified blue-collar workers and skilled technicians. Find NVQ-qualified electricians, plumbers, AC & HVAC technicians, solar installers, mechanics, welders, and carpenters across all 25 districts, inspect work portfolios, or hire on Blu Careers.',
   keywords: [
-    'skilled professionals Sri Lanka',
-    'blue collar professional network Sri Lanka',
-    'electrician portfolio Sri Lanka',
+    'skilled workers Sri Lanka',
+    'blue collar workers Sri Lanka',
+    'blue collar jobs Sri Lanka',
+    'find technicians Sri Lanka',
+    'verified electricians Colombo',
+    'plumbers in Sri Lanka',
+    'AC technician near me Sri Lanka',
     'HVAC technician Sri Lanka',
     'solar technician Sri Lanka',
-    'NVQ qualified technicians',
+    'welders and carpenters Sri Lanka',
+    'NVQ qualified technicians Sri Lanka',
     'Blu Card Sri Lanka',
     'Blu professional profile',
-    'LKR invoice generator',
     'hardware stores near me Sri Lanka',
     'wire gauge MCB calculator Sri Lanka',
     'solar PV sizer Sri Lanka CEB',
     'skilled technician jobs Sri Lanka',
   ],
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
   robots: {
     index: true,
     follow: true,
@@ -53,18 +63,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_LK',
-    alternateLocale: ['si_LK', 'ta_LK'],
     url: SITE_URL,
-    siteName: 'Blu',
-    title: 'Blu | Professional Identity & Portfolios for Skilled Trades in Sri Lanka',
+    siteName: 'Blu Sri Lanka',
+    title: 'Blu Sri Lanka | Find Verified Skilled Workers, Technicians & Blue-Collar Pros',
     description:
-      'Build your verified professional profile, share proof-of-work portfolios and digital Blu Cards, and showcase NVQ credentials across Sri Lanka.',
+      'Discover verified electricians, plumbers, AC technicians, solar installers, mechanics, welders, carpenters, and NVQ graduates across all 25 districts of Sri Lanka.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blu | Professional Network for Skilled Workers in Sri Lanka',
+    title: 'Blu Sri Lanka | Verified Skilled Workers & Blue-Collar Network',
     description:
-      'Verified professional profiles, proof-of-work portfolios, digital Blu Cards, and trade tools built for Sri Lanka skilled professionals.',
+      'Verified blue-collar profiles, work portfolios, digital Blu Cards, domestic skilled jobs, and free trade tools across all 25 districts of Sri Lanka.',
   },
   other: {
     'geo.region': 'LK',

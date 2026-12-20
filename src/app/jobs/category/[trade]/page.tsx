@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { ALL_TRADE_SEO_PROFILES, findTradeSeoProfile } from '@/lib/seo-trades';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
@@ -23,11 +24,31 @@ export async function generateMetadata({
   params: Promise<{ trade: string }>;
 }): Promise<Metadata> {
   const { trade } = await params;
-  const label = toTitleCase(trade);
+  const seo = findTradeSeoProfile(trade);
+  const label = seo ? seo.workerSingular : toTitleCase(trade);
+  const title = `${label} Jobs & Vacancies in Sri Lanka`;
+  const description = seo
+    ? `Apply for verified domestic ${seo.workerSingular.toLowerCase()} jobs, fixed-term contracts, and NVQ apprenticeships across Sri Lanka on Blu Careers. One-tap application with your Blu Profile.`
+    : `Browse verified domestic ${label.toLowerCase()} employment, fixed-term contracts, and apprenticeships across Sri Lanka on Blu Careers.`;
+
   return {
-    title: `${label} Jobs in Sri Lanka`,
-    description: `Browse verified domestic ${label.toLowerCase()} employment, fixed-term contracts, and apprenticeships across Sri Lanka on Blu Careers.`,
+    title,
+    description,
+    keywords: [
+      `${label.toLowerCase()} jobs Sri Lanka`,
+      `${label.toLowerCase()} vacancies Colombo`,
+      'blue collar jobs Sri Lanka',
+      'skilled technician jobs Sri Lanka',
+      'NVQ jobs Sri Lanka',
+      'Blu Careers',
+    ],
     alternates: { canonical: `/jobs/category/${trade}` },
+    openGraph: {
+      type: 'website',
+      url: `${SITE_URL}/jobs/category/${trade}`,
+      title: `${title} | Blu`,
+      description,
+    },
   };
 }
 
@@ -37,6 +58,8 @@ export default async function JobsByCategoryPage({
   params: Promise<{ trade: string }>;
 }) {
   const { trade } = await params;
+  const seo = findTradeSeoProfile(trade);
+
   let jobs: JobOpportunityItem[] = [];
   let total = 0;
   let taxonomies: TaxonomiesBootstrap = {
@@ -66,15 +89,16 @@ export default async function JobsByCategoryPage({
   }
 
   const matchedCat = taxonomies.categories.find((c) => c.slug === trade);
-  const categoryTitle = matchedCat?.name || toTitleCase(trade);
+  const categoryTitle = seo ? `${seo.workerSingular} Jobs` : matchedCat?.name || `${toTitleCase(trade)} Jobs`;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'CollectionPage',
-        name: `${categoryTitle} Jobs in Sri Lanka`,
+        name: `${categoryTitle} in Sri Lanka`,
         url: `${SITE_URL}/jobs/category/${trade}`,
-        description: `Domestic ${categoryTitle.toLowerCase()} employment, contracts, and NVQ apprenticeships across Sri Lanka.`,
+        description: `Domestic ${categoryTitle.toLowerCase()}, fixed-term contracts, and NVQ apprenticeships across Sri Lanka on Blu Careers.`,
       },
       {
         '@type': 'BreadcrumbList',
@@ -89,6 +113,19 @@ export default async function JobsByCategoryPage({
           },
         ],
       },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: `How do I apply for ${categoryTitle.toLowerCase()} in Sri Lanka on Blu?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Create a free Blu Profile with your work history, project photos, and NVQ credentials, then apply in one tap to verified domestic ${categoryTitle.toLowerCase()} across all 25 Sri Lankan districts.`,
+            },
+          },
+        ],
+      },
     ],
   };
 
@@ -99,12 +136,23 @@ export default async function JobsByCategoryPage({
         <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]">
           <ArrowLeft className="h-3.5 w-3.5" /> All Opportunities
         </Link>
-        <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
-          {matchedCat ? `${matchedCat.name} Opportunities` : `${trade.replace(/-/g, ' ')} Jobs`}
-        </h1>
-        <p className="mt-2 text-sm text-[#525866]">
-          Domestic skilled employment and contract vacancies in Sri Lanka.
-        </p>
+        <div className="mt-4 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
+              {categoryTitle} in Sri Lanka
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#525866]">
+              {seo?.summary || 'Domestic skilled employment, fixed-term contracts, and NVQ apprenticeships in Sri Lanka.'}
+            </p>
+          </div>
+          <Link
+            href={`/professionals/${trade}`}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+          >
+            Browse {seo?.workerPlural || 'Professionals'}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
         <div className="mt-8">
           <JobsExplorer
             initialJobs={jobs}
@@ -113,6 +161,23 @@ export default async function JobsByCategoryPage({
             initialFilters={{ trade }}
           />
         </div>
+
+        <section className="mt-12 border-t border-[#E5E7EB] pt-8">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
+            Other Blue-Collar &amp; Technical Job Categories in Sri Lanka
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {ALL_TRADE_SEO_PROFILES.filter((t) => t.slug !== trade).map((t) => (
+              <Link
+                key={t.slug}
+                href={`/jobs/category/${t.slug}`}
+                className="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
+              >
+                {t.workerSingular} Jobs
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

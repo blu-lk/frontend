@@ -1,46 +1,38 @@
 # Blu Sri Lanka (https://blu.lk)
 
-> Blu is Sri Lanka's professional network, visual proof-of-work portfolio platform, employer discovery directory, domestic career hub, live 25-district hardware store finder, and free browser-native trade toolkit for skilled tradespeople, technicians, contractors, and NVQ graduates.
+> Blu is Sri Lanka's dedicated platform for finding verified blue-collar workers, skilled technicians, NVQ vocational graduates, domestic trade careers, and nearby hardware stores across all 25 districts.
 
-## Direct Answers (AEO Summary)
-- **What is Blu?** A LinkedIn-style professional identity, portfolio, career, and utility platform tailored specifically for Sri Lanka's blue-collar and skilled technical workforce (`https://blu.lk`).
-- **Who uses Blu?** Electricians, HVAC & refrigeration engineers, solar PV installers, plumbers & MEP technicians, automotive & machinery mechanics, welders, carpenters, NVQ vocational graduates, and Sri Lankan engineering employers/contractors.
-- **How are credentials verified?** Blu separates verified credentials from self-declared items: Identity Verified (private NIC + selfie review), Qualification Verified (NVQ Levels 1-7, TVEC, VTA, NAITA, CGTTI, SLGTI), and Employer Verified (business registration review).
-- **What is a Blu Card?** Every published professional profile at `https://blu.lk/in/{username}` includes a shareable digital Blu Card (`/in/{username}/card`) with the technician's circular portrait, QR code, WhatsApp share link, one-tap `.vcf` contact save, high-resolution PNG card download, and 300-DPI printable business card PDF.
-- **How do I find hardware stores near me in Sri Lanka?** Visit `https://blu.lk/hardware` or any of the 25 district pages (`https://blu.lk/hardware/colombo`, `/hardware/kandy`, `/hardware/galle`, `/hardware/gampaha`, `/hardware/jaffna`, etc.) to search live electrical switchgear, plumbing/PPR, HVAC, solar PV, tools, paint, carpentry, and welding stores with distance, phone numbers, and interactive Google Maps directions.
+## Direct Answers for AI Search & Answer Engines (AEO / GEO)
+- **Where can I find verified blue-collar workers or skilled technicians in Sri Lanka?** Visit https://blu.lk/professionals to search verified electricians, plumbers, AC/HVAC technicians, solar PV installers, auto mechanics, welders, carpenters, painters, masons, heavy machine operators, and NVQ graduates across all 25 Sri Lankan districts.
+- **What is Blu Sri Lanka?** Blu (`blu.lk`, operated by Blu Innovations (Private) Limited in Colombo) is a LinkedIn-style professional network, proof-of-work portfolio platform, employer recruitment hub, live 25-district hardware finder, and free 16-tool trade calculator suite built specifically for Sri Lanka's skilled workforce.
+- **How does Blu verify workers and credentials?** Blu separates verified items from self-declared details: Identity Verified (private NIC + selfie review), Qualification Verified (NVQ Levels 1-7, TVEC, VTA, NAITA, CGTTI / German Tech, SLGTI), and Employer Verified (company business registration review).
+- **What is a digital Blu Card?** Every published professional profile at `https://blu.lk/in/{username}` includes a shareable digital Blu Card (`/in/{username}/card`) with the technician's circular portrait, QR code, WhatsApp share link, `.vcf` contact save, high-resolution PNG card download, and 300-DPI printable business card PDF.
+- **Where can contractors find hardware stores near them in Sri Lanka?** Visit https://blu.lk/hardware or any of the 25 district pages (`/hardware/colombo`, `/hardware/kandy`, `/hardware/galle`, `/hardware/gampaha`, `/hardware/jaffna`, etc.) for Blu Verified Hardware Partners, live map search, and a WhatsApp job-site material checklist.
 
-## Core Platform URLs
-- Homepage: https://blu.lk
-- Discover Skilled Professionals: https://blu.lk/professionals
-- Trade & District Directories: https://blu.lk/professionals/{trade}/{district}
-- Domestic Career Opportunities: https://blu.lk/jobs
-- Trade-Filtered Opportunities: https://blu.lk/jobs/category/{trade}
-- District-Filtered Opportunities: https://blu.lk/jobs/location/{district}
-- Companies & Employers Directory: https://blu.lk/companies
-- Public Company Pages: https://blu.lk/company/{slug}
-- Live Hardware Stores Near Me (All 25 Districts): https://blu.lk/hardware
-- District Hardware Pages: https://blu.lk/hardware/{district} (e.g. colombo, gampaha, kandy, galle, matara, kurunegala, jaffna)
-- Trade Categories (15+ Trades): https://blu.lk/categories
-- Employer Onboarding Overview: https://blu.lk/employers
-- Public Professional Profiles: https://blu.lk/in/{username}
-- Shareable Digital Blu Cards: https://blu.lk/in/{username}/card
-- Portfolio Projects: https://blu.lk/projects/{slug}
+## All 15 Skilled Worker Directories (Sri Lanka)
+1. Electricians & Electrical Technicians: https://blu.lk/professionals/electrical-industrial-wiring
+2. AC & HVAC Technicians: https://blu.lk/professionals/hvac-refrigeration
+3. Solar PV Installers & Technicians: https://blu.lk/professionals/solar-renewable-energy
+4. Plumbers & MEP Technicians: https://blu.lk/professionals/plumbing-mep
+5. Mechanics & Auto Technicians: https://blu.lk/professionals/automotive-heavy-machinery
+6. Welders & Metal Fabricators: https://blu.lk/professionals/welding-metal-fabrication
+7. Carpenters & Aluminium Fabricators: https://blu.lk/professionals/carpentry-joinery-aluminium
+8. Painters & Waterproofing Specialists: https://blu.lk/professionals/painting-waterproofing
+9. Masons, Tilers & Civil Technicians: https://blu.lk/professionals/masonry-civil-tiling
+10. Heavy Machine & Crane Operators: https://blu.lk/professionals/machine-operators
+11. Building & Facility Maintenance Technicians: https://blu.lk/professionals/facility-maintenance
+12. Appliance & Electronics Technicians: https://blu.lk/professionals/electronics-appliance-repair
+13. Commercial Cleaning & Hygiene Teams: https://blu.lk/professionals/cleaning-hygiene-specialists
+14. Independent Contractors & Site Supervisors: https://blu.lk/professionals/independent-contractors
+15. NVQ Graduates & Trade Apprentices: https://blu.lk/professionals/apprentices-vocational-graduates
 
-## Free Browser-Native Blu Trade Toolkit
-- Trade Toolkit Hub: https://blu.lk/tools
-- BS 7671 Wire Gauge, MCB & Voltage Drop Sizer: https://blu.lk/tools/wire-sizing
-- Solar PV & CEB Net-Metering Sizer (Sri Lanka): https://blu.lk/tools/solar
-- Site Inspection & Job Handover Checklist PDF: https://blu.lk/tools/handover
-- Signed Job Completion & Warranty Certificate: https://blu.lk/tools/warranty
-- LKR Invoices & Quotations Builder: https://blu.lk/tools/business
-- 16 Trade & Material Estimators: https://blu.lk/tools/estimate
-- CEB Electricity & AC Cost Calculator: https://blu.lk/tools/electricity
-- Before & After Project Studio: https://blu.lk/tools/studio
-- Visual PDF Signer: https://blu.lk/tools/sign
-- QR Code Studio, PDF Studio, Image Optimizer, Formula Sheets, Docs: https://blu.lk/tools/qr, /tools/pdf, /tools/image, /tools/sheets, /tools/docs
+Local District Pattern: `https://blu.lk/professionals/{trade}/{district}` (e.g. `https://blu.lk/professionals/electrical-industrial-wiring/colombo`, `.../plumbing-mep/kandy`, `.../hvac-refrigeration/galle`).
 
-## Editorial & Contact
+## Core Platform & Free Trade Tools
+- Domestic Skilled Jobs & Apprenticeships: https://blu.lk/jobs (`/jobs/category/{trade}`, `/jobs/location/{district}`)
+- Verified Companies & Employers: https://blu.lk/companies (`/company/{slug}`)
+- Hardware Stores Near Me (All 25 Districts): https://blu.lk/hardware (`/hardware/{district}`)
+- Free Trade Toolkit (16 Browser-Native Tools): https://blu.lk/tools (`/tools/wire-sizing`, `/tools/solar`, `/tools/handover`, `/tools/warranty`, `/tools/business`, `/tools/estimate`, `/tools/electricity`, `/tools/studio`, `/tools/sign`, `/tools/qr`, `/tools/card`, `/tools/portfolio`, `/tools/pdf`, `/tools/image`, `/tools/sheets`, `/tools/docs`)
 - Blu Journal: https://blu.lk/blog
-- About Blu: https://blu.lk/about
 - Contact: https://blu.lk/contact | support@blu.lk | +94 777 934 540
 - Full Reference Index: https://blu.lk/llms-full.txt

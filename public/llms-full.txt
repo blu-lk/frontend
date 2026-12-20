@@ -20,18 +20,27 @@ Blu is NOT a consumer handyman bidding marketplace or on-demand booking app. Leg
 - **Employer & Company Profiles (`/companies`, `/company/{slug}`):** Verified company pages, open vacancies, verified employee affiliations, talent discovery, applicant management, and shortlists.
 - **Live Hardware Stores & Trade Suppliers Near Me (`/hardware` and `/hardware/{district}`):** Real-time GPS and 25-district hardware store search across 9 trade categories (All Hardware, Electrical & Switchgear, Plumbing & MEP, HVAC & Refrigeration, Solar PV & Inverters, Power Tools & PPE, Paint & Waterproofing, Timber & Carpentry, Welding & Steel) with embedded live Google Maps, distance sorting, direct phone links, and a trade-aware WhatsApp job-site materials checklist.
 
-## 3. Priority Technical Trades & National Coverage
-Priority initial focus trades (with extensible taxonomy for 15+ trades):
-1. Electrical & Industrial Wiring (`/professionals/electrical-industrial-wiring`)
-2. HVAC & Refrigeration (`/professionals/hvac-refrigeration`)
-3. Solar PV & Renewable Energy (`/professionals/solar-renewable-energy`)
-4. Plumbing & MEP Systems (`/professionals/plumbing-mep`)
-5. Automotive & Heavy Machinery (`/professionals/automotive-heavy-machinery`)
+## 3. All 15 Skilled Worker & Blue-Collar Trade Directories
+1. Electricians & Electrical Technicians (`/professionals/electrical-industrial-wiring`)
+2. AC & HVAC Technicians (`/professionals/hvac-refrigeration`)
+3. Solar PV Installers & Technicians (`/professionals/solar-renewable-energy`)
+4. Plumbers & MEP Technicians (`/professionals/plumbing-mep`)
+5. Mechanics & Auto Technicians (`/professionals/automotive-heavy-machinery`)
+6. Welders & Metal Fabricators (`/professionals/welding-metal-fabrication`)
+7. Carpenters & Aluminium Fabricators (`/professionals/carpentry-joinery-aluminium`)
+8. Painters & Waterproofing Specialists (`/professionals/painting-waterproofing`)
+9. Masons, Tilers & Civil Technicians (`/professionals/masonry-civil-tiling`)
+10. Heavy Machine & Crane Operators (`/professionals/machine-operators`)
+11. Building & Facility Maintenance Technicians (`/professionals/facility-maintenance`)
+12. Appliance & Electronics Technicians (`/professionals/electronics-appliance-repair`)
+13. Commercial Cleaning & Hygiene Teams (`/professionals/cleaning-hygiene-specialists`)
+14. Independent Contractors & Site Supervisors (`/professionals/independent-contractors`)
+15. NVQ Graduates & Trade Apprentices (`/professionals/apprentices-vocational-graduates`)
 
 Dedicated local SEO landing pages exist across Sri Lankan districts for:
-- Skilled Professionals by Trade × District: `/professionals/{trade}/{district}`
-- Domestic Trade Jobs by Category & District: `/jobs/category/{trade}` and `/jobs/location/{district}`
-- Live Hardware Stores by District (all 25 districts): `/hardware/{district}`
+- Skilled Workers by Trade × District (180+ local pages): `/professionals/{trade}/{district}`
+- Domestic Blue-Collar & Technical Jobs by Category & District: `/jobs/category/{trade}` and `/jobs/location/{district}` (all 25 districts)
+- Hardware Stores & Blu Verified Suppliers by District (all 25 districts): `/hardware/{district}`
 
 ## 4. Verification Transparency Standards
 Blu clearly separates verified credentials from self-declared profile items:
