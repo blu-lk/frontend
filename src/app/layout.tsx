@@ -83,13 +83,27 @@ const orgJsonLd = {
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,
       name: 'Blu',
+      alternateName: 'Blu Sri Lanka',
       legalName: 'Blu Innovations (Private) Limited',
       url: SITE_URL,
       logo: `${SITE_URL}/images/blu-logo.png`,
       description:
-        'Sri Lanka professional network, proof-of-work portfolio platform, employer discovery, domestic careers, and browser-native trade calculators for skilled tradespeople and NVQ graduates.',
+        'Sri Lanka professional network, proof-of-work portfolio platform, employer discovery, domestic careers, live 25-district hardware finder, and browser-native trade calculators for skilled tradespeople and NVQ graduates.',
       email: 'support@blu.lk',
       telephone: '+94777934540',
+      knowsAbout: [
+        'Sri Lanka skilled trades',
+        'NVQ Levels 1-7 qualifications',
+        'BS 7671 electrical wiring and switchgear',
+        'Sri Lanka CEB rooftop solar PV net metering',
+        'Commercial HVAC and VRF refrigeration',
+        'Plumbing and MEP engineering',
+        'Sri Lanka hardware stores and trade suppliers',
+      ],
+      foundingLocation: {
+        '@type': 'Place',
+        name: 'Colombo, Sri Lanka',
+      },
       knowsLanguage: ['English', 'Sinhala', 'Tamil'],
       contactPoint: {
         '@type': 'ContactPoint',
@@ -128,6 +142,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+        <link rel="alternate" type="text/plain" title="LLMs Full Reference" href="/llms-full.txt" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
         <JsonLd data={orgJsonLd} />

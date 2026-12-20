@@ -4,7 +4,43 @@ import { ArrowRight, BadgeCheck, Briefcase, Building2, MapPin, Users } from 'luc
 import { apiFetch } from '@/lib/api';
 import { CompaniesFilterBar } from '@/components/careers/CompaniesFilterBar';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { CompanySummary } from '@/types/pro';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+const companiesDirectoryJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Verified Companies & Skilled-Trade Employers in Sri Lanka',
+      url: `${SITE_URL}/companies`,
+      description:
+        'Directory of MEP contractors, solar EPC companies, engineering workshops, construction firms, and vocational employers hiring skilled technicians across Sri Lanka.',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Companies', item: `${SITE_URL}/companies` },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'How can an engineering company or contractor register on Blu Sri Lanka?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Any Sri Lankan employer, MEP contractor, solar EPC, or technical workshop can create an account and submit a Company Profile at blu.lk/companies/register. After business registration review, verified companies can publish domestic vacancies and confirm employee affiliations.',
+          },
+        },
+      ],
+    },
+  ],
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -41,6 +77,7 @@ export default async function CompaniesDirectoryPage({
 
   return (
     <div className="bg-[#F7F6F2] pb-20">
+      <JsonLd data={companiesDirectoryJsonLd} />
       {/* Charcoal Architectural Header */}
       <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
         <div className="blu-container relative">

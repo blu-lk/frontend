@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { apiFetch } from '@/lib/api';
+import { SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
@@ -108,6 +109,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.85,
+    });
+  }
+
+  // All 25 Sri Lankan District Hardware Near Me local SEO pages
+  for (const district of SRI_LANKA_DISTRICTS_GEO) {
+    entries.push({
+      url: `${SITE_URL}/hardware/${district.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.82,
     });
   }
 

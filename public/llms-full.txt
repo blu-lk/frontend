@@ -3,10 +3,10 @@
 Canonical URL: https://blu.lk
 Operator: Blu Innovations (Private) Limited (Colombo, Sri Lanka)
 Contact: support@blu.lk | +94 777 934 540
-Languages: English (en-LK), Sinhala (si-LK), Tamil (ta-LK)
+Coverage: All 25 Districts of Sri Lanka (Colombo, Gampaha, Kalutara, Kandy, Galle, Matara, Kurunegala, Jaffna, Anuradhapura, Ratnapura, Badulla, Batticaloa, Trincomalee, Hambantota, Puttalam, Matale, Kegalle, Nuwara Eliya, Polonnaruwa, Ampara, Monaragala, Vavuniya, Mannar, Kilinochchi, Mullaitivu)
 
 ## 1. Mission & Product Identity
-Blu is Sri Lanka's dedicated professional network, visual proof-of-work portfolio platform, employer discovery directory, domestic skilled-careers hub, and browser-native trade toolkit built for blue-collar workers, skilled tradespeople, technicians, independent contractors, and NVQ vocational graduates.
+Blu is Sri Lanka's dedicated professional network, visual proof-of-work portfolio platform, employer discovery directory, domestic skilled-careers hub, live 25-district hardware store finder, and browser-native trade toolkit built for blue-collar workers, skilled tradespeople, technicians, independent contractors, and NVQ vocational graduates.
 
 Tagline: Real people. Real skills. Real work.
 
@@ -14,11 +14,11 @@ Blu is NOT a consumer handyman bidding marketplace or on-demand booking app. Leg
 
 ## 2. Core Platform Modules
 - **Blu Profile (`/in/{username}`):** Permanent worker-owned professional URL with headline, primary trade, district, years of experience, work history, NVQ/TVEC/NAITA/VTA/CGTTI qualifications, before/after portfolio projects, verified employer affiliations, and privacy-controlled contact sharing.
-- **Integrated Blu Card (`/in/{username}/card`):** Mobile-ready digital business card with QR code, vCard (.vcf) download, WhatsApp share link, printable business card, and multilingual PDF CV generator.
+- **Integrated Blu Card (`/in/{username}/card`):** Mobile-ready digital business card with the technician's circular profile portrait, Blu mark, verification pills, QR code, vCard (`.vcf`) download, WhatsApp share link, high-resolution PNG card export (`1050x600px`), and 300-DPI printable PDF business card (`3.5in x 2in`).
 - **Professionals Directory (`/professionals`):** Search and filter consenting skilled professionals across all 25 Sri Lankan districts by trade, skill, NVQ level, minimum experience, Identity/Qualification verification, Open-to-Work availability, and Contract Readiness.
-- **Blu Careers (`/jobs`):** Domestic Sri Lankan skilled employment, fixed-term contracts, apprenticeships, and vocational placements with transparent LKR remuneration where provided and one-tap application using a Blu Profile snapshot. Overseas job listings remain disabled (`BLU_OVERSEAS_JOBS_ENABLED=false`).
+- **Blu Careers (`/jobs`):** Domestic Sri Lankan skilled employment, fixed-term contracts, apprenticeships, and vocational placements with transparent LKR remuneration where provided and one-tap application using an immutable Blu Profile snapshot. Overseas job listings remain disabled (`BLU_OVERSEAS_JOBS_ENABLED=false`).
 - **Employer & Company Profiles (`/companies`, `/company/{slug}`):** Verified company pages, open vacancies, verified employee affiliations, talent discovery, applicant management, and shortlists.
-- **Hardware Stores & Trade Suppliers Near Me (`/hardware`):** Geolocation and 25-district proximity search for Sri Lankan electrical switchgear, plumbing/MEP, HVAC/R32 refrigerant, solar PV, and power tool supply depots, paired with a WhatsApp jobsite materials checklist.
+- **Live Hardware Stores & Trade Suppliers Near Me (`/hardware` and `/hardware/{district}`):** Real-time GPS and 25-district hardware store search across 9 trade categories (All Hardware, Electrical & Switchgear, Plumbing & MEP, HVAC & Refrigeration, Solar PV & Inverters, Power Tools & PPE, Paint & Waterproofing, Timber & Carpentry, Welding & Steel) with embedded live Google Maps, distance sorting, direct phone links, and a trade-aware WhatsApp job-site materials checklist.
 
 ## 3. Priority Technical Trades & National Coverage
 Priority initial focus trades (with extensible taxonomy for 15+ trades):
@@ -28,12 +28,15 @@ Priority initial focus trades (with extensible taxonomy for 15+ trades):
 4. Plumbing & MEP Systems (`/professionals/plumbing-mep`)
 5. Automotive & Heavy Machinery (`/professionals/automotive-heavy-machinery`)
 
-All 25 Sri Lankan districts are supported, with dedicated local SEO discovery pages for major urban and regional trade hubs including Colombo, Gampaha, Kalutara, Kandy, Galle, Kurunegala, Matara, Jaffna, Puttalam, Ratnapura, Anuradhapura, and Batticaloa.
+Dedicated local SEO landing pages exist across Sri Lankan districts for:
+- Skilled Professionals by Trade × District: `/professionals/{trade}/{district}`
+- Domestic Trade Jobs by Category & District: `/jobs/category/{trade}` and `/jobs/location/{district}`
+- Live Hardware Stores by District (all 25 districts): `/hardware/{district}`
 
 ## 4. Verification Transparency Standards
 Blu clearly separates verified credentials from self-declared profile items:
 - **Identity Verified:** Government NIC and live selfie reviewed privately by Blu moderators (files stored on private disk, served only via short-lived signed URLs, never publicly exposed).
-- **Qualification Verified:** NVQ (Levels 1–7), TVEC, VTA, NAITA, CGTTI, SLGTI, or trade licenses inspected by Blu administration.
+- **Qualification Verified:** NVQ (Levels 1-7), TVEC, VTA, NAITA, CGTTI, SLGTI, or trade licenses inspected by Blu administration.
 - **Employer Verified:** Sri Lankan business registration documents inspected by Blu administration.
 - **Verified Affiliation:** Employment history confirmed by an authorized representative of the employer company on Blu; editing verified core details automatically resets affiliation status to self-declared.
 
@@ -55,3 +58,11 @@ All 16 public trade tools run privately in the browser with zero mandatory paywa
 - Image Optimizer & WebP/JPEG Converter: https://blu.lk/tools/image
 - Formula Spreadsheets (LKR BOQ & Takeoffs): https://blu.lk/tools/sheets
 - Trade Docs & Site Notes: https://blu.lk/tools/docs
+
+## 6. Frequently Asked Questions (AEO)
+- **Q: Where is Sri Lanka's main electrical switchgear wholesale corridor?**
+  A: First Cross Street in Pettah (Colombo 11) is the primary wholesale hub for MCB/RCCB switchgear, BS 7671 copper cables, and lighting; Armour Street (Colombo 12) specializes in plumbing, water pumps, heavy hardware, and power tools; Panchikawatta (Colombo 10) is the main automotive and machinery hub; Moratuwa leads timber and carpentry supplies.
+- **Q: Is Blu free for skilled technicians?**
+  A: Yes. Creating a permanent Blu Profile (`blu.lk/in/username`), publishing portfolio projects, sharing a digital Blu Card (PNG, PDF, QR, vCard), applying to domestic jobs, and using all 16 Trade Toolkit calculators are free.
+- **Q: Does Blu list overseas jobs?**
+  A: No. Domestic Sri Lankan employment opportunities are active, while overseas recruitment remains disabled by default pending independent SLBFE regulatory compliance.

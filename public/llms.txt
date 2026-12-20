@@ -1,49 +1,45 @@
 # Blu Sri Lanka (https://blu.lk)
 
-> Blu is Sri Lanka's professional network, proof-of-work portfolio, employer discovery, domestic career platform, and trade supply utility built for skilled tradespeople, technicians, contractors, and NVQ vocational graduates.
+> Blu is Sri Lanka's professional network, visual proof-of-work portfolio platform, employer discovery directory, domestic career hub, live 25-district hardware store finder, and free browser-native trade toolkit for skilled tradespeople, technicians, contractors, and NVQ graduates.
 
-## Core Professional Platform
+## Direct Answers (AEO Summary)
+- **What is Blu?** A LinkedIn-style professional identity, portfolio, career, and utility platform tailored specifically for Sri Lanka's blue-collar and skilled technical workforce (`https://blu.lk`).
+- **Who uses Blu?** Electricians, HVAC & refrigeration engineers, solar PV installers, plumbers & MEP technicians, automotive & machinery mechanics, welders, carpenters, NVQ vocational graduates, and Sri Lankan engineering employers/contractors.
+- **How are credentials verified?** Blu separates verified credentials from self-declared items: Identity Verified (private NIC + selfie review), Qualification Verified (NVQ Levels 1-7, TVEC, VTA, NAITA, CGTTI, SLGTI), and Employer Verified (business registration review).
+- **What is a Blu Card?** Every published professional profile at `https://blu.lk/in/{username}` includes a shareable digital Blu Card (`/in/{username}/card`) with the technician's circular portrait, QR code, WhatsApp share link, one-tap `.vcf` contact save, high-resolution PNG card download, and 300-DPI printable business card PDF.
+- **How do I find hardware stores near me in Sri Lanka?** Visit `https://blu.lk/hardware` or any of the 25 district pages (`https://blu.lk/hardware/colombo`, `/hardware/kandy`, `/hardware/galle`, `/hardware/gampaha`, `/hardware/jaffna`, etc.) to search live electrical switchgear, plumbing/PPR, HVAC, solar PV, tools, paint, carpentry, and welding stores with distance, phone numbers, and interactive Google Maps directions.
+
+## Core Platform URLs
+- Homepage: https://blu.lk
 - Discover Skilled Professionals: https://blu.lk/professionals
-- Trade & District Local Directories: https://blu.lk/professionals/{trade}/{district}
+- Trade & District Directories: https://blu.lk/professionals/{trade}/{district}
 - Domestic Career Opportunities: https://blu.lk/jobs
 - Trade-Filtered Opportunities: https://blu.lk/jobs/category/{trade}
 - District-Filtered Opportunities: https://blu.lk/jobs/location/{district}
-- Employer & Engineering Companies Directory: https://blu.lk/companies
+- Companies & Employers Directory: https://blu.lk/companies
 - Public Company Pages: https://blu.lk/company/{slug}
-- Hardware Stores & Trade Suppliers Near Me (25 Sri Lankan Districts): https://blu.lk/hardware
-- Employer & Partner Onboarding Overview: https://blu.lk/employers
-- Trade Categories (15+ Trades, Priority in Electrical, HVAC, Solar, Plumbing/MEP, Automotive): https://blu.lk/categories
-- Public Professional Profiles (Published by consent, with verification badges where applicable): https://blu.lk/in/{username}
-- Shareable Portfolio Projects: https://blu.lk/projects/{slug}
-- Integrated Digital Blu Cards (QR, vCard, WhatsApp): https://blu.lk/in/{username}/card
-- Multilingual Support: English, Sinhala, and Tamil taxonomies & onboarding
+- Live Hardware Stores Near Me (All 25 Districts): https://blu.lk/hardware
+- District Hardware Pages: https://blu.lk/hardware/{district} (e.g. colombo, gampaha, kandy, galle, matara, kurunegala, jaffna)
+- Trade Categories (15+ Trades): https://blu.lk/categories
+- Employer Onboarding Overview: https://blu.lk/employers
+- Public Professional Profiles: https://blu.lk/in/{username}
+- Shareable Digital Blu Cards: https://blu.lk/in/{username}/card
+- Portfolio Projects: https://blu.lk/projects/{slug}
 
-## Verification & Credibility Standards
-- Identity Verified: Government ID and live selfie reviewed privately by Blu.
-- Qualification Verified: NVQ (Levels 1 to 7), TVEC, VTA, NAITA, CGTTI, SLGTI, or trade licenses reviewed by Blu.
-- Employer Verified: Company business registration documents reviewed by Blu administration.
-- Verified Employment Affiliation: Confirmed independently by a registered employer on Blu while the worker retains permanent ownership of their personal identity.
-- Professional Recommendations: Explicitly distinguish verified employer affiliation or project evidence from self-declared relationships.
-- Self-Declared: Clearly labeled distinct from Blu Verified entries. Verification confirms document review and does not guarantee workmanship.
-
-## Scope & Governance
-- Domestic Sri Lankan skilled employment opportunities are active; overseas recruitment remains disabled by default pending independent SLBFE regulatory verification.
-- Legacy home-services marketplace bookings and checkout workflows remain dormant.
-
-## Blu Trade Toolkit (Browser-Native & Free)
+## Free Browser-Native Blu Trade Toolkit
 - Trade Toolkit Hub: https://blu.lk/tools
-- Wire Gauge, MCB & Voltage Drop Sizer (BS 7671 230V/400V): https://blu.lk/tools/wire-sizing
+- BS 7671 Wire Gauge, MCB & Voltage Drop Sizer: https://blu.lk/tools/wire-sizing
 - Solar PV & CEB Net-Metering Sizer (Sri Lanka): https://blu.lk/tools/solar
 - Site Inspection & Job Handover Checklist PDF: https://blu.lk/tools/handover
 - Signed Job Completion & Warranty Certificate: https://blu.lk/tools/warranty
-- LKR Invoices & Quotations: https://blu.lk/tools/business
+- LKR Invoices & Quotations Builder: https://blu.lk/tools/business
 - 16 Trade & Material Estimators: https://blu.lk/tools/estimate
-- Before & After Visual Studio: https://blu.lk/tools/studio
+- CEB Electricity & AC Cost Calculator: https://blu.lk/tools/electricity
+- Before & After Project Studio: https://blu.lk/tools/studio
 - Visual PDF Signer: https://blu.lk/tools/sign
-- Sri Lanka CEB Electricity & AC Cost Calculator: https://blu.lk/tools/electricity
-- QR Studio, PDF Studio, Image Optimizer, Formula Sheets, Docs: https://blu.lk/tools/qr, /tools/pdf, /tools/image, /tools/sheets, /tools/docs
+- QR Code Studio, PDF Studio, Image Optimizer, Formula Sheets, Docs: https://blu.lk/tools/qr, /tools/pdf, /tools/image, /tools/sheets, /tools/docs
 
-## Editorial & Support
+## Editorial & Contact
 - Blu Journal: https://blu.lk/blog
 - About Blu: https://blu.lk/about
 - Contact: https://blu.lk/contact | support@blu.lk | +94 777 934 540

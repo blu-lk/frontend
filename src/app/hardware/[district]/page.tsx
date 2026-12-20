@@ -1,0 +1,167 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { HardwareFinderClient } from '@/components/hardware/HardwareFinderClient';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  findDistrictBySlugOrName,
+  SRI_LANKA_DISTRICTS_GEO,
+} from '@/lib/hardware-data';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+export function generateStaticParams() {
+  return SRI_LANKA_DISTRICTS_GEO.map((d) => ({ district: d.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ district: string }>;
+}): Promise<Metadata> {
+  const { district } = await params;
+  const meta = findDistrictBySlugOrName(district);
+  if (!meta) return { title: 'Hardware Stores Near Me | Blu Sri Lanka' };
+
+  const title = `Hardware Stores Near Me in ${meta.name} | Electrical, Plumbing & Solar Suppliers`;
+  const description = `Find live hardware stores, electrical switchgear shops, plumbing & PPR depots, HVAC spare parts, and solar PV suppliers across ${meta.name} District (${meta.hubHint}), Sri Lanka.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      `hardware stores near me ${meta.name}`,
+      `${meta.name} hardware shops Sri Lanka`,
+      `electrical hardware ${meta.name}`,
+      `plumbing PVC PPR pipes ${meta.name}`,
+      `solar PV suppliers ${meta.name}`,
+      `HVAC spare parts ${meta.name}`,
+      `Blu Hardware ${meta.name}`,
+    ],
+    alternates: { canonical: `/hardware/${meta.slug}` },
+    openGraph: {
+      type: 'website',
+      url: `${SITE_URL}/hardware/${meta.slug}`,
+      title: `${title} | Blu`,
+      description,
+    },
+  };
+}
+
+export default async function DistrictHardwarePage({
+  params,
+}: {
+  params: Promise<{ district: string }>;
+}) {
+  const { district } = await params;
+  const meta = findDistrictBySlugOrName(district);
+  if (!meta) notFound();
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: `Hardware Stores & Trade Suppliers in ${meta.name}, Sri Lanka`,
+        url: `${SITE_URL}/hardware/${meta.slug}`,
+        description: `Live hardware store, electrical switchgear, plumbing, HVAC, and solar supply finder for ${meta.name} District (${meta.province} Province), Sri Lanka.`,
+        about: {
+          '@type': 'Place',
+          name: `${meta.name} District, Sri Lanka`,
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: meta.lat,
+            longitude: meta.lng,
+          },
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Hardware Near Me', item: `${SITE_URL}/hardware` },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: `${meta.name} Hardware`,
+            item: `${SITE_URL}/hardware/${meta.slug}`,
+          },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: `Where are the main hardware and trade supply areas in ${meta.name} District?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Key hardware and trade supply corridors in ${meta.name} District (${meta.province} Province) include ${meta.hubHint}. Use Blu's live map and category filters to locate open electrical, plumbing, HVAC, solar, and building supply stores nearby.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `Can I find skilled technicians in ${meta.name} alongside hardware stores?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Yes. Blu lists consenting electricians, HVAC technicians, solar PV installers, plumbers, and NVQ graduates working in ${meta.name} District alongside local trade job opportunities.`,
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <div className="bg-blu-warm pb-20 text-blu-ink">
+      <JsonLd data={jsonLd} />
+
+      <section className="relative overflow-hidden border-b border-white/10 bg-blu-charcoal py-14 text-white lg:py-20">
+        <div className="blu-container relative">
+          <Link
+            href="/hardware"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#93B5FF] hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            All 25 Sri Lankan Districts
+          </Link>
+
+          <div className="mt-4 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
+                {meta.province} Province · Live Hardware Directory
+              </p>
+              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl">
+                Hardware Stores &amp; Trade Suppliers in {meta.name}
+              </h1>
+              <p className="mt-3.5 text-base leading-relaxed text-blu-darkSecondary sm:text-lg">
+                Search live electrical switchgear shops, plumbing &amp; PPR depots, HVAC parts,
+                solar PV suppliers, and general hardware stores across {meta.name} ({meta.hubHint}).
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={`/professionals/electrical-industrial-wiring/${meta.slug}`}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
+              >
+                {meta.name} Technicians
+              </Link>
+              <Link
+                href={`/jobs/location/${meta.slug}`}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-blu-electric px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
+              >
+                {meta.name} Trade Jobs
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="blu-container pt-8 lg:pt-10">
+        <HardwareFinderClient initialDistrict={meta.name} />
+      </div>
+    </div>
+  );
+}

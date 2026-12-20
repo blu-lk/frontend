@@ -767,6 +767,55 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
           )}
         </div>
       </section>
+
+      {/* BAND 8: AEO / EDITORIAL FAQ (Direct Answers for Professionals, Employers & Search) */}
+      <section className="blu-home-faq border-t border-blu-border bg-blu-warm py-16 sm:py-20">
+        <div className="blu-container">
+          <div className="max-w-2xl">
+            <p className="blu-eyebrow">Quick Answers</p>
+            <h2 className="type-h2 mt-2 text-blu-ink">
+              Common Questions About Blu Sri Lanka
+            </h2>
+          </div>
+
+          <dl className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                q: 'What is Blu Sri Lanka?',
+                a: 'Blu is Sri Lanka\'s professional network, visual proof-of-work portfolio platform, domestic career hub, and free trade toolkit built for skilled technicians, contractors, and NVQ graduates.',
+              },
+              {
+                q: 'How are identity & NVQ credentials verified?',
+                a: 'Blu separates verified items from self-declared details. Identity Verified confirms private NIC & selfie review; Qualification Verified confirms review of NVQ (Levels 1-7), TVEC, NAITA, VTA, or CGTTI certificates.',
+              },
+              {
+                q: 'What is included in a digital Blu Card?',
+                a: 'Every published profile gets a shareable blu.lk/in/ card with your portrait, QR code, WhatsApp link, one-tap .vcf contact file, downloadable PNG card, and printable 300-DPI PDF business card.',
+              },
+              {
+                q: 'Are the Trade Toolkit & Hardware Finder free?',
+                a: 'Yes. All 16 browser-native tools, including the BS 7671 Wire Sizer, CEB Solar PV Sizer, LKR Invoice Builder, Warranty Certificate, and live 25-district Hardware Near Me finder, are free.',
+              },
+              {
+                q: 'How do Sri Lankan employers hire on Blu?',
+                a: 'Companies and MEP contractors register a free Company Page, verify their business registration, publish domestic roles or apprenticeships, and filter consenting NVQ talent by trade and district.',
+              },
+              {
+                q: 'Does Blu cover all 25 districts of Sri Lanka?',
+                a: 'Yes. Technicians, employers, vacancies, and live hardware store discovery cover all 25 Sri Lankan districts from Colombo, Gampaha, and Kandy to Galle, Kurunegala, Jaffna, and Batticaloa.',
+              },
+            ].map((item) => (
+              <div
+                key={item.q}
+                className="rounded-panel border border-blu-border bg-blu-surface p-6"
+              >
+                <dt className="font-display text-base font-extrabold text-blu-ink">{item.q}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
     </div>
   );
 }

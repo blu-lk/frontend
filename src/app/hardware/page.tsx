@@ -10,7 +10,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(
 export const metadata: Metadata = {
   title: 'Hardware Stores & Trade Suppliers Near Me in Sri Lanka',
   description:
-    'Find electrical switchgear shops, plumbing & PPR depots, HVAC parts, solar PV suppliers, and hardware stores near you across all 25 districts of Sri Lanka.',
+    'Search live electrical switchgear shops, plumbing & PPR depots, HVAC parts, solar PV suppliers, and hardware stores near you across all 25 districts of Sri Lanka.',
   keywords: [
     'hardware stores near me Sri Lanka',
     'electrical hardware Colombo Pettah',
@@ -25,9 +25,28 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/hardware`,
     title: 'Hardware Stores & Trade Suppliers Near Me | Blu Sri Lanka',
     description:
-      'Locate nearby electrical, plumbing, HVAC, solar, and building hardware depots across Sri Lanka and share job-site material lists on WhatsApp.',
+      'Locate live electrical, plumbing, HVAC, solar, and building hardware stores across all 25 districts of Sri Lanka and share job-site material lists on WhatsApp.',
   },
 };
+
+const HARDWARE_FAQS = [
+  {
+    q: 'Where is the main electrical hardware and switchgear wholesale hub in Sri Lanka?',
+    a: 'First Cross Street in Pettah (Colombo 11) is Sri Lanka\'s largest wholesale corridor for industrial switchgear, MCB and RCCB breakers, BS 7671 copper cables, distribution boards, and commercial lighting, while Armour Street (Colombo 12) specializes in heavy hardware, plumbing pumps, and power tools.',
+  },
+  {
+    q: 'How does Blu find live hardware stores near me across Sri Lanka?',
+    a: 'Select any of Sri Lanka\'s 25 districts or tap Use My Live Location, then filter by Electrical, Plumbing, HVAC, Solar PV, Power Tools, Paint, Carpentry, or Welding. Blu fetches live nearby store listings with distance in kilometers, phone links, and interactive Google Maps directions.',
+  },
+  {
+    q: 'Can I send a site materials list to my hardware supplier on WhatsApp?',
+    a: 'Yes. Use the built-in Job-Site Hardware Shopping List on Blu to select trade-specific presets or type custom quantities and share the formatted list directly via WhatsApp or clipboard.',
+  },
+  {
+    q: 'How can hardware stores in Sri Lanka get listed on Blu?',
+    a: 'Sri Lankan hardware stores, electrical wholesalers, and solar or HVAC distributors can submit their store details through the Blu Hardware Partner form to connect directly with verified technicians and contractors in their district.',
+  },
+];
 
 const hardwareJsonLd = {
   '@context': 'https://schema.org',
@@ -37,7 +56,20 @@ const hardwareJsonLd = {
       name: 'Blu Hardware & Trade Supply Finder Sri Lanka',
       url: `${SITE_URL}/hardware`,
       description:
-        'Interactive GPS and 25-district hardware store, electrical switchgear, plumbing, HVAC, and solar supply finder across Sri Lanka.',
+        'Live GPS and 25-district hardware store, electrical switchgear, plumbing, HVAC, and solar supply finder across Sri Lanka.',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '.blu-aeo-faq'],
+      },
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'Blu Hardware Near Me Finder',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'All',
+      url: `${SITE_URL}/hardware`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'LKR' },
+      areaServed: { '@type': 'Country', name: 'Sri Lanka' },
     },
     {
       '@type': 'BreadcrumbList',
@@ -48,24 +80,11 @@ const hardwareJsonLd = {
     },
     {
       '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'Where is the main electrical hardware and switchgear wholesale hub in Sri Lanka?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'First Cross Street in Pettah (Colombo 11) is Sri Lanka\'s largest wholesale corridor for industrial switchgear, MCB/RCCB breakers, copper cables, and commercial lighting, while Armour Street (Colombo 12) specializes in heavy hardware, plumbing, and tools.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'How can hardware stores in Sri Lanka get listed on Blu?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Sri Lankan hardware stores, electrical wholesalers, and solar or HVAC distributors can apply to become verified Blu Hardware Partners through the Blu Contact & Partner onboarding form.',
-          },
-        },
-      ],
+      mainEntity: HARDWARE_FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
     },
   ],
 };
@@ -95,8 +114,27 @@ export default function HardwareNearMePage() {
         </div>
       </section>
 
-      <div className="blu-container pt-8 lg:pt-10">
+      <div className="blu-container pt-8 lg:pt-10 space-y-12">
         <HardwareFinderClient />
+
+        {/* AEO Direct-Answer FAQ Section */}
+        <section className="blu-aeo-faq rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
+          <p className="blu-eyebrow">Quick Sourcing Answers</p>
+          <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
+            Frequently Asked Questions About Hardware Supplies in Sri Lanka
+          </h2>
+          <dl className="mt-6 grid gap-6 md:grid-cols-2">
+            {HARDWARE_FAQS.map((item) => (
+              <div
+                key={item.q}
+                className="rounded-card border border-blu-border/80 bg-blu-warm/50 p-5"
+              >
+                <dt className="font-display text-base font-bold text-blu-ink">{item.q}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
     </div>
   );
