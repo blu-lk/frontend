@@ -1073,21 +1073,22 @@ export default function AdminModerationConsolePage() {
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {p.moderation_status !== 'restricted' ? (
-                        <button
-                          type="button"
-                          onClick={() => moderateProfile(p.id, 'restrict')}
-                          className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-semibold text-amber-800"
-                        >
-                          Restrict Publication
-                        </button>
-                      ) : (
+                      {(p.moderation_status === 'restricted' || !p.published) && (
                         <button
                           type="button"
                           onClick={() => moderateProfile(p.id, 'restore')}
-                          className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800"
+                          className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800 hover:bg-emerald-100"
                         >
-                          Restore
+                          {p.moderation_status === 'restricted' ? 'Restore & Publish' : 'Republish'}
+                        </button>
+                      )}
+                      {p.moderation_status !== 'restricted' && (
+                        <button
+                          type="button"
+                          onClick={() => moderateProfile(p.id, 'restrict')}
+                          className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-semibold text-amber-800 hover:bg-amber-100"
+                        >
+                          Restrict Publication
                         </button>
                       )}
                       {p.user_status === 1 ? (
