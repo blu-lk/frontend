@@ -34,8 +34,8 @@ const HARDWARE_FAQS = [
     a: 'First Cross Street in Pettah (Colombo 11) is Sri Lanka\'s largest wholesale corridor for industrial switchgear, MCB and RCCB breakers, BS 7671 copper cables, distribution boards, and commercial lighting, while Armour Street (Colombo 12) specializes in heavy hardware, plumbing pumps, and power tools.',
   },
   {
-    q: 'How does Blu find live hardware stores near me across Sri Lanka?',
-    a: 'Select any of Sri Lanka\'s 25 districts or tap Use My Live Location, then filter by Electrical, Plumbing, HVAC, Solar PV, Power Tools, Paint, Carpentry, or Welding. Blu fetches live nearby store listings with distance in kilometers, phone links, and interactive Google Maps directions.',
+    q: 'How do I filter hardware stores by district and town on Blu?',
+    a: 'Select any of Sri Lanka\'s 25 districts, pick a specific town or sub-area (such as Pettah, Maharagama, Nugegoda, Kadawatha, or Peradeniya), and filter by Electrical, Plumbing, HVAC, Solar PV, Power Tools, Paint, Carpentry, or Welding. All listings come directly from Blu\'s approved supplier directory.',
   },
   {
     q: 'Can I send a site materials list to my hardware supplier on WhatsApp?',

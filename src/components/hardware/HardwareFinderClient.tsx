@@ -8,11 +8,11 @@ import {
   Cable,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
-  Crosshair,
   Droplets,
-  ExternalLink,
   Flame,
   Globe,
   Hammer,
@@ -22,10 +22,11 @@ import {
   Paintbrush,
   Phone,
   Plus,
-  RefreshCw,
+  RotateCcw,
   Search,
   Send,
   Share2,
+  Star,
   Store,
   Sun,
   Trash2,
@@ -43,7 +44,6 @@ import {
   HARDWARE_CATEGORIES,
   SRI_LANKA_DISTRICTS_GEO,
 } from '@/lib/hardware-data';
-import type { LiveHardwareStore } from '@/app/api/hardware/search/route';
 
 const CATEGORY_ICONS: Record<string, typeof Store> = {
   all: Store,
@@ -57,41 +57,70 @@ const CATEGORY_ICONS: Record<string, typeof Store> = {
   welding: Flame,
 };
 
-interface SearchMeta {
-  source: 'osm' | 'blu+osm';
-  bluVerifiedCount?: number;
-  category: string;
-  categoryLabel: string;
+interface BackendHardwareStore {
+  id: number;
+  slug: string;
+  name: string;
   district: string;
-  locationLabel: string;
-  lat: number;
-  lng: number;
-  query: string;
+  area?: string | null;
+  address: string;
+  phone?: string | null;
+  whatsapp?: string | null;
+  categories?: string[];
+  maps_url?: string | null;
+  website?: string | null;
+  opening_hours?: string | null;
+  notes?: string | null;
+  source?: string;
+  is_featured?: boolean;
+  verified?: boolean;
+}
+
+interface FilterFacet {
+  name: string;
+  count: number;
+}
+
+interface HardwareApiResponse {
+  status: boolean;
+  data?: BackendHardwareStore[];
+  meta?: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+  filters?: {
+    districts?: FilterFacet[];
+    areas?: FilterFacet[];
+  };
 }
 
 export function HardwareFinderClient({
-  initialDistrict = 'Colombo',
+  initialDistrict = '',
 }: {
   initialDistrict?: string;
 }) {
-  const normalizedInitial =
-    findDistrictBySlugOrName(initialDistrict)?.name || 'Colombo';
+  const normalizedInitial = initialDistrict
+    ? findDistrictBySlugOrName(initialDistrict)?.name || ''
+    : '';
 
   const [district, setDistrict] = useState(normalizedInitial);
+  const [area, setArea] = useState('');
   const [category, setCategory] = useState('all');
   const [keyword, setKeyword] = useState('');
   const [submittedKeyword, setSubmittedKeyword] = useState('');
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [locating, setLocating] = useState(false);
-  const [geoStatus, setGeoStatus] = useState('');
+  const [hasPhoneOnly, setHasPhoneOnly] = useState(false);
+  const [featuredOnly, setFeaturedOnly] = useState(false);
+  const [page, setPage] = useState(1);
 
-  // Live fetched hardware stores (100% free OSM + Google Maps Embed)
-  const [stores, setStores] = useState<LiveHardwareStore[]>([]);
-  const [meta, setMeta] = useState<SearchMeta | null>(null);
+  // Backend-driven store directory state
+  const [stores, setStores] = useState<BackendHardwareStore[]>([]);
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 24, total: 0 });
+  const [districtFacets, setDistrictFacets] = useState<FilterFacet[]>([]);
+  const [areaFacets, setAreaFacets] = useState<FilterFacet[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState('');
-  const [sortBy, setSortBy] = useState<'nearest' | 'phone'>('nearest');
-  const [showMap, setShowMap] = useState(true);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
   // Quick job-site shopping list
@@ -102,12 +131,13 @@ export function HardwareFinderClient({
   const [customItem, setCustomItem] = useState('');
   const [copiedList, setCopiedList] = useState(false);
 
-  // Inline "List Your Hardware Store" submission form -> creates pending submission for Blu Admin approval
+  // Inline "List Your Hardware Store" submission form -> sends straight to Blu Admin queue
   const [storeName, setStoreName] = useState('');
   const [ownerName, setOwnerName] = useState('');
   const [storePhone, setStorePhone] = useState('');
   const [storeEmail, setStoreEmail] = useState('');
-  const [storeDistrict, setStoreDistrict] = useState(normalizedInitial);
+  const [storeDistrict, setStoreDistrict] = useState(normalizedInitial || 'Colombo');
+  const [storeArea, setStoreArea] = useState('');
   const [storeAddress, setStoreAddress] = useState('');
   const [storeMapsLink, setStoreMapsLink] = useState('');
   const [storeNotes, setStoreNotes] = useState('');
@@ -116,7 +146,43 @@ export function HardwareFinderClient({
   const [listingSuccess, setListingSuccess] = useState(false);
   const [listingError, setListingError] = useState('');
 
+  const districtCountMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const d of districtFacets) {
+      map.set(d.name.toLowerCase(), d.count);
+    }
+    return map;
+  }, [districtFacets]);
+
   const districtOptions: BluSelectOption[] = useMemo(
+    () => [
+      { value: '', label: 'All 25 Districts' },
+      ...SRI_LANKA_DISTRICTS_GEO.map((d) => {
+        const cnt = districtCountMap.get(d.name.toLowerCase());
+        return {
+          value: d.name,
+          label: cnt ? `${d.name} (${cnt})` : `${d.name} District`,
+        };
+      }),
+    ],
+    [districtCountMap]
+  );
+
+  const areaOptions: BluSelectOption[] = useMemo(
+    () => [
+      {
+        value: '',
+        label: district ? `All Towns / Areas in ${district}` : 'All Towns / Sub-Areas',
+      },
+      ...areaFacets.map((a) => ({
+        value: a.name,
+        label: `${a.name} (${a.count})`,
+      })),
+    ],
+    [areaFacets, district]
+  );
+
+  const formDistrictOptions: BluSelectOption[] = useMemo(
     () =>
       SRI_LANKA_DISTRICTS_GEO.map((d) => ({
         value: d.name,
@@ -126,92 +192,58 @@ export function HardwareFinderClient({
   );
 
   const activeCategory = findHardwareCategory(category);
-  const activeDistrictMeta =
-    findDistrictBySlugOrName(district) || SRI_LANKA_DISTRICTS_GEO[0];
+  const activeDistrictMeta = district ? findDistrictBySlugOrName(district) : null;
 
-  const fetchLiveStores = useCallback(
-    async (opts?: {
-      nextCategory?: string;
-      nextDistrict?: string;
-      nextKeyword?: string;
-      nextCoords?: { lat: number; lng: number } | null;
-    }) => {
-      const cat = opts?.nextCategory ?? category;
-      const dist = opts?.nextDistrict ?? district;
-      const kw = opts?.nextKeyword ?? submittedKeyword;
-      const gps = opts && 'nextCoords' in opts ? opts.nextCoords : coords;
-
+  const fetchBackendStores = useCallback(
+    async (targetPage = 1) => {
       setLoading(true);
       setFetchError('');
       try {
         const qs = new URLSearchParams();
-        qs.set('category', cat);
-        qs.set('district', dist);
-        if (kw.trim()) qs.set('q', kw.trim());
-        if (gps) {
-          qs.set('lat', String(gps.lat));
-          qs.set('lng', String(gps.lng));
-        }
+        if (district) qs.set('district', district);
+        if (area) qs.set('area', area);
+        if (category && category !== 'all') qs.set('category', category);
+        if (submittedKeyword.trim()) qs.set('q', submittedKeyword.trim());
+        if (hasPhoneOnly) qs.set('has_phone', '1');
+        if (featuredOnly) qs.set('featured', '1');
+        qs.set('page', String(targetPage));
+        qs.set('per_page', '24');
 
-        const res = await fetch(`/api/hardware/search?${qs.toString()}`, {
-          cache: 'no-store',
-        });
-        if (!res.ok) throw new Error('Unable to load nearby hardware stores right now.');
-        const data = (await res.json()) as {
-          stores?: LiveHardwareStore[];
-          meta?: SearchMeta;
-        };
-        setStores(data.stores || []);
-        setMeta(data.meta || null);
+        const res = await apiFetch<HardwareApiResponse>(
+          `/api/v1/hardware-stores?${qs.toString()}`,
+          { token: null, cache: 'no-store' }
+        );
+        setStores(res.data || []);
+        setMeta(res.meta || { current_page: 1, last_page: 1, per_page: 24, total: 0 });
+        if (res.filters?.districts) setDistrictFacets(res.filters.districts);
+        if (res.filters?.areas) setAreaFacets(res.filters.areas);
+        setPage(targetPage);
       } catch (err) {
         setFetchError(
           err instanceof Error
             ? err.message
-            : 'Unable to reach live map directory. Use Open Google Maps directly.'
+            : 'Unable to load hardware stores from Blu right now.'
         );
       } finally {
         setLoading(false);
       }
     },
-    [category, district, submittedKeyword, coords]
+    [district, area, category, submittedKeyword, hasPhoneOnly, featuredOnly]
   );
 
   useEffect(() => {
-    fetchLiveStores();
-  }, [fetchLiveStores]);
-
-  function requestLiveLocation() {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setGeoStatus(
-        'Browser GPS is not available on this device. Select your Sri Lankan district instead.'
-      );
-      return;
-    }
-    setLocating(true);
-    setGeoStatus('');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const next = {
-          lat: Number(pos.coords.latitude.toFixed(5)),
-          lng: Number(pos.coords.longitude.toFixed(5)),
-        };
-        setCoords(next);
-        setGeoStatus('Live GPS locked. Showing hardware suppliers closest to your exact location.');
-        setLocating(false);
-      },
-      () => {
-        setGeoStatus(
-          'Location permission declined. Select your Sri Lankan district below to load nearby hardware stores.'
-        );
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
-  }
+    fetchBackendStores(1);
+  }, [fetchBackendStores]);
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmittedKeyword(keyword.trim());
+  }
+
+  function handleDistrictChange(nextDistrict: string) {
+    setDistrict(nextDistrict);
+    setArea('');
+    if (nextDistrict) setStoreDistrict(nextDistrict);
   }
 
   function handleCategorySelect(nextCatId: string) {
@@ -221,52 +253,24 @@ export function HardwareFinderClient({
     }
   }
 
-  const mapsQueryText = useMemo(() => {
-    return [
-      submittedKeyword || keyword.trim(),
-      activeCategory.googleQuery,
-      coords ? `${coords.lat},${coords.lng}` : `${district}, Sri Lanka`,
-    ]
-      .filter(Boolean)
-      .join(' ');
-  }, [submittedKeyword, keyword, activeCategory.googleQuery, coords, district]);
+  function clearAllFilters() {
+    setDistrict(normalizedInitial);
+    setArea('');
+    setCategory('all');
+    setKeyword('');
+    setSubmittedKeyword('');
+    setHasPhoneOnly(false);
+    setFeaturedOnly(false);
+  }
 
-  const googleMapsExternalUrl = useMemo(() => {
-    if (coords) {
-      const q = [submittedKeyword || keyword.trim(), activeCategory.googleQuery]
-        .filter(Boolean)
-        .join(' ');
-      return `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${coords.lat},${coords.lng},14z`;
-    }
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQueryText)}`;
-  }, [coords, submittedKeyword, keyword, activeCategory.googleQuery, mapsQueryText]);
-
-  const googleMapsEmbedUrl = useMemo(() => {
-    const q = coords
-      ? `${activeCategory.googleQuery} near ${coords.lat},${coords.lng}`
-      : [submittedKeyword || keyword.trim(), activeCategory.googleQuery, `${district}, Sri Lanka`]
-          .filter(Boolean)
-          .join(' ');
-    return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=${coords ? 14 : 12}&ie=UTF8&iwloc=&output=embed`;
-  }, [coords, submittedKeyword, keyword, activeCategory.googleQuery, district]);
-
-  const displayedStores = useMemo(() => {
-    const blu = stores.filter((s) => s.source === 'blu');
-    const rest = stores.filter((s) => s.source !== 'blu');
-    const sortGroup = (arr: LiveHardwareStore[]) => {
-      const copy = [...arr];
-      if (sortBy === 'phone') {
-        return copy.sort((a, b) => {
-          const aHas = a.phone ? 1 : 0;
-          const bHas = b.phone ? 1 : 0;
-          if (bHas !== aHas) return bHas - aHas;
-          return a.distanceKm - b.distanceKm;
-        });
-      }
-      return copy.sort((a, b) => a.distanceKm - b.distanceKm);
-    };
-    return [...sortGroup(blu), ...sortGroup(rest)];
-  }, [stores, sortBy]);
+  const hasActiveFilters = Boolean(
+    (district && district !== normalizedInitial) ||
+      area ||
+      category !== 'all' ||
+      submittedKeyword ||
+      hasPhoneOnly ||
+      featuredOnly
+  );
 
   function togglePresetItem(item: string) {
     setShoppingList((prev) =>
@@ -281,10 +285,11 @@ export function HardwareFinderClient({
   }
 
   function copyShoppingList() {
+    const loc = [area, district || 'Sri Lanka'].filter(Boolean).join(', ');
     const text = [
-      `Blu Site Material List (${district}, Sri Lanka)`,
+      `Blu Site Material List (${loc})`,
       ...shoppingList.map((item, i) => `${i + 1}. ${item}`),
-      `Find hardware near you: https://blu.lk/hardware`,
+      `Find hardware stores on Blu: https://blu.lk/hardware`,
     ].join('\n');
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopiedList(true);
@@ -293,14 +298,14 @@ export function HardwareFinderClient({
 
   const whatsAppHref = `https://wa.me/?text=${encodeURIComponent(
     [
-      `Blu Material Supply List (${district}):`,
+      `Blu Material Supply List (${[area, district || 'Sri Lanka'].filter(Boolean).join(', ')}):`,
       ...shoppingList.map((item, i) => `${i + 1}. ${item}`),
     ].join('\n')
   )}`;
 
-  function toggleStoreCategory(label: string) {
+  function toggleStoreCategory(catId: string) {
     setStoreCategories((prev) =>
-      prev.includes(label) ? prev.filter((x) => x !== label) : [...prev, label]
+      prev.includes(catId) ? prev.filter((x) => x !== catId) : [...prev, catId]
     );
   }
 
@@ -326,6 +331,7 @@ export function HardwareFinderClient({
           whatsapp: storePhone.trim(),
           email: storeEmail.trim() || null,
           district: storeDistrict,
+          area: storeArea.trim() || null,
           address: storeAddress.trim(),
           categories: storeCategories.length > 0 ? storeCategories : ['general'],
           maps_url: storeMapsLink.trim() || null,
@@ -337,6 +343,7 @@ export function HardwareFinderClient({
       setOwnerName('');
       setStorePhone('');
       setStoreEmail('');
+      setStoreArea('');
       setStoreAddress('');
       setStoreMapsLink('');
       setStoreNotes('');
@@ -356,6 +363,7 @@ export function HardwareFinderClient({
       'Hi Blu Support, I would like to list my hardware store on Blu:',
       storeName.trim() ? `Store: ${storeName.trim()}` : 'Store: ',
       `District: ${storeDistrict}`,
+      storeArea.trim() ? `Town / Area: ${storeArea.trim()}` : null,
       storeAddress.trim() ? `Address: ${storeAddress.trim()}` : 'Address: ',
       storeCategories.length > 0 ? `Categories: ${storeCategories.join(', ')}` : null,
       storePhone.trim() ? `Phone: ${storePhone.trim()}` : null,
@@ -367,65 +375,112 @@ export function HardwareFinderClient({
 
   return (
     <div className="space-y-10">
-      {/* Interactive GPS, Keyword, District & Category Search Console */}
+      {/* Backend-Driven Search, District, Sub-Area & Category Filter Console */}
       <section className="rounded-panel border border-blu-border bg-blu-surface p-5 shadow-blu-soft sm:p-7">
-        <div className="flex flex-col justify-between gap-4 border-b border-blu-border pb-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 border-b border-blu-border pb-5 sm:flex-row sm:items-center">
           <div>
-            <p className="blu-eyebrow">Live Sri Lanka Trade Supply Finder</p>
+            <p className="blu-eyebrow">Blu Hardware &amp; Trade Supply Directory</p>
             <h2 className="mt-1 font-display text-xl font-extrabold text-blu-ink sm:text-2xl">
-              Search Live Hardware &amp; Trade Stores in {coords ? 'Your Area' : `${district} District`}
+              {district
+                ? area
+                  ? `Hardware Stores in ${area}, ${district}`
+                  : `Hardware Stores in ${district} District`
+                : 'Search Verified Hardware & Trade Suppliers Across Sri Lanka'}
             </h2>
           </div>
-          <Button
-            type="button"
-            variant={coords ? 'charcoal' : 'primary'}
-            size="md"
-            loading={locating}
-            onClick={requestLiveLocation}
-          >
-            <Crosshair className="h-4 w-4" />
-            {coords ? `GPS Active (${coords.lat}, ${coords.lng})` : 'Use My Live Location'}
-          </Button>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="inline-flex items-center gap-1.5 self-start rounded-full border border-blu-border bg-blu-warm px-3.5 py-2 text-xs font-semibold text-blu-inkSecondary transition hover:border-blu-charcoal hover:text-blu-ink sm:self-auto"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset Filters
+            </button>
+          )}
         </div>
 
-        {geoStatus && (
-          <p className="mt-3 text-xs font-semibold text-blu-electric">{geoStatus}</p>
-        )}
-
-        <form onSubmit={handleSearchSubmit} className="mt-5 grid gap-3.5 md:grid-cols-12">
-          <div className="relative md:col-span-5">
+        {/* Search + District + Sub-Area (Town) Filters */}
+        <form onSubmit={handleSearchSubmit} className="mt-5 grid gap-3 md:grid-cols-12">
+          <div className="relative md:col-span-4">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
             <input
               type="text"
-              aria-label="Search store name, hardware item, brand, or town"
+              aria-label="Search store name, brand, or street"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="Search store, item, or town (e.g. Pettah, MCCB, pipes, solar)..."
+              placeholder="Store name, brand, or street..."
               className="blu-input pl-11"
             />
           </div>
 
-          <div className="md:col-span-4">
+          <div className="md:col-span-3">
             <BluSelect
-              ariaLabel="Select Sri Lankan district"
+              ariaLabel="Filter by Sri Lankan district"
               value={district}
-              onChange={(val) => {
-                setDistrict(val);
-                setStoreDistrict(val);
-                setCoords(null);
-              }}
+              onChange={handleDistrictChange}
               options={districtOptions}
-              placeholder="Select District"
+              placeholder="All 25 Districts"
             />
           </div>
 
-          <Button type="submit" variant="primary" size="md" className="md:col-span-3">
+          <div className="md:col-span-3">
+            <BluSelect
+              ariaLabel="Filter by town or sub-area"
+              value={area}
+              onChange={setArea}
+              options={areaOptions}
+              placeholder={district ? `All Areas in ${district}` : 'All Towns / Areas'}
+            />
+          </div>
+
+          <Button type="submit" variant="primary" size="md" className="md:col-span-2">
             <Search className="h-4 w-4" />
-            Search Stores
+            Filter
           </Button>
         </form>
 
-        {/* 9 Interactive Trade Supply Category Tiles */}
+        {/* Sub-Area Quick Chips when District has Towns */}
+        {areaFacets.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-blu-inkMuted">
+              {district ? `${district} Areas:` : 'Popular Towns:'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setArea('')}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                area === ''
+                  ? 'bg-blu-charcoal text-white'
+                  : 'border border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
+              }`}
+            >
+              All
+            </button>
+            {areaFacets.slice(0, 12).map((a) => {
+              const active = area.toLowerCase() === a.name.toLowerCase();
+              return (
+                <button
+                  key={a.name}
+                  type="button"
+                  onClick={() => setArea(active ? '' : a.name)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-blu-electric text-white'
+                      : 'border border-blu-border bg-blu-warm text-blu-inkSecondary hover:border-blu-charcoal hover:text-blu-ink'
+                  }`}
+                >
+                  {a.name}{' '}
+                  <span className={active ? 'text-white/80' : 'text-blu-inkMuted'}>
+                    ({a.count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* 9 Trade Supply Category Filter Tiles */}
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {HARDWARE_CATEGORIES.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.id] || Store;
@@ -461,98 +516,60 @@ export function HardwareFinderClient({
         </div>
       </section>
 
-      {/* Main Split: Live Map + Live Fetched Stores (Left 8) & Field Shopping List (Right 4) */}
+      {/* Main Split: Backend Hardware Stores Directory (Left 8) & Field Shopping List (Right 4) */}
       <div ref={resultsRef} className="grid gap-8 lg:grid-cols-12">
         <section className="space-y-5 lg:col-span-8">
-          {/* Results Toolbar */}
+          {/* Result Summary + Result Filter Toggles */}
           <div className="flex flex-col justify-between gap-4 rounded-panel border border-blu-border bg-blu-surface p-5 sm:flex-row sm:items-center">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="blu-eyebrow">
-                  {activeCategory.label} · {coords ? 'Live GPS' : `${district} District`}
-                </p>
-                {meta && <Badge variant="identity">Live Map Directory</Badge>}
-              </div>
-              <h2 className="mt-1.5 font-display text-xl font-extrabold text-blu-ink sm:text-2xl">
-                {loading
-                  ? `Finding ${activeCategory.shortLabel.toLowerCase()} suppliers...`
-                  : `${displayedStores.length} live ${displayedStores.length === 1 ? 'store' : 'stores'} found`}
-              </h2>
-              <p className="mt-0.5 text-xs text-blu-inkSecondary">
-                Key hubs in {activeDistrictMeta.name}: {activeDistrictMeta.hubHint}
+              <p className="blu-eyebrow">
+                {activeCategory.label}
+                {district ? ` · ${district}` : ' · All Sri Lanka'}
+                {area ? ` · ${area}` : ''}
               </p>
+              <h2 className="mt-1 font-display text-xl font-extrabold text-blu-ink sm:text-2xl">
+                {loading
+                  ? 'Loading hardware directory...'
+                  : `${meta.total} ${meta.total === 1 ? 'approved store' : 'approved stores'}`}
+              </h2>
+              {activeDistrictMeta && (
+                <p className="mt-0.5 text-xs text-blu-inkSecondary">
+                  Key hubs in {activeDistrictMeta.name}: {activeDistrictMeta.hubHint}
+                </p>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <button
                 type="button"
-                onClick={() => setShowMap((v) => !v)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-blu-border bg-blu-warm px-3.5 py-1.5 text-xs font-semibold text-blu-ink transition hover:border-blu-charcoal"
+                aria-pressed={featuredOnly}
+                onClick={() => setFeaturedOnly((v) => !v)}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 transition ${
+                  featuredOnly
+                    ? 'border-blu-electric bg-blu-electric text-white'
+                    : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:border-blu-charcoal hover:text-blu-ink'
+                }`}
               >
-                <MapPin className="h-3.5 w-3.5 text-blu-electric" />
-                {showMap ? 'Hide Map' : 'Show Map'}
+                <Star className={`h-3.5 w-3.5 ${featuredOnly ? 'fill-white' : ''}`} />
+                Featured Partners
               </button>
-              <a
-                href={googleMapsExternalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blu-electric"
+              <button
+                type="button"
+                aria-pressed={hasPhoneOnly}
+                onClick={() => setHasPhoneOnly((v) => !v)}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 transition ${
+                  hasPhoneOnly
+                    ? 'border-blu-charcoal bg-blu-charcoal text-white'
+                    : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:border-blu-charcoal hover:text-blu-ink'
+                }`}
               >
-                Open Google Maps
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+                <Phone className="h-3.5 w-3.5" />
+                With Phone
+              </button>
             </div>
           </div>
 
-          {/* Live Dynamic Google Maps Embed */}
-          {showMap && (
-            <div className="overflow-hidden rounded-panel border border-blu-border bg-blu-surface shadow-blu-soft">
-              <iframe
-                key={googleMapsEmbedUrl}
-                title={`Google Maps search for ${activeCategory.label} in ${district}, Sri Lanka`}
-                src={googleMapsEmbedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-[300px] w-full border-0 sm:h-[340px]"
-              />
-            </div>
-          )}
-
-          {/* Sort Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-full border border-blu-border bg-blu-surface p-1 text-xs font-semibold">
-              {(
-                [
-                  ['nearest', 'Nearest First'],
-                  ['phone', 'With Phone'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setSortBy(id)}
-                  className={`rounded-full px-3.5 py-1.5 transition ${
-                    sortBy === id
-                      ? 'bg-blu-charcoal text-white'
-                      : 'text-blu-inkSecondary hover:text-blu-ink'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => fetchLiveStores()}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-inkSecondary hover:text-blu-electric"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Refresh Live Results
-            </button>
-          </div>
-
-          {/* Live Store Cards */}
+          {/* Store Cards Grid */}
           {loading ? (
             <div className="grid gap-4 sm:grid-cols-2">
               {Array.from({ length: 6 }).map((_, idx) => (
@@ -562,12 +579,12 @@ export function HardwareFinderClient({
                 >
                   <div className="flex items-center justify-between">
                     <div className="h-5 w-24 rounded-full bg-blu-warm" />
-                    <div className="h-4 w-14 rounded bg-blu-warm" />
+                    <div className="h-4 w-20 rounded bg-blu-warm" />
                   </div>
                   <div className="mt-4 h-5 w-3/4 rounded bg-blu-warm" />
                   <div className="mt-2.5 h-4 w-full rounded bg-blu-warm" />
                   <div className="mt-6 flex gap-2 border-t border-blu-border/60 pt-4">
-                    <div className="h-8 w-28 rounded-full bg-blu-warm" />
+                    <div className="h-8 w-24 rounded-full bg-blu-warm" />
                     <div className="h-8 w-24 rounded-full bg-blu-warm" />
                   </div>
                 </div>
@@ -576,145 +593,167 @@ export function HardwareFinderClient({
           ) : fetchError ? (
             <div className="rounded-panel border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
               <p className="font-semibold">{fetchError}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Button variant="charcoal" size="sm" onClick={() => fetchLiveStores()}>
-                  Retry Live Fetch
+              <div className="mt-4">
+                <Button variant="charcoal" size="sm" onClick={() => fetchBackendStores(page)}>
+                  Retry Loading Stores
                 </Button>
-                <a
-                  href={googleMapsExternalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
-                >
-                  Search Directly on Google Maps
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
               </div>
             </div>
-          ) : displayedStores.length === 0 ? (
+          ) : stores.length === 0 ? (
             <div className="rounded-panel border border-blu-border bg-blu-surface p-8 text-center">
               <Store className="mx-auto h-10 w-10 text-blu-inkMuted" />
               <h3 className="mt-3 font-display text-lg font-extrabold text-blu-ink">
-                No mapped stores matched that exact filter
+                No approved hardware stores match these filters yet
               </h3>
               <p className="mx-auto mt-1.5 max-w-md text-sm text-blu-inkSecondary">
-                Try clearing the keyword filter, switching to All Hardware Stores, or opening live
-                Google Maps results for {district}.
+                Try clearing a filter, switching districts, or submit a hardware store in{' '}
+                {district || 'your district'} below so our admin team can publish it.
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
-                {submittedKeyword && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setKeyword('');
-                      setSubmittedKeyword('');
-                    }}
-                  >
-                    Clear Keyword
+                {hasActiveFilters && (
+                  <Button variant="outline" size="sm" onClick={clearAllFilters}>
+                    Reset Filters
                   </Button>
                 )}
                 <a
-                  href={googleMapsExternalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#list-hardware-store"
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-blu-electric px-5 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
                 >
-                  Open Live Google Maps Search
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  List a Hardware Store
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {displayedStores.map((store) => (
-                <article
-                  key={store.id}
-                  className="flex flex-col justify-between rounded-panel border border-blu-border bg-blu-surface p-5 transition hover:border-blu-charcoal hover:shadow-blu-soft"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {store.verified && (
-                          <Badge variant="openToWork">Blu Verified Partner</Badge>
-                        )}
-                        <Badge variant="identity">{store.categoryLabel}</Badge>
-                      </div>
-                      {store.distanceKm > 0 && (
-                        <span className="font-mono text-xs font-bold tabular-nums text-blu-inkMuted">
-                          {store.distanceKm} km
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="mt-3 font-display text-base font-extrabold leading-snug text-blu-ink">
-                      {store.name}
-                    </h3>
-
-                    <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-blu-inkSecondary">
-                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-inkMuted" />
-                      <span>{store.address}</span>
-                    </p>
-
-                    {store.notes && (
-                      <p className="mt-2 line-clamp-2 text-xs text-blu-inkSecondary">
-                        {store.notes}
-                      </p>
-                    )}
-
-                    {store.openingHours && (
-                      <p className="mt-2.5 inline-flex items-center gap-1 text-xs text-blu-inkMuted">
-                        <Clock className="h-3 w-3 shrink-0" />
-                        <span className="line-clamp-1">{store.openingHours}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-blu-border/70 pt-3.5 text-xs font-semibold">
-                    <a
-                      href={store.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-1.5 text-white transition hover:bg-blu-electric"
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {stores.map((store) => {
+                  const cats = (store.categories || []).filter((c) => c && c !== 'general');
+                  return (
+                    <article
+                      key={store.id}
+                      className="flex flex-col justify-between rounded-panel border border-blu-border bg-blu-surface p-5 transition hover:border-blu-charcoal hover:shadow-blu-soft"
                     >
-                      <Navigation className="h-3 w-3" />
-                      Directions
-                    </a>
-                    {store.phone && (
-                      <a
-                        href={`tel:${store.phone.replace(/[^+\d]/g, '')}`}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-ink transition hover:border-blu-charcoal"
-                      >
-                        <Phone className="h-3 w-3 text-blu-electric" />
-                        Call
-                      </a>
-                    )}
-                    {store.whatsapp && (
-                      <a
-                        href={`https://wa.me/${store.whatsapp.replace(/[^\d]/g, '').replace(/^0/, '94')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1.5 text-emerald-800 transition hover:bg-emerald-100"
-                      >
-                        <MessageCircle className="h-3 w-3 text-emerald-600" />
-                        WhatsApp
-                      </a>
-                    )}
-                    {store.website && (
-                      <a
-                        href={store.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-inkSecondary transition hover:text-blu-ink"
-                      >
-                        <Globe className="h-3 w-3" />
-                        Site
-                      </a>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {store.is_featured && (
+                              <Badge variant="openToWork">Featured Partner</Badge>
+                            )}
+                            {cats.length > 0 ? (
+                              cats.slice(0, 2).map((catId) => (
+                                <Badge key={catId} variant="identity">
+                                  {findHardwareCategory(catId).shortLabel}
+                                </Badge>
+                              ))
+                            ) : (
+                              <Badge variant="identity">Hardware</Badge>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-bold text-blu-inkMuted">
+                            {store.area ? `${store.area}, ${store.district}` : store.district}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-3 font-display text-base font-extrabold leading-snug text-blu-ink">
+                          {store.name}
+                        </h3>
+
+                        <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-blu-inkSecondary">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-inkMuted" />
+                          <span>{store.address}</span>
+                        </p>
+
+                        {store.notes && (
+                          <p className="mt-2 line-clamp-2 text-xs text-blu-inkSecondary">
+                            {store.notes}
+                          </p>
+                        )}
+
+                        {store.opening_hours && (
+                          <p className="mt-2.5 inline-flex items-center gap-1 text-xs text-blu-inkMuted">
+                            <Clock className="h-3 w-3 shrink-0" />
+                            <span className="line-clamp-1">{store.opening_hours}</span>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-blu-border/70 pt-3.5 text-xs font-semibold">
+                        {store.phone && (
+                          <a
+                            href={`tel:${store.phone.replace(/[^+\d]/g, '')}`}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-1.5 text-white transition hover:bg-blu-electric"
+                          >
+                            <Phone className="h-3 w-3" />
+                            Call
+                          </a>
+                        )}
+                        {store.whatsapp && (
+                          <a
+                            href={`https://wa.me/${store.whatsapp.replace(/[^\d]/g, '').replace(/^0/, '94')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1.5 text-emerald-800 transition hover:bg-emerald-100"
+                          >
+                            <MessageCircle className="h-3 w-3 text-emerald-600" />
+                            WhatsApp
+                          </a>
+                        )}
+                        {store.maps_url && (
+                          <a
+                            href={store.maps_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-ink transition hover:border-blu-charcoal"
+                          >
+                            <Navigation className="h-3 w-3 text-blu-electric" />
+                            Directions
+                          </a>
+                        )}
+                        {store.website && (
+                          <a
+                            href={store.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-inkSecondary transition hover:text-blu-ink"
+                          >
+                            <Globe className="h-3 w-3" />
+                            Site
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Pagination */}
+              {meta.last_page > 1 && (
+                <div className="flex items-center justify-between rounded-panel border border-blu-border bg-blu-surface px-5 py-3.5 text-xs font-semibold">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => fetchBackendStores(page - 1)}
+                    className="inline-flex items-center gap-1 rounded-full border border-blu-border px-3.5 py-1.5 text-blu-ink transition hover:border-blu-charcoal disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    Previous
+                  </button>
+                  <span className="tabular-nums text-blu-inkSecondary">
+                    Page {meta.current_page} of {meta.last_page} ({meta.total} stores)
+                  </span>
+                  <button
+                    type="button"
+                    disabled={page >= meta.last_page}
+                    onClick={() => fetchBackendStores(page + 1)}
+                    className="inline-flex items-center gap-1 rounded-full border border-blu-border px-3.5 py-1.5 text-blu-ink transition hover:border-blu-charcoal disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
 
@@ -822,8 +861,8 @@ export function HardwareFinderClient({
               Own a hardware store or trade depot in Sri Lanka?
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-blu-darkSecondary">
-              Send your store details straight to Blu Support so electricians, HVAC engineers,
-              solar installers, and contractors in {district} can find your counter directly.
+              Submit your store details for free review so electricians, HVAC engineers, solar
+              installers, and contractors in {district || 'your district'} can find you directly.
             </p>
             <div className="mt-5">
               <a
@@ -838,7 +877,7 @@ export function HardwareFinderClient({
         </aside>
       </div>
 
-      {/* Inline "List Your Hardware Store" Form — sends directly to Blu Support (support@blu.lk) */}
+      {/* Inline "List Your Hardware Store" Form -> submits straight into Blu Admin queue */}
       <section
         id="list-hardware-store"
         className="scroll-mt-24 rounded-panel border border-blu-border bg-blu-surface p-6 shadow-blu-soft sm:p-9"
@@ -852,8 +891,7 @@ export function HardwareFinderClient({
             <p className="mt-3 text-sm leading-relaxed text-blu-inkSecondary sm:text-base">
               Submit your hardware shop, electrical switchgear outlet, plumbing depot, HVAC spare
               parts counter, or solar PV distributorship. Submissions go directly to the Blu Admin
-              moderation queue. Once approved, your store appears at the top of the live directory
-              with a Verified Partner badge.
+              moderation queue. Once approved, your store appears live in the directory.
             </p>
 
             <div className="mt-6 space-y-3 rounded-card border border-blu-border bg-blu-warm/70 p-5 text-sm text-blu-inkSecondary">
@@ -861,11 +899,11 @@ export function HardwareFinderClient({
               <ul className="space-y-2 text-xs leading-relaxed">
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
-                  Store name, district, street address &amp; Google Maps directions link
+                  Store name, district, town/sub-area &amp; street address
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
-                  Direct phone &amp; WhatsApp order counter button for contractors
+                  Direct Call &amp; WhatsApp order counter buttons for contractors
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
@@ -894,8 +932,8 @@ export function HardwareFinderClient({
                 <div>
                   <p className="font-bold">Store submitted for Blu Admin review!</p>
                   <p className="mt-0.5 text-xs">
-                    Once approved in the Blu Admin panel, your store will appear live with a
-                    Verified Partner badge across your district.
+                    Once approved in the Blu Admin panel, your store will appear live across your
+                    district and town.
                   </p>
                 </div>
               </div>
@@ -972,25 +1010,37 @@ export function HardwareFinderClient({
                       ariaLabel="Hardware store district"
                       value={storeDistrict}
                       onChange={setStoreDistrict}
-                      options={districtOptions}
+                      options={formDistrictOptions}
                     />
                   </div>
                 </div>
 
                 <label className="block">
                   <span className="text-xs font-semibold text-blu-ink">
-                    Town &amp; Street Address *
+                    Town / Sub-Area *
                   </span>
                   <input
                     type="text"
                     required
-                    value={storeAddress}
-                    onChange={(e) => setStoreAddress(e.target.value)}
-                    placeholder="e.g. 42 High Level Rd, Maharagama"
+                    value={storeArea}
+                    onChange={(e) => setStoreArea(e.target.value)}
+                    placeholder="e.g. Maharagama, Pettah, Peradeniya"
                     className="blu-input mt-1.5"
                   />
                 </label>
               </div>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-blu-ink">Street Address *</span>
+                <input
+                  type="text"
+                  required
+                  value={storeAddress}
+                  onChange={(e) => setStoreAddress(e.target.value)}
+                  placeholder="e.g. 42 High Level Rd, Maharagama"
+                  className="blu-input mt-1.5"
+                />
+              </label>
 
               <div>
                 <span className="block text-xs font-semibold text-blu-ink">
@@ -1055,7 +1105,7 @@ export function HardwareFinderClient({
                   className="w-full sm:w-auto"
                 >
                   <Send className="h-4 w-4" />
-                  {listingSubmitting ? 'Sending to Blu Support...' : 'Submit Hardware Store Details'}
+                  {listingSubmitting ? 'Submitting to Blu...' : 'Submit Hardware Store Details'}
                 </Button>
               </div>
             </form>

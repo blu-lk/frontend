@@ -52,6 +52,7 @@ interface AdminHardwareStoreRow {
   whatsapp?: string | null;
   email?: string | null;
   district: string;
+  area?: string | null;
   address: string;
   categories?: string[];
   maps_url?: string | null;
@@ -59,6 +60,7 @@ interface AdminHardwareStoreRow {
   opening_hours?: string | null;
   notes?: string | null;
   status: 'pending' | 'approved' | 'rejected' | string;
+  source?: string;
   is_featured: boolean;
   review_notes?: string | null;
   created_at?: string;
@@ -229,6 +231,7 @@ export default function AdminModerationConsolePage() {
   const [recommendations, setRecommendations] = useState<AdminRecommendationRow[]>([]);
   const [hardwareStores, setHardwareStores] = useState<AdminHardwareStoreRow[]>([]);
   const [hardwareFilter, setHardwareFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [hardwareSourceFilter, setHardwareSourceFilter] = useState<'all' | 'submitted' | 'osm' | 'admin'>('all');
   const [showAddHardware, setShowAddHardware] = useState(false);
   const [newHw, setNewHw] = useState({
     name: '',
@@ -236,6 +239,7 @@ export default function AdminModerationConsolePage() {
     phone: '',
     email: '',
     district: 'Colombo',
+    area: '',
     address: '',
     maps_url: '',
     notes: '',
@@ -370,6 +374,7 @@ export default function AdminModerationConsolePage() {
           whatsapp: newHw.phone.trim(),
           email: newHw.email.trim() || null,
           district: newHw.district,
+          area: newHw.area.trim() || null,
           address: newHw.address.trim(),
           maps_url: newHw.maps_url.trim() || null,
           notes: newHw.notes.trim() || null,
@@ -385,6 +390,7 @@ export default function AdminModerationConsolePage() {
         phone: '',
         email: '',
         district: 'Colombo',
+        area: '',
         address: '',
         maps_url: '',
         notes: '',
@@ -1305,6 +1311,16 @@ export default function AdminModerationConsolePage() {
                     </select>
                   </label>
                   <label className="block">
+                    <span className="font-semibold text-[#111318]">Town / Sub-Area</span>
+                    <input
+                      type="text"
+                      value={newHw.area}
+                      onChange={(e) => setNewHw((p) => ({ ...p, area: e.target.value }))}
+                      placeholder="e.g. Pettah, Maharagama, Peradeniya"
+                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="block sm:col-span-2">
                     <span className="font-semibold text-[#111318]">Street Address *</span>
                     <input
                       type="text"
@@ -1384,40 +1400,72 @@ export default function AdminModerationConsolePage() {
                 </form>
               )}
 
-              {/* Status Filter Tabs */}
-              <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
-                {(['all', 'pending', 'approved', 'rejected'] as const).map((st) => {
-                  const count =
-                    st === 'all'
-                      ? hardwareStores.length
-                      : hardwareStores.filter((h) => h.status === st).length;
-                  return (
+              {/* Status & Source Filter Tabs */}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold">
+                <div className="flex flex-wrap gap-2">
+                  {(['all', 'pending', 'approved', 'rejected'] as const).map((st) => {
+                    const count =
+                      st === 'all'
+                        ? hardwareStores.length
+                        : hardwareStores.filter((h) => h.status === st).length;
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setHardwareFilter(st)}
+                        className={`rounded-full px-3.5 py-1.5 capitalize transition ${
+                          hardwareFilter === st
+                            ? 'bg-[#111318] text-white'
+                            : 'border border-[#E5E7EB] bg-[#F7F6F2] text-[#525866] hover:text-[#111318]'
+                        }`}
+                      >
+                        {st} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ['all', 'All Sources'],
+                      ['submitted', 'Submitted'],
+                      ['osm', 'OSM Import'],
+                      ['admin', 'Admin'],
+                    ] as const
+                  ).map(([src, label]) => (
                     <button
-                      key={st}
+                      key={src}
                       type="button"
-                      onClick={() => setHardwareFilter(st)}
-                      className={`rounded-full px-3.5 py-1.5 capitalize transition ${
-                        hardwareFilter === st
-                          ? 'bg-[#111318] text-white'
-                          : 'border border-[#E5E7EB] bg-[#F7F6F2] text-[#525866] hover:text-[#111318]'
+                      onClick={() => setHardwareSourceFilter(src)}
+                      className={`rounded-full px-3 py-1 transition ${
+                        hardwareSourceFilter === src
+                          ? 'bg-[#0055FF] text-white'
+                          : 'border border-[#E5E7EB] bg-white text-[#525866] hover:text-[#111318]'
                       }`}
                     >
-                      {st} ({count})
+                      {label}
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
 
               {/* Hardware Store Submissions List */}
               <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
-                {hardwareStores.filter((h) => hardwareFilter === 'all' || h.status === hardwareFilter)
-                  .length === 0 ? (
+                {hardwareStores.filter(
+                  (h) =>
+                    (hardwareFilter === 'all' || h.status === hardwareFilter) &&
+                    (hardwareSourceFilter === 'all' || (h.source || 'submitted') === hardwareSourceFilter)
+                ).length === 0 ? (
                   <p className="py-8 text-center text-[#6E6E73]">
                     No hardware store submissions in this view yet.
                   </p>
                 ) : (
                   hardwareStores
-                    .filter((h) => hardwareFilter === 'all' || h.status === hardwareFilter)
+                    .filter(
+                      (h) =>
+                        (hardwareFilter === 'all' || h.status === hardwareFilter) &&
+                        (hardwareSourceFilter === 'all' || (h.source || 'submitted') === hardwareSourceFilter)
+                    )
                     .map((hw) => (
                       <div
                         key={hw.id}
@@ -1437,6 +1485,11 @@ export default function AdminModerationConsolePage() {
                             >
                               {hw.status}
                             </span>
+                            {hw.source && (
+                              <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[10px] font-bold uppercase text-[#525866]">
+                                {hw.source}
+                              </span>
+                            )}
                             {hw.is_featured && (
                               <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0055FF]">
                                 <Star className="h-3 w-3 fill-[#0055FF]" />
@@ -1445,7 +1498,11 @@ export default function AdminModerationConsolePage() {
                             )}
                           </div>
                           <p className="text-[#252830]">
-                            <strong>{hw.district}</strong> · {hw.address}
+                            <strong>
+                              {hw.district}
+                              {hw.area ? ` · ${hw.area}` : ''}
+                            </strong>{' '}
+                            · {hw.address}
                           </p>
                           <p className="text-[#525866]">
                             Contact: <strong>{hw.contact_name}</strong> · Phone: {hw.phone}
