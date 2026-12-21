@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/hardware`,
     title: 'Hardware Stores & Trade Suppliers Near Me | Blu Sri Lanka',
     description:
-      'Locate live electrical, plumbing, HVAC, solar, and building hardware stores across all 25 districts of Sri Lanka and share job-site material lists on WhatsApp.',
+      'Locate electrical, plumbing, HVAC, solar, and building hardware stores across all 25 districts of Sri Lanka and contact stores directly by phone or WhatsApp.',
   },
 };
 
@@ -38,8 +38,8 @@ const HARDWARE_FAQS = [
     a: 'Select any of Sri Lanka\'s 25 districts, pick a specific town or sub-area (such as Pettah, Maharagama, Nugegoda, Kadawatha, or Peradeniya), and filter by Electrical, Plumbing, HVAC, Solar PV, Power Tools, Paint, Carpentry, or Welding. All listings come directly from Blu\'s approved supplier directory.',
   },
   {
-    q: 'Can I send a site materials list to my hardware supplier on WhatsApp?',
-    a: 'Yes. Use the built-in Job-Site Hardware Shopping List on Blu to select trade-specific presets or type custom quantities and share the formatted list directly via WhatsApp or clipboard.',
+    q: 'Can I contact a hardware store directly on WhatsApp from Blu?',
+    a: 'Yes. Every approved hardware store with a listed WhatsApp number includes a direct WhatsApp button so you can message the store counter immediately to check item stock and pricing, or call them straight from the directory.',
   },
   {
     q: 'How can hardware stores in Sri Lanka get listed on Blu?',
@@ -55,7 +55,7 @@ const hardwareJsonLd = {
       name: 'Blu Hardware & Trade Supply Finder Sri Lanka',
       url: `${SITE_URL}/hardware`,
       description:
-        'Live GPS and 25-district hardware store, electrical switchgear, plumbing, HVAC, and solar supply finder across Sri Lanka.',
+        '25-district hardware store, electrical switchgear, plumbing, HVAC, and solar supply directory across Sri Lanka.',
       speakable: {
         '@type': 'SpeakableSpecification',
         cssSelector: ['h1', '.blu-aeo-faq'],

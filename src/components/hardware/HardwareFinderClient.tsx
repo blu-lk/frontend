@@ -4,14 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Building2,
   Cable,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Copy,
   Droplets,
   Flame,
   Globe,
@@ -21,15 +19,12 @@ import {
   Navigation,
   Paintbrush,
   Phone,
-  Plus,
   RotateCcw,
   Search,
   Send,
-  Share2,
   Star,
   Store,
   Sun,
-  Trash2,
   Wind,
   Wrench,
 } from 'lucide-react';
@@ -122,14 +117,6 @@ export function HardwareFinderClient({
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState('');
   const resultsRef = useRef<HTMLDivElement | null>(null);
-
-  // Quick job-site shopping list
-  const [shoppingList, setShoppingList] = useState<string[]>([
-    '2.5mm Copper Wire (Roll)',
-    '32A 2-Pole 30mA RCCB',
-  ]);
-  const [customItem, setCustomItem] = useState('');
-  const [copiedList, setCopiedList] = useState(false);
 
   // Inline "List Your Hardware Store" submission form -> sends straight to Blu Admin queue
   const [storeName, setStoreName] = useState('');
@@ -271,37 +258,6 @@ export function HardwareFinderClient({
       hasPhoneOnly ||
       featuredOnly
   );
-
-  function togglePresetItem(item: string) {
-    setShoppingList((prev) =>
-      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
-    );
-  }
-
-  function addCustomItem() {
-    if (!customItem.trim()) return;
-    setShoppingList((prev) => [...prev, customItem.trim()]);
-    setCustomItem('');
-  }
-
-  function copyShoppingList() {
-    const loc = [area, district || 'Sri Lanka'].filter(Boolean).join(', ');
-    const text = [
-      `Blu Site Material List (${loc})`,
-      ...shoppingList.map((item, i) => `${i + 1}. ${item}`),
-      `Find hardware stores on Blu: https://blu.lk/hardware`,
-    ].join('\n');
-    navigator.clipboard?.writeText(text).catch(() => {});
-    setCopiedList(true);
-    setTimeout(() => setCopiedList(false), 1800);
-  }
-
-  const whatsAppHref = `https://wa.me/?text=${encodeURIComponent(
-    [
-      `Blu Material Supply List (${[area, district || 'Sri Lanka'].filter(Boolean).join(', ')}):`,
-      ...shoppingList.map((item, i) => `${i + 1}. ${item}`),
-    ].join('\n')
-  )}`;
 
   function toggleStoreCategory(catId: string) {
     setStoreCategories((prev) =>
@@ -516,9 +472,9 @@ export function HardwareFinderClient({
         </div>
       </section>
 
-      {/* Main Split: Backend Hardware Stores Directory (Left 8) & Field Shopping List (Right 4) */}
-      <div ref={resultsRef} className="grid gap-8 lg:grid-cols-12">
-        <section className="space-y-5 lg:col-span-8">
+      {/* Full-Width Backend Hardware Stores Directory */}
+      <div ref={resultsRef}>
+        <section className="space-y-5">
           {/* Result Summary + Result Filter Toggles */}
           <div className="flex flex-col justify-between gap-4 rounded-panel border border-blu-border bg-blu-surface p-5 sm:flex-row sm:items-center">
             <div>
@@ -566,12 +522,19 @@ export function HardwareFinderClient({
                 <Phone className="h-3.5 w-3.5" />
                 With Phone
               </button>
+              <a
+                href="#list-hardware-store"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-blu-electric px-4 py-1.5 text-white transition hover:bg-blu-electricHover"
+              >
+                List Your Store
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
 
           {/* Store Cards Grid */}
           {loading ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
@@ -626,7 +589,7 @@ export function HardwareFinderClient({
             </div>
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {stores.map((store) => {
                   const cats = (store.categories || []).filter((c) => c && c !== 'general');
                   return (
@@ -690,7 +653,9 @@ export function HardwareFinderClient({
                         )}
                         {store.whatsapp && (
                           <a
-                            href={`https://wa.me/${store.whatsapp.replace(/[^\d]/g, '').replace(/^0/, '94')}`}
+                            href={`https://wa.me/${store.whatsapp.replace(/[^\d]/g, '').replace(/^0/, '94')}?text=${encodeURIComponent(
+                              `Hi ${store.name}, I found your store on Blu.lk and wanted to check item availability & pricing.`
+                            )}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1.5 text-emerald-800 transition hover:bg-emerald-100"
@@ -756,125 +721,6 @@ export function HardwareFinderClient({
             </>
           )}
         </section>
-
-        {/* Right 4 Cols: Category-Aware Job-Site Shopping List + Quick Anchor CTA */}
-        <aside className="space-y-6 lg:col-span-4">
-          <div className="rounded-panel border border-blu-border bg-blu-surface p-6 shadow-blu-soft">
-            <p className="type-meta text-blu-electric">
-              {activeCategory.shortLabel} Field Counter List
-            </p>
-            <h3 className="mt-2 font-display text-xl font-extrabold text-blu-ink">
-              Job-Site Hardware Shopping List
-            </h3>
-            <p className="mt-1 text-sm text-blu-inkSecondary">
-              Quick-add common {activeCategory.shortLabel.toLowerCase()} materials and send your
-              order list straight on WhatsApp.
-            </p>
-
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {activeCategory.presets.map((item) => {
-                const selected = shoppingList.includes(item);
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => togglePresetItem(item)}
-                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                      selected
-                        ? 'border-blu-electric bg-blu-electricTint text-blu-electric'
-                        : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
-                    }`}
-                  >
-                    {selected && <Check className="h-3 w-3" />}
-                    {item}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-4 flex gap-2">
-              <input
-                type="text"
-                aria-label="Add custom hardware item and quantity"
-                value={customItem}
-                onChange={(e) => setCustomItem(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && addCustomItem()}
-                placeholder="Add item & qty (e.g. 6mm Earth × 10m)"
-                className="blu-input flex-1 text-sm"
-              />
-              <Button
-                variant="charcoal"
-                size="md"
-                onClick={addCustomItem}
-                aria-label="Add item to shopping list"
-                className="rounded-control px-3.5"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-
-            {shoppingList.length > 0 && (
-              <ul className="mt-4 divide-y divide-blu-border/70 rounded-control border border-blu-border bg-blu-warm/50 px-3.5">
-                {shoppingList.map((item, idx) => (
-                  <li
-                    key={`${item}-${idx}`}
-                    className="flex items-center justify-between gap-2 py-2.5 text-sm"
-                  >
-                    <span className="font-medium text-blu-ink">{item}</span>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${item}`}
-                      onClick={() => setShoppingList((prev) => prev.filter((_, i) => i !== idx))}
-                      className="text-blu-inkMuted hover:text-blu-danger"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <Button variant="outline" size="sm" onClick={copyShoppingList}>
-                <Copy className="h-4 w-4" />
-                {copiedList ? 'Copied' : 'Copy List'}
-              </Button>
-              <a
-                href={whatsAppHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
-              >
-                <Share2 className="h-4 w-4" />
-                WhatsApp
-              </a>
-            </div>
-          </div>
-
-          {/* Direct Jump to List Your Hardware Store Form */}
-          <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white">
-            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
-              <Building2 className="h-4 w-4 text-blu-electric" />
-              Blu Hardware Partners
-            </p>
-            <h3 className="mt-2.5 font-display text-xl font-extrabold text-white">
-              Own a hardware store or trade depot in Sri Lanka?
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-blu-darkSecondary">
-              Submit your store details for free review so electricians, HVAC engineers, solar
-              installers, and contractors in {district || 'your district'} can find you directly.
-            </p>
-            <div className="mt-5">
-              <a
-                href="#list-hardware-store"
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
-              >
-                List Your Hardware Store Free
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        </aside>
       </div>
 
       {/* Inline "List Your Hardware Store" Form -> submits straight into Blu Admin queue */}
