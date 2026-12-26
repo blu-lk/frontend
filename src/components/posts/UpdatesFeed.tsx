@@ -2,71 +2,77 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { isAdminUser, useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
+import { feedEndpoint, feedHref, type FeedFilters } from '@/lib/post-helpers';
 import { PostComposer } from '@/components/posts/PostComposer';
 import { PostFeed } from '@/components/posts/PostFeed';
-import type { TradeCategoryItem, WorkPostPage } from '@/types/pro';
+import type { WorkPostPage } from '@/types/pro';
 
 export function UpdatesFeed({
   initial,
-  trades,
-  category,
+  filters,
+  tradeName,
 }: {
   initial?: WorkPostPage;
-  trades: TradeCategoryItem[];
-  category: string;
+  filters: FeedFilters;
+  tradeName?: string;
 }) {
   const tx = useT();
-  const router = useRouter();
   const { user, loading } = useAuth();
   const [reloadKey, setReloadKey] = useState(0);
   const published = Boolean(user?.professional_profile?.published);
   const asTeam = isAdminUser(user) && !published;
+  const filtered = Boolean(filters.q || filters.category || filters.kind);
+  const endpoint = feedEndpoint(filters);
 
   return (
-    <div className="mt-6 space-y-6">
-      {/* Reading choices stay above and apart from the post box, which has its own trade choice. */}
-      {(category || reloadKey > 0 || initial?.posts.length !== 0) && (
-        <label className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-semibold text-[#525866]">
-          {tx('Show posts from')}
-          <select
-            value={category}
-            onChange={(e) => router.push(e.target.value ? `/updates?category=${e.target.value}` : '/updates', { scroll: false })}
-            className="blu-input min-w-[12rem] flex-1 text-base font-normal sm:text-sm"
-          >
-            <option value="">{tx('All trades')}</option>
-            {trades.map((trade) => (
-              <option key={trade.id} value={trade.slug}>
-                {trade.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+    <div className="space-y-5">
       {published || asTeam ? (
-        <PostComposer asTeam={asTeam} onPosted={() => setReloadKey((k) => k + 1)} />
+        <PostComposer asTeam={asTeam} startClosed onPosted={() => setReloadKey((k) => k + 1)} />
       ) : (
         !loading && (
-          <Link
-            href={user ? '/onboarding' : '/dashboard?tab=posts'}
-            className="inline-flex rounded-full bg-[#0055FF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0044CC]"
-          >
-            {tx('Share your work')}
-          </Link>
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#111318] p-5 text-white sm:p-6">
+            <div className="min-w-0 flex-1 basis-56">
+              <h2 className="font-display text-lg font-bold">{tx('Show people what you can do')}</h2>
+              <p className="mt-1 text-sm text-[#CBD5E1]">{tx('Share photos of your work so employers can find you.')}</p>
+            </div>
+            <Link
+              href={user ? '/onboarding' : '/dashboard?tab=posts'}
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[#0055FF] px-5 text-sm font-semibold text-white hover:bg-[#1A68FF]"
+            >
+              {tx('Share your work')}
+            </Link>
+          </section>
         )
       )}
-      <h2 className="font-display text-lg font-bold text-[#111318]">{tx('Latest posts')}</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="min-w-0 break-words font-display text-lg font-bold text-[#111318]">
+          {filters.q ? tx('Results for “{0}”', [filters.q]) : tradeName || tx('Latest posts')}
+          {filters.q && tradeName && <span className="font-normal text-[#525866]"> · {tradeName}</span>}
+        </h2>
+        {filtered && (
+          <Link href="/updates" scroll={false} className="text-sm font-semibold text-[#0055FF] hover:underline">
+            {tx('Show all posts')}
+          </Link>
+        )}
+      </div>
       <PostFeed
-        key={category}
-        endpoint={`/api/v1/posts${category ? `?category=${encodeURIComponent(category)}` : ''}`}
+        key={endpoint}
+        endpoint={endpoint}
         initial={initial}
         reloadKey={reloadKey}
         manage
         emptyText={
-          category ? tx('No posts for this trade yet.') : tx('No work updates yet. Be the first to share your work.')
+          filters.q
+            ? tx('Nothing found. Check the spelling or try fewer words.')
+            : filters.kind && !filters.category
+              ? tx('Nothing here yet.')
+              : filters.category
+                ? tx('No posts for this trade yet.')
+                : tx('No work updates yet. Be the first to share your work.')
         }
+        emptyLink={filtered ? { href: feedHref({ q: '', kind: '', category: '' }), label: tx('Show all posts') } : undefined}
       />
     </div>
   );

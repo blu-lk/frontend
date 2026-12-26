@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminWeeklyReport } from '@/components/admin/AdminWeeklyReport';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -291,7 +292,7 @@ export function AdminOverviewPanel({
         </div>
 
         {/* Live Action Queue Strip */}
-        <div className="relative mt-6 grid gap-2.5 border-t border-white/10 pt-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        <div className="relative mt-6 grid gap-2.5 border-t border-white/10 pt-5 sm:grid-cols-2 lg:grid-cols-4">
           {pendingItems.map((item) => {
             const Icon = item.icon;
             const active = item.count > 0;
@@ -324,6 +325,8 @@ export function AdminOverviewPanel({
           })}
         </div>
       </section>
+
+      <AdminWeeklyReport />
 
       {/* Primary KPI Grid */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

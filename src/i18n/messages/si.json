@@ -2634,5 +2634,21 @@
  "Newest blogs": "නවතම බ්ලොග් ලිපි",
  "Older blogs": "පැරණි බ්ලොග් ලිපි",
  "Latest posts": "නවතම පළකිරීම්",
- "Add a trade (optional)": "ශිල්පයක් එක් කරන්න (අත්‍යවශ්‍ය නොවේ)"
+ "Add a trade (optional)": "ශිල්පයක් එක් කරන්න (අත්‍යවශ්‍ය නොවේ)",
+ "Search posts": "පළකිරීම් සොයන්න",
+ "Search work, people or places": "වැඩ හෝ අය සොයන්න",
+ "Clear search": "සෙවීම මකන්න",
+ "Find skilled workers": "පුහුණු සේවකයන් සොයන්න",
+ "See all workers": "සියලු සේවකයන් බලන්න",
+ "Show people what you can do": "ඔබේ හැකියාව අන් අයට පෙන්වන්න",
+ "Share photos of your work so employers can find you.": "සේවා යෝජකයන්ට ඔබව සොයාගත හැකි වන සේ ඔබේ වැඩවල ඡායාරූප බෙදාගන්න.",
+ "Results for “{0}”": "“{0}” සඳහා ප්‍රතිඵල",
+ "Show all posts": "සියලු පළකිරීම් පෙන්වන්න",
+ "Nothing found. Check the spelling or try fewer words.": "කිසිවක් හමු නොවීය. අක්ෂර වින්‍යාසය පරීක්ෂා කරන්න, නැතහොත් වචන අඩු කර බලන්න.",
+ "Nothing here yet.": "තවම මෙහි කිසිවක් නැත.",
+ "What did you work on today?": "අද ඔබ කළ වැඩය කුමක්ද?",
+ "Photos": "ඡායාරූප",
+ "Blogs": "බ්ලොග් ලිපි",
+ "Trades": "ශිල්ප",
+ "Type of post": "පළකිරීමේ වර්ගය"
 }

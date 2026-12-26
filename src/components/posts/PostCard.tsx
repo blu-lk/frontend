@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { BadgeCheck, Flag, Pencil, Trash2, Users } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { useLocale } from '@/lib/i18n';
-import { formatDate } from '@/lib/translate';
+import { formatAge, formatDate } from '@/lib/translate';
 import { ArticleBody } from '@/components/posts/ArticleBody';
 import { PostActions } from '@/components/posts/PostActions';
 import { PostAvatar } from '@/components/posts/PostAvatar';
@@ -90,17 +90,17 @@ export function PostCard({
     });
 
   return (
-    <article className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
+    <article className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          {showAuthor && <PostAvatar name={post.author.name} url={post.author.avatar_url} />}
+          {showAuthor && <PostAvatar name={post.author.name} url={post.author.avatar_url} team={post.author.is_team} />}
           <div className="min-w-0">
             {showAuthor && (
               <>
                 {post.author.slug ? (
                   <Link
                     href={`/in/${post.author.slug}`}
-                    className="inline-flex max-w-full items-center gap-1 font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]"
+                    className="inline-flex max-w-full items-center gap-1 font-display text-base font-bold leading-snug text-[#111318] hover:text-[#0055FF]"
                   >
                     <span className="truncate">{post.author.name}</span>
                     {post.author.identity_verified && (
@@ -108,7 +108,7 @@ export function PostCard({
                     )}
                   </Link>
                 ) : (
-                  <p className="truncate font-display text-sm font-bold text-[#111318]">{post.author.name}</p>
+                  <p className="truncate font-display text-base font-bold leading-snug text-[#111318]">{post.author.name}</p>
                 )}
                 <p className="truncate text-xs text-[#525866]">
                   {(post.author.is_team
@@ -122,7 +122,10 @@ export function PostCard({
             )}
             <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-[#6E6E73]">
               <Link href={href} className="hover:underline">
-                <time dateTime={post.created_at}>{formatDate(post.created_at, locale)}</time>
+                {/* The age can tick over between the server and the browser. */}
+                <time dateTime={post.created_at} title={formatDate(post.created_at, locale)} suppressHydrationWarning>
+                  {full ? formatDate(post.created_at, locale) : formatAge(post.created_at, locale)}
+                </time>
               </Link>
               {post.read_minutes && <span>· {tx('{0} min read', [post.read_minutes])}</span>}
               {post.edited_at && <span>· {tx('Edited')}</span>}
@@ -232,7 +235,7 @@ export function PostCard({
             <>
               <p className="mt-2 line-clamp-3 break-words text-base leading-relaxed text-[#525866]">{post.body}</p>
               {cover && (
-                <Link href={href} tabIndex={-1} aria-hidden="true" className="mt-4 block overflow-hidden rounded-xl bg-[#F5F5F7]">
+                <Link href={href} tabIndex={-1} aria-hidden="true" className="-mx-5 mt-4 block bg-[#F5F5F7] sm:-mx-6">
                   <img src={cover} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
                 </Link>
               )}

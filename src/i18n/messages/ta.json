@@ -2631,5 +2631,21 @@
  "Newest blogs": "புதிய வலைப்பதிவுகள்",
  "Older blogs": "பழைய வலைப்பதிவுகள்",
  "Latest posts": "சமீபத்திய பதிவுகள்",
- "Add a trade (optional)": "தொழிலைச் சேர்க்கவும் (விருப்பம்)"
+ "Add a trade (optional)": "தொழிலைச் சேர்க்கவும் (விருப்பம்)",
+ "Search posts": "பதிவுகளைத் தேடு",
+ "Search work, people or places": "வேலை, நபரைத் தேடு",
+ "Clear search": "தேடலை அழிக்கவும்",
+ "Find skilled workers": "திறமையான பணியாளர்களைக் கண்டறியவும்",
+ "See all workers": "அனைத்துப் பணியாளர்களையும் காண்க",
+ "Show people what you can do": "உங்கள் திறமையை மற்றவர்களுக்குக் காட்டுங்கள்",
+ "Share photos of your work so employers can find you.": "முதலாளிகள் உங்களைக் கண்டறிய உங்கள் வேலையின் படங்களைப் பகிருங்கள்.",
+ "Results for “{0}”": "“{0}” க்கான முடிவுகள்",
+ "Show all posts": "அனைத்துப் பதிவுகளையும் காட்டு",
+ "Nothing found. Check the spelling or try fewer words.": "எதுவும் கிடைக்கவில்லை. எழுத்துப்பிழையைச் சரிபார்க்கவும் அல்லது குறைவான சொற்களை முயற்சிக்கவும்.",
+ "Nothing here yet.": "இங்கே இன்னும் எதுவும் இல்லை.",
+ "What did you work on today?": "இன்று என்ன வேலை செய்தீர்கள்?",
+ "Photos": "படங்கள்",
+ "Blogs": "வலைப்பதிவுகள்",
+ "Trades": "தொழில்கள்",
+ "Type of post": "பதிவின் வகை"
 }

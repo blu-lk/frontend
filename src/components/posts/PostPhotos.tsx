@@ -20,7 +20,7 @@ export function PostPhotos({ post }: { post: WorkPost }) {
       : tx('Photo {0} of work by {1}', [index + 1, post.author.name]);
 
   return (
-    <div className="mt-4">
+    <div className="-mx-5 mt-4 sm:-mx-6">
       {compare ? (
         <BeforeAfter
           before={resolveMediaUrl(photos[0].url) || ''}
@@ -28,7 +28,7 @@ export function PostPhotos({ post }: { post: WorkPost }) {
           onOpen={() => setOpen(0)}
         />
       ) : (
-        <div className={`grid gap-1 overflow-hidden rounded-xl ${photos.length > 1 ? 'grid-cols-2' : ''}`}>
+        <div className={`grid gap-0.5 ${photos.length > 1 ? 'grid-cols-2' : ''}`}>
           {photos.map((photo, index) => (
             <button
               key={photo.id}
@@ -45,9 +45,11 @@ export function PostPhotos({ post }: { post: WorkPost }) {
                 loading="lazy"
                 width={photo.width || undefined}
                 height={photo.height || undefined}
+                // Very tall or wide photos are trimmed here and shown whole when opened.
+                style={photos.length === 1 && photo.width && photo.height ? { aspectRatio: Math.min(1.9, Math.max(0.9, photo.width / photo.height)) } : undefined}
                 className={
                   photos.length === 1
-                    ? 'max-h-[560px] w-full object-contain'
+                    ? 'w-full object-cover'
                     : `h-full w-full object-cover ${
                         photos.length === 2 ? 'aspect-[4/5]' : photos.length === 3 && index === 0 ? '' : 'aspect-square'
                       }`
@@ -68,7 +70,7 @@ function BeforeAfter({ before, after, onOpen }: { before: string; after: string;
   const tag = 'pointer-events-none absolute top-3 rounded-full bg-black/65 px-3 py-1 text-xs font-bold text-white';
 
   return (
-    <div className="relative aspect-[4/3] select-none overflow-hidden rounded-xl bg-[#F5F5F7] focus-within:ring-2 focus-within:ring-[#0055FF]">
+    <div className="relative aspect-[4/3] select-none overflow-hidden bg-[#F5F5F7] focus-within:ring-2 focus-within:ring-inset focus-within:ring-[#0055FF]">
       <img src={after} alt={tx('After')} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
       <img
         src={before}

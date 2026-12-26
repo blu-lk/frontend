@@ -131,6 +131,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         trades?: { slug: string; updated_at?: string }[];
         companies?: { slug: string; updated_at?: string }[];
         opportunities?: { slug: string; updated_at?: string }[];
+        blogs?: { id: number; updated_at?: string }[];
       }>('/api/v1/public/sitemap', { token: null, cache: 'no-store' }),
       apiFetch<{ data?: { id: number; created_at?: string }[] }>('/api/web/blogs', {
         token: null,
@@ -183,6 +184,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           lastModified: job.updated_at ? new Date(job.updated_at) : new Date(),
           changeFrequency: 'daily',
           priority: 0.86,
+        });
+      }
+      // Blogs by members, once an administrator has approved them.
+      for (const blog of sitemapRes.value.blogs || []) {
+        pushUnique({
+          url: `${SITE_URL}/updates/${blog.id}`,
+          lastModified: blog.updated_at ? new Date(blog.updated_at) : new Date(),
+          changeFrequency: 'monthly',
+          priority: 0.72,
         });
       }
     }

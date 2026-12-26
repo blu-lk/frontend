@@ -1,5 +1,5 @@
 import { compressImageForUpload } from '@/lib/cv-pdf';
-import type { ArticleNode } from '@/types/pro';
+import type { ArticleNode, WorkPostKind } from '@/types/pro';
 
 /** The website's host refuses requests above 4.5 MB, so all photos together must stay below that. */
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
@@ -49,3 +49,22 @@ export function articleText(node: ArticleNode): string {
   const inner = (node.content || []).map(articleText).join('');
   return node.type === 'paragraph' || node.type === 'heading' ? `${inner}\n` : inner;
 }
+
+/** What someone chose to see on the Updates page. Empty means everything. */
+export interface FeedFilters {
+  q: string;
+  kind: WorkPostKind | '';
+  category: string;
+}
+
+function feedQuery({ q, kind, category }: FeedFilters): string {
+  const query = new URLSearchParams();
+  if (q) query.set('q', q);
+  if (kind) query.set('kind', kind);
+  if (category) query.set('category', category);
+  const text = query.toString();
+  return text ? `?${text}` : '';
+}
+
+export const feedHref = (filters: FeedFilters) => `/updates${feedQuery(filters)}`;
+export const feedEndpoint = (filters: FeedFilters) => `/api/v1/posts${feedQuery(filters)}`;

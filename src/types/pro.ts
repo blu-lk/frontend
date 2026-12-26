@@ -505,5 +505,7 @@ export interface PostCommentPage {
 
 export interface WorkPostPage {
   posts: WorkPost[];
+  /** Set by servers that can search and filter posts by type. */
+  searchable?: boolean;
   next_before: number | null;
 }
