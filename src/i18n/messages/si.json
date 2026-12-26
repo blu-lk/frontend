@@ -2578,7 +2578,6 @@
  "Next photo": "ඊළඟ ඡායාරූපය",
  "No comments yet. Be the first to say something.": "තවම අදහස් නැත. පළමු අදහස ඔබ දක්වන්න.",
  "No posts for this trade yet.": "මෙම ශිල්පයට තවම පළකිරීම් නැත.",
- "No trade": "ශිල්පයක් නැත",
  "Numbered list": "අංකිත ලැයිස්තුව",
  "Open photo {0}": "ඡායාරූපය {0} විවෘත කරන්න",
  "Photo from “{0}”": "“{0}” ලිපියේ ඡායාරූපයක්",
@@ -2633,5 +2632,7 @@
  "Blogs by skilled workers": "පුහුණු සේවකයන්ගේ බ්ලොග් ලිපි",
  "Tips and stories from people who do the work.": "වැඩ කරන අයගෙන්ම උපදෙස් සහ කතා.",
  "Newest blogs": "නවතම බ්ලොග් ලිපි",
- "Older blogs": "පැරණි බ්ලොග් ලිපි"
+ "Older blogs": "පැරණි බ්ලොග් ලිපි",
+ "Latest posts": "නවතම පළකිරීම්",
+ "Add a trade (optional)": "ශිල්පයක් එක් කරන්න (අත්‍යවශ්‍ය නොවේ)"
 }

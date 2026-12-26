@@ -27,6 +27,24 @@ export function UpdatesFeed({
 
   return (
     <div className="mt-6 space-y-6">
+      {/* Reading choices stay above and apart from the post box, which has its own trade choice. */}
+      {(category || reloadKey > 0 || initial?.posts.length !== 0) && (
+        <label className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-semibold text-[#525866]">
+          {tx('Show posts from')}
+          <select
+            value={category}
+            onChange={(e) => router.push(e.target.value ? `/updates?category=${e.target.value}` : '/updates', { scroll: false })}
+            className="blu-input min-w-[12rem] flex-1 text-base font-normal sm:text-sm"
+          >
+            <option value="">{tx('All trades')}</option>
+            {trades.map((trade) => (
+              <option key={trade.id} value={trade.slug}>
+                {trade.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {published || asTeam ? (
         <PostComposer asTeam={asTeam} onPosted={() => setReloadKey((k) => k + 1)} />
       ) : (
@@ -39,19 +57,7 @@ export function UpdatesFeed({
           </Link>
         )
       )}
-      <select
-        value={category}
-        onChange={(e) => router.push(e.target.value ? `/updates?category=${e.target.value}` : '/updates', { scroll: false })}
-        aria-label={tx('Show posts from')}
-        className="blu-input text-base sm:text-sm"
-      >
-        <option value="">{tx('All trades')}</option>
-        {trades.map((trade) => (
-          <option key={trade.id} value={trade.slug}>
-            {trade.name}
-          </option>
-        ))}
-      </select>
+      <h2 className="font-display text-lg font-bold text-[#111318]">{tx('Latest posts')}</h2>
       <PostFeed
         key={category}
         endpoint={`/api/v1/posts${category ? `?category=${encodeURIComponent(category)}` : ''}`}

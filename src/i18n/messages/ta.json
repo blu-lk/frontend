@@ -2575,7 +2575,6 @@
  "Next photo": "அடுத்த புகைப்படம்",
  "No comments yet. Be the first to say something.": "இன்னும் கருத்துகள் இல்லை. முதல் கருத்தை நீங்கள் தெரிவியுங்கள்.",
  "No posts for this trade yet.": "இந்தத் தொழிலுக்கு இன்னும் பதிவுகள் இல்லை.",
- "No trade": "தொழில் இல்லை",
  "Numbered list": "எண் பட்டியல்",
  "Open photo {0}": "புகைப்படம் {0} ஐத் திறக்கவும்",
  "Photo from “{0}”": "“{0}” கட்டுரையின் புகைப்படம்",
@@ -2630,5 +2629,7 @@
  "Blogs by skilled workers": "திறமையான பணியாளர்களின் வலைப்பதிவுகள்",
  "Tips and stories from people who do the work.": "வேலை செய்பவர்களிடமிருந்தே குறிப்புகளும் அனுபவங்களும்.",
  "Newest blogs": "புதிய வலைப்பதிவுகள்",
- "Older blogs": "பழைய வலைப்பதிவுகள்"
+ "Older blogs": "பழைய வலைப்பதிவுகள்",
+ "Latest posts": "சமீபத்திய பதிவுகள்",
+ "Add a trade (optional)": "தொழிலைச் சேர்க்கவும் (விருப்பம்)"
 }
