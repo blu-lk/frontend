@@ -58,7 +58,7 @@ export function PostOptions({
         aria-label={tx('Trade')}
         className={style}
       >
-        <option value="">{tx('No trade')}</option>
+        <option value="">{tx('Add a trade (optional)')}</option>
         {trades.map((trade) => (
           <option key={trade.id} value={trade.id}>
             {trade.name}
