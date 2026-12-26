@@ -2,19 +2,22 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { isAdminUser, useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { PostComposer } from '@/components/posts/PostComposer';
 import { PostFeed } from '@/components/posts/PostFeed';
 import type { ProfessionalProfileDetail } from '@/types/pro';
 
-export function ProDashboardPostsTab({ profile }: { profile: ProfessionalProfileDetail }) {
+export function ProDashboardPostsTab({ profile }: { profile: ProfessionalProfileDetail | null }) {
   const tx = useT();
+  const { user } = useAuth();
+  const asTeam = isAdminUser(user) && !profile?.published;
   const [reloadKey, setReloadKey] = useState(0);
 
   return (
     <div className="max-w-2xl space-y-6">
-      {profile.published ? (
-        <PostComposer onPosted={() => setReloadKey((k) => k + 1)} />
+      {profile?.published || asTeam ? (
+        <PostComposer asTeam={asTeam} onPosted={() => setReloadKey((k) => k + 1)} />
       ) : (
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-sm text-[#525866]">
           <p>{tx('Publish your profile first. Your posts appear on your public profile.')}</p>

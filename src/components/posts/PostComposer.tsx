@@ -9,7 +9,14 @@ import type { WorkPost } from '@/types/pro';
 
 const MAX_PHOTOS = 4;
 
-export function PostComposer({ onPosted }: { onPosted: (post: WorkPost) => void }) {
+export function PostComposer({
+  onPosted,
+  asTeam = false,
+}: {
+  onPosted: (post: WorkPost) => void;
+  /** Administrators can post publicly as the Blu team without a worker profile. */
+  asTeam?: boolean;
+}) {
   const tx = useT();
   const [body, setBody] = useState('');
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
@@ -48,6 +55,7 @@ export function PostComposer({ onPosted }: { onPosted: (post: WorkPost) => void 
       const fd = new FormData();
       if (body.trim()) fd.append('body', body.trim());
       fd.append('visibility', visibility);
+      if (asTeam) fd.append('as_team', '1');
       if (photos.length > 0) fd.append('consent_confirmed', consent ? '1' : '0');
       for (const photo of photos) {
         fd.append('images[]', await compressImageForUpload(photo.file, 1600));
@@ -71,13 +79,17 @@ export function PostComposer({ onPosted }: { onPosted: (post: WorkPost) => void 
   return (
     <form onSubmit={submit} className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
       <label className="block">
-        <span className="font-display text-base font-bold text-[#111318]">{tx('Share your work')}</span>
+        <span className="font-display text-base font-bold text-[#111318]">{asTeam ? tx('Post as Blu') : tx('Share your work')}</span>
         <textarea
           rows={3}
           maxLength={3000}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder={tx('What did you work on? For example: a place you cleaned or something you repaired.')}
+          placeholder={
+            asTeam
+              ? tx('Write an update for everyone on Blu.')
+              : tx('What did you work on? For example: a place you cleaned or something you repaired.')
+          }
           className="blu-input mt-2 text-sm"
         />
       </label>
@@ -135,15 +147,17 @@ export function PostComposer({ onPosted }: { onPosted: (post: WorkPost) => void 
               }}
             />
           </label>
-          <select
-            value={visibility}
-            onChange={(e) => setVisibility(e.target.value as typeof visibility)}
-            aria-label={tx('Who can see this post')}
-            className="rounded-full border border-[#D2D2D7] bg-white px-3 py-2 text-xs font-semibold text-[#111318]"
-          >
-            <option value="public">{tx('Everyone')}</option>
-            <option value="connections">{tx('Connections only')}</option>
-          </select>
+          {!asTeam && (
+            <select
+              value={visibility}
+              onChange={(e) => setVisibility(e.target.value as typeof visibility)}
+              aria-label={tx('Who can see this post')}
+              className="rounded-full border border-[#D2D2D7] bg-white px-3 py-2 text-xs font-semibold text-[#111318]"
+            >
+              <option value="public">{tx('Everyone')}</option>
+              <option value="connections">{tx('Connections only')}</option>
+            </select>
+          )}
         </div>
         <button
           type="submit"

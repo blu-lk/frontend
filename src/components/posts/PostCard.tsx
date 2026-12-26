@@ -88,21 +88,28 @@ export function PostCard({
           <div className="min-w-0">
             {showAuthor && (
               <>
-                <Link
-                  href={`/in/${post.author.slug}`}
-                  className="inline-flex max-w-full items-center gap-1 font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]"
-                >
-                  <span className="truncate">{post.author.name}</span>
-                  {post.author.identity_verified && (
-                    <BadgeCheck
-                      role="img"
-                      aria-label={tx('Identity Verified')}
-                      className="h-4 w-4 shrink-0 text-[#0055FF]"
-                    />
-                  )}
-                </Link>
+                {post.author.slug ? (
+                  <Link
+                    href={`/in/${post.author.slug}`}
+                    className="inline-flex max-w-full items-center gap-1 font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]"
+                  >
+                    <span className="truncate">{post.author.name}</span>
+                    {post.author.identity_verified && (
+                      <BadgeCheck
+                        role="img"
+                        aria-label={tx('Identity Verified')}
+                        className="h-4 w-4 shrink-0 text-[#0055FF]"
+                      />
+                    )}
+                  </Link>
+                ) : (
+                  <p className="truncate font-display text-sm font-bold text-[#111318]">{post.author.name}</p>
+                )}
                 <p className="truncate text-xs text-[#525866]">
-                  {[post.author.headline || post.author.primary_trade, tx(post.author.district)]
+                  {(post.author.slug
+                    ? [post.author.headline || post.author.primary_trade, tx(post.author.district)]
+                    : [tx('Blu team')]
+                  )
                     .filter(Boolean)
                     .join(' · ')}
                 </p>

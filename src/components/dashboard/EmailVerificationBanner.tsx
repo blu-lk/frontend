@@ -3,17 +3,17 @@
 import { useState } from 'react';
 import { MailCheck } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { isAdminUser, useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 
-/** Shown to signed-in members until they confirm their email address. */
+/** Shown to signed-in members until they confirm their email address. Administrators are never asked. */
 export function EmailVerificationBanner() {
   const tx = useT();
   const { user, refreshUser } = useAuth();
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
 
-  if (!user || user.is_email_verified !== false) return null;
+  if (!user || user.is_email_verified !== false || isAdminUser(user)) return null;
 
   async function resend() {
     setState('sending');

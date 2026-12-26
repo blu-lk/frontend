@@ -417,7 +417,7 @@ export default function ProfessionalDashboardPage() {
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center text-sm text-[#525866]">
           {tx('Loading your professional identity...')}
         </div>
-      ) : !profile && tab !== 'settings' && tab !== 'toolkit' ? (
+      ) : !profile && tab !== 'settings' && tab !== 'toolkit' && !(tab === 'posts' && isAdminUser(user)) ? (
         /* Prompt un-onboarded users cleanly into 3-minute onboarding */
         <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 sm:p-12">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
@@ -875,7 +875,7 @@ export default function ProfessionalDashboardPage() {
             />
           )}
 
-          {tab === 'posts' && profile && <ProDashboardPostsTab profile={profile} />}
+          {tab === 'posts' && (profile || isAdminUser(user)) && <ProDashboardPostsTab profile={profile} />}
 
           {/* 6. INTEGRATED BLU CARD */}
           {tab === 'card' && liveCardPayload && (
