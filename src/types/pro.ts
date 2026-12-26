@@ -443,7 +443,8 @@ export interface WorkPost {
   moderation_note?: string | null;
   media: { id: number; url: string | null; width?: number | null; height?: number | null }[];
   author: {
-    slug: string;
+    /** Null for posts written by the Blu team. */
+    slug: string | null;
     name: string;
     headline?: string | null;
     district?: string | null;
