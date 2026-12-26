@@ -1,3 +1,5 @@
+import type { Translate } from '@/lib/translate';
+
 export interface TradeSeoProfile {
   slug: string;
   name: string;
@@ -199,20 +201,34 @@ export function findTradeSeoProfile(slug: string): TradeSeoProfile | null {
   return ALL_TRADE_SEO_PROFILES.find((t) => t.slug === norm) || null;
 }
 
-export function buildTradeDistrictFaqs(trade: TradeSeoProfile, districtName?: string) {
-  const place = districtName ? `${districtName}, Sri Lanka` : 'Sri Lanka';
+/** FAQ text in the visitor's language; the English wording is the translation key. */
+export function buildTradeDistrictFaqs(trade: TradeSeoProfile, tx: Translate, districtName?: string) {
+  const inline = (text: string) => (/[^\x00-\x7F]/.test(text) ? text : text.toLowerCase());
+  const place = districtName ? tx('{0}, Sri Lanka', [tx(districtName)]) : tx('Sri Lanka');
+  const plural = inline(tx(trade.workerPlural));
+  const singular = inline(tx(trade.workerSingular));
+  const districtSlug = districtName?.toLowerCase().replace(/\s+/g, '-');
   return [
     {
-      q: `How do I find verified ${trade.workerPlural.toLowerCase()} in ${place}?`,
-      a: `Browse published ${trade.workerPlural.toLowerCase()} on Blu (${districtName ? `blu.lk/professionals/${trade.slug}/${districtName.toLowerCase().replace(/\s+/g, '-')}` : `blu.lk/professionals/${trade.slug}`}). Filter by Identity Verified, NVQ Qualification Verified, years of experience, and Open to Work status, then inspect real project photos before contacting them directly.`,
+      q: tx('How do I find verified {0} in {1}?', [plural, place]),
+      a: tx(
+        'Browse published {0} on Blu ({1}). Filter by Identity Verified, NVQ Qualification Verified, years of experience, and Open to Work status, then inspect real project photos before contacting them directly.',
+        [plural, `blu.lk/professionals/${trade.slug}${districtSlug ? `/${districtSlug}` : ''}`]
+      ),
     },
     {
-      q: `What qualifications should I look for when hiring a ${trade.workerSingular.toLowerCase()} in Sri Lanka?`,
-      a: `Look for ${trade.credentials}. On Blu, verified credentials reviewed by moderators are clearly distinguished from self-declared profile items.`,
+      q: tx('What qualifications should I look for when hiring a {0} in Sri Lanka?', [singular]),
+      a: tx(
+        'Look for {0}. On Blu, verified credentials reviewed by moderators are clearly distinguished from self-declared profile items.',
+        [tx(trade.credentials)]
+      ),
     },
     {
-      q: `Can ${trade.workerPlural.toLowerCase()} in ${place} find full-time jobs and contracts on Blu?`,
-      a: `Yes. Create a free Blu Profile with your portfolio and digital Blu Card, then apply in one tap to domestic vacancies on Blu Careers (${districtName ? `/jobs/location/${districtName.toLowerCase().replace(/\s+/g, '-')}` : `/jobs/category/${trade.slug}`}).`,
+      q: tx('Can {0} in {1} find full-time jobs and contracts on Blu?', [plural, place]),
+      a: tx(
+        'Yes. Create a free Blu Profile with your portfolio and digital Blu Card, then apply in one tap to domestic vacancies on Blu Careers ({0}).',
+        [districtSlug ? `/jobs/location/${districtSlug}` : `/jobs/category/${trade.slug}`]
+      ),
     },
   ];
 }

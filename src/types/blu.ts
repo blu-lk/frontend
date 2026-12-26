@@ -84,6 +84,7 @@ export interface BluBlog {
 }
 
 export interface BluUser {
+  is_email_verified?: boolean;
   id: number;
   username?: string;
   first_name?: string;

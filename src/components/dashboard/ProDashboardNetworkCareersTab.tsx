@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import {
   Activity,
@@ -79,6 +80,7 @@ export function ProDashboardNetworkCareersTab({
   onProfileUpdated: () => Promise<void>;
   onUnreadCountChange?: (count: number) => void;
 }) {
+  const tx = useT();
   // Network state
   const [connections, setConnections] = useState<ConnectionItem[]>([]);
   const [incomingConns, setIncomingConns] = useState<ConnectionItem[]>([]);
@@ -107,8 +109,6 @@ export function ProDashboardNetworkCareersTab({
   const [notifications, setNotifications] = useState<BluNotificationItem[]>([]);
   const [prefs, setPrefs] = useState<Record<string, boolean>>({});
   const [activityEvents, setActivityEvents] = useState<ActivityEventItem[]>([]);
-  const [milestoneTitle, setMilestoneTitle] = useState('');
-  const [milestoneSummary, setMilestoneSummary] = useState('');
 
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
@@ -178,24 +178,30 @@ export function ProDashboardNetworkCareersTab({
     setMsg('');
     if (action === 'remove') {
       await apiFetch(`/api/v1/network/connections/${id}`, { method: 'DELETE' });
-      setMsg('Connection removed.');
+      setMsg(tx('Connection removed.'));
     } else {
       await apiFetch(`/api/v1/network/connections/${id}/${action}`, { method: 'POST' });
-      setMsg(`Connection request ${action}ed.`);
+      setMsg(
+        action === 'accept'
+          ? tx('Connection request accepted.')
+          : action === 'decline'
+            ? tx('Connection request declined.')
+            : tx('Connection request cancelled.'),
+      );
     }
     await loadModeData();
   }
 
   async function unblock(userId: number) {
     await apiFetch(`/api/v1/network/blocks/${userId}`, { method: 'DELETE' });
-    setMsg('User unblocked.');
+    setMsg(tx('User unblocked.'));
     await loadModeData();
   }
 
   async function requestAffiliation(experienceId: number) {
     const compId = affCompanyChoice[experienceId];
     if (!compId) {
-      setErr('Select a registered Blu company to request affiliation verification.');
+      setErr(tx('Select a registered Blu company to request affiliation verification.'));
       return;
     }
     setErr('');
@@ -204,16 +210,16 @@ export function ProDashboardNetworkCareersTab({
         method: 'POST',
         body: JSON.stringify({ company_id: Number(compId) }),
       });
-      setMsg('Affiliation verification requested from employer.');
+      setMsg(tx('Affiliation verification requested from employer.'));
       await onProfileUpdated();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Unable to request affiliation.');
+      setErr(e instanceof Error ? e.message : tx('Unable to request affiliation.'));
     }
   }
 
   async function withdrawAffiliation(experienceId: number) {
     await apiFetch(`/api/v1/me/experiences/${experienceId}/withdraw-affiliation`, { method: 'POST' });
-    setMsg('Affiliation withdrawn. Your personal employment record stays intact.');
+    setMsg(tx('Affiliation withdrawn. Your personal employment record stays intact.'));
     await onProfileUpdated();
   }
 
@@ -231,10 +237,10 @@ export function ProDashboardNetworkCareersTab({
         }),
       });
       setReqMessage('');
-      setMsg('Recommendation request sent.');
+      setMsg(tx('Recommendation request sent.'));
       await loadModeData();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to request recommendation.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to request recommendation.'));
     }
   }
 
@@ -254,10 +260,10 @@ export function ProDashboardNetworkCareersTab({
       });
       setWriteForReq(null);
       setWriteBody('');
-      setMsg('Recommendation submitted for recipient approval.');
+      setMsg(tx('Recommendation submitted for recipient approval.'));
       await loadModeData();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to submit recommendation.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to submit recommendation.'));
     }
   }
 
@@ -266,24 +272,40 @@ export function ProDashboardNetworkCareersTab({
       method: 'POST',
       body: JSON.stringify({ decision }),
     });
-    setMsg(decision === 'approve' ? 'Recommendation published to your public profile.' : 'Recommendation hidden.');
+    setMsg(decision === 'approve' ? tx('Recommendation published to your public profile.') : tx('Recommendation hidden.'));
     await loadModeData();
     await onProfileUpdated();
   }
 
   async function withdrawApp(appId: number) {
-    await apiFetch(`/api/v1/me/applications/${appId}/withdraw`, { method: 'POST' });
-    setMsg('Application withdrawn.');
-    await loadModeData();
+    setMsg('');
+    setErr('');
+    try {
+      await apiFetch(`/api/v1/me/applications/${appId}/withdraw`, { method: 'POST' });
+      setMsg(tx('Application withdrawn.'));
+      await loadModeData();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : tx('Action failed.'));
+    }
   }
 
   async function respondContactReq(reqId: number, decision: 'accepted' | 'declined') {
-    await apiFetch(`/api/v1/me/contact-requests/${reqId}/respond`, {
-      method: 'POST',
-      body: JSON.stringify({ decision }),
-    });
-    setMsg(`Employer contact request ${decision}.`);
-    await loadModeData();
+    setMsg('');
+    setErr('');
+    try {
+      await apiFetch(`/api/v1/me/contact-requests/${reqId}/respond`, {
+        method: 'POST',
+        body: JSON.stringify({ decision, share_contact: decision === 'accepted' }),
+      });
+      setMsg(
+        decision === 'accepted'
+          ? tx('Accepted. The company can now see your phone number and email.')
+          : tx('Employer contact request declined.'),
+      );
+      await loadModeData();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : tx('Action failed.'));
+    }
   }
 
   async function markNotifRead(id: string) {
@@ -293,7 +315,7 @@ export function ProDashboardNetworkCareersTab({
 
   async function markAllRead() {
     await apiFetch('/api/v1/me/notifications/read-all', { method: 'POST' });
-    setMsg('All notifications marked as read.');
+    setMsg(tx('All notifications marked as read.'));
     await loadModeData();
   }
 
@@ -304,28 +326,6 @@ export function ProDashboardNetworkCareersTab({
       method: 'PATCH',
       body: JSON.stringify({ [key]: next[key] }),
     });
-  }
-
-  async function postMilestone(e: React.FormEvent) {
-    e.preventDefault();
-    if (!milestoneTitle.trim()) return;
-    setErr('');
-    try {
-      await apiFetch('/api/v1/me/activity/milestone', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: milestoneTitle.trim(),
-          summary: milestoneSummary.trim() || null,
-          visibility: 'public',
-        }),
-      });
-      setMilestoneTitle('');
-      setMilestoneSummary('');
-      setMsg('Career milestone shared to professional activity.');
-      await loadModeData();
-    } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to share milestone.');
-    }
   }
 
   return (
@@ -348,14 +348,14 @@ export function ProDashboardNetworkCareersTab({
           {incomingConns.length > 0 && (
             <div className="rounded-2xl border border-[#0055FF]/30 bg-[#F5F9FF] p-6 space-y-3">
               <h2 className="font-display text-base font-bold text-[#111318]">
-                Pending Connection Requests ({incomingConns.length})
+                {tx('Pending Connection Requests ({0})', [incomingConns.length])}
               </h2>
               <div className="space-y-2.5">
                 {incomingConns.map((c) => (
                   <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
                     <div>
                       <p className="font-display text-sm font-bold text-[#111318]">{c.peer.name}</p>
-                      <p className="text-xs text-[#525866]">{c.peer.headline || 'Skilled Professional'}</p>
+                      <p className="text-xs text-[#525866]">{c.peer.headline || tx('Skilled Professional')}</p>
                       {c.note && <p className="mt-1 text-xs italic text-[#374151]">&ldquo;{c.note}&rdquo;</p>}
                     </div>
                     <div className="flex gap-2">
@@ -364,14 +364,14 @@ export function ProDashboardNetworkCareersTab({
                         onClick={() => actConnection(c.id, 'accept')}
                         className="inline-flex items-center gap-1 rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white"
                       >
-                        <Check className="h-3.5 w-3.5" /> Accept
+                        <Check className="h-3.5 w-3.5" />{' '}{tx('Accept')}
                       </button>
                       <button
                         type="button"
                         onClick={() => actConnection(c.id, 'decline')}
                         className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#525866]"
                       >
-                        <X className="h-3.5 w-3.5" /> Decline
+                        <X className="h-3.5 w-3.5" />{' '}{tx('Decline')}
                       </button>
                     </div>
                   </div>
@@ -385,16 +385,15 @@ export function ProDashboardNetworkCareersTab({
             <div className="flex items-center justify-between">
               <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
                 <Users className="h-4 w-4 text-[#0055FF]" />
-                My Connections ({connections.length})
+                {tx('My Connections ({0})', [connections.length])}
               </h2>
               <Link href="/professionals" className="text-xs font-semibold text-[#0055FF] hover:underline">
-                Discover Professionals →
+                {tx('Discover Professionals →')}
               </Link>
             </div>
             {connections.length === 0 ? (
               <p className="text-xs text-[#6E6E73]">
-                No connections yet. Browse the professional directory to connect with fellow
-                electricians, supervisors, and contractors.
+                {tx('No connections yet. Browse the professional directory to connect with fellow electricians, supervisors, and contractors.')}
               </p>
             ) : (
               <div className="divide-y divide-[#F0F0F2]">
@@ -409,7 +408,7 @@ export function ProDashboardNetworkCareersTab({
                         <p className="font-display text-sm font-bold text-[#111318]">{c.peer.name}</p>
                       )}
                       <p className="text-xs text-[#525866]">
-                        {c.peer.headline} {c.peer.district ? `· ${c.peer.district}` : ''}
+                        {c.peer.headline} {c.peer.district ? `· ${tx(c.peer.district)}` : ''}
                       </p>
                     </div>
                     <button
@@ -417,7 +416,7 @@ export function ProDashboardNetworkCareersTab({
                       onClick={() => actConnection(c.id, 'remove')}
                       className="rounded-full border border-[#E5E7EB] px-3 py-1 text-xs font-semibold text-[#525866] hover:border-rose-300 hover:text-rose-600"
                     >
-                      Remove
+                      {tx('Remove')}
                     </button>
                   </div>
                 ))}
@@ -427,18 +426,18 @@ export function ProDashboardNetworkCareersTab({
             {outgoingConns.length > 0 && (
               <div className="border-t border-[#F0F0F2] pt-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73]">
-                  Sent Requests ({outgoingConns.length})
+                  {tx('Sent Requests ({0})', [outgoingConns.length])}
                 </p>
                 <div className="mt-2 space-y-2">
                   {outgoingConns.map((c) => (
                     <div key={c.id} className="flex items-center justify-between text-xs">
-                      <span>{c.peer.name} (Pending)</span>
+                      <span>{tx('{0} (Pending)', [c.peer.name])}</span>
                       <button
                         type="button"
                         onClick={() => actConnection(c.id, 'cancel')}
                         className="text-rose-600 hover:underline"
                       >
-                        Cancel
+                        {tx('Cancel')}
                       </button>
                     </div>
                   ))}
@@ -453,22 +452,20 @@ export function ProDashboardNetworkCareersTab({
               <div>
                 <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
                   <Link2 className="h-4 w-4 text-[#0055FF]" />
-                  Company Affiliations &amp; Verified Employment
+                  {tx('Company Affiliations & Verified Employment')}
                 </h2>
                 <p className="text-xs text-[#6E6E73]">
-                  Link your work experiences to registered Blu companies to request employer
-                  confirmation. Companies cannot edit your personal profile.
+                  {tx('Link your work experiences to registered Blu companies to request employer confirmation. Companies cannot edit your personal profile.')}
                 </p>
               </div>
               <Link href="/companies" className="text-xs font-semibold text-[#0055FF] hover:underline">
-                Browse Companies →
+                {tx('Browse Companies →')}
               </Link>
             </div>
 
             {!profile || profile.experiences.length === 0 ? (
               <p className="text-xs text-[#6E6E73]">
-                Add employment history under Skills &amp; Experience first, then request company
-                verification here.
+                {tx('Add employment history under Skills & Experience first, then request company verification here.')}
               </p>
             ) : (
               <div className="space-y-3">
@@ -480,19 +477,19 @@ export function ProDashboardNetworkCareersTab({
                           {exp.job_title} · {exp.company_name}
                         </p>
                         <p className="text-xs text-[#525866]">
-                          Affiliation Status:{' '}
+                          {tx('Affiliation Status:')}{' '}
                           <strong className="capitalize">
                             {exp.affiliation_status === 'verified'
-                              ? 'Verified by Employer'
+                              ? tx('Verified by Employer')
                               : exp.affiliation_status === 'pending'
-                              ? 'Pending Employer Confirmation'
-                              : 'Self-Declared'}
+                              ? tx('Pending Employer Confirmation')
+                              : tx('Self-Declared')}
                           </strong>
                         </p>
                       </div>
                       {exp.affiliation_status === 'verified' && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-                          <ShieldCheck className="h-3.5 w-3.5" /> Verified Affiliation
+                          <ShieldCheck className="h-3.5 w-3.5" />{' '}{tx('Verified Affiliation')}
                         </span>
                       )}
                     </div>
@@ -506,10 +503,10 @@ export function ProDashboardNetworkCareersTab({
                           }
                           className="blu-input w-auto min-w-[220px] text-xs"
                         >
-                          <option value="">Select registered Blu company...</option>
+                          <option value="">{tx('Select registered Blu company...')}</option>
                           {allCompanies.map((c) => (
                             <option key={c.id} value={c.id}>
-                              {c.name} ({c.district})
+                              {c.name} ({tx(c.district)})
                             </option>
                           ))}
                         </select>
@@ -518,7 +515,7 @@ export function ProDashboardNetworkCareersTab({
                           onClick={() => requestAffiliation(exp.id)}
                           className="rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
                         >
-                          Request Verification
+                          {tx('Request Verification')}
                         </button>
                       </div>
                     ) : (
@@ -527,7 +524,7 @@ export function ProDashboardNetworkCareersTab({
                         onClick={() => withdrawAffiliation(exp.id)}
                         className="text-xs font-semibold text-rose-600 hover:underline"
                       >
-                        Withdraw company link (keeps my personal employment record)
+                        {tx('Withdraw company link (keeps my personal employment record)')}
                       </button>
                     )}
                   </div>
@@ -540,15 +537,15 @@ export function ProDashboardNetworkCareersTab({
           <div className="grid gap-6 md:grid-cols-2">
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3">
               <h3 className="font-display text-sm font-bold text-[#111318]">
-                Followed Companies ({followedCompanies.length})
+                {tx('Followed Companies ({0})', [followedCompanies.length])}
               </h3>
               {followedCompanies.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">Follow companies to get notified of new roles.</p>
+                <p className="text-xs text-[#6E6E73]">{tx('Follow companies to get notified of new roles.')}</p>
               ) : (
                 followedCompanies.map((c) => (
                   <Link key={c.id} href={`/company/${c.slug}`} className="flex items-center justify-between text-xs font-semibold text-[#111318] hover:text-[#0055FF]">
                     <span>{c.name}</span>
-                    <span>{c.active_jobs_count} jobs →</span>
+                    <span>{tx('{0} jobs →', [c.active_jobs_count])}</span>
                   </Link>
                 ))
               )}
@@ -556,16 +553,16 @@ export function ProDashboardNetworkCareersTab({
 
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3">
               <h3 className="font-display text-sm font-bold text-[#111318]">
-                Blocked Accounts ({blockedUsers.length})
+                {tx('Blocked Accounts ({0})', [blockedUsers.length])}
               </h3>
               {blockedUsers.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">No blocked accounts.</p>
+                <p className="text-xs text-[#6E6E73]">{tx('No blocked accounts.')}</p>
               ) : (
                 blockedUsers.map((b) => (
                   <div key={b.blocked_user_id} className="flex items-center justify-between text-xs">
                     <span>{b.name}</span>
                     <button type="button" onClick={() => unblock(b.blocked_user_id)} className="font-semibold text-[#0055FF] hover:underline">
-                      Unblock
+                      {tx('Unblock')}
                     </button>
                   </div>
                 ))
@@ -582,13 +579,13 @@ export function ProDashboardNetworkCareersTab({
           {incomingRecReqs.length > 0 && (
             <div className="rounded-2xl border border-[#0055FF]/30 bg-[#F5F9FF] p-6 space-y-3">
               <h2 className="font-display text-base font-bold text-[#111318]">
-                Recommendation Requests For You ({incomingRecReqs.length})
+                {tx('Recommendation Requests For You ({0})', [incomingRecReqs.length])}
               </h2>
               {incomingRecReqs.map((rq) => (
                 <div key={rq.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
                   <div>
                     <p className="font-display text-sm font-bold text-[#111318]">
-                      {rq.requester?.name} ({rq.relationship_type.replace('_', ' ')})
+                      {rq.requester?.name} ({tx(rq.relationship_type.replace('_', ' '))})
                     </p>
                     {rq.message && <p className="text-xs text-[#525866]">{rq.message}</p>}
                   </div>
@@ -597,7 +594,7 @@ export function ProDashboardNetworkCareersTab({
                     onClick={() => setWriteForReq(rq)}
                     className="rounded-full bg-[#0055FF] px-4 py-1.5 text-xs font-semibold text-white"
                   >
-                    Write Recommendation
+                    {tx('Write Recommendation')}
                   </button>
                 </div>
               ))}
@@ -607,7 +604,7 @@ export function ProDashboardNetworkCareersTab({
           {writeForReq && (
             <form onSubmit={fulfillRecRequest} className="rounded-2xl border border-[#111318] bg-white p-6 space-y-3">
               <h3 className="font-display text-sm font-bold text-[#111318]">
-                Write Recommendation for {writeForReq.requester?.name}
+                {tx('Write Recommendation for {0}', [writeForReq.requester?.name])}
               </h3>
               <textarea
                 required
@@ -615,15 +612,15 @@ export function ProDashboardNetworkCareersTab({
                 rows={4}
                 value={writeBody}
                 onChange={(e) => setWriteBody(e.target.value)}
-                placeholder="Share specific workmanship, reliability, and technical strengths..."
+                placeholder={tx('Share specific workmanship, reliability, and technical strengths...')}
                 className="blu-input text-xs"
               />
               <div className="flex gap-2">
                 <button type="submit" className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white">
-                  Submit Recommendation
+                  {tx('Submit Recommendation')}
                 </button>
                 <button type="button" onClick={() => setWriteForReq(null)} className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold">
-                  Cancel
+                  {tx('Cancel')}
                 </button>
               </div>
             </form>
@@ -633,12 +630,11 @@ export function ProDashboardNetworkCareersTab({
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
             <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
               <Award className="h-4 w-4 text-[#0055FF]" />
-              Recommendations Received ({receivedRecs.length})
+              {tx('Recommendations Received ({0})', [receivedRecs.length])}
             </h2>
             {receivedRecs.length === 0 ? (
               <p className="text-xs text-[#6E6E73]">
-                No recommendations received yet. Ask a connected supervisor, employer, or colleague
-                below.
+                {tx('No recommendations received yet. Ask a connected supervisor, employer, or colleague below.')}
               </p>
             ) : (
               <div className="space-y-3">
@@ -649,7 +645,7 @@ export function ProDashboardNetworkCareersTab({
                         <p className="font-display text-sm font-bold text-[#111318]">
                           {rec.author.name} ·{' '}
                           <span className="font-normal capitalize text-[#525866]">
-                            {rec.relationship_type.replace('_', ' ')}
+                            {tx(rec.relationship_type.replace('_', ' '))}
                           </span>
                         </p>
                         <span
@@ -659,11 +655,11 @@ export function ProDashboardNetworkCareersTab({
                               : 'bg-emerald-50 text-emerald-700'
                           }`}
                         >
-                          {rec.evidence_label}
+                          {tx(rec.evidence_label)}
                         </span>
                       </div>
                       <span className="rounded-full bg-[#F7F6F2] px-2.5 py-0.5 text-[11px] font-bold uppercase">
-                        {rec.status?.replace('_', ' ')}
+                        {tx(rec.status?.replace('_', ' '))}
                       </span>
                     </div>
                     <p className="text-xs leading-relaxed text-[#252830]">&ldquo;{rec.body}&rdquo;</p>
@@ -674,7 +670,7 @@ export function ProDashboardNetworkCareersTab({
                           onClick={() => respondRec(rec.id, 'approve')}
                           className="rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white"
                         >
-                          Approve &amp; Show on Profile
+                          {tx('Approve & Show on Profile')}
                         </button>
                       )}
                       {rec.status !== 'rejected' && (
@@ -683,7 +679,7 @@ export function ProDashboardNetworkCareersTab({
                           onClick={() => respondRec(rec.id, 'reject')}
                           className="rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#525866]"
                         >
-                          Hide
+                          {tx('Hide')}
                         </button>
                       )}
                     </div>
@@ -696,10 +692,10 @@ export function ProDashboardNetworkCareersTab({
           {/* Request a Recommendation from a Connection */}
           <form onSubmit={sendRecRequest} className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-3">
             <h2 className="font-display text-base font-bold text-[#111318]">
-              Request a Professional Recommendation
+              {tx('Request a Professional Recommendation')}
             </h2>
             {connections.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">Connect with a colleague, supervisor, or employer first to send a request.</p>
+              <p className="text-xs text-[#6E6E73]">{tx('Connect with a colleague, supervisor, or employer first to send a request.')}</p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 <select
@@ -708,7 +704,7 @@ export function ProDashboardNetworkCareersTab({
                   onChange={(e) => setReqTargetUserId(e.target.value)}
                   className="blu-input text-xs"
                 >
-                  <option value="">Choose a connection...</option>
+                  <option value="">{tx('Choose a connection...')}</option>
                   {connections.map((c) => (
                     <option key={c.peer.user_id} value={c.peer.user_id}>
                       {c.peer.name}
@@ -716,20 +712,20 @@ export function ProDashboardNetworkCareersTab({
                   ))}
                 </select>
                 <select value={reqRelType} onChange={(e) => setReqRelType(e.target.value)} className="blu-input text-xs">
-                  <option value="colleague">Colleague</option>
-                  <option value="supervisor">Supervisor</option>
-                  <option value="current_employer">Current Employer</option>
-                  <option value="former_employer">Former Employer</option>
-                  <option value="training_instructor">Training Instructor</option>
+                  <option value="colleague">{tx('Colleague')}</option>
+                  <option value="supervisor">{tx('Supervisor')}</option>
+                  <option value="current_employer">{tx('Current Employer')}</option>
+                  <option value="former_employer">{tx('Former Employer')}</option>
+                  <option value="training_instructor">{tx('Training Instructor')}</option>
                 </select>
                 <input
                   value={reqMessage}
                   onChange={(e) => setReqMessage(e.target.value)}
-                  placeholder="Optional short reminder about the project we worked on..."
+                  placeholder={tx('Optional short reminder about the project we worked on...')}
                   className="blu-input text-xs sm:col-span-2"
                 />
                 <button type="submit" className="w-fit rounded-full bg-[#111318] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]">
-                  Send Request
+                  {tx('Send Request')}
                 </button>
               </div>
             )}
@@ -738,14 +734,14 @@ export function ProDashboardNetworkCareersTab({
           {authoredRecs.length > 0 && (
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-2">
               <h3 className="font-display text-sm font-bold text-[#111318]">
-                Recommendations You Wrote ({authoredRecs.length})
+                {tx('Recommendations You Wrote ({0})', [authoredRecs.length])}
               </h3>
               {authoredRecs.map((rec) => (
                 <div key={rec.id} className="flex items-center justify-between py-2 text-xs">
                   <span>
-                    For <strong>{rec.recipient_name}</strong> ({rec.status?.replace('_', ' ')})
+                    {tx('For {0}', [rec.recipient_name])} ({tx(rec.status?.replace('_', ' '))})
                   </span>
-                  <span className="text-[#6E6E73]">{rec.evidence_label}</span>
+                  <span className="text-[#6E6E73]">{tx(rec.evidence_label)}</span>
                 </div>
               ))}
             </div>
@@ -760,15 +756,15 @@ export function ProDashboardNetworkCareersTab({
             <div className="flex items-center justify-between">
               <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
                 <Briefcase className="h-4 w-4 text-[#0055FF]" />
-                My Job Applications ({applications.length})
+                {tx('My Job Applications ({0})', [applications.length])}
               </h2>
               <Link href="/jobs" className="text-xs font-semibold text-[#0055FF] hover:underline">
-                Browse Open Roles →
+                {tx('Browse Open Roles →')}
               </Link>
             </div>
             {applications.length === 0 ? (
               <p className="text-xs text-[#6E6E73]">
-                You haven&apos;t applied to any opportunities yet. Apply in one tap from Blu Careers.
+                {tx("You haven't applied to any opportunities yet. Apply in one tap from Blu Careers.")}
               </p>
             ) : (
               <div className="space-y-3">
@@ -777,28 +773,33 @@ export function ProDashboardNetworkCareersTab({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <Link href={`/jobs/${app.opportunity?.slug || ''}`} className="font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]">
-                          {app.opportunity?.title || 'Opportunity'}
+                          {app.opportunity?.title || tx('Opportunity')}
                         </Link>
                         <p className="text-xs text-[#525866]">
-                          {app.opportunity?.company_name} · {app.opportunity?.district}
+                          {app.opportunity?.company_name} · {tx(app.opportunity?.district)}
                         </p>
                       </div>
                       <span className="rounded-full bg-[#0055FF]/10 px-3 py-1 text-xs font-bold uppercase text-[#0055FF]">
-                        {app.status.replace('_', ' ')}
+                        {tx(app.status.replace('_', ' '))}
                       </span>
                     </div>
                     {app.timeline && app.timeline.length > 0 && (
                       <div className="text-[11px] text-[#6E6E73]">
-                        Latest update: {app.timeline[app.timeline.length - 1].note || app.status.replace('_', ' ')}
+                        {tx('Latest update: {0}', [app.timeline[app.timeline.length - 1].note || tx(app.status.replace('_', ' '))])}
                       </div>
                     )}
-                    {app.status !== 'withdrawn' && app.status !== 'hired' && (
+                    {app.status === 'withdrawn' && app.opportunity?.status === 'published' && (
+                      <Link href={`/jobs/${app.opportunity.slug}`} className="text-xs font-semibold text-[#0055FF] hover:underline">
+                        {tx('Apply again')}
+                      </Link>
+                    )}
+                    {!['withdrawn', 'hired', 'rejected'].includes(app.status) && (
                       <button
                         type="button"
                         onClick={() => withdrawApp(app.id)}
                         className="text-xs font-semibold text-rose-600 hover:underline"
                       >
-                        Withdraw Application
+                        {tx('Withdraw Application')}
                       </button>
                     )}
                   </div>
@@ -811,16 +812,16 @@ export function ProDashboardNetworkCareersTab({
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-3">
               <h3 className="inline-flex items-center gap-2 font-display text-sm font-bold text-[#111318]">
                 <Bookmark className="h-4 w-4 text-[#0055FF]" />
-                Saved Opportunities ({savedJobs.length})
+                {tx('Saved Opportunities ({0})', [savedJobs.length])}
               </h3>
               {savedJobs.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">No saved opportunities yet.</p>
+                <p className="text-xs text-[#6E6E73]">{tx('No saved opportunities yet.')}</p>
               ) : (
                 savedJobs.map((j) => (
                   <Link key={j.id} href={`/jobs/${j.slug}`} className="flex items-center justify-between rounded-xl bg-[#F7F6F2] p-3 text-xs hover:bg-[#EFECE4]">
                     <div>
                       <p className="font-bold text-[#111318]">{j.title}</p>
-                      <p className="text-[#525866]">{j.company_name} · {j.district}</p>
+                      <p className="text-[#525866]">{j.company_name} · {tx(j.district)}</p>
                     </div>
                     <ExternalLink className="h-3.5 w-3.5 text-[#0055FF]" />
                   </Link>
@@ -831,26 +832,31 @@ export function ProDashboardNetworkCareersTab({
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-3">
               <h3 className="inline-flex items-center gap-2 font-display text-sm font-bold text-[#111318]">
                 <Building2 className="h-4 w-4 text-[#0055FF]" />
-                Employer Contact Requests ({contactRequests.length})
+                {tx('Employer Contact Requests ({0})', [contactRequests.length])}
               </h3>
               {contactRequests.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">No direct employer contact requests yet.</p>
+                <p className="text-xs text-[#6E6E73]">{tx('No direct employer contact requests yet.')}</p>
               ) : (
                 contactRequests.map((cr) => (
                   <div key={cr.id} className="rounded-xl border border-[#E5E7EB] p-3 text-xs space-y-2">
                     <p className="font-bold text-[#111318]">{cr.company?.name}</p>
                     <p className="text-[#525866]">{cr.message}</p>
                     {cr.status === 'pending' ? (
-                      <div className="flex gap-2">
-                        <button type="button" onClick={() => respondContactReq(cr.id, 'accepted')} className="rounded-full bg-[#0055FF] px-3 py-1 font-semibold text-white">
-                          Accept
-                        </button>
-                        <button type="button" onClick={() => respondContactReq(cr.id, 'declined')} className="rounded-full border border-[#D2D2D7] px-3 py-1 font-semibold">
-                          Decline
-                        </button>
-                      </div>
+                      <>
+                        <p className="text-[#6E6E73]">
+                          {tx('If you accept, this company will see your phone number and email.')}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => respondContactReq(cr.id, 'accepted')} className="rounded-full bg-[#0055FF] px-3 py-1 font-semibold text-white">
+                            {tx('Accept and share my contact')}
+                          </button>
+                          <button type="button" onClick={() => respondContactReq(cr.id, 'declined')} className="rounded-full border border-[#D2D2D7] px-3 py-1 font-semibold">
+                            {tx('Decline')}
+                          </button>
+                        </div>
+                      </>
                     ) : (
-                      <span className="font-semibold capitalize text-[#6E6E73]">{cr.status}</span>
+                      <span className="font-semibold capitalize text-[#6E6E73]">{tx(cr.status)}</span>
                     )}
                   </div>
                 ))
@@ -867,19 +873,19 @@ export function ProDashboardNetworkCareersTab({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
                 <Bell className="h-4 w-4 text-[#0055FF]" />
-                Notification Center
+                {tx('Notification Center')}
               </h2>
               <button
                 type="button"
                 onClick={markAllRead}
                 className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#111318] hover:border-[#111318]"
               >
-                <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+                <CheckCheck className="h-3.5 w-3.5" />{' '}{tx('Mark all read')}
               </button>
             </div>
 
             {notifications.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">No notifications yet.</p>
+              <p className="text-xs text-[#6E6E73]">{tx('No notifications yet.')}</p>
             ) : (
               <div className="divide-y divide-[#F0F0F2]">
                 {notifications.map((n) => (
@@ -898,9 +904,16 @@ export function ProDashboardNetworkCareersTab({
                     </div>
                     <div className="flex items-center gap-2">
                       {n.action_url && (
-                        <Link href={n.action_url} className="text-xs font-semibold text-[#0055FF] hover:underline">
-                          Open
-                        </Link>
+                        // A full page load, so a link to another tab of this same page works too.
+                        <a
+                          href={n.action_url}
+                          onClick={() => {
+                            if (!n.is_read) void apiFetch(`/api/v1/me/notifications/${n.id}/read`, { method: 'POST', keepalive: true }).catch(() => {});
+                          }}
+                          className="text-xs font-semibold text-[#0055FF] hover:underline"
+                        >
+                          {tx('Open')}
+                        </a>
                       )}
                       {!n.is_read && (
                         <button
@@ -908,7 +921,7 @@ export function ProDashboardNetworkCareersTab({
                           onClick={() => markNotifRead(n.id)}
                           className="rounded-full border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-semibold text-[#525866]"
                         >
-                          Read
+                          {tx('Read')}
                         </button>
                       )}
                     </div>
@@ -919,7 +932,7 @@ export function ProDashboardNetworkCareersTab({
 
             {/* Notification Preferences */}
             <div className="border-t border-[#E5E7EB] pt-4">
-              <p className="text-xs font-bold text-[#111318]">Notification Preferences</p>
+              <p className="text-xs font-bold text-[#111318]">{tx('Notification Preferences')}</p>
               <div className="mt-2.5 grid gap-2 text-xs sm:grid-cols-3">
                 {[
                   ['notify_connections', 'Connections'],
@@ -936,7 +949,7 @@ export function ProDashboardNetworkCareersTab({
                       onChange={() => togglePref(key)}
                       className="h-3.5 w-3.5 rounded accent-[#0055FF]"
                     />
-                    {label}
+                    {tx(label)}
                   </label>
                 ))}
               </div>
@@ -948,34 +961,20 @@ export function ProDashboardNetworkCareersTab({
             <div>
               <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
                 <Activity className="h-4 w-4 text-[#0055FF]" />
-                Professional Network Activity
+                {tx('Professional Network Activity')}
               </h2>
               <p className="text-xs text-[#6E6E73]">
-                Structured updates: newly published portfolios, verified affiliations, career
-                milestones, and active opportunities across Sri Lanka.
+                {tx('Structured updates: newly published portfolios, verified affiliations, career milestones, and active opportunities across Sri Lanka.')}
               </p>
             </div>
 
             {profile?.published && (
-              <form onSubmit={postMilestone} className="grid gap-2.5 rounded-xl bg-[#F7F6F2] p-4">
-                <input
-                  value={milestoneTitle}
-                  onChange={(e) => setMilestoneTitle(e.target.value)}
-                  placeholder="Share a verified career milestone (e.g. Completed NVQ Level 4 Industrial Wiring assessment)"
-                  className="blu-input text-xs"
-                />
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    value={milestoneSummary}
-                    onChange={(e) => setMilestoneSummary(e.target.value)}
-                    placeholder="Optional short technical detail..."
-                    className="blu-input flex-1 text-xs"
-                  />
-                  <button type="submit" className="rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]">
-                    Share Milestone
-                  </button>
-                </div>
-              </form>
+              <Link
+                href="/dashboard?tab=posts"
+                className="inline-flex rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+              >
+                {tx('Share your work')}
+              </Link>
             )}
 
             <div className="divide-y divide-[#F0F0F2]">
@@ -983,20 +982,20 @@ export function ProDashboardNetworkCareersTab({
                 <div key={ev.id} className="flex items-start justify-between gap-3 py-3 text-xs">
                   <div>
                     <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[10px] font-bold uppercase text-[#525866]">
-                      {ev.event_type.replace('_', ' ')}
+                      {tx(ev.event_type.replace('_', ' '))}
                     </span>
                     <p className="mt-1 font-display text-sm font-bold text-[#111318]">{ev.title}</p>
                     {ev.summary && <p className="text-[#525866]">{ev.summary}</p>}
                   </div>
                   {ev.action_url && (
                     <Link href={ev.action_url} className="shrink-0 font-semibold text-[#0055FF] hover:underline">
-                      View →
+                      {tx('View →')}
                     </Link>
                   )}
                 </div>
               ))}
               {activityEvents.length === 0 && (
-                <p className="py-4 text-xs text-[#6E6E73]">No recent network milestones yet.</p>
+                <p className="py-4 text-xs text-[#6E6E73]">{tx('No recent network milestones yet.')}</p>
               )}
             </div>
           </div>

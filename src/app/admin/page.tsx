@@ -19,6 +19,7 @@ import {
   Lock,
   Mail,
   MessageSquareQuote,
+  Newspaper,
   Plus,
   RefreshCw,
   Send,
@@ -40,6 +41,7 @@ import {
   AdminOverviewPanel,
   type AdminInsightsPayload,
 } from '@/components/admin/AdminOverviewPanel';
+import { AdminPostsPanel } from '@/components/admin/AdminPostsPanel';
 import {
   AdminAudiencePanel,
   AdminBlogsPanel,
@@ -64,6 +66,7 @@ type AdminTab =
   | 'qualifications'
   | 'profiles'
   | 'projects'
+  | 'posts'
   | 'companies'
   | 'opportunities'
   | 'employers'
@@ -134,6 +137,10 @@ interface AdminCompanyRow {
     file_url?: string | null;
     status: string;
   }[];
+}
+
+function hasPendingRecords(company: AdminCompanyRow): boolean {
+  return Boolean(company.verification_records?.some((r) => r.status === 'pending'));
 }
 
 interface AdminOpportunityRow {
@@ -209,7 +216,13 @@ interface AdminKycDoc {
   original_filename?: string | null;
   file_url?: string | null;
   status: string;
-  user?: { first_name?: string; last_name?: string; display_name?: string; email?: string };
+  user?: {
+    first_name?: string;
+    last_name?: string;
+    display_name?: string;
+    email?: string;
+    blu_profile?: { name?: string | null } | null;
+  };
 }
 
 function extractList<T>(payload: unknown): T[] {
@@ -750,6 +763,7 @@ export default function AdminModerationConsolePage() {
     },
     { id: 'profiles', label: 'Profile Moderation', icon: ShieldAlert, group: 'People & Trust' },
     { id: 'projects', label: 'Portfolio Projects', icon: FolderKanban, group: 'People & Trust' },
+    { id: 'posts', label: 'Work Posts', icon: Newspaper, group: 'People & Trust' },
     {
       id: 'companies',
       label: 'Companies & Verification',
@@ -814,6 +828,7 @@ export default function AdminModerationConsolePage() {
   return (
     <DashboardShell
       brandBadge="Blu Operations"
+      showLanguage={false}
       title={navItems.find((n) => n.id === tab)?.label || 'Admin'}
       subtitle="Blu Sri Lanka operations, publishing, verification compliance & immutable audit trail"
       user={user!}
@@ -931,6 +946,8 @@ export default function AdminModerationConsolePage() {
           />
         )}
 
+        {tab === 'posts' && <AdminPostsPanel note={reviewNote} onDone={() => setReviewNote('')} />}
+
         {tab === 'kyc' && (
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
             <h2 className="font-display text-base font-bold text-[#111318]">
@@ -953,6 +970,11 @@ export default function AdminModerationConsolePage() {
                       <p className="text-[#525866]">
                         {d.verification_type} · Status: <strong>{d.status}</strong>
                       </p>
+                      {d.user?.blu_profile?.name && (
+                        <p className="text-[#525866]">
+                          Name shown on public profile: <strong>{d.user.blu_profile.name}</strong>
+                        </p>
+                      )}
                       {d.file_url && (
                         <a
                           href={d.file_url}
@@ -1207,23 +1229,23 @@ export default function AdminModerationConsolePage() {
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {c.verification_status !== 'verified' && (
+                      {(c.verification_status !== 'verified' || hasPendingRecords(c)) && (
                         <button
                           type="button"
                           onClick={() => reviewCompanyVerification(c.id, 'verified')}
                           className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Approve Verification
+                          {c.verification_status === 'verified' ? 'Approve New Documents' : 'Approve Verification'}
                         </button>
                       )}
-                      {c.verification_status === 'pending' && (
+                      {(c.verification_status === 'pending' || hasPendingRecords(c)) && (
                         <button
                           type="button"
                           onClick={() => reviewCompanyVerification(c.id, 'rejected')}
                           className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700"
                         >
-                          Reject
+                          {c.verification_status === 'verified' ? 'Reject and Remove Badge' : 'Reject'}
                         </button>
                       )}
                       {c.moderation_status !== 'suspended' ? (

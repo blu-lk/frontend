@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowRight, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
@@ -54,7 +55,8 @@ const VERIFICATION_STANDARDS = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const tx = await getT();
   return (
     <div className="bg-white text-[#111318]">
       <JsonLd data={aboutJsonLd} />
@@ -66,17 +68,15 @@ export default function AboutPage() {
             </div>
             <div className="lg:col-span-5">
               <p className="text-base leading-relaxed text-[#525866] sm:text-lg">
-                Operated by Blu Innovations (Private) Limited in Colombo, Blu builds portable
-                professional profiles, visual proof-of-work portfolios, digital Blu Cards, and
-                practical trade utilities for skilled technicians and vocational graduates.
+                {tx('Operated by Blu Innovations (Private) Limited in Colombo, Blu builds portable professional profiles, visual proof-of-work portfolios, digital Blu Cards, and practical trade utilities for skilled technicians and vocational graduates.')}
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/sign-up" className="blu-btn-primary">
-                  Create Free Profile
+                  {tx('Create Free Profile')}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="/employers" className="blu-btn-outline">
-                  For Employers
+                  {tx('For Employers')}
                 </Link>
               </div>
             </div>
@@ -86,29 +86,28 @@ export default function AboutPage() {
             <div className="aspect-[16/9] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#111318] lg:col-span-8">
               <img
                 src="/images/workforce/solar-colombo.jpg"
-                alt="Sri Lankan solar PV technician inspecting a commercial rooftop array in Colombo"
+                alt={tx('Sri Lankan solar PV technician inspecting a commercial rooftop array in Colombo')}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="flex flex-col justify-between rounded-2xl bg-[#111318] p-8 text-white lg:col-span-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B5FF]">
-                  Company Profile
+                  {tx('Company Profile')}
                 </p>
                 <h2 className="mt-3 font-display text-2xl font-bold leading-snug">
-                  Blu Innovations (Private) Limited
+                  {tx('Blu Innovations (Private) Limited')}
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#9CA3AF]">
-                  Building credible digital career infrastructure for electricians, HVAC engineers,
-                  solar technicians, plumbers, mechanics, welders, contractors, and NVQ graduates.
+                  {tx('Building credible digital career infrastructure for electricians, HVAC engineers, solar technicians, plumbers, mechanics, welders, contractors, and NVQ graduates.')}
                 </p>
               </div>
               <div className="mt-8 space-y-2.5 border-t border-white/10 pt-6 text-xs text-[#D1D5DB]">
                 <div className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 text-[#0055FF]" /> Colombo, Sri Lanka
+                  <MapPin className="h-4 w-4 text-[#0055FF]" />{' '}{tx('Colombo, Sri Lanka')}
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 text-[#0055FF]" /> support@blu.lk
+                  <Mail className="h-4 w-4 text-[#0055FF]" />{' '}{tx('support@blu.lk')}
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Phone className="h-4 w-4 text-[#0055FF]" /> +94 777 934 540
@@ -123,23 +122,18 @@ export default function AboutPage() {
         <div className="blu-container grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0055FF]">
-              Our Purpose
+              {tx('Our Purpose')}
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318]">
-              Why skilled trades need their own professional network.
+              {tx('Why skilled trades need their own professional network.')}
             </h2>
           </div>
           <div className="space-y-5 text-[16px] leading-[1.8] text-[#3A3F4B] lg:col-span-8">
             <p>
-              Corporate professionals have long had dedicated platforms to document their careers,
-              credentials, and work. Yet the skilled technicians who power Sri Lanka&apos;s homes,
-              factories, hotels, solar grids, and vehicles have relied on informal phone referrals
-              and scattered chat photos.
+              {tx("Corporate professionals have long had dedicated platforms to document their careers, credentials, and work. Yet the skilled technicians who power Sri Lanka's homes, factories, hotels, solar grids, and vehicles have relied on informal phone referrals and scattered chat photos.")}
             </p>
             <p>
-              Blu gives every skilled professional permanent ownership of their reputation: a clean
-              public profile URL, photo-led project portfolios, an instant WhatsApp Blu Card, a
-              trilingual-ready PDF CV, and free browser tools they can use on real jobs every week.
+              {tx('Blu gives every skilled professional permanent ownership of their reputation: a clean public profile URL, photo-led project portfolios, an instant WhatsApp Blu Card, a trilingual-ready PDF CV, and free browser tools they can use on real jobs every week.')}
             </p>
           </div>
         </div>
@@ -149,14 +143,13 @@ export default function AboutPage() {
         <div className="blu-container">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
-              Verification Transparency
+              {tx('Verification Transparency')}
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
-              Clear separation between verified and self-declared information.
+              {tx('Clear separation between verified and self-declared information.')}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#9CA3AF]">
-              Blu verification confirms document review by our compliance team. It never implies a
-              warranty of physical workmanship or service outcomes.
+              {tx('Blu verification confirms document review by our compliance team. It never implies a warranty of physical workmanship or service outcomes.')}
             </p>
           </div>
 
@@ -168,10 +161,10 @@ export default function AboutPage() {
               >
                 <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#93B5FF]">
                   <ShieldCheck className="h-4 w-4 text-[#0055FF]" />
-                  {item.tier}
+                  {tx(item.tier)}
                 </div>
-                <h3 className="mt-3 font-display text-lg font-bold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{item.detail}</p>
+                <h3 className="mt-3 font-display text-lg font-bold text-white">{tx(item.title)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{tx(item.detail)}</p>
               </div>
             ))}
           </div>

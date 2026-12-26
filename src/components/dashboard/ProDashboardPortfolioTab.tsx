@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import {
   ArrowDown,
@@ -29,6 +30,7 @@ export function ProDashboardPortfolioTab({
   taxonomies: TaxonomiesBootstrap;
   onProfileUpdated: () => Promise<void>;
 }) {
+  const tx = useT();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [tradeId, setTradeId] = useState<number | ''>(profile.primary_category_id || '');
@@ -78,7 +80,7 @@ export function ProDashboardPortfolioTab({
     setErr('');
     setMsg('');
     if (isPublished && !consentConfirmed) {
-      setErr('Please confirm photo and property privacy consent before publishing.');
+      setErr(tx('Please confirm photo and property privacy consent before publishing.'));
       return;
     }
 
@@ -107,18 +109,18 @@ export function ProDashboardPortfolioTab({
           method: 'PATCH',
           body: JSON.stringify(payload),
         });
-        setMsg('Portfolio project updated.');
+        setMsg(tx('Portfolio project updated.'));
       } else {
         await apiFetch('/api/v1/me/projects', {
           method: 'POST',
           body: JSON.stringify(payload),
         });
-        setMsg('Portfolio project created. You can now attach gallery or before/after photos below.');
+        setMsg(tx('Portfolio project created. You can now attach gallery or before/after photos below.'));
       }
       resetForm();
       await onProfileUpdated();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to save project.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to save project.'));
     } finally {
       setSaving(false);
     }
@@ -129,10 +131,10 @@ export function ProDashboardPortfolioTab({
     setMsg('');
     try {
       await apiFetch(`/api/v1/me/projects/${projectId}`, { method: 'DELETE' });
-      setMsg('Project and its photos deleted.');
+      setMsg(tx('Project and its photos deleted.'));
       await onProfileUpdated();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to delete project.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to delete project.'));
     }
   }
 
@@ -148,7 +150,7 @@ export function ProDashboardPortfolioTab({
       });
       await onProfileUpdated();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to reorder projects.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to reorder projects.'));
     }
   }
 
@@ -171,10 +173,10 @@ export function ProDashboardPortfolioTab({
         method: 'POST',
         body: fd,
       });
-      setMsg('Photo sanitized (EXIF stripped) and uploaded.');
+      setMsg(tx('Photo sanitized (EXIF stripped) and uploaded.'));
       await onProfileUpdated();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Photo upload failed.');
+      setErr(e2 instanceof Error ? e2.message : tx('Photo upload failed.'));
     } finally {
       setUploadingKey(null);
     }
@@ -185,7 +187,7 @@ export function ProDashboardPortfolioTab({
       await apiFetch(`/api/v1/me/projects/${projectId}/media/${mediaId}`, { method: 'DELETE' });
       await onProfileUpdated();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to remove photo.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to remove photo.'));
     }
   }
 
@@ -210,11 +212,10 @@ export function ProDashboardPortfolioTab({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-display text-base font-bold text-[#111318]">
-              {editingId ? 'Edit Portfolio Project' : 'Add Completed Work Project'}
+              {editingId ? tx('Edit Portfolio Project') : tx('Add Completed Work Project')}
             </h2>
             <p className="text-xs text-[#6E6E73]">
-              Use district-level location only (never private street addresses). All uploaded photos
-              are stripped of GPS metadata automatically.
+              {tx('Use district-level location only (never private street addresses). All uploaded photos are stripped of GPS metadata automatically.')}
             </p>
           </div>
           {editingId && (
@@ -223,33 +224,33 @@ export function ProDashboardPortfolioTab({
               onClick={resetForm}
               className="text-xs font-semibold text-[#525866] hover:text-[#111318]"
             >
-              Cancel Edit
+              {tx('Cancel Edit')}
             </button>
           )}
         </div>
 
         <div className="grid gap-3.5 sm:grid-cols-2">
           <label className="block sm:col-span-2">
-            <span className="text-xs font-semibold text-[#111318]">Project Title *</span>
+            <span className="text-xs font-semibold text-[#111318]">{tx('Project Title *')}</span>
             <input
               type="text"
               required
               minLength={3}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. 10kW Hybrid Solar & 3-Phase DB Upgrade"
+              placeholder={tx('e.g. 10kW Hybrid Solar & 3-Phase DB Upgrade')}
               className="blu-input mt-1"
             />
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#111318]">Trade Category</span>
+            <span className="text-xs font-semibold text-[#111318]">{tx('Trade Category')}</span>
             <select
               value={tradeId}
               onChange={(e) => setTradeId(e.target.value ? Number(e.target.value) : '')}
               className="blu-input mt-1 text-xs"
             >
-              <option value="">Select trade...</option>
+              <option value="">{tx('Select trade...')}</option>
               {taxonomies.categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -260,7 +261,7 @@ export function ProDashboardPortfolioTab({
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">District (No Street)</span>
+              <span className="text-xs font-semibold text-[#111318]">{tx('District (No Street)')}</span>
               <select
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
@@ -268,13 +269,13 @@ export function ProDashboardPortfolioTab({
               >
                 {taxonomies.districts.map((d) => (
                   <option key={d} value={d}>
-                    {d}
+                    {tx(d)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">Year</span>
+              <span className="text-xs font-semibold text-[#111318]">{tx('Year')}</span>
               <input
                 type="number"
                 min={1990}
@@ -288,12 +289,12 @@ export function ProDashboardPortfolioTab({
         </div>
 
         <label className="block">
-          <span className="text-xs font-semibold text-[#111318]">Work Performed &amp; Outcome</span>
+          <span className="text-xs font-semibold text-[#111318]">{tx('Work Performed & Outcome')}</span>
           <textarea
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe technical scope, safety testing, and final handover..."
+            placeholder={tx('Describe technical scope, safety testing, and final handover...')}
             className="blu-input mt-1 text-xs"
           />
         </label>
@@ -301,25 +302,25 @@ export function ProDashboardPortfolioTab({
         <div className="grid gap-3.5 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-semibold text-[#111318]">
-              Materials &amp; Tools (comma separated)
+              {tx('Materials & Tools (comma separated)')}
             </span>
             <input
               type="text"
               value={toolsInput}
               onChange={(e) => setToolsInput(e.target.value)}
-              placeholder="Schneider MCB, Huawei Inverter, Fluke Meter"
+              placeholder={tx('Schneider MCB, Huawei Inverter, Fluke Meter')}
               className="blu-input mt-1 text-xs"
             />
           </label>
           <label className="block">
             <span className="text-xs font-semibold text-[#111318]">
-              Skills Demonstrated (comma separated)
+              {tx('Skills Demonstrated (comma separated)')}
             </span>
             <input
               type="text"
               value={skillsInput}
               onChange={(e) => setSkillsInput(e.target.value)}
-              placeholder="3-Phase Wiring, Earthing, Commissioning"
+              placeholder={tx('3-Phase Wiring, Earthing, Commissioning')}
               className="blu-input mt-1 text-xs"
             />
           </label>
@@ -333,7 +334,7 @@ export function ProDashboardPortfolioTab({
               onChange={(e) => setIsPublished(e.target.checked)}
               className="h-4 w-4 rounded accent-[#0055FF]"
             />
-            Publish this project on my public profile
+            {tx('Publish this project on my public profile')}
           </label>
           <label className="flex cursor-pointer items-start gap-2 text-[#374151]">
             <input
@@ -343,9 +344,7 @@ export function ProDashboardPortfolioTab({
               className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#0055FF]"
             />
             <span>
-              <strong>Property &amp; Privacy Consent:</strong> I confirm I have permission to share
-              these work photos and they do not reveal private client street addresses, vehicle
-              number plates, or identifiable residents without consent.
+              <strong>{tx('Property & Privacy Consent:')}</strong>{' '}{tx('I confirm I have permission to share these work photos and they do not reveal private client street addresses, vehicle number plates, or identifiable residents without consent.')}
             </span>
           </label>
         </div>
@@ -356,7 +355,7 @@ export function ProDashboardPortfolioTab({
           className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
         >
           <Plus className="h-3.5 w-3.5" />
-          {saving ? 'Saving...' : editingId ? 'Update Project' : 'Create Project'}
+          {saving ? tx('Saving...') : editingId ? tx('Update Project') : tx('Create Project')}
         </button>
       </form>
 
@@ -364,7 +363,7 @@ export function ProDashboardPortfolioTab({
       <div className="space-y-4">
         {profile.projects.length === 0 ? (
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center text-sm text-[#525866]">
-            No portfolio projects yet. Add your first completed project above to build proof of work.
+            {tx('No portfolio projects yet. Add your first completed project above to build proof of work.')}
           </div>
         ) : (
           profile.projects.map((proj, idx) => (
@@ -383,16 +382,16 @@ export function ProDashboardPortfolioTab({
                           : 'bg-[#F5F5F7] text-[#6E6E73]'
                       }`}
                     >
-                      {proj.is_published ? 'Published' : 'Draft'}
+                      {proj.is_published ? tx('Published') : tx('Draft')}
                     </span>
                     {proj.has_before_after && (
                       <span className="rounded-full bg-[#0055FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#0055FF]">
-                        Before &amp; After
+                        {tx('Before & After')}
                       </span>
                     )}
                   </div>
                   <p className="mt-0.5 text-xs text-[#525866]">
-                    {[proj.trade_category?.name, proj.district, proj.completed_year]
+                    {[proj.trade_category?.name, tx(proj.district), proj.completed_year]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
@@ -404,7 +403,7 @@ export function ProDashboardPortfolioTab({
                     disabled={idx === 0}
                     onClick={() => handleReorder(idx, -1)}
                     className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#525866] hover:text-[#111318] disabled:opacity-30"
-                    title="Move up"
+                    title={tx('Move up')}
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -413,7 +412,7 @@ export function ProDashboardPortfolioTab({
                     disabled={idx === profile.projects.length - 1}
                     onClick={() => handleReorder(idx, 1)}
                     className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#525866] hover:text-[#111318] disabled:opacity-30"
-                    title="Move down"
+                    title={tx('Move down')}
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -422,14 +421,14 @@ export function ProDashboardPortfolioTab({
                     onClick={() => startEdit(proj)}
                     className="rounded-lg border border-[#E5E7EB] px-2.5 py-1 text-xs font-semibold text-[#111318] hover:border-[#111318]"
                   >
-                    Edit
+                    {tx('Edit')}
                   </button>
                   {proj.is_published && profile.published && (
                     <Link
                       href={`/projects/${proj.slug}`}
                       target="_blank"
                       className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#0055FF]"
-                      title="Open public project link"
+                      title={tx('Open public project link')}
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                     </Link>
@@ -438,7 +437,7 @@ export function ProDashboardPortfolioTab({
                     type="button"
                     onClick={() => handleDeleteProject(proj.id)}
                     className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
-                    title="Delete project"
+                    title={tx('Delete project')}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -470,13 +469,13 @@ export function ProDashboardPortfolioTab({
                         />
                       )}
                       <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
-                        {m.role}
+                        {tx(m.role)}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleDeleteMedia(proj.id, m.id)}
                         className="absolute right-2 top-2 rounded-full bg-white/90 p-1 text-rose-600 shadow hover:bg-rose-600 hover:text-white"
-                        aria-label="Delete photo"
+                        aria-label={tx('Delete photo')}
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -505,7 +504,7 @@ export function ProDashboardPortfolioTab({
                       ) : (
                         <Upload className="h-3.5 w-3.5" />
                       )}
-                      <span>{busy ? 'Uploading...' : label}</span>
+                      <span>{busy ? tx('Uploading...') : tx(label)}</span>
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"

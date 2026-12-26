@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useT } from '@/lib/i18n';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -24,6 +25,7 @@ export function BottomSheet({
   children,
   footer,
 }: BottomSheetProps) {
+  const tx = useT();
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
@@ -69,7 +71,7 @@ export function BottomSheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label={`Close ${title}`}
+            aria-label={tx('Close {0}', [title])}
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blu-warm text-blu-ink transition hover:bg-blu-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           >
             <X className="h-5 w-5" />

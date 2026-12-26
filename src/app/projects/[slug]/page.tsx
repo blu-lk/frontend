@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft, BadgeCheck, Calendar, MapPin, Wrench } from 'lucide-react';
@@ -41,6 +42,7 @@ export default async function PublicPortfolioProjectPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const tx = await getT();
   const { slug } = await params;
   const project = await loadProject(slug);
   if (!project) notFound();
@@ -56,7 +58,7 @@ export default async function PublicPortfolioProjectPage({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to {project.professional.name}&apos;s profile
+            {tx("Back to {0}'s profile", [project.professional.name])}
           </Link>
         )}
 
@@ -64,7 +66,7 @@ export default async function PublicPortfolioProjectPage({
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0055FF]">
             {project.trade_category && <span>{project.trade_category.name}</span>}
             {project.has_before_after && (
-              <span className="rounded-full bg-[#0055FF]/10 px-2.5 py-0.5">Before &amp; After</span>
+              <span className="rounded-full bg-[#0055FF]/10 px-2.5 py-0.5">{tx('Before & After')}</span>
             )}
           </div>
 
@@ -76,13 +78,13 @@ export default async function PublicPortfolioProjectPage({
             {project.district && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" />
-                {project.district}, Sri Lanka
+                {tx('{0}, Sri Lanka', [project.district])}
               </span>
             )}
             {project.completed_year && (
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
-                Completed {project.completed_year}
+                {tx('Completed {0}', [project.completed_year])}
               </span>
             )}
           </div>
@@ -126,7 +128,7 @@ export default async function PublicPortfolioProjectPage({
           {project.description && (
             <div className="mt-7 border-t border-[#E5E7EB] pt-6">
               <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
-                Project Scope &amp; Craftsmanship
+                {tx('Project Scope & Craftsmanship')}
               </h2>
               <p className="mt-2.5 whitespace-pre-line text-[15px] leading-[1.75] text-[#252830]">
                 {project.description}
@@ -140,7 +142,7 @@ export default async function PublicPortfolioProjectPage({
                 <div>
                   <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#525866]">
                     <Wrench className="h-3.5 w-3.5" />
-                    Materials &amp; Tools
+                    {tx('Materials & Tools')}
                   </h3>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {project.tools_materials.map((t) => (
@@ -157,7 +159,7 @@ export default async function PublicPortfolioProjectPage({
               {project.skills_used.length > 0 && (
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#525866]">
-                    Skills Demonstrated
+                    {tx('Skills Demonstrated')}
                   </h3>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {project.skills_used.map((s) => (
@@ -207,7 +209,7 @@ export default async function PublicPortfolioProjectPage({
                 href={`/in/${project.professional.slug}`}
                 className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111318] transition hover:bg-[#0055FF] hover:text-white"
               >
-                View Full Profile
+                {tx('View Full Profile')}
               </Link>
             </div>
           )}

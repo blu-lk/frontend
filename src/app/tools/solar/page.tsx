@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { BatteryCharging, Copy, Info, Printer, Sun } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +14,7 @@ const IRRADIANCE_ZONES = [
 ];
 
 export default function SolarSizerToolPage() {
+  const tx = useT();
   const [monthlyUnits, setMonthlyUnits] = useState(350);
   const [zoneId, setZoneId] = useState('western');
   const [panelWatts, setPanelWatts] = useState(585);
@@ -61,13 +63,13 @@ export default function SolarSizerToolPage() {
   function copyProposal() {
     const text = [
       `Blu Sri Lanka Solar PV Preliminary Sizing`,
-      `Target Usage: ${monthlyUnits} kWh/month | Zone: ${calc.zone.label}`,
-      `Recommended Array: ${calc.actualKwp.toFixed(2)} kWp (${calc.panelCount} × ${panelWatts}W panels)`,
-      `Inverter: ${calc.inverterKw} kW ${systemType === 'hybrid' ? 'Hybrid' : 'Grid-Tied'} (${calc.needsThreePhase ? '3-Phase CEB/LECO' : '1-Phase CEB/LECO'})`,
-      ...(systemType === 'hybrid' ? [`Battery Storage: ${batteryKwh} kWh LiFePO4`] : []),
-      `Estimated Generation: ~${calc.estMonthlyKwh} kWh / month`,
-      `Minimum Roof Area: ~${calc.roofSqft} sq ft (${calc.roofSqm} m²)`,
-      `Indicative Market Capex Band: LKR ${calc.capexLow.toLocaleString()} - ${calc.capexHigh.toLocaleString()}`,
+      tx('Target Usage: {0} kWh/month | Zone: {1}', [monthlyUnits, calc.zone.label]),
+      tx('Recommended Array: {0} kWp ({1} × {2}W panels)', [calc.actualKwp.toFixed(2), calc.panelCount, panelWatts]),
+      tx('Inverter: {0} kW {1} ({2})', [calc.inverterKw, systemType === 'hybrid' ? tx('Hybrid') : tx('Grid-Tied'), calc.needsThreePhase ? tx('3-Phase CEB/LECO') : tx('1-Phase CEB/LECO')]),
+      ...(systemType === 'hybrid' ? [tx('Battery Storage: {0} kWh LiFePO4', [batteryKwh])] : []),
+      tx('Estimated Generation: ~{0} kWh / month', [calc.estMonthlyKwh]),
+      tx('Minimum Roof Area: ~{0} sq ft ({1} m²)', [calc.roofSqft, calc.roofSqm]),
+      tx('Indicative Market Capex Band: LKR {0} - {1}', [calc.capexLow.toLocaleString(), calc.capexHigh.toLocaleString()]),
       `Prepared via Blu Trade Toolkit (blu.lk/tools/solar)`,
     ].join('\n');
     navigator.clipboard?.writeText(text).catch(() => {});
@@ -77,17 +79,17 @@ export default function SolarSizerToolPage() {
 
   return (
     <ToolShell
-      title="Solar PV & CEB Net-Metering Sizer"
-      subtitle="Size rooftop solar arrays, panel count, inverter phase requirements, roof area, and indicative LKR budgets for Sri Lanka."
+      title={tx('Solar PV & CEB Net-Metering Sizer')}
+      subtitle={tx('Size rooftop solar arrays, panel count, inverter phase requirements, roof area, and indicative LKR budgets for Sri Lanka.')}
       actions={
         <>
           <Button variant="outline" size="sm" onClick={copyProposal}>
             <Copy className="h-4 w-4" />
-            {copied ? 'Copied Summary' : 'Copy Client Summary'}
+            {copied ? tx('Copied Summary') : tx('Copy Client Summary')}
           </Button>
           <Button variant="charcoal" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
-            Print / PDF
+            {tx('Print / PDF')}
           </Button>
         </>
       }
@@ -97,7 +99,7 @@ export default function SolarSizerToolPage() {
         <div className="space-y-5 rounded-panel border border-blu-border bg-blu-surface p-6 lg:col-span-5">
           <div>
             <label htmlFor="solar-monthly-units" className="mb-1.5 block text-sm font-semibold text-blu-ink">
-              Average Monthly CEB / LECO Usage (kWh Units)
+              {tx('Average Monthly CEB / LECO Usage (kWh Units)')}
             </label>
             <input
               id="solar-monthly-units"
@@ -122,14 +124,14 @@ export default function SolarSizerToolPage() {
                       : 'bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
                   }`}
                 >
-                  {u} units
+                  {tx('{0} units', [u])}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-semibold text-blu-ink">Sri Lanka Climate / Sun Zone</p>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('Sri Lanka Climate / Sun Zone')}</p>
             <div className="space-y-2">
               {IRRADIANCE_ZONES.map((z) => (
                 <button
@@ -142,8 +144,8 @@ export default function SolarSizerToolPage() {
                       : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
                   }`}
                 >
-                  <span>{z.label}</span>
-                  <span className="font-mono">{z.psh} h/day</span>
+                  <span>{tx(z.label)}</span>
+                  <span className="font-mono">{tx('{0} h/day', [z.psh])}</span>
                 </button>
               ))}
             </div>
@@ -151,7 +153,7 @@ export default function SolarSizerToolPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="mb-2 text-sm font-semibold text-blu-ink">System Architecture</p>
+              <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('System Architecture')}</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {(
                   [
@@ -169,14 +171,14 @@ export default function SolarSizerToolPage() {
                         : 'border-blu-border bg-blu-warm text-blu-inkSecondary'
                     }`}
                   >
-                    {label}
+                    {tx(label)}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <p className="mb-2 text-sm font-semibold text-blu-ink">Panel Wattage</p>
+              <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('Panel Wattage')}</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {[550, 585, 610, 660].map((w) => (
                   <button
@@ -199,7 +201,7 @@ export default function SolarSizerToolPage() {
           {systemType === 'hybrid' && (
             <div>
               <label className="mb-1.5 block text-sm font-semibold text-blu-ink">
-                LiFePO4 Battery Capacity (kWh)
+                {tx('LiFePO4 Battery Capacity (kWh)')}
               </label>
               <div className="flex flex-wrap gap-2">
                 {[5, 10, 15, 20].map((k) => (
@@ -213,7 +215,7 @@ export default function SolarSizerToolPage() {
                         : 'border border-blu-border bg-blu-warm text-blu-inkSecondary'
                     }`}
                   >
-                    {k} kWh
+                    {tx('{0} kWh', [k])}
                   </button>
                 ))}
               </div>
@@ -222,7 +224,7 @@ export default function SolarSizerToolPage() {
 
           <div>
             <label htmlFor="solar-pr-range" className="mb-1.5 flex items-center justify-between text-sm font-semibold text-blu-ink">
-              <span>System Efficiency / Shade Factor</span>
+              <span>{tx('System Efficiency / Shade Factor')}</span>
               <span className="font-mono text-xs text-blu-electric">
                 {Math.round(performanceRatio * 100)}%
               </span>
@@ -230,7 +232,7 @@ export default function SolarSizerToolPage() {
             <input
               id="solar-pr-range"
               type="range"
-              aria-label="System Efficiency / Shade Factor"
+              aria-label={tx('System Efficiency / Shade Factor')}
               min={0.7}
               max={0.88}
               step={0.02}
@@ -247,45 +249,45 @@ export default function SolarSizerToolPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
                 <Sun className="h-4 w-4 text-blu-electric" />
-                Recommended Rooftop Solar Configuration
+                {tx('Recommended Rooftop Solar Configuration')}
               </span>
               <Badge variant={calc.needsThreePhase ? 'identity' : 'qualification'}>
-                {calc.needsThreePhase ? '3-Phase CEB / LECO Required (>5 kW)' : '1-Phase Eligible (≤5 kW)'}
+                {calc.needsThreePhase ? tx('3-Phase CEB / LECO Required (>5 kW)') : tx('1-Phase Eligible (≤5 kW)')}
               </Badge>
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
-                  Array Capacity
+                  {tx('Array Capacity')}
                 </p>
                 <p className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
-                  {calc.actualKwp.toFixed(2)} <span className="text-lg text-[#60A5FA]">kWp</span>
+                  {calc.actualKwp.toFixed(2)} <span className="text-lg text-[#60A5FA]">{tx('kWp')}</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary tabular-nums">
-                  {calc.panelCount} × {panelWatts}W panels
+                  {tx('{0} × {1}W panels', [calc.panelCount, panelWatts])}
                 </p>
               </div>
 
               <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
-                  Est. Monthly Yield
+                  {tx('Est. Monthly Yield')}
                 </p>
                 <p className="mt-2 font-display text-4xl font-extrabold text-emerald-400 tabular-nums">
                   {calc.estMonthlyKwh}
                 </p>
-                <p className="mt-1 text-xs text-blu-darkSecondary">kWh units / month</p>
+                <p className="mt-1 text-xs text-blu-darkSecondary">{tx('kWh units / month')}</p>
               </div>
 
               <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
-                  Inverter &amp; Roof
+                  {tx('Inverter & Roof')}
                 </p>
                 <p className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
-                  {calc.inverterKw} <span className="text-lg text-[#60A5FA]">kW</span>
+                  {calc.inverterKw} <span className="text-lg text-[#60A5FA]">{tx('kW')}</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary tabular-nums">
-                  ~{calc.roofSqft} sq ft ({calc.roofSqm} m²)
+                  {tx('~{0} sq ft ({1} m²)', [calc.roofSqft, calc.roofSqm])}
                 </p>
               </div>
             </div>
@@ -294,17 +296,15 @@ export default function SolarSizerToolPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blu-darkMuted">
                   <BatteryCharging className="h-4 w-4 text-blu-electric" />
-                  Indicative Sri Lanka Installed Budget Band
+                  {tx('Indicative Sri Lanka Installed Budget Band')}
                 </span>
-                <span className="font-mono text-xs text-blu-darkMuted">Non-binding estimate</span>
+                <span className="font-mono text-xs text-blu-darkMuted">{tx('Non-binding estimate')}</span>
               </div>
               <p className="mt-2 font-display text-2xl font-extrabold text-white tabular-nums sm:text-3xl">
-                LKR {calc.capexLow.toLocaleString()} - {calc.capexHigh.toLocaleString()}
+                {tx('LKR {0} - {1}', [calc.capexLow.toLocaleString(), calc.capexHigh.toLocaleString()])}
               </p>
               <p className="mt-1.5 text-xs text-blu-darkSecondary">
-                Includes solar panels, {calc.inverterKw} kW{' '}
-                {systemType === 'hybrid' ? `hybrid inverter + ${batteryKwh} kWh LiFePO4 battery` : 'string inverter'},
-                mounting rail, DC/AC SPD protection, and standard earthing.
+                {systemType === 'hybrid' ? tx('Includes solar panels, a {0} kW hybrid inverter, a {1} kWh LiFePO4 battery, mounting rail, DC/AC SPD protection, and standard earthing.', [calc.inverterKw, batteryKwh]) : tx('Includes solar panels, a {0} kW string inverter, mounting rail, DC/AC SPD protection, and standard earthing.', [calc.inverterKw])}
               </p>
             </div>
           </div>
@@ -312,8 +312,7 @@ export default function SolarSizerToolPage() {
           <div className="flex items-start gap-3 rounded-panel border border-blu-border bg-blu-surface p-5 text-xs leading-relaxed text-blu-inkSecondary">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-blu-electric" />
             <p>
-              Actual CEB / LECO net-metering or net-accounting approvals depend on local transformer
-              capacity, roof orientation, shading analysis, and current PUCSL tariff schedules.
+              {tx('Actual CEB / LECO net-metering or net-accounting approvals depend on local transformer capacity, roof orientation, shading analysis, and current PUCSL tariff schedules.')}
             </p>
           </div>
         </div>

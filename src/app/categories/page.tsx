@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TradeCategoriesPage() {
+  const tx = await getT();
   let categories: TaxonomiesBootstrap['categories'] = [];
   try {
     const res = await apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', {
@@ -33,15 +35,13 @@ export default async function TradeCategoriesPage() {
       <div className="blu-container">
         <div className="max-w-3xl border-b border-[#E5E7EB] pb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
-            Blu Skilled Trade Taxonomy
+            {tx('Blu Skilled Trade Taxonomy')}
           </p>
           <h1 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-5xl">
-            Professional Categories
+            {tx('Professional Categories')}
           </h1>
           <p className="mt-3 text-[15.5px] leading-relaxed text-[#525866]">
-            Blu prioritizes five high-credential technical sectors across Sri Lanka while keeping
-            registration open to skilled craftspeople, machine operators, contractors, and NVQ
-            vocational graduates across all trades.
+            {tx('Blu prioritizes five high-credential technical sectors across Sri Lanka while keeping registration open to skilled craftspeople, machine operators, contractors, and NVQ vocational graduates across all trades.')}
           </p>
         </div>
 
@@ -49,9 +49,9 @@ export default async function TradeCategoriesPage() {
         <section className="mt-10">
           <div className="flex items-baseline justify-between">
             <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#0055FF]">
-              Priority Technical Sectors
+              {tx('Priority Technical Sectors')}
             </h2>
-            <span className="text-xs text-[#6E6E73]">Electrical · HVAC · Solar · Plumbing/MEP · Automotive</span>
+            <span className="text-xs text-[#6E6E73]">{tx('Electrical · HVAC · Solar · Plumbing/MEP · Automotive')}</span>
           </div>
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {tier1.map((cat) => (
@@ -63,7 +63,7 @@ export default async function TradeCategoriesPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0055FF]">
-                      Priority Sector
+                      {tx('Priority Sector')}
                     </span>
                     <ArrowUpRight className="h-4 w-4 text-[#6E6E73] transition group-hover:text-[#0055FF]" />
                   </div>
@@ -77,14 +77,14 @@ export default async function TradeCategoriesPage() {
                   )}
                   {cat.description && (
                     <p className="mt-2.5 text-sm leading-relaxed text-[#525866]">
-                      {cat.description}
+                      {tx(cat.description)}
                     </p>
                   )}
                 </div>
                 <div className="mt-5 border-t border-[#E5E7EB] pt-3 text-xs font-semibold text-[#111318]">
                   {(cat.published_profiles_count ?? 0) > 0
-                    ? `${cat.published_profiles_count} published profiles`
-                    : 'View directory'}
+                    ? tx('{0} published profiles', [cat.published_profiles_count])
+                    : tx('View directory')}
                 </div>
               </Link>
             ))}
@@ -96,9 +96,9 @@ export default async function TradeCategoriesPage() {
           <section className="mt-14">
             <div className="flex items-baseline justify-between">
               <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#111318]">
-                Additional Skilled Trades &amp; Emerging Talent
+                {tx('Additional Skilled Trades & Emerging Talent')}
               </h2>
-              <span className="text-xs text-[#6E6E73]">Open to all verified craftspeople &amp; graduates</span>
+              <span className="text-xs text-[#6E6E73]">{tx('Open to all verified craftspeople & graduates')}</span>
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {openTrades.map((cat) => (
@@ -117,7 +117,7 @@ export default async function TradeCategoriesPage() {
                   )}
                   {cat.description && (
                     <p className="mt-2 text-xs leading-relaxed text-[#525866] line-clamp-2">
-                      {cat.description}
+                      {tx(cat.description)}
                     </p>
                   )}
                 </Link>
@@ -128,16 +128,16 @@ export default async function TradeCategoriesPage() {
 
         <div className="mt-14 flex flex-col justify-between gap-4 rounded-3xl bg-[#111318] p-8 text-white sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-display text-2xl font-bold">Work in a specialized trade?</h2>
+            <h2 className="font-display text-2xl font-bold">{tx('Work in a specialized trade?')}</h2>
             <p className="mt-1 text-sm text-[#9CA3AF]">
-              Create your free Blu Profile and add your exact specializations, skills, and NVQ credentials.
+              {tx('Create your free Blu Profile and add your exact specializations, skills, and NVQ credentials.')}
             </p>
           </div>
           <Link
             href="/sign-up"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0055FF] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A6BFF]"
           >
-            Join Blu Free
+            {tx('Join Blu Free')}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

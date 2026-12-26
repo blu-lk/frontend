@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { BluSelect, type BluSelectOption } from '@/components/ui/BluSelect';
@@ -32,14 +33,15 @@ export function CompaniesFilterBar({
   initialDistrict?: string;
   initialVerifiedOnly?: boolean;
 }) {
+  const tx = useT();
   const router = useRouter();
   const [q, setQ] = useState(initialQuery);
   const [district, setDistrict] = useState(initialDistrict);
   const [verifiedOnly, setVerifiedOnly] = useState(initialVerifiedOnly);
 
   const districtOptions: BluSelectOption[] = [
-    { value: '', label: 'All Sri Lanka Districts' },
-    ...DISTRICTS.map((d) => ({ value: d, label: d })),
+    { value: '', label: tx('All Sri Lanka Districts') },
+    ...DISTRICTS.map((d) => ({ value: d, label: tx(d) })),
   ];
 
   function handleSubmit(e: React.FormEvent) {
@@ -60,21 +62,21 @@ export function CompaniesFilterBar({
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
         <input
           type="text"
-          aria-label="Search companies and employers"
+          aria-label={tx('Search companies and employers')}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search company name, industry, or district..."
+          placeholder={tx('Search company name, industry, or district...')}
           className="blu-input pl-11"
         />
       </div>
 
       <div className="sm:col-span-3">
         <BluSelect
-          ariaLabel="Filter companies by district"
+          ariaLabel={tx('Filter companies by district')}
           value={district}
           onChange={setDistrict}
           options={districtOptions}
-          placeholder="All Sri Lanka Districts"
+          placeholder={tx('All Sri Lanka Districts')}
           theme="light"
         />
       </div>
@@ -86,14 +88,14 @@ export function CompaniesFilterBar({
           onChange={(e) => setVerifiedOnly(e.target.checked)}
           className="h-4 w-4 rounded accent-[#0055FF]"
         />
-        <span>Verified only</span>
+        <span>{tx('Verified only')}</span>
       </label>
 
       <button
         type="submit"
         className="min-h-[48px] rounded-xl bg-[#1D212A] px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-[#0055FF] sm:col-span-2"
       >
-        Filter
+        {tx('Filter')}
       </button>
     </form>
   );

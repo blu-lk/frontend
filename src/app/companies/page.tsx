@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowRight, BadgeCheck, Briefcase, Building2, MapPin, Users } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -56,6 +57,7 @@ export default async function CompaniesDirectoryPage({
 }: {
   searchParams: Promise<{ q?: string; district?: string; verified_only?: string }>;
 }) {
+  const tx = await getT();
   const sp = await searchParams;
   const qs = new URLSearchParams();
   if (sp.q) qs.set('q', sp.q);
@@ -90,14 +92,14 @@ export default async function CompaniesDirectoryPage({
                 href="/companies/register"
                 className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#0055FF] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
               >
-                Register Your Company
+                {tx('Register Your Company')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/employer/dashboard"
                 className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-[#252830] px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-[#2F3440]"
               >
-                Employer Dashboard
+                {tx('Employer Dashboard')}
               </Link>
             </div>
           </div>
@@ -113,31 +115,30 @@ export default async function CompaniesDirectoryPage({
 
         <div className="mt-7 text-sm font-medium text-[#525866]">
           <strong className="text-[#111318]">{total}</strong>{' '}
-          {total === 1 ? 'registered company' : 'registered companies'}
+          {total === 1 ? tx('registered company') : tx('registered companies')}
         </div>
 
         {companies.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white p-12 text-center">
             <Building2 className="mx-auto h-12 w-12 text-[#9CA3AF]" />
             <h2 className="mt-4 font-display text-2xl font-bold text-[#111318]">
-              Be among the founding employers on Blu
+              {tx('Be among the founding employers on Blu')}
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-base text-[#525866]">
-              No companies match your current filter yet. Register your organization to publish
-              domestic skilled vacancies, verify employee affiliations, and discover NVQ talent.
+              {tx('No companies match your current filter yet. Register your organization to publish domestic skilled vacancies, verify employee affiliations, and discover NVQ talent.')}
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
                 href="/companies/register"
                 className="inline-flex min-h-[48px] items-center rounded-full bg-[#0055FF] px-7 py-3 text-sm font-semibold text-white hover:bg-[#0044CC]"
               >
-                Register Company Free
+                {tx('Register Company Free')}
               </Link>
               <Link
                 href="/jobs"
                 className="inline-flex min-h-[48px] items-center rounded-full border border-[#D2D2D7] bg-white px-7 py-3 text-sm font-semibold text-[#111318] hover:border-[#111318]"
               >
-                Browse Open Opportunities
+                {tx('Browse Open Opportunities')}
               </Link>
             </div>
           </div>
@@ -171,12 +172,12 @@ export default async function CompaniesDirectoryPage({
                           {company.is_verified && (
                             <BadgeCheck
                               className="h-[18px] w-[18px] shrink-0 text-[#0055FF]"
-                              aria-label="Verified Employer"
+                              aria-label={tx('Verified Employer')}
                             />
                           )}
                         </div>
                         <p className="truncate text-sm text-[#525866]">
-                          {company.industry || 'Skilled Industry Employer'}
+                          {company.industry || tx('Skilled Industry Employer')}
                         </p>
                       </div>
                     </div>
@@ -192,13 +193,13 @@ export default async function CompaniesDirectoryPage({
                     {company.district && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F6F2] px-3 py-1.5">
                         <MapPin className="h-3.5 w-3.5" />
-                        {company.district}
+                        {tx(company.district)}
                       </span>
                     )}
                     {company.company_size && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F6F2] px-3 py-1.5">
                         <Users className="h-3.5 w-3.5" />
-                        {company.company_size} staff
+                        {tx('{0} staff', [company.company_size])}
                       </span>
                     )}
                     <span
@@ -208,7 +209,7 @@ export default async function CompaniesDirectoryPage({
                           : 'bg-[#F5F5F7] text-[#6E6E73]'
                       }`}
                     >
-                      {company.is_verified ? 'Verified Employer' : 'Self-Declared'}
+                      {company.is_verified ? tx('Verified Employer') : tx('Self-Declared')}
                     </span>
                   </div>
                 </div>
@@ -216,10 +217,9 @@ export default async function CompaniesDirectoryPage({
                 <div className="mt-6 flex items-center justify-between border-t border-[#F0F0F2] pt-4 text-sm">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#111318]">
                     <Briefcase className="h-4 w-4 text-[#0055FF]" />
-                    {company.active_jobs_count} open{' '}
-                    {company.active_jobs_count === 1 ? 'role' : 'roles'}
+                    {company.active_jobs_count === 1 ? tx('1 open role') : tx('{0} open roles', [company.active_jobs_count])}
                   </span>
-                  <span className="font-semibold text-[#0055FF]">View Company →</span>
+                  <span className="font-semibold text-[#0055FF]">{tx('View Company →')}</span>
                 </div>
               </Link>
             ))}

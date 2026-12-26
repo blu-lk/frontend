@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { useLocale } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 
 const PRIORITY_TRADE_LINKS = [
   { href: '/professionals/electrical-industrial-wiring', label: 'Electrical & Wiring' },
@@ -15,6 +15,7 @@ const PRIORITY_TRADE_LINKS = [
 ];
 
 export function Footer() {
+  const tx = useT();
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'saving' | 'ok' | 'err'>('idle');
   const { dict } = useLocale();
@@ -59,7 +60,7 @@ export function Footer() {
               className="w-full lg:col-span-6 lg:max-w-xl lg:justify-self-end"
             >
               <label htmlFor="footer-newsletter-email" className="sr-only">
-                Email address for Blu updates
+                {tx('Email address for Blu updates')}
               </label>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <input
@@ -82,12 +83,12 @@ export function Footer() {
               </div>
               {state === 'err' && (
                 <p className="mt-2.5 pl-2 text-sm font-medium text-rose-600">
-                  Please enter a valid email address.
+                  {tx('Please enter a valid email address.')}
                 </p>
               )}
               {state === 'ok' && (
                 <p className="mt-2.5 pl-2 text-sm font-medium text-emerald-700">
-                  Subscribed to Blu Career &amp; Trade updates.
+                  {tx('Subscribed to Blu Career & Trade updates.')}
                 </p>
               )}
             </form>
@@ -104,11 +105,11 @@ export function Footer() {
               <Link href="/" className="inline-flex items-center gap-3">
                 <img
                   src="/images/blu-logo.png"
-                  alt="Blu"
+                  alt={tx('Blu')}
                   className="h-12 w-12 rounded-full object-contain"
                 />
                 <span className="font-display text-[30px] font-extrabold tracking-[-0.035em] text-white">
-                  Blu
+                  {tx('Blu')}
                 </span>
               </Link>
               <p className="mt-5 max-w-sm text-base leading-relaxed text-[#B4BAC6]">
@@ -120,13 +121,13 @@ export function Footer() {
             <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-4 lg:col-span-8">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-white">
-                  Priority Trades
+                  {tx('Priority Trades')}
                 </h3>
                 <ul className="mt-5 space-y-3 text-[15px] text-[#B4BAC6]">
                   {PRIORITY_TRADE_LINKS.map((item) => (
                     <li key={item.href}>
                       <Link href={item.href} className="transition hover:text-white">
-                        {item.label}
+                        {tx(item.label)}
                       </Link>
                     </li>
                   ))}
@@ -135,7 +136,7 @@ export function Footer() {
                       href="/categories"
                       className="font-semibold text-[#60A5FA] transition hover:text-white"
                     >
-                      All Trade Categories
+                      {tx('All Trade Categories')}
                     </Link>
                   </li>
                 </ul>
@@ -143,47 +144,52 @@ export function Footer() {
 
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-white">
-                  Network &amp; Careers
+                  {tx('Network & Careers')}
                 </h3>
                 <ul className="mt-5 space-y-3 text-[15px] text-[#B4BAC6]">
                   <li>
                     <Link href="/professionals" className="transition hover:text-white">
-                      Discover Professionals
+                      {tx('Discover Professionals')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/updates" className="transition hover:text-white">
+                      {tx('Work updates')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/jobs" className="transition hover:text-white">
-                      Career Opportunities
+                      {tx('Career Opportunities')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/companies" className="transition hover:text-white">
-                      Company Directory
+                      {tx('Company Directory')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/companies/register" className="transition hover:text-white">
-                      Register a Company
+                      {tx('Register a Company')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/employer/dashboard" className="transition hover:text-white">
-                      Employer Dashboard
+                      {tx('Employer Dashboard')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/hardware" className="transition hover:text-white">
-                      Hardware Near Me
+                      {tx('Hardware Near Me')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/tools" className="transition hover:text-white">
-                      Blu Trade Toolkit
+                      {tx('Blu Trade Toolkit')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/blog" className="transition hover:text-white">
-                      Blu Journal
+                      {tx('Blu Journal')}
                     </Link>
                   </li>
                 </ul>
@@ -191,32 +197,32 @@ export function Footer() {
 
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-white">
-                  Professionals
+                  {tx('Professionals')}
                 </h3>
                 <ul className="mt-5 space-y-3 text-[15px] text-[#B4BAC6]">
                   <li>
                     <Link href="/sign-up" className="transition hover:text-white">
-                      Create Free Profile
+                      {tx('Create Free Profile')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/onboarding" className="transition hover:text-white">
-                      Guided Onboarding
+                      {tx('Guided Onboarding')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/dashboard" className="transition hover:text-white">
-                      Professional Dashboard
+                      {tx('Professional Dashboard')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/sign-in" className="transition hover:text-white">
-                      Sign In
+                      {tx('Sign In')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/admin" className="transition hover:text-white">
-                      Admin Moderation
+                      {tx('Admin Moderation')}
                     </Link>
                   </li>
                 </ul>
@@ -224,32 +230,37 @@ export function Footer() {
 
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-white">
-                  Blu Sri Lanka
+                  {tx('Blu Sri Lanka')}
                 </h3>
                 <ul className="mt-5 space-y-3 text-[15px] text-[#B4BAC6]">
                   <li>
                     <Link href="/about" className="transition hover:text-white">
-                      About Blu
+                      {tx('About Blu')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/employers" className="transition hover:text-white">
-                      For Employers
+                      {tx('For Employers')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/contact" className="transition hover:text-white">
-                      Contact Us
+                      {tx('Contact Us')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/legal/privacy-policy" className="transition hover:text-white">
-                      Privacy &amp; Data Notice
+                      {tx('Privacy Policy')}
                     </Link>
                   </li>
                   <li>
                     <Link href="/legal/terms" className="transition hover:text-white">
-                      Terms of Use
+                      {tx('Terms & Conditions')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/legal/disclaimer" className="transition hover:text-white">
+                      {tx('Disclaimer')}
                     </Link>
                   </li>
                 </ul>
@@ -257,13 +268,15 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mt-16 flex flex-col justify-between gap-4 border-t border-white/[0.1] pt-7 text-sm text-[#9CA3AF] sm:flex-row sm:items-center">
+          <p className="mt-16 max-w-4xl text-xs leading-relaxed text-[#9CA3AF]">
+            {tx('Blu is only a platform where workers present themselves. Blu does not recommend or endorse any worker, workers are not employed by or affiliated with Blu, and Blu takes no responsibility for their skills, the quality of their work, or anything they claim.')}
+          </p>
+          <div className="mt-8 flex flex-col justify-between gap-4 border-t border-white/[0.1] pt-7 text-sm text-[#9CA3AF] sm:flex-row sm:items-center">
             <p>
-              &copy; {new Date().getFullYear()} Blu Innovations (Private) Limited. Colombo, Sri
-              Lanka.
+              {tx('© {0} Blu Innovations (Private) Limited. Colombo, Sri Lanka.', [new Date().getFullYear()])}
             </p>
             <p className="font-medium tabular-nums text-[#D1D5DB]">
-              support@blu.lk · +94 777 934 540 · Sri Lanka
+              {tx('support@blu.lk · +94 777 934 540 · Sri Lanka')}
             </p>
           </div>
         </div>

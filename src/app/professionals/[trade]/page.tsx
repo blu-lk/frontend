@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, MapPin, Wrench } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -62,6 +63,7 @@ export default async function TradeDirectoryLandingPage({
 }: {
   params: Promise<{ trade: string }>;
 }) {
+  const tx = await getT();
   const { trade } = await params;
   const seo = findTradeSeoProfile(trade);
 
@@ -92,7 +94,9 @@ export default async function TradeDirectoryLandingPage({
 
   const matched = taxonomies.categories.find((c) => c.slug === trade);
   const title = seo?.workerPlural || matched?.name || toTitleCase(trade);
-  const faqs = seo ? buildTradeDistrictFaqs(seo) : [];
+  const visibleTitle = tx(title);
+  const inlineTitle = visibleTitle === title ? title.toLowerCase() : visibleTitle;
+  const faqs = seo ? buildTradeDistrictFaqs(seo, tx) : [];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -134,25 +138,25 @@ export default async function TradeDirectoryLandingPage({
     <div className="bg-[#F7F6F2] py-10 lg:py-14">
       <JsonLd data={jsonLd} />
       <div className="blu-container">
-        <nav className="mb-4 flex items-center gap-1.5 text-xs font-medium text-[#525866]" aria-label="Breadcrumb">
+        <nav className="mb-4 flex items-center gap-1.5 text-xs font-medium text-[#525866]" aria-label={tx('Breadcrumb')}>
           <Link href="/" className="hover:text-[#111318]">
-            Home
+            {tx('Home')}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
           <Link href="/professionals" className="hover:text-[#111318]">
-            Professionals
+            {tx('Professionals')}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <span className="text-[#111318]">{title}</span>
+          <span className="text-[#111318]">{visibleTitle}</span>
         </nav>
 
         <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-4xl">
-              {title} in Sri Lanka
+              {tx('{0} in Sri Lanka', [visibleTitle])}
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#525866] sm:text-base">
-              {seo?.summary || matched?.description || `Discover verified ${title.toLowerCase()} across Sri Lanka.`}
+              {tx(seo?.summary || matched?.description) || tx('Discover verified {0} across Sri Lanka.', [inlineTitle])}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -160,7 +164,7 @@ export default async function TradeDirectoryLandingPage({
               href={`/jobs/category/${trade}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] transition hover:border-[#111318]"
             >
-              {seo?.workerSingular || title} Jobs
+              {tx('{0} Jobs', [seo?.workerSingular || visibleTitle])}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             {seo && (
@@ -169,7 +173,7 @@ export default async function TradeDirectoryLandingPage({
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
               >
                 <Wrench className="h-3.5 w-3.5" />
-                {seo.recommendedTool.label}
+                {tx(seo.recommendedTool.label)}
               </Link>
             )}
           </div>
@@ -185,10 +189,10 @@ export default async function TradeDirectoryLandingPage({
         {/* Local District SEO Cross-Links for this Trade */}
         <section className="mt-14 rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0055FF]">
-            Browse by District
+            {tx('Browse by District')}
           </p>
           <h2 className="mt-1.5 font-display text-xl font-bold text-[#111318]">
-            Find {title} Across All 25 Districts of Sri Lanka
+            {tx('Find {0} Across All 25 Districts of Sri Lanka', [visibleTitle])}
           </h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {SRI_LANKA_DISTRICTS_GEO.map((d) => (
@@ -198,7 +202,7 @@ export default async function TradeDirectoryLandingPage({
                 className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-[#F7F6F2] px-3.5 py-1.5 text-xs font-semibold text-[#252830] transition hover:border-[#0055FF] hover:text-[#0055FF]"
               >
                 <MapPin className="h-3 w-3 text-[#0055FF]" />
-                {seo?.workerSingular || title} in {d.name}
+                {tx('{0} in {1}', [seo?.workerSingular || visibleTitle, tx(d.name)])}
               </Link>
             ))}
           </div>
@@ -209,28 +213,28 @@ export default async function TradeDirectoryLandingPage({
           <section className="blu-trade-faq mt-8 grid gap-6 lg:grid-cols-12">
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 lg:col-span-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#525866]">
-                Trade Scope &amp; Credentials
+                {tx('Trade Scope & Credentials')}
               </p>
               <h2 className="mt-1.5 font-display text-lg font-bold text-[#111318]">
-                Common {seo.name} Services in Sri Lanka
+                {tx('Common {0} Services in Sri Lanka', [seo.name])}
               </h2>
               <ul className="mt-3 space-y-2 text-sm text-[#525866]">
                 {seo.typicalWork.map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0055FF]" />
-                    {item}
+                    {tx(item)}
                   </li>
                 ))}
               </ul>
               <p className="mt-4 border-t border-[#E5E7EB] pt-4 text-xs leading-relaxed text-[#525866]">
-                <strong className="text-[#111318]">Key Sri Lankan Credentials:</strong>{' '}
-                {seo.credentials}.
+                <strong className="text-[#111318]">{tx('Key Sri Lankan Credentials:')}</strong>{' '}
+                {tx(seo.credentials)}.
               </p>
             </div>
 
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 lg:col-span-7">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#525866]">
-                Frequently Asked Questions
+                {tx('Frequently Asked Questions')}
               </p>
               <dl className="mt-3 space-y-4">
                 {faqs.map((faq) => (
@@ -247,7 +251,7 @@ export default async function TradeDirectoryLandingPage({
         {/* Related Skilled Trades Mesh */}
         <section className="mt-8 border-t border-[#E5E7EB] pt-8">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
-            Other Skilled Trades on Blu Sri Lanka
+            {tx('Other Skilled Trades on Blu Sri Lanka')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {ALL_TRADE_SEO_PROFILES.filter((t) => t.slug !== trade).map((t) => (
@@ -256,7 +260,7 @@ export default async function TradeDirectoryLandingPage({
                 href={`/professionals/${t.slug}`}
                 className="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#525866] transition hover:border-[#111318] hover:text-[#111318]"
               >
-                {t.workerPlural}
+                {tx(t.workerPlural)}
               </Link>
             ))}
           </div>

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { getLocale, getT } from '@/lib/i18n-server';
+import { formatDate } from '@/lib/translate';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Calendar, Clock, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -43,6 +45,8 @@ export default async function BlogDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const tx = await getT();
+  const locale = await getLocale();
   const { id } = await params;
 
   let blog: BluBlog | null = null;
@@ -70,11 +74,7 @@ export default async function BlogDetailPage({
   const mins = readMinutes(blog.description);
   const { processedHtml, toc } = buildHtmlWithToc(blog.description || '');
   const publishedDate = blog.created_at
-    ? new Date(blog.created_at).toLocaleDateString('en-LK', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
+    ? formatDate(blog.created_at, locale)
     : 'Blu Editorial';
 
   const articleJsonLd = {
@@ -98,17 +98,17 @@ export default async function BlogDetailPage({
             href="/blog"
             className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#525866] transition hover:text-[#111318]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Blu Journal
+            <ArrowLeft className="h-3.5 w-3.5" />{' '}{tx('Blu Journal')}
           </Link>
 
           <header className="mt-7 max-w-4xl">
             <div className="flex flex-wrap items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
-              <span className="text-[#0055FF]">Blu Field &amp; Career Guide</span>
+              <span className="text-[#0055FF]">{tx('Blu Field & Career Guide')}</span>
               <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" /> {mins} min read
+                <Clock className="h-3.5 w-3.5" />{' '}{tx('{0} min read', [mins])}
               </span>
               <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5" /> {publishedDate}
+                <Calendar className="h-3.5 w-3.5" /> {tx(publishedDate)}
               </span>
             </div>
 
@@ -120,14 +120,14 @@ export default async function BlogDetailPage({
               <div className="flex items-center gap-3">
                 <img
                   src="/images/blu-logo.png"
-                  alt="Blu"
+                  alt={tx('Blu')}
                   className="h-9 w-9 rounded-full object-contain"
                 />
                 <div>
                   <div className="text-sm font-semibold text-[#111318]">
-                    {blog.author_name || 'Blu Editorial'}
+                    {blog.author_name || tx('Blu Editorial')}
                   </div>
-                  <div className="text-xs text-[#6B7280]">Colombo, Sri Lanka</div>
+                  <div className="text-xs text-[#6B7280]">{tx('Colombo, Sri Lanka')}</div>
                 </div>
               </div>
 
@@ -166,12 +166,10 @@ export default async function BlogDetailPage({
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0055FF]" />
                 <div>
                   <h3 className="font-display text-sm font-semibold text-[#111318]">
-                    Blu Professional Standards
+                    {tx('Blu Professional Standards')}
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-[#525866]">
-                    When engaging a skilled technician or contractor, review verified identity and
-                    NVQ credentials on their public Blu profile and confirm written scope and
-                    material terms before work begins.
+                    {tx('When engaging a skilled technician or contractor, review verified identity and NVQ credentials on their public Blu profile and confirm written scope and material terms before work begins.')}
                   </p>
                 </div>
               </div>
@@ -180,7 +178,7 @@ export default async function BlogDetailPage({
             {/* Bottom Share Strip */}
             <div className="mt-10 max-w-[68ch] border-t border-[#E5E7EB] pt-7">
               <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
-                Share this story
+                {tx('Share this story')}
               </div>
               <div className="mt-3">
                 <ShareBar title={blog.title} path={`/blog/${blog.id}`} />
@@ -194,7 +192,7 @@ export default async function BlogDetailPage({
               {toc.length > 0 && (
                 <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B7280]">
-                    In This Story
+                    {tx('In This Story')}
                   </div>
                   <ul className="mt-4 space-y-2.5 text-sm">
                     {toc.map((heading) => (
@@ -213,24 +211,23 @@ export default async function BlogDetailPage({
 
               <div className="rounded-2xl border border-[#252830] bg-[#111318] p-6 text-white">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
-                  Blu Professional Network
+                  {tx('Blu Professional Network')}
                 </div>
                 <h2 className="mt-2 font-display text-lg font-semibold">
-                  Discover skilled professionals across Sri Lanka
+                  {tx('Discover skilled professionals across Sri Lanka')}
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-[#9CA3AF]">
-                  Explore verified trade portfolios, NVQ qualifications, and real project proof
-                  across electrical, HVAC, solar, plumbing, and automotive trades.
+                  {tx('Explore verified trade portfolios, NVQ qualifications, and real project proof across electrical, HVAC, solar, plumbing, and automotive trades.')}
                 </p>
                 <div className="mt-5 flex flex-col gap-2">
                   <Link href="/professionals" className="blu-btn-primary w-full !py-2.5 !text-xs">
-                    Browse Professionals
+                    {tx('Browse Professionals')}
                   </Link>
                   <Link
                     href="/tools"
                     className="inline-flex w-full items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10"
                   >
-                    Open Blu Trade Toolkit
+                    {tx('Open Blu Trade Toolkit')}
                   </Link>
                 </div>
               </div>
@@ -238,7 +235,7 @@ export default async function BlogDetailPage({
               {allBlogs.length > 0 && (
                 <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
                   <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B7280]">
-                    Related Stories
+                    {tx('Related Stories')}
                   </h2>
                   <div className="mt-4 divide-y divide-[#E5E7EB]">
                     {allBlogs.map((item) => (
@@ -251,7 +248,7 @@ export default async function BlogDetailPage({
                           {item.title}
                         </div>
                         <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#6B7280] group-hover:text-[#0055FF]">
-                          Read story <ArrowRight className="h-3 w-3" />
+                          {tx('Read story')}{' '}<ArrowRight className="h-3 w-3" />
                         </div>
                       </Link>
                     ))}

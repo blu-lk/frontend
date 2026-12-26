@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Download, Layers, Upload } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 
 export default function BluStudioPage() {
+  const tx = useT();
   const [tab, setTab] = useState<'compare' | 'poster'>('compare');
 
   // Before / After comparator state
@@ -82,8 +84,8 @@ export default function BluStudioPage() {
 
   return (
     <ToolShell
-      title="Blu Visual Studio"
-      subtitle="Build interactive before-and-after job comparisons and clean service promo posters for WhatsApp & social."
+      title={tx('Blu Visual Studio')}
+      subtitle={tx('Build interactive before-and-after job comparisons and clean service promo posters for WhatsApp & social.')}
     >
       <div className="flex gap-2">
         <button
@@ -94,7 +96,7 @@ export default function BluStudioPage() {
               : 'border border-[#E5E7EB] bg-white text-[#4B5563]'
           }`}
         >
-          <Layers className="h-4 w-4 text-[#3769E8]" /> Before &amp; After Slider
+          <Layers className="h-4 w-4 text-[#3769E8]" />{' '}{tx('Before & After Slider')}
         </button>
         <button
           onClick={() => setTab('poster')}
@@ -104,28 +106,28 @@ export default function BluStudioPage() {
               : 'border border-[#E5E7EB] bg-white text-[#4B5563]'
           }`}
         >
-          Service Promo Poster
+          {tx('Service Promo Poster')}
         </button>
       </div>
 
       {tab === 'compare' ? (
         <div className="mt-5 grid gap-6 lg:grid-cols-12">
           <div className="blu-card p-6 space-y-4 lg:col-span-4 h-fit">
-            <h2 className="text-base font-bold text-[#0F1115]">Upload Job Photos</h2>
+            <h2 className="text-base font-bold text-[#0F1115]">{tx('Upload Job Photos')}</h2>
             <label className="cursor-pointer blu-btn-outline w-full">
-              <Upload className="h-4 w-4" /> Upload &ldquo;Before&rdquo; Photo
+              <Upload className="h-4 w-4" />{' '}{tx('Upload “Before” Photo')}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => loadImg(e.target.files?.[0], setBeforeUrl)} />
             </label>
             <label className="cursor-pointer blu-btn-outline w-full">
-              <Upload className="h-4 w-4" /> Upload &ldquo;After&rdquo; Photo
+              <Upload className="h-4 w-4" />{' '}{tx('Upload “After” Photo')}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => loadImg(e.target.files?.[0], setAfterUrl)} />
             </label>
             <div>
-              <label htmlFor="studio-split-range" className="text-xs font-bold text-[#0F1115]">Slider Position: {splitPct}%</label>
+              <label htmlFor="studio-split-range" className="text-xs font-bold text-[#0F1115]">{tx('Slider Position: {0}%', [splitPct])}</label>
               <input
                 id="studio-split-range"
                 type="range"
-                aria-label="Before and after split slider position"
+                aria-label={tx('Before and after split slider position')}
                 min={0}
                 max={100}
                 value={splitPct}
@@ -137,22 +139,22 @@ export default function BluStudioPage() {
 
           <div className="blu-card p-4 lg:col-span-8">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F3F4F6] select-none">
-              <img src={afterUrl} alt="After" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={afterUrl} alt={tx('After')} className="absolute inset-0 h-full w-full object-cover" />
               <div
                 className="absolute inset-0 overflow-hidden"
                 style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
               >
-                <img src={beforeUrl} alt="Before" className="h-full w-full object-cover" />
+                <img src={beforeUrl} alt={tx('Before')} className="h-full w-full object-cover" />
               </div>
               <div
                 className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
                 style={{ left: `${splitPct}%` }}
               />
               <span className="absolute left-4 top-4 rounded-lg bg-[#0F1115]/80 px-2.5 py-1 text-xs font-bold text-white">
-                Before
+                {tx('Before')}
               </span>
               <span className="absolute right-4 top-4 rounded-lg bg-[#3769E8] px-2.5 py-1 text-xs font-bold text-white">
-                After
+                {tx('After')}
               </span>
             </div>
           </div>
@@ -160,21 +162,21 @@ export default function BluStudioPage() {
       ) : (
         <div className="mt-5 grid gap-6 lg:grid-cols-12">
           <div className="blu-card p-6 space-y-4 lg:col-span-4">
-            <h2 className="text-base font-bold text-[#0F1115]">Poster Details</h2>
+            <h2 className="text-base font-bold text-[#0F1115]">{tx('Poster Details')}</h2>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">Service Headline</label>
+              <label className="text-xs font-bold text-[#0F1115]">{tx('Service Headline')}</label>
               <input value={headline} onChange={(e) => setHeadline(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">Coverage &amp; Subtitle</label>
+              <label className="text-xs font-bold text-[#0F1115]">{tx('Coverage & Subtitle')}</label>
               <input value={subline} onChange={(e) => setSubline(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">Starting Rate</label>
+              <label className="text-xs font-bold text-[#0F1115]">{tx('Starting Rate')}</label>
               <input value={price} onChange={(e) => setPrice(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">Phone / WhatsApp</label>
+              <label className="text-xs font-bold text-[#0F1115]">{tx('Phone / WhatsApp')}</label>
               <input value={phone} onChange={(e) => setPhone(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="flex gap-2">
@@ -193,12 +195,12 @@ export default function BluStudioPage() {
                     posterBg === hex ? 'border-[#3769E8] bg-[#3769E8] text-white' : 'border-[#E5E7EB] bg-white text-[#0F1115]'
                   }`}
                 >
-                  {label}
+                  {tx(label)}
                 </button>
               ))}
             </div>
             <button onClick={downloadPoster} className="blu-btn-primary w-full">
-              <Download className="h-4 w-4" /> Download PNG Poster
+              <Download className="h-4 w-4" />{' '}{tx('Download PNG Poster')}
             </button>
           </div>
 

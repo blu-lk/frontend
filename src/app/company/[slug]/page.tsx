@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { WorkerDisclaimer } from '@/components/legal/WorkerDisclaimer';
+import { getT } from '@/lib/i18n-server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
@@ -87,6 +89,7 @@ export default async function PublicCompanyProfilePage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const tx = await getT();
   const { slug } = await params;
   const data = await fetchCompany(slug);
 
@@ -151,11 +154,11 @@ export default async function PublicCompanyProfilePage({
                   {company.is_verified ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-3 py-1 text-xs font-bold text-[#0055FF]">
                       <BadgeCheck className="h-4 w-4" />
-                      Verified Employer
+                      {tx('Verified Employer')}
                     </span>
                   ) : (
                     <span className="rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#6E6E73]">
-                      Unverified Company
+                      {tx('Unverified Company')}
                     </span>
                   )}
                 </div>
@@ -174,19 +177,19 @@ export default async function PublicCompanyProfilePage({
                   {company.district && (
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3.5 w-3.5" />
-                      {company.district}, Sri Lanka
+                      {tx('{0}, Sri Lanka', [tx(company.district)])}
                     </span>
                   )}
                   {company.company_size && (
                     <span className="inline-flex items-center gap-1">
                       <Users className="h-3.5 w-3.5" />
-                      {company.company_size} employees
+                      {tx('{0} employees', [company.company_size])}
                     </span>
                   )}
                   {company.founded_year && (
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5" />
-                      Est. {company.founded_year}
+                      {tx('Est. {0}', [company.founded_year])}
                     </span>
                   )}
                 </div>
@@ -207,7 +210,7 @@ export default async function PublicCompanyProfilePage({
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
                 >
                   <Globe className="h-3.5 w-3.5" />
-                  Website
+                  {tx('Website')}
                   <ExternalLink className="h-3 w-3" />
                 </a>
               )}
@@ -222,7 +225,7 @@ export default async function PublicCompanyProfilePage({
             {company.description && (
               <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-9">
                 <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
-                  About {company.name}
+                  {tx('About {0}', [company.name])}
                 </h2>
                 <p className="mt-4 whitespace-pre-line text-base leading-[1.8] text-[#252830]">
                   {company.description}
@@ -234,17 +237,16 @@ export default async function PublicCompanyProfilePage({
             <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
-                  Open Opportunities ({open_opportunities.length})
+                  {tx('Open Opportunities ({0})', [open_opportunities.length])}
                 </h2>
                 <Link href="/jobs" className="text-xs font-semibold text-[#0055FF] hover:underline">
-                  All Opportunities →
+                  {tx('All Opportunities →')}
                 </Link>
               </div>
 
               {open_opportunities.length === 0 ? (
                 <p className="mt-4 text-sm text-[#525866]">
-                  No active vacancies published right now. Follow this company to receive alerts
-                  when new domestic roles open.
+                  {tx('No active vacancies published right now. Follow this company to receive alerts when new domestic roles open.')}
                 </p>
               ) : (
                 <div className="mt-5 space-y-3">
@@ -259,13 +261,12 @@ export default async function PublicCompanyProfilePage({
                           {job.title}
                         </h3>
                         <p className="mt-1 text-xs text-[#525866]">
-                          <span className="capitalize">{job.employment_type.replace('_', '-')}</span> · {job.district}, Sri Lanka
-                          {job.min_nvq_level ? ` · Min NVQ ${job.min_nvq_level}` : ''}
+                          <span className="capitalize">{tx(job.employment_type.replace('_', ' '))}</span>{' '}{tx('· {0}, Sri Lanka{1}', [tx(job.district), job.min_nvq_level ? tx(' · Min NVQ {0}', [job.min_nvq_level]) : ''])}
                         </p>
                       </div>
                       <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white group-hover:bg-[#0055FF]">
                         <Briefcase className="h-3.5 w-3.5" />
-                        View &amp; Apply
+                        {tx('View & Apply')}
                       </span>
                     </Link>
                   ))}
@@ -277,14 +278,14 @@ export default async function PublicCompanyProfilePage({
             {company.projects_showcase && company.projects_showcase.length > 0 && (
               <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
                 <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
-                  Company Projects &amp; Installations
+                  {tx('Company Projects & Installations')}
                 </h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   {company.projects_showcase.map((proj, idx) => (
                     <div key={idx} className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/60 p-4">
                       <h3 className="font-display text-sm font-bold text-[#111318]">{proj.title}</h3>
                       <p className="mt-1 text-xs text-[#6E6E73]">
-                        {[proj.district, proj.year].filter(Boolean).join(' · ')}
+                        {[tx(proj.district), proj.year].filter(Boolean).join(' · ')}
                       </p>
                       {proj.summary && (
                         <p className="mt-2 text-xs leading-relaxed text-[#374151]">{proj.summary}</p>
@@ -298,12 +299,11 @@ export default async function PublicCompanyProfilePage({
             {/* Verified Employee Affiliations */}
             <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
               <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
-                Verified Team &amp; Affiliations ({verified_affiliations.length})
+                {tx('Verified Team & Affiliations ({0})', [verified_affiliations.length])}
               </h2>
               {verified_affiliations.length === 0 ? (
                 <p className="mt-3 text-sm text-[#525866]">
-                  No publicly visible verified employee affiliations yet. Professionals retain
-                  independent ownership of their personal Blu profiles.
+                  {tx('No publicly visible verified employee affiliations yet. Professionals retain independent ownership of their personal Blu profiles.')}
                 </p>
               ) : (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -331,7 +331,7 @@ export default async function PublicCompanyProfilePage({
                         <p className="truncate text-xs text-[#525866]">{aff.job_title}</p>
                         <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                           <ShieldCheck className="h-3 w-3" />
-                          Verified Affiliation {aff.is_current ? '· Current' : ''}
+                          {tx('Verified Affiliation {0}', [aff.is_current ? tx('· Current') : ''])}
                         </span>
                       </div>
                     </Link>
@@ -345,22 +345,21 @@ export default async function PublicCompanyProfilePage({
           <aside className="space-y-6 lg:col-span-4">
             <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 space-y-4">
               <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
-                Verification &amp; Contact
+                {tx('Verification & Contact')}
               </h2>
               <div className="rounded-2xl bg-[#F7F6F2] p-4 text-xs leading-relaxed text-[#374151]">
                 {company.is_verified ? (
                   <>
-                    <p className="font-bold text-[#0055FF]">Blu Verified Employer</p>
+                    <p className="font-bold text-[#0055FF]">{tx('Blu Verified Employer')}</p>
                     <p className="mt-1">
-                      Business registration and organizational credentials were reviewed by Blu
-                      administrators.
+                      {tx('Business registration and organizational credentials were reviewed by Blu administrators.')}
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="font-bold text-[#111318]">Self-Declared Company Page</p>
+                    <p className="font-bold text-[#111318]">{tx('Self-Declared Company Page')}</p>
                     <p className="mt-1">
-                      This organization has not yet completed Blu business registration review.
+                      {tx('This organization has not yet completed Blu business registration review.')}
                     </p>
                   </>
                 )}
@@ -390,7 +389,7 @@ export default async function PublicCompanyProfilePage({
               {company.coverage_districts && company.coverage_districts.length > 0 && (
                 <div className="border-t border-[#E5E7EB] pt-4">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73]">
-                    Geographic Coverage
+                    {tx('Geographic Coverage')}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {company.coverage_districts.map((d) => (
@@ -398,7 +397,7 @@ export default async function PublicCompanyProfilePage({
                         key={d}
                         className="rounded-full bg-[#F7F6F2] px-2.5 py-1 text-[11px] font-medium text-[#111318]"
                       >
-                        {d}
+                        {tx(d)}
                       </span>
                     ))}
                   </div>
@@ -407,6 +406,7 @@ export default async function PublicCompanyProfilePage({
             </div>
           </aside>
         </div>
+        <WorkerDisclaimer className="mt-8" />
       </div>
     </div>
   );

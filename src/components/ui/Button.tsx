@@ -30,7 +30,7 @@ function buildButtonClasses(variant: ButtonVariant, size: ButtonSize, className 
   return [
     'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
-    'disabled:pointer-events-none disabled:opacity-45 whitespace-nowrap',
+    'disabled:pointer-events-none disabled:opacity-45 max-w-full text-center sm:whitespace-nowrap',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className,

@@ -1,16 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { useT } from '@/lib/i18n';
 import { usePathname } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { MobileBottomNav } from './MobileBottomNav';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
-const AUTH_ROUTES = ['/sign-in', '/sign-up', '/forgot-password'];
+const AUTH_ROUTES = ['/sign-in', '/sign-up', '/verify-email'];
 const STANDALONE_WORKSPACE_ROUTES = ['/account', '/dashboard', '/employer', '/admin', '/onboarding'];
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
+  const tx = useT();
   const pathname = usePathname();
 
   const isStandaloneWorkspace = STANDALONE_WORKSPACE_ROUTES.some(
@@ -37,36 +40,37 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/" className="flex items-center gap-2.5">
               <img
                 src="/images/blu-logo.png"
-                alt="Blu"
+                alt={tx('Blu')}
                 className="h-9 w-9 rounded-full object-contain"
               />
               <span className="font-display text-xl font-bold tracking-[-0.03em] text-[#111318]">
-                Blu
+                {tx('Blu')}
               </span>
             </Link>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <LanguageSwitcher />
               {pathname === '/sign-in' ? (
                 <Link
                   href="/sign-up"
                   className="text-sm font-semibold text-[#0055FF] transition hover:text-[#0044CC]"
                 >
-                  Join Blu
+                  {tx('Join Blu')}
                 </Link>
               ) : (
                 <Link
                   href="/sign-in"
                   className="text-sm font-semibold text-[#0055FF] transition hover:text-[#0044CC]"
                 >
-                  Sign in
+                  {tx('Sign in')}
                 </Link>
               )}
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111318] transition hover:border-[#111318] hover:bg-[#F7F6F2]"
+                className="hidden items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111318] transition hover:border-[#111318] hover:bg-[#F7F6F2] sm:inline-flex"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Blu
+                {tx('Back to Blu')}
               </Link>
             </div>
           </div>

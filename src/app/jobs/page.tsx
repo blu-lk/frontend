@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -64,6 +65,7 @@ export default async function JobsDirectoryPage({
     verified_company_only?: string;
   }>;
 }) {
+  const tx = await getT();
   const sp = await searchParams;
   const qs = new URLSearchParams();
   if (sp.q) qs.set('q', sp.q);
@@ -89,7 +91,7 @@ export default async function JobsDirectoryPage({
         `/api/v1/jobs${qs.toString() ? `?${qs.toString()}` : ''}`,
         { token: null, cache: 'no-store' }
       ),
-      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap?lang=en', {
+      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', {
         token: null,
         cache: 'no-store',
       }),
@@ -116,7 +118,7 @@ export default async function JobsDirectoryPage({
                 href="/companies/register"
                 className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#0055FF] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
               >
-                Hire Skilled Talent
+                {tx('Hire Skilled Talent')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

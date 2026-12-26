@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import {
   Check,
@@ -22,6 +23,7 @@ export function ProfileInteractiveActions({
 }: {
   profile: ProfessionalProfileDetail;
 }) {
+  const tx = useT();
   const [contact, setContact] = useState<{
     phone?: string | null;
     whatsapp?: string | null;
@@ -126,7 +128,7 @@ export function ProfileInteractiveActions({
       });
       setReportSent(true);
     } catch (err) {
-      setReportError(err instanceof Error ? err.message : 'Unable to submit report.');
+      setReportError(err instanceof Error ? err.message : tx('Unable to submit report.'));
     }
   };
 
@@ -138,7 +140,7 @@ export function ProfileInteractiveActions({
           className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0044CC]"
         >
           <QrCode className="h-3.5 w-3.5" />
-          Blu Card &amp; QR
+          {tx('Blu Card & QR')}
         </Link>
 
         <button
@@ -148,7 +150,7 @@ export function ProfileInteractiveActions({
           className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white transition hover:bg-black disabled:opacity-60"
         >
           <Download className="h-3.5 w-3.5" />
-          {exportingCv ? 'Preparing PDF CV...' : 'Download PDF CV'}
+          {exportingCv ? tx('Preparing PDF CV...') : tx('Download PDF CV')}
         </button>
 
         <a
@@ -158,7 +160,7 @@ export function ProfileInteractiveActions({
           className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2 text-xs font-semibold text-[#111318] transition hover:border-emerald-600 hover:text-emerald-700"
         >
           <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-          Share on WhatsApp
+          {tx('Share on WhatsApp')}
         </a>
 
         <button
@@ -167,7 +169,7 @@ export function ProfileInteractiveActions({
           className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2 text-xs font-semibold text-[#111318] transition hover:border-[#111318]"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? 'Copied' : 'Copy Link'}
+          {copied ? tx('Copied') : tx('Copy Link')}
         </button>
 
         {hasAnyContact && !contact && (
@@ -178,7 +180,7 @@ export function ProfileInteractiveActions({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#0055FF] bg-[#0055FF]/5 px-3.5 py-2 text-xs font-semibold text-[#0055FF] transition hover:bg-[#0055FF] hover:text-white"
           >
             <Phone className="h-3.5 w-3.5" />
-            {revealing ? 'Loading...' : 'Show Contact'}
+            {revealing ? tx('Loading...') : tx('Show Contact')}
           </button>
         )}
 
@@ -186,10 +188,10 @@ export function ProfileInteractiveActions({
           type="button"
           onClick={() => setReportOpen(true)}
           className="inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-xs font-medium text-[#6E6E73] transition hover:bg-[#F5F5F7] hover:text-rose-600"
-          title="Report profile"
+          title={tx('Report profile')}
         >
           <Flag className="h-3.5 w-3.5" />
-          Report
+          {tx('Report')}
         </button>
       </div>
 
@@ -204,7 +206,7 @@ export function ProfileInteractiveActions({
               className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:underline"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              WhatsApp: {contact.whatsapp}
+              {tx('WhatsApp: {0}', [contact.whatsapp])}
             </a>
           )}
           {contact.phone && (
@@ -227,7 +229,7 @@ export function ProfileInteractiveActions({
           )}
           {!contact.whatsapp && !contact.phone && !contact.email && (
             <span className="text-[#525866]">
-              This professional has kept direct contact details private.
+              {tx('This professional has kept direct contact details private.')}
             </span>
           )}
         </div>
@@ -239,7 +241,7 @@ export function ProfileInteractiveActions({
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
               <h3 className="font-display text-base font-bold text-[#111318]">
-                Report Professional Profile
+                {tx('Report Professional Profile')}
               </h3>
               <button
                 type="button"
@@ -256,10 +258,10 @@ export function ProfileInteractiveActions({
             {reportSent ? (
               <div className="py-6 text-center">
                 <p className="font-display text-base font-bold text-emerald-700">
-                  Report submitted to Blu moderation
+                  {tx('Report submitted to Blu moderation')}
                 </p>
                 <p className="mt-1.5 text-xs text-[#525866]">
-                  Our compliance team will review this profile and record any action taken.
+                  {tx('Our compliance team will review this profile and record any action taken.')}
                 </p>
               </div>
             ) : (
@@ -270,33 +272,33 @@ export function ProfileInteractiveActions({
                   </p>
                 )}
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Reason</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Reason')}</span>
                   <select
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value)}
                     className="blu-input mt-1 text-xs"
                   >
-                    <option value="impersonation">Impersonation / Fake identity</option>
-                    <option value="stolen_photo">Stolen work photos / False portfolio</option>
-                    <option value="privacy_violation">Property or person privacy concern</option>
-                    <option value="fake_profile">Spam or fraudulent profile</option>
-                    <option value="inappropriate">Inappropriate content</option>
-                    <option value="other">Other</option>
+                    <option value="impersonation">{tx('Impersonation / Fake identity')}</option>
+                    <option value="stolen_photo">{tx('Stolen work photos / False portfolio')}</option>
+                    <option value="privacy_violation">{tx('Property or person privacy concern')}</option>
+                    <option value="fake_profile">{tx('Spam or fraudulent profile')}</option>
+                    <option value="inappropriate">{tx('Inappropriate content')}</option>
+                    <option value="other">{tx('Other')}</option>
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Details</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Details')}</span>
                   <textarea
                     rows={3}
                     value={reportDetails}
                     onChange={(e) => setReportDetails(e.target.value)}
-                    placeholder="Provide clear factual details for our review team..."
+                    placeholder={tx('Provide clear factual details for our review team...')}
                     className="blu-input mt-1 text-xs"
                   />
                 </label>
                 <label className="block">
                   <span className="text-xs font-semibold text-[#111318]">
-                    Your Email (optional)
+                    {tx('Your Email (optional)')}
                   </span>
                   <input
                     type="email"
@@ -310,7 +312,7 @@ export function ProfileInteractiveActions({
                   type="submit"
                   className="w-full rounded-full bg-[#111318] py-2.5 text-xs font-semibold text-white hover:bg-rose-600"
                 >
-                  Submit Report
+                  {tx('Submit Report')}
                 </button>
               </form>
             )}

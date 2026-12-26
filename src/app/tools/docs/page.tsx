@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Download, FilePlus, Printer, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
@@ -15,6 +16,7 @@ interface LocalNote {
 const STORAGE_KEY = 'blu_docs_notes_v2';
 
 export default function DocsStudioPage() {
+  const tx = useT();
   const [notes, setNotes] = useState<LocalNote[]>([
     {
       id: 'welcome',
@@ -66,7 +68,7 @@ export default function DocsStudioPage() {
     const id = `doc-${Date.now()}`;
     const doc: LocalNote = {
       id,
-      title: 'Untitled Document',
+      title: tx('Untitled Document'),
       body: '',
       updatedAt: new Date().toISOString(),
     };
@@ -99,8 +101,8 @@ export default function DocsStudioPage() {
 
   return (
     <ToolShell
-      title="Blu Docs & Notes Studio"
-      subtitle="Clean writing & note-taking workspace with instant local persistence, Markdown export, and Blu Cloud sync."
+      title={tx('Blu Docs & Notes Studio')}
+      subtitle={tx('Clean writing & note-taking workspace with instant local persistence, Markdown export, and Blu Cloud sync.')}
       actions={
         <>
           <CloudSaveButton
@@ -112,13 +114,13 @@ export default function DocsStudioPage() {
             onClick={() => exportFile('md')}
             className="blu-btn-outline !py-1.5 !px-3 !text-xs"
           >
-            <Download className="h-3.5 w-3.5" /> Export .md
+            <Download className="h-3.5 w-3.5" />{' '}{tx('Export .md')}
           </button>
           <button
             onClick={() => window.print()}
             className="blu-btn-outline !py-1.5 !px-3 !text-xs"
           >
-            <Printer className="h-3.5 w-3.5" /> Print
+            <Printer className="h-3.5 w-3.5" />{' '}{tx('Print')}
           </button>
         </>
       }
@@ -127,7 +129,7 @@ export default function DocsStudioPage() {
         {/* Sidebar */}
         <aside className="blu-card p-4 lg:col-span-3 print:hidden">
           <button onClick={createDoc} className="blu-btn-dark w-full !py-2.5">
-            <FilePlus className="h-4 w-4" /> New Document
+            <FilePlus className="h-4 w-4" />{' '}{tx('New Document')}
           </button>
 
           <div className="mt-4 space-y-1.5">
@@ -141,7 +143,7 @@ export default function DocsStudioPage() {
                     : 'text-blu-graphite hover:bg-blu-cloud/60'
                 }`}
               >
-                <span className="truncate">{n.title || 'Untitled'}</span>
+                <span className="truncate">{n.title || tx('Untitled')}</span>
                 {notes.length > 1 && (
                   <button
                     onClick={(e) => {
@@ -149,7 +151,7 @@ export default function DocsStudioPage() {
                       deleteDoc(n.id);
                     }}
                     className="text-rose-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-                    aria-label={`Delete ${n.title || 'document'}`}
+                    aria-label={tx('Delete {0}', [n.title || tx('document')])}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -164,7 +166,7 @@ export default function DocsStudioPage() {
           <input
             value={active.title}
             onChange={(e) => updateActive({ title: e.target.value })}
-            placeholder="Document Title..."
+            placeholder={tx('Document Title...')}
             className="w-full border-b border-blu-border pb-3 text-2xl font-extrabold text-blu-ink focus:border-blu-electric focus:outline-none"
           />
 
@@ -173,10 +175,10 @@ export default function DocsStudioPage() {
             {[
               { label: 'H1', insert: '\n# ' },
               { label: 'H2', insert: '\n## ' },
-              { label: 'Bold', insert: '**bold text**' },
-              { label: 'Bullet', insert: '\n- ' },
-              { label: 'Checklist', insert: '\n- [ ] ' },
-              { label: 'Divider', insert: '\n---\n' },
+              { label: tx('Bold'), insert: '**bold text**' },
+              { label: tx('Bullet'), insert: '\n- ' },
+              { label: tx('Checklist'), insert: '\n- [ ] ' },
+              { label: tx('Divider'), insert: '\n---\n' },
             ].map((btn) => (
               <button
                 key={btn.label}
@@ -184,7 +186,7 @@ export default function DocsStudioPage() {
                 onClick={() => updateActive({ body: active.body + btn.insert })}
                 className="rounded-lg border border-blu-border bg-blu-canvas px-2.5 py-1 text-xs font-semibold text-blu-graphite hover:bg-blu-cloud"
               >
-                {btn.label}
+                {tx(btn.label)}
               </button>
             ))}
           </div>
@@ -193,15 +195,15 @@ export default function DocsStudioPage() {
             rows={18}
             value={active.body}
             onChange={(e) => updateActive({ body: e.target.value })}
-            placeholder="Start writing your notes, proposals, or checklists..."
+            placeholder={tx('Start writing your notes, proposals, or checklists...')}
             className="mt-4 w-full resize-y rounded-2xl border border-blu-border bg-blu-canvas/40 p-5 font-sans text-sm leading-7 text-blu-ink focus:border-blu-electric focus:bg-white focus:outline-none"
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between text-xs text-blu-muted">
             <span>
-              {words} words • {chars} characters • ~{readMins} min read
+              {tx('{0} words • {1} characters • ~{2} min read', [words, chars, readMins])}
             </span>
-            <span>Auto-saved locally</span>
+            <span>{tx('Auto-saved locally')}</span>
           </div>
         </div>
       </div>

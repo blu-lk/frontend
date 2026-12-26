@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import { ToolJsonLd } from '@/components/seo/ToolJsonLd';
 
 export const metadata: Metadata = {
@@ -12,16 +13,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RouteMetadataLayout({
+export default async function RouteMetadataLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const tx = await getT();
   return (
     <>
       <ToolJsonLd
         name="Job-Site Photo Compressor & Resizer"
-        description="Compress and resize job-site project photos to crisp WebP or JPEG directly in your browser before uploading to your Blu Portfolio."
+        description={tx('Compress and resize job-site project photos to crisp WebP or JPEG directly in your browser before uploading to your Blu Portfolio.')}
         path="/tools/image"
       />
       {children}

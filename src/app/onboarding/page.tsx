@@ -14,11 +14,12 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useLocale, type BluLocale } from '@/lib/i18n';
+import { useLocale, type BluLocale, useT } from '@/lib/i18n';
 import { getSriLankanPhoneError } from '@/lib/phone';
 import type { ProfessionalProfileDetail, TaxonomiesBootstrap } from '@/types/pro';
 
 export default function ProfessionalOnboardingPage() {
+  const tx = useT();
   const router = useRouter();
   const { user, authenticated, loading, refreshUser } = useAuth();
   const { locale, dict } = useLocale();
@@ -183,12 +184,12 @@ export default function ProfessionalOnboardingPage() {
   async function saveProfileAndProceed(publishNow: boolean) {
     setError('');
     if (!primaryCategoryId) {
-      setError('Please choose your primary profession.');
+      setError(tx('Please choose your primary profession.'));
       setStep(1);
       return;
     }
     if (!name.trim() || !headline.trim()) {
-      setError('Please enter your display name and a short professional headline.');
+      setError(tx('Please enter your display name and a short professional headline.'));
       setStep(2);
       return;
     }
@@ -199,7 +200,7 @@ export default function ProfessionalOnboardingPage() {
       return;
     }
     if (publishNow && !publicationConsent) {
-      setError('Please check the explicit publication consent box to publish publicly.');
+      setError(tx('Please check the explicit publication consent box to publish publicly.'));
       return;
     }
 
@@ -247,7 +248,7 @@ export default function ProfessionalOnboardingPage() {
       }
       router.push('/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save your profile.');
+      setError(err instanceof Error ? err.message : tx('Unable to save your profile.'));
     } finally {
       setSaving(false);
     }
@@ -256,7 +257,7 @@ export default function ProfessionalOnboardingPage() {
   if (loading || loadingInit) {
     return (
       <div className="flex flex-1 items-center justify-center bg-[#F7F6F2] p-8 text-sm text-[#525866]">
-        Preparing your Blu onboarding workspace...
+        {tx('Preparing your Blu onboarding workspace...')}
       </div>
     );
   }
@@ -267,8 +268,8 @@ export default function ProfessionalOnboardingPage() {
       <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/90 backdrop-blur-xl">
         <div className="blu-container flex h-16 items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/images/blu-logo.png" alt="Blu" className="h-8 w-8 rounded-full" />
-            <span className="font-display text-lg font-bold text-[#111318]">Blu</span>
+            <img src="/images/blu-logo.png" alt={tx('Blu')} className="h-8 w-8 rounded-full" />
+            <span className="font-display text-lg font-bold text-[#111318]">{tx('Blu')}</span>
           </Link>
 
           <div className="flex items-center gap-3">
@@ -276,7 +277,7 @@ export default function ProfessionalOnboardingPage() {
               href="/dashboard"
               className="text-xs font-semibold text-[#525866] hover:text-[#111318]"
             >
-              Skip to Dashboard
+              {tx('Skip to Dashboard')}
             </Link>
           </div>
         </div>
@@ -286,13 +287,13 @@ export default function ProfessionalOnboardingPage() {
         {/* Progress Steps */}
         {taxonomyError && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
-            <span>Unable to load trade categories right now. Your entered form fields are preserved.</span>
+            <span>{tx('Unable to load trade categories right now. Your entered form fields are preserved.')}</span>
             <button
               type="button"
               onClick={() => fetchTaxonomies(locale)}
               className="rounded-full bg-amber-900 px-3 py-1 font-semibold text-white"
             >
-              Retry
+              {tx('Retry')}
             </button>
           </div>
         )}
@@ -337,11 +338,9 @@ export default function ProfessionalOnboardingPage() {
         {/* Legacy Worker Opt-In Notice */}
         {isLegacyWorker && (
           <div className="mb-6 rounded-2xl border border-[#0055FF]/25 bg-[#F5F9FF] p-4 text-xs leading-relaxed text-[#1E3A8A]">
-            <p className="font-bold">Welcome back to the new Blu Professional Platform.</p>
+            <p className="font-bold">{tx('Welcome back to the new Blu Professional Platform.')}</p>
             <p className="mt-1">
-              Your existing Blu account, past verification status, and historical records are safely
-              preserved. Nothing is published publicly until you review your details below and
-              explicitly opt in.
+              {tx('Your existing Blu account, past verification status, and historical records are safely preserved. Nothing is published publicly until you review your details below and explicitly opt in.')}
             </p>
           </div>
         )}
@@ -360,14 +359,13 @@ export default function ProfessionalOnboardingPage() {
                   {dict.onboarding.title}
                 </h1>
                 <p className="mt-1.5 text-sm text-[#525866]">
-                  Choose your primary profession and Sri Lankan district. You can add skills,
-                  NVQ certificates, and portfolio photos progressively later.
+                  {tx('Choose your primary profession and Sri Lankan district. You can add skills, NVQ certificates, and portfolio photos progressively later.')}
                 </p>
               </div>
 
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#0055FF]">
-                  Priority Technical Trades
+                  {tx('Priority Technical Trades')}
                 </span>
                 <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
                   {tier1.map((cat) => (
@@ -385,7 +383,7 @@ export default function ProfessionalOnboardingPage() {
                         {cat.name}
                       </div>
                       {cat.description && (
-                        <p className="mt-1 text-xs text-[#525866] line-clamp-2">{cat.description}</p>
+                        <p className="mt-1 text-xs text-[#525866] line-clamp-2">{tx(cat.description)}</p>
                       )}
                     </button>
                   ))}
@@ -394,13 +392,13 @@ export default function ProfessionalOnboardingPage() {
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <label className="block sm:col-span-1">
-                  <span className="text-xs font-semibold text-[#111318]">Or Choose Any Trade</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Or Choose Any Trade')}</span>
                   <select
                     value={primaryCategoryId}
                     onChange={(e) => setPrimaryCategoryId(e.target.value ? Number(e.target.value) : '')}
                     className="blu-input mt-1.5 text-xs"
                   >
-                    <option value="">Select profession...</option>
+                    <option value="">{tx('Select profession...')}</option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
@@ -410,7 +408,7 @@ export default function ProfessionalOnboardingPage() {
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Base District *</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Base District *')}</span>
                   <select
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
@@ -418,14 +416,14 @@ export default function ProfessionalOnboardingPage() {
                   >
                     {(taxonomies?.districts || ['Colombo', 'Gampaha', 'Kandy', 'Galle']).map((d) => (
                       <option key={d} value={d}>
-                        {d}
+                        {tx(d)}
                       </option>
                     ))}
                   </select>
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Years Experience</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Years Experience')}</span>
                   <input
                     type="number"
                     min={0}
@@ -442,7 +440,7 @@ export default function ProfessionalOnboardingPage() {
                   type="button"
                   onClick={() => {
                     if (!primaryCategoryId) {
-                      setError('Select a primary trade category to continue.');
+                      setError(tx('Select a primary trade category to continue.'));
                       return;
                     }
                     setError('');
@@ -453,7 +451,7 @@ export default function ProfessionalOnboardingPage() {
                   }}
                   className="inline-flex items-center gap-2 rounded-full bg-[#111318] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0055FF]"
                 >
-                  Continue
+                  {tx('Continue')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -464,27 +462,27 @@ export default function ProfessionalOnboardingPage() {
             <div className="space-y-5">
               <div>
                 <h2 className="font-display text-2xl font-bold text-[#111318]">
-                  Define your professional identity
+                  {tx('Define your professional identity')}
                 </h2>
                 <p className="mt-1 text-sm text-[#525866]">
-                  This powers your public profile, digital Blu Card, and downloadable PDF CV.
+                  {tx('This powers your public profile, digital Blu Card, and downloadable PDF CV.')}
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Display Name *</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Display Name *')}</span>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Kasun Perera"
+                    placeholder={tx('Kasun Perera')}
                     className="blu-input mt-1.5"
                   />
                 </label>
                 <label className="block">
                   <span className="text-xs font-semibold text-[#111318]">
-                    Public Handle (blu.lk/in/...)
+                    {tx('Public Handle (blu.lk/in/...)')}
                   </span>
                   <input
                     type="text"
@@ -498,26 +496,26 @@ export default function ProfessionalOnboardingPage() {
 
               <label className="block">
                 <span className="text-xs font-semibold text-[#111318]">
-                  Professional Headline * (English, Sinhala, or Tamil supported)
+                  {tx('Professional Headline * (English, Sinhala, or Tamil supported)')}
                 </span>
                 <input
                   type="text"
                   value={headline}
                   onChange={(e) => setHeadline(e.target.value)}
-                  placeholder="e.g. NVQ Level 4 Industrial & Solar Electrician"
+                  placeholder={tx('e.g. NVQ Level 4 Industrial & Solar Electrician')}
                   className="blu-input mt-1.5"
                 />
               </label>
 
               <label className="block">
                 <span className="text-xs font-semibold text-[#111318]">
-                  Short Professional Bio (Optional)
+                  {tx('Short Professional Bio (Optional)')}
                 </span>
                 <textarea
                   rows={3}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Briefly summarize your experience, key systems you handle, and districts served..."
+                  placeholder={tx('Briefly summarize your experience, key systems you handle, and districts served...')}
                   className="blu-input mt-1.5"
                 />
               </label>
@@ -525,7 +523,7 @@ export default function ProfessionalOnboardingPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="text-xs font-semibold text-[#111318]">
-                    WhatsApp / Contact Number (Optional)
+                    {tx('WhatsApp / Contact Number (Optional)')}
                   </span>
                   <input
                     type="tel"
@@ -543,7 +541,7 @@ export default function ProfessionalOnboardingPage() {
                       onChange={(e) => setOpenToWork(e.target.checked)}
                       className="h-4 w-4 rounded accent-[#0055FF]"
                     />
-                    Open to full-time employment
+                    {tx('Open to full-time employment')}
                   </label>
                   <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#111318]">
                     <input
@@ -552,7 +550,7 @@ export default function ProfessionalOnboardingPage() {
                       onChange={(e) => setAvailableForContract(e.target.checked)}
                       className="h-4 w-4 rounded accent-[#0055FF]"
                     />
-                    Available for contract / project work
+                    {tx('Available for contract / project work')}
                   </label>
                 </div>
               </div>
@@ -564,13 +562,13 @@ export default function ProfessionalOnboardingPage() {
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] px-5 py-2.5 text-xs font-semibold text-[#111318]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
+                  {tx('Back')}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     if (!name.trim() || !headline.trim()) {
-                      setError('Enter your name and headline to continue.');
+                      setError(tx('Enter your name and headline to continue.'));
                       return;
                     }
                     setError('');
@@ -578,7 +576,7 @@ export default function ProfessionalOnboardingPage() {
                   }}
                   className="inline-flex items-center gap-2 rounded-full bg-[#111318] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0055FF]"
                 >
-                  Preview &amp; Privacy
+                  {tx('Preview & Privacy')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -589,10 +587,10 @@ export default function ProfessionalOnboardingPage() {
             <div className="space-y-6">
               <div>
                 <h2 className="font-display text-2xl font-bold text-[#111318]">
-                  Preview identity &amp; confirm privacy
+                  {tx('Preview identity & confirm privacy')}
                 </h2>
                 <p className="mt-1 text-sm text-[#525866]">
-                  Review your live Blu Card preview and decide how your profile appears online.
+                  {tx('Review your live Blu Card preview and decide how your profile appears online.')}
                 </p>
               </div>
 
@@ -601,13 +599,13 @@ export default function ProfessionalOnboardingPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
-                      Live Blu Identity Preview
+                      {tx('Live Blu Identity Preview')}
                     </p>
-                    <h3 className="mt-2 font-display text-2xl font-bold">{name || 'Your Name'}</h3>
+                    <h3 className="mt-2 font-display text-2xl font-bold">{name || tx('Your Name')}</h3>
                     <p className="mt-0.5 text-sm text-[#D1D5DB]">{headline}</p>
                     <p className="mt-2 flex items-center gap-1.5 text-xs text-[#9CA3AF]">
                       <MapPin className="h-3.5 w-3.5" />
-                      {selectedCategory?.name} · {district}, Sri Lanka · {yearsExperience} yrs exp
+                      {tx('{0} · {1}, Sri Lanka · {2} yrs exp', [selectedCategory?.name, district, yearsExperience])}
                     </p>
                   </div>
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-[#111318]">
@@ -622,7 +620,7 @@ export default function ProfessionalOnboardingPage() {
               {/* Privacy & Contact Controls */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/70 p-4 space-y-2.5">
-                  <p className="text-xs font-bold text-[#111318]">Visibility Mode</p>
+                  <p className="text-xs font-bold text-[#111318]">{tx('Visibility Mode')}</p>
                   <label className="flex cursor-pointer items-start gap-2 text-xs">
                     <input
                       type="radio"
@@ -632,8 +630,7 @@ export default function ProfessionalOnboardingPage() {
                       className="mt-0.5 accent-[#0055FF]"
                     />
                     <span>
-                      <strong className="text-[#111318]">Public Directory</strong> (discoverable in
-                      search &amp; shareable link)
+                      <strong className="text-[#111318]">{tx('Public Directory')}</strong>{' '}{tx('(discoverable in search & shareable link)')}
                     </span>
                   </label>
                   <label className="flex cursor-pointer items-start gap-2 text-xs">
@@ -645,8 +642,7 @@ export default function ProfessionalOnboardingPage() {
                       className="mt-0.5 accent-[#0055FF]"
                     />
                     <span>
-                      <strong className="text-[#111318]">Unlisted Link Only</strong> (accessible via
-                      your Blu Card QR, hidden from public directory)
+                      <strong className="text-[#111318]">{tx('Unlisted Link Only')}</strong>{' '}{tx('(accessible via your Blu Card QR, hidden from public directory)')}
                     </span>
                   </label>
                   {visibility === 'public' && (
@@ -657,13 +653,13 @@ export default function ProfessionalOnboardingPage() {
                         onChange={(e) => setIndexable(e.target.checked)}
                         className="h-4 w-4 rounded accent-[#0055FF]"
                       />
-                      Allow Google &amp; search engine indexing
+                      {tx('Allow Google & search engine indexing')}
                     </label>
                   )}
                 </div>
 
                 <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/70 p-4 space-y-2.5">
-                  <p className="text-xs font-bold text-[#111318]">Contact Preferences</p>
+                  <p className="text-xs font-bold text-[#111318]">{tx('Contact Preferences')}</p>
                   <label className="flex cursor-pointer items-center gap-2 text-xs text-[#111318]">
                     <input
                       type="checkbox"
@@ -671,7 +667,7 @@ export default function ProfessionalOnboardingPage() {
                       onChange={(e) => setShowWhatsapp(e.target.checked)}
                       className="h-4 w-4 rounded accent-[#0055FF]"
                     />
-                    Allow WhatsApp contact reveal
+                    {tx('Allow WhatsApp contact reveal')}
                   </label>
                   <label className="flex cursor-pointer items-center gap-2 text-xs text-[#111318]">
                     <input
@@ -680,7 +676,7 @@ export default function ProfessionalOnboardingPage() {
                       onChange={(e) => setShowPhone(e.target.checked)}
                       className="h-4 w-4 rounded accent-[#0055FF]"
                     />
-                    Allow direct phone reveal
+                    {tx('Allow direct phone reveal')}
                   </label>
                   <label className="flex cursor-pointer items-center gap-2 text-xs text-[#111318]">
                     <input
@@ -689,7 +685,7 @@ export default function ProfessionalOnboardingPage() {
                       onChange={(e) => setShowEmail(e.target.checked)}
                       className="h-4 w-4 rounded accent-[#0055FF]"
                     />
-                    Allow email address reveal
+                    {tx('Allow email address reveal')}
                   </label>
                 </div>
               </div>
@@ -705,11 +701,8 @@ export default function ProfessionalOnboardingPage() {
                 <span>
                   <strong className="inline-flex items-center gap-1 text-[#0055FF]">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Explicit Publication Consent:
-                  </strong>{' '}
-                  I confirm the professional details above are accurate and consent to publishing my
-                  Blu Professional Profile under the visibility and contact settings selected above.
-                  I can change privacy settings or unpublish anytime.
+                    {tx('Explicit Publication Consent:')}
+                  </strong>{' '}{tx('I confirm the professional details above are accurate and consent to publishing my Blu Professional Profile under the visibility and contact settings selected above. I can change privacy settings or unpublish anytime.')}
                 </span>
               </label>
 
@@ -720,7 +713,7 @@ export default function ProfessionalOnboardingPage() {
                   className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] px-5 py-2.5 text-xs font-semibold text-[#111318]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
+                  {tx('Back')}
                 </button>
                 <div className="flex flex-wrap gap-2.5">
                   <button
@@ -738,7 +731,7 @@ export default function ProfessionalOnboardingPage() {
                     className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0055FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
                   >
                     <CheckCircle2 className="h-4 w-4" />
-                    {saving ? 'Publishing...' : dict.onboarding.publishCta}
+                    {saving ? tx('Publishing...') : dict.onboarding.publishCta}
                   </button>
                 </div>
               </div>

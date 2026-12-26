@@ -15,7 +15,6 @@ const PRIVATE_DISALLOW = [
   '/admin/',
   '/sign-in',
   '/sign-up',
-  '/forgot-password',
   '/api/bff/',
   '/api/media',
   '/retired',

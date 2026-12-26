@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Download, FlipHorizontal, ImageIcon, Pipette, RotateCw } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 
 export default function ImageStudioPage() {
+  const tx = useT();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [imgEl, setImgEl] = useState<HTMLImageElement | null>(null);
   const [origSize, setOrigSize] = useState(0);
@@ -122,8 +124,8 @@ export default function ImageStudioPage() {
 
   return (
     <ToolShell
-      title="Blu Image Studio"
-      subtitle="Compress, resize, convert to WebP/JPEG/PNG, rotate, watermark, and sample pixel colors locally."
+      title={tx('Blu Image Studio')}
+      subtitle={tx('Compress, resize, convert to WebP/JPEG/PNG, rotate, watermark, and sample pixel colors locally.')}
     >
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Preview Canvas */}
@@ -140,10 +142,10 @@ export default function ImageStudioPage() {
             >
               <ImageIcon className="h-12 w-12 text-blu-electric" />
               <span className="mt-3 text-sm font-bold text-blu-ink">
-                Drop an image (PNG, JPG, WebP) or click to upload
+                {tx('Drop an image (PNG, JPG, WebP) or click to upload')}
               </span>
               <span className="mt-1 text-xs text-blu-muted">
-                Instant HTML5 Canvas rendering • Click image to pick any pixel color
+                {tx('Instant HTML5 Canvas rendering • Click image to pick any pixel color')}
               </span>
               <input
                 type="file"
@@ -156,16 +158,16 @@ export default function ImageStudioPage() {
             <div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-blu-graphite">
-                  Original: {(origSize / 1024).toFixed(1)} KB ({origDims.w}×{origDims.h}) → Output:{' '}
-                  <strong className="text-blu-ink">{(outSize / 1024).toFixed(1)} KB</strong>
+                  {tx('Original: {0} KB ({1}×{2}) → Output:', [(origSize / 1024).toFixed(1), origDims.w, origDims.h])}{' '}
+                  <strong className="text-blu-ink">{tx('{0} KB', [(outSize / 1024).toFixed(1)])}</strong>
                   {savingsPct > 0 && (
                     <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700">
-                      -{savingsPct}% smaller
+                      {tx('-{0}% smaller', [savingsPct])}
                     </span>
                   )}
                 </span>
                 <label className="cursor-pointer font-semibold text-blu-action hover:underline">
-                  Replace Image
+                  {tx('Replace Image')}
                   <input
                     type="file"
                     accept="image/*"
@@ -179,7 +181,7 @@ export default function ImageStudioPage() {
                 <canvas
                   ref={canvasRef}
                   onClick={onCanvasClick}
-                  title="Click any pixel to copy its HEX color"
+                  title={tx('Click any pixel to copy its HEX color')}
                   className="max-h-[480px] max-w-full cursor-crosshair rounded-lg shadow-blu-soft"
                 />
               </div>
@@ -187,7 +189,7 @@ export default function ImageStudioPage() {
               {pickedColor && (
                 <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-blu-border bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink">
                   <Pipette className="h-3.5 w-3.5 text-blu-electric" />
-                  Copied pixel: {pickedColor}
+                  {tx('Copied pixel: {0}', [pickedColor])}
                 </div>
               )}
             </div>
@@ -196,10 +198,10 @@ export default function ImageStudioPage() {
 
         {/* Controls */}
         <div className="blu-card p-6 space-y-5 lg:col-span-4">
-          <h2 className="text-lg font-extrabold text-blu-ink">Transform & Export</h2>
+          <h2 className="text-lg font-extrabold text-blu-ink">{tx('Transform & Export')}</h2>
 
           <div>
-            <label className="text-xs font-semibold text-blu-graphite">Output Format</label>
+            <label className="text-xs font-semibold text-blu-graphite">{tx('Output Format')}</label>
             <div className="mt-1.5 grid grid-cols-3 gap-2">
               {(
                 [
@@ -218,7 +220,7 @@ export default function ImageStudioPage() {
                       : 'border border-blu-border bg-white text-blu-graphite'
                   }`}
                 >
-                  {label}
+                  {tx(label)}
                 </button>
               ))}
             </div>
@@ -227,7 +229,7 @@ export default function ImageStudioPage() {
           {format !== 'image/png' && (
             <div>
               <label className="text-xs font-semibold text-blu-graphite">
-                Quality: {Math.round(quality * 100)}%
+                {tx('Quality: {0}%', [Math.round(quality * 100)])}
               </label>
               <input
                 type="range"
@@ -243,7 +245,7 @@ export default function ImageStudioPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">Width (px)</label>
+              <label className="text-xs font-semibold text-blu-graphite">{tx('Width (px)')}</label>
               <input
                 type="number"
                 min={1}
@@ -259,7 +261,7 @@ export default function ImageStudioPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">Height (px)</label>
+              <label className="text-xs font-semibold text-blu-graphite">{tx('Height (px)')}</label>
               <input
                 type="number"
                 min={1}
@@ -283,7 +285,7 @@ export default function ImageStudioPage() {
               onChange={(e) => setLockAspect(e.target.checked)}
               className="accent-blu-electric"
             />
-            Lock aspect ratio
+            {tx('Lock aspect ratio')}
           </label>
 
           <div className="grid grid-cols-2 gap-2">
@@ -292,23 +294,23 @@ export default function ImageStudioPage() {
               onClick={() => setRotation((r) => (r + 90) % 360)}
               className="blu-btn-outline !py-2.5 !text-xs"
             >
-              <RotateCw className="h-3.5 w-3.5" /> Rotate 90°
+              <RotateCw className="h-3.5 w-3.5" />{' '}{tx('Rotate 90°')}
             </button>
             <button
               type="button"
               onClick={() => setFlipH((f) => !f)}
               className="blu-btn-outline !py-2.5 !text-xs"
             >
-              <FlipHorizontal className="h-3.5 w-3.5" /> Flip
+              <FlipHorizontal className="h-3.5 w-3.5" />{' '}{tx('Flip')}
             </button>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-blu-graphite">Text Watermark (Optional)</label>
+            <label className="text-xs font-semibold text-blu-graphite">{tx('Text Watermark (Optional)')}</label>
             <input
               value={watermark}
               onChange={(e) => setWatermark(e.target.value)}
-              placeholder="© blu.lk"
+              placeholder={tx('© blu.lk')}
               className="blu-input mt-1"
             />
           </div>
@@ -318,7 +320,7 @@ export default function ImageStudioPage() {
             disabled={!imgEl}
             className="blu-btn-primary w-full !py-3.5"
           >
-            <Download className="h-4 w-4" /> Download Processed Image
+            <Download className="h-4 w-4" />{' '}{tx('Download Processed Image')}
           </button>
         </div>
       </div>

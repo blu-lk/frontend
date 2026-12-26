@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { ToolShell } from '@/components/tools/ToolShell';
 
 type CalcId =
@@ -21,12 +22,15 @@ type CalcId =
   | 'labour'
   | 'garden';
 
+/** English template and its values, translated when shown. */
+type Phrase = [template: string, values: (string | number)[]];
+
 const CALCS: {
   id: CalcId;
   name: string;
   desc: string;
   fields: { key: string; label: string; def: number }[];
-  compute: (v: Record<string, number>) => { primary: string; detail: string };
+  compute: (v: Record<string, number>) => { primary: Phrase; detail: Phrase };
 }[] = [
   {
     id: 'paint',
@@ -40,7 +44,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const litres = ((v.area * v.coats) / Math.max(1, v.coverage)) * (1 + v.waste / 100);
-      return { primary: `${litres.toFixed(1)} Litres`, detail: `Recommended: ${Math.ceil(litres / 4)} × 4L cans` };
+      return { primary: ['{0} Litres', [litres.toFixed(1)]], detail: ['Recommended: {0} × 4L cans', [Math.ceil(litres / 4)]] };
     },
   },
   {
@@ -56,7 +60,7 @@ const CALCS: {
     compute: (v) => {
       const tileArea = Math.max(0.001, (v.tw / 100) * (v.th / 100));
       const qty = Math.ceil((v.area / tileArea) * (1 + v.waste / 100));
-      return { primary: `${qty} Tiles`, detail: `Includes ${v.waste}% cutting allowance` };
+      return { primary: ['{0} Tiles', [qty]], detail: ['Includes {0}% cutting allowance', [v.waste]] };
     },
   },
   {
@@ -70,7 +74,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const m3 = v.area * (v.depth / 100) * (1 + v.waste / 100);
-      return { primary: `${m3.toFixed(2)} m³`, detail: `Approx. ${Math.ceil(m3 * 7)} cement bags (1:2:4 mix)` };
+      return { primary: ['{0} m³', [m3.toFixed(2)]], detail: ['Approx. {0} cement bags (1:2:4 mix)', [Math.ceil(m3 * 7)]] };
     },
   },
   {
@@ -85,7 +89,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const totalArea = v.length * v.width * (1 + v.waste / 100);
-      return { primary: `${totalArea.toFixed(1)} m²`, detail: `Estimated Material: LKR ${Math.round(totalArea * v.rate).toLocaleString()}` };
+      return { primary: ['{0} m²', [totalArea.toFixed(1)]], detail: ['Estimated Material: LKR {0}', [Math.round(totalArea * v.rate).toLocaleString()]] };
     },
   },
   {
@@ -100,7 +104,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const kwh = (v.watts * v.hours * v.days) / 1000;
-      return { primary: `LKR ${Math.round(kwh * v.tariff).toLocaleString()} / mo`, detail: `${kwh.toFixed(1)} kWh monthly usage` };
+      return { primary: ['LKR {0} / mo', [Math.round(kwh * v.tariff).toLocaleString()]], detail: ['{0} kWh monthly usage', [kwh.toFixed(1)]] };
     },
   },
   {
@@ -114,7 +118,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const monthly = v.kw * v.sun * (v.eff / 100) * 30;
-      return { primary: `${Math.round(monthly)} kWh / mo`, detail: `Approx. ${Math.round(monthly * 12).toLocaleString()} kWh / year` };
+      return { primary: ['{0} kWh / mo', [Math.round(monthly)]], detail: ['Approx. {0} kWh / year', [Math.round(monthly * 12).toLocaleString()]] };
     },
   },
   {
@@ -128,7 +132,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const litres = v.l * v.w * v.h * 1000;
-      return { primary: `${Math.round(litres).toLocaleString()} Litres`, detail: `${(litres / 1000).toFixed(2)} cubic metres` };
+      return { primary: ['{0} Litres', [Math.round(litres).toLocaleString()]], detail: ['{0} cubic metres', [(litres / 1000).toFixed(2)]] };
     },
   },
   {
@@ -141,7 +145,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const m2 = v.l * v.w;
-      return { primary: `${m2.toFixed(2)} m² (${Math.round(m2 * 10.764)} sq.ft)`, detail: `Perimeter: ${(2 * (v.l + v.w)).toFixed(1)} m` };
+      return { primary: ['{0} m² ({1} sq.ft)', [m2.toFixed(2), Math.round(m2 * 10.764)]], detail: ['Perimeter: {0} m', [(2 * (v.l + v.w)).toFixed(1)]] };
     },
   },
   {
@@ -155,7 +159,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const qty = Math.ceil(v.area * v.perM2 * (1 + v.waste / 100));
-      return { primary: `${qty.toLocaleString()} Bricks`, detail: `Includes ${v.waste}% breakage buffer` };
+      return { primary: ['{0} Bricks', [qty.toLocaleString()]], detail: ['Includes {0}% breakage buffer', [v.waste]] };
     },
   },
   {
@@ -169,7 +173,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const rolls = Math.ceil((v.area / Math.max(0.5, v.roll)) * (1 + v.waste / 100));
-      return { primary: `${rolls} Rolls`, detail: `Total coverage needed: ${(v.area * (1 + v.waste / 100)).toFixed(1)} m²` };
+      return { primary: ['{0} Rolls', [rolls]], detail: ['Total coverage needed: {0} m²', [(v.area * (1 + v.waste / 100)).toFixed(1)]] };
     },
   },
   {
@@ -183,7 +187,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const total = v.sqft * v.rate + v.extras;
-      return { primary: `LKR ${Math.round(total).toLocaleString()}`, detail: `Base LKR ${Math.round(v.sqft * v.rate).toLocaleString()} + Add-ons` };
+      return { primary: ['LKR {0}', [Math.round(total).toLocaleString()]], detail: ['Base LKR {0} + Add-ons', [Math.round(v.sqft * v.rate).toLocaleString()]] };
     },
   },
   {
@@ -197,7 +201,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const total = v.hours * v.hourly + v.truck;
-      return { primary: `LKR ${Math.round(total).toLocaleString()}`, detail: `Labour + Transport estimate` };
+      return { primary: ['LKR {0}', [Math.round(total).toLocaleString()]], detail: ['Labour + Transport estimate', []] };
     },
   },
   {
@@ -212,7 +216,7 @@ const CALCS: {
     compute: (v) => {
       const sub = v.labour + v.materials;
       const total = sub * (1 + v.cont / 100);
-      return { primary: `LKR ${Math.round(total).toLocaleString()}`, detail: `Includes LKR ${Math.round(total - sub).toLocaleString()} contingency` };
+      return { primary: ['LKR {0}', [Math.round(total).toLocaleString()]], detail: ['Includes LKR {0} contingency', [Math.round(total - sub).toLocaleString()]] };
     },
   },
   {
@@ -225,7 +229,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const sheets = Math.ceil((v.area * (1 + v.waste / 100)) / 2.97);
-      return { primary: `${sheets} Sheets (8×4 ft)`, detail: `Gross area: ${(v.area * (1 + v.waste / 100)).toFixed(1)} m²` };
+      return { primary: ['{0} Sheets (8×4 ft)', [sheets]], detail: ['Gross area: {0} m²', [(v.area * (1 + v.waste / 100)).toFixed(1)]] };
     },
   },
   {
@@ -239,7 +243,7 @@ const CALCS: {
     ],
     compute: (v) => {
       const total = v.crew * v.days * v.rate;
-      return { primary: `LKR ${Math.round(total).toLocaleString()}`, detail: `${v.crew * v.days} worker-days total` };
+      return { primary: ['LKR {0}', [Math.round(total).toLocaleString()]], detail: ['{0} worker-days total', [v.crew * v.days]] };
     },
   },
   {
@@ -252,12 +256,13 @@ const CALCS: {
     ],
     compute: (v) => {
       const m3 = v.area * (v.depth / 100);
-      return { primary: `${m3.toFixed(2)} m³`, detail: `Approx. ${Math.ceil(m3 * 25)} × 40L bags` };
+      return { primary: ['{0} m³', [m3.toFixed(2)]], detail: ['Approx. {0} × 40L bags', [Math.ceil(m3 * 25)]] };
     },
   },
 ];
 
 export default function EstimateCalculatorsPage() {
+  const tx = useT();
   const [selectedId, setSelectedId] = useState<CalcId>('paint');
   const active = CALCS.find((c) => c.id === selectedId) || CALCS[0];
 
@@ -275,8 +280,8 @@ export default function EstimateCalculatorsPage() {
 
   return (
     <ToolShell
-      title="Blu 16 Home & Trade Estimators"
-      subtitle="Instant Sri Lankan LKR and metric estimators for paint, tile, solar, electricity, renovation, concrete, and more."
+      title={tx('Blu 16 Home & Trade Estimators')}
+      subtitle={tx('Instant Sri Lankan LKR and metric estimators for paint, tile, solar, electricity, renovation, concrete, and more.')}
     >
       <div className="grid gap-6 lg:grid-cols-12">
         {/* 16 Calculator Selector */}
@@ -292,7 +297,7 @@ export default function EstimateCalculatorsPage() {
                     : 'bg-[#F8F9FB] text-[#1F242D] hover:bg-[#EFF1F5]'
                 }`}
               >
-                {c.name}
+                {tx(c.name)}
               </button>
             ))}
           </div>
@@ -301,8 +306,8 @@ export default function EstimateCalculatorsPage() {
         {/* Active Calculator */}
         <div className="blu-card p-7 lg:col-span-8 flex flex-col justify-between">
           <div>
-            <h2 className="text-2xl font-extrabold text-[#0F1115]">{active.name}</h2>
-            <p className="mt-1 text-sm text-[#4B5563]">{active.desc}</p>
+            <h2 className="text-2xl font-extrabold text-[#0F1115]">{tx(active.name)}</h2>
+            <p className="mt-1 text-sm text-[#4B5563]">{tx(active.desc)}</p>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {active.fields.map((f) => {
@@ -312,7 +317,7 @@ export default function EstimateCalculatorsPage() {
                 return (
                   <div key={f.key}>
                     <label htmlFor={inputId} className="text-xs font-bold text-[#0F1115]">
-                      {f.label}
+                      {tx(f.label)}
                     </label>
                     <input
                       id={inputId}
@@ -341,12 +346,12 @@ export default function EstimateCalculatorsPage() {
 
           <div className="mt-8 rounded-2xl bg-[#0F1115] p-6 text-white">
             <div className="text-xs font-semibold uppercase tracking-wider text-[#93B5FF]">
-              Estimated Requirement
+              {tx('Estimated Requirement')}
             </div>
             <div className="mt-2 text-3xl font-extrabold tabular-nums sm:text-4xl">
-              {output.primary}
+              {tx(...output.primary)}
             </div>
-            <div className="mt-1 text-sm text-[#D1D5DB]">{output.detail}</div>
+            <div className="mt-1 text-sm text-[#D1D5DB]">{tx(...output.detail)}</div>
           </div>
         </div>
       </div>

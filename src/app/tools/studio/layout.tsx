@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import { ToolJsonLd } from '@/components/seo/ToolJsonLd';
 
 export const metadata: Metadata = {
@@ -12,16 +13,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RouteMetadataLayout({
+export default async function RouteMetadataLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const tx = await getT();
   return (
     <>
       <ToolJsonLd
         name="Before & After Project Photo Studio"
-        description="Compare before-and-after trade work interactively and generate clean project showcase cards for your Blu Portfolio."
+        description={tx('Compare before-and-after trade work interactively and generate clean project showcase cards for your Blu Portfolio.')}
         path="/tools/studio"
       />
       {children}

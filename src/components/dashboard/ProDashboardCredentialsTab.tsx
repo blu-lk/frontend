@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Award, Briefcase, Check, GraduationCap, Plus, Trash2 } from 'lucide-react';
+import { useT } from '@/lib/i18n';
+import { Award, Briefcase, Check, GraduationCap, Plus, Trash2, Upload } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { compressImageForUpload } from '@/lib/cv-pdf';
 import type { ProfessionalProfileDetail, TaxonomiesBootstrap } from '@/types/pro';
 
 export function ProDashboardCredentialsTab({
@@ -16,6 +18,7 @@ export function ProDashboardCredentialsTab({
   taxonomies: TaxonomiesBootstrap;
   onProfileUpdated: () => Promise<void>;
 }) {
+  const tx = useT();
   const [selectedSkillIds, setSelectedSkillIds] = useState<number[]>(
     profile.skills.map((s) => s.id)
   );
@@ -38,6 +41,8 @@ export function ProDashboardCredentialsTab({
   const [nvqLevel, setNvqLevel] = useState('L4');
   const [certRef, setCertRef] = useState('');
   const [issuedAt, setIssuedAt] = useState('');
+  const [certFile, setCertFile] = useState<File | null>(null);
+  const [uploadingCert, setUploadingCert] = useState<number | null>(null);
 
   // Education form
   const [eduInst, setEduInst] = useState('');
@@ -65,10 +70,10 @@ export function ProDashboardCredentialsTab({
           skills: selectedSkillIds.map((skill_id) => ({ skill_id, proficiency: 'skilled' })),
         }),
       });
-      setMsg('Skills saved.');
+      setMsg(tx('Skills saved.'));
       await onProfileUpdated();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Unable to save skills.');
+      setErr(e instanceof Error ? e.message : tx('Unable to save skills.'));
     } finally {
       setSavingSkills(false);
     }
@@ -98,10 +103,10 @@ export function ProDashboardCredentialsTab({
       setEndDate('');
       setIsCurrent(false);
       setSummary('');
-      setMsg('Work experience added.');
+      setMsg(tx('Work experience added.'));
       await onProfileUpdated();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to add experience.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to add experience.'));
     }
   }
 
@@ -115,7 +120,7 @@ export function ProDashboardCredentialsTab({
     setMsg('');
     setErr('');
     try {
-      await apiFetch('/api/v1/me/qualifications', {
+      const created = await apiFetch<{ qualification: { id: number } }>('/api/v1/me/qualifications', {
         method: 'POST',
         body: JSON.stringify({
           qualification_type: qualType,
@@ -126,13 +131,42 @@ export function ProDashboardCredentialsTab({
           issued_at: issuedAt || null,
         }),
       });
+      const file = certFile;
       setQualTitle('');
       setCertRef('');
       setIssuedAt('');
-      setMsg('Qualification added as Self-Declared. Upload supporting certificate in Verification to earn Qualification Verified.');
+      setCertFile(null);
+      if (file) {
+        await uploadCertificate(created.qualification.id, file);
+        return;
+      }
+      setMsg(tx('Qualification added. Upload a photo or PDF of the certificate to have it verified.'));
       await onProfileUpdated();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to add qualification.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to add qualification.'));
+    }
+  }
+
+  async function uploadCertificate(id: number, file?: File | null) {
+    if (!file) return;
+    setMsg('');
+    setErr('');
+    setUploadingCert(id);
+    try {
+      const prepared = await compressImageForUpload(file, 2200);
+      if (prepared.size > 4 * 1024 * 1024) {
+        throw new Error(tx('This file is too large. Please use a photo or a PDF smaller than 4 MB.'));
+      }
+      const fd = new FormData();
+      fd.append('certificate_file', prepared);
+      await apiFetch(`/api/v1/me/qualifications/${id}/certificate`, { method: 'POST', body: fd });
+      setMsg(tx('Certificate uploaded. Our team will check it.'));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : tx('The file could not be uploaded. Please try again.'));
+    } finally {
+      setUploadingCert(null);
+      // The qualification itself is saved even when its file is rejected, so always refresh.
+      await onProfileUpdated();
     }
   }
 
@@ -159,10 +193,10 @@ export function ProDashboardCredentialsTab({
       setEduProgram('');
       setEduStart('');
       setEduEnd('');
-      setMsg('Vocational education added.');
+      setMsg(tx('Vocational education added.'));
       await onProfileUpdated();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to add education.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to add education.'));
     }
   }
 
@@ -196,10 +230,10 @@ export function ProDashboardCredentialsTab({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-base font-bold text-[#111318]">
-                  Trade Skills ({selectedSkillIds.length} selected)
+                  {tx('Trade Skills ({0} selected)', [selectedSkillIds.length])}
                 </h2>
                 <p className="text-xs text-[#6E6E73]">
-                  Select at least 3 skills matching your primary trade to improve directory discovery.
+                  {tx('Select at least 3 skills matching your primary trade to improve directory discovery.')}
                 </p>
               </div>
               <button
@@ -208,7 +242,7 @@ export function ProDashboardCredentialsTab({
                 onClick={saveSkills}
                 className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
               >
-                {savingSkills ? 'Saving...' : 'Save Skills'}
+                {savingSkills ? tx('Saving...') : tx('Save Skills')}
               </button>
             </div>
 
@@ -238,7 +272,7 @@ export function ProDashboardCredentialsTab({
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
             <div className="flex items-center gap-2">
               <Briefcase className="h-4 w-4 text-[#0055FF]" />
-              <h2 className="font-display text-base font-bold text-[#111318]">Work Experience</h2>
+              <h2 className="font-display text-base font-bold text-[#111318]">{tx('Work Experience')}</h2>
             </div>
 
             <form onSubmit={addExperience} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
@@ -247,7 +281,7 @@ export function ProDashboardCredentialsTab({
                 required
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
-                placeholder="Role / Job Title (e.g. Senior Electrician)"
+                placeholder={tx('Role / Job Title (e.g. Senior Electrician)')}
                 className="blu-input text-xs"
               />
               <input
@@ -255,7 +289,7 @@ export function ProDashboardCredentialsTab({
                 required
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="Employer / Contractor (or Independent)"
+                placeholder={tx('Employer / Contractor (or Independent)')}
                 className="blu-input text-xs"
               />
               <select
@@ -263,11 +297,11 @@ export function ProDashboardCredentialsTab({
                 onChange={(e) => setEmpType(e.target.value)}
                 className="blu-input text-xs"
               >
-                <option value="full_time">Full-Time</option>
-                <option value="contract">Contract / Project</option>
-                <option value="self_employed">Independent / Self-Employed</option>
-                <option value="apprenticeship">Apprenticeship</option>
-                <option value="part_time">Part-Time</option>
+                <option value="full_time">{tx('Full-Time')}</option>
+                <option value="contract">{tx('Contract / Project')}</option>
+                <option value="self_employed">{tx('Independent / Self-Employed')}</option>
+                <option value="apprenticeship">{tx('Apprenticeship')}</option>
+                <option value="part_time">{tx('Part-Time')}</option>
               </select>
               <select
                 value={expDistrict}
@@ -276,12 +310,12 @@ export function ProDashboardCredentialsTab({
               >
                 {taxonomies.districts.map((d) => (
                   <option key={d} value={d}>
-                    {d}
+                    {tx(d)}
                   </option>
                 ))}
               </select>
               <label className="block">
-                <span className="text-[11px] font-semibold text-[#525866]">Start Date</span>
+                <span className="text-[11px] font-semibold text-[#525866]">{tx('Start Date')}</span>
                 <input
                   type="date"
                   value={startDate}
@@ -290,7 +324,7 @@ export function ProDashboardCredentialsTab({
                 />
               </label>
               <label className="block">
-                <span className="text-[11px] font-semibold text-[#525866]">End Date</span>
+                <span className="text-[11px] font-semibold text-[#525866]">{tx('End Date')}</span>
                 <input
                   type="date"
                   disabled={isCurrent}
@@ -306,13 +340,13 @@ export function ProDashboardCredentialsTab({
                   onChange={(e) => setIsCurrent(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0055FF]"
                 />
-                I currently work here
+                {tx('I currently work here')}
               </label>
               <textarea
                 rows={2}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                placeholder="Key duties, equipment handled, or commercial sites..."
+                placeholder={tx('Key duties, equipment handled, or commercial sites...')}
                 className="blu-input text-xs sm:col-span-2"
               />
               <button
@@ -320,7 +354,7 @@ export function ProDashboardCredentialsTab({
                 className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] sm:w-fit"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Experience
+                {tx('Add Experience')}
               </button>
             </form>
 
@@ -330,7 +364,7 @@ export function ProDashboardCredentialsTab({
                   <div>
                     <p className="font-display text-sm font-bold text-[#111318]">{exp.job_title}</p>
                     <p className="text-xs text-[#525866]">
-                      {exp.company_name} · {exp.district}
+                      {exp.company_name} · {tx(exp.district)}
                     </p>
                     {exp.summary && <p className="mt-1 text-xs text-[#374151]">{exp.summary}</p>}
                   </div>
@@ -338,7 +372,7 @@ export function ProDashboardCredentialsTab({
                     type="button"
                     onClick={() => deleteExperience(exp.id)}
                     className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
-                    aria-label="Delete experience"
+                    aria-label={tx('Delete experience')}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -354,7 +388,7 @@ export function ProDashboardCredentialsTab({
             <div className="flex items-center gap-2">
               <Award className="h-4 w-4 text-[#0055FF]" />
               <h2 className="font-display text-base font-bold text-[#111318]">
-                NVQ Qualifications, Trade Licenses &amp; Certifications
+                {tx('NVQ Qualifications, Trade Licenses & Certifications')}
               </h2>
             </div>
 
@@ -364,12 +398,12 @@ export function ProDashboardCredentialsTab({
                 onChange={(e) => setQualType(e.target.value as typeof qualType)}
                 className="blu-input text-xs"
               >
-                <option value="nvq">NVQ Qualification (TVEC)</option>
-                <option value="trade_license">Trade / CEB License</option>
-                <option value="vocational">Vocational Certificate</option>
-                <option value="diploma">Technical Diploma</option>
-                <option value="safety">Safety / OSHA / First Aid</option>
-                <option value="certification">Manufacturer Certification</option>
+                <option value="nvq">{tx('NVQ Qualification (TVEC)')}</option>
+                <option value="trade_license">{tx('Trade / CEB License')}</option>
+                <option value="vocational">{tx('Vocational Certificate')}</option>
+                <option value="diploma">{tx('Technical Diploma')}</option>
+                <option value="safety">{tx('Safety / OSHA / First Aid')}</option>
+                <option value="certification">{tx('Manufacturer Certification')}</option>
               </select>
               {qualType === 'nvq' && (
                 <select
@@ -379,7 +413,7 @@ export function ProDashboardCredentialsTab({
                 >
                   {taxonomies.nvq_levels.map((n) => (
                     <option key={n.code} value={n.code}>
-                      {n.label}
+                      {tx(n.label)}
                     </option>
                   ))}
                 </select>
@@ -389,7 +423,7 @@ export function ProDashboardCredentialsTab({
                 required
                 value={qualTitle}
                 onChange={(e) => setQualTitle(e.target.value)}
-                placeholder="Qualification Title (e.g. Electrician NVQ Level 4)"
+                placeholder={tx('Qualification Title (e.g. Electrician NVQ Level 4)')}
                 className="blu-input text-xs sm:col-span-2"
               />
               <input
@@ -397,18 +431,18 @@ export function ProDashboardCredentialsTab({
                 required
                 value={issuer}
                 onChange={(e) => setIssuer(e.target.value)}
-                placeholder="Issuing Body (TVEC, NAITA, VTA, CGTTI, SLGTI)"
+                placeholder={tx('Issuing Body (TVEC, NAITA, VTA, CGTTI, SLGTI)')}
                 className="blu-input text-xs"
               />
               <input
                 type="text"
                 value={certRef}
                 onChange={(e) => setCertRef(e.target.value)}
-                placeholder="Masked Certificate Ref (optional)"
+                placeholder={tx('Masked Certificate Ref (optional)')}
                 className="blu-input text-xs"
               />
               <label className="block">
-                <span className="text-[11px] font-semibold text-[#525866]">Issue Date</span>
+                <span className="text-[11px] font-semibold text-[#525866]">{tx('Issue Date')}</span>
                 <input
                   type="date"
                   value={issuedAt}
@@ -416,13 +450,31 @@ export function ProDashboardCredentialsTab({
                   className="blu-input mt-1 text-xs"
                 />
               </label>
+              <label className="block sm:col-span-2">
+                <span className="text-[11px] font-semibold text-[#525866]">{tx('Certificate photo or PDF (optional, kept private)')}</span>
+                <input
+                  key={certFile ? 'chosen' : 'empty'}
+                  type="file"
+                  accept="image/jpeg,image/png,.pdf"
+                  onChange={(e) => setCertFile(e.target.files?.[0] ?? null)}
+                  className={certFile ? 'hidden' : 'blu-input mt-1 text-xs'}
+                />
+                {certFile && (
+                  <span className="mt-1 flex items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs">
+                    <span className="truncate">{certFile.name}</span>
+                    <button type="button" onClick={() => setCertFile(null)} className="font-semibold text-[#0055FF]">
+                      {tx('Remove')}
+                    </button>
+                  </span>
+                )}
+              </label>
               <div className="flex items-end">
                 <button
                   type="submit"
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0055FF]"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Add Qualification
+                  {tx('Add Qualification')}
                 </button>
               </div>
             </form>
@@ -436,9 +488,12 @@ export function ProDashboardCredentialsTab({
                   <div>
                     <p className="font-display text-sm font-bold text-[#111318]">
                       {q.title}
-                      {q.nvq_level ? ` (NVQ ${q.nvq_level})` : ''}
+                      {q.nvq_level ? tx(' (NVQ {0})', [q.nvq_level]) : ''}
                     </p>
                     <p className="text-xs text-[#525866]">{q.issuer}</p>
+                    {q.verification_status === 'rejected' && q.review_note && (
+                      <p className="mt-0.5 text-xs text-rose-700">{q.review_note}</p>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <span
@@ -451,14 +506,35 @@ export function ProDashboardCredentialsTab({
                       }`}
                     >
                       {q.verification_status === 'verified'
-                        ? 'Qualification Verified'
+                        ? tx('Qualification Verified')
                         : q.verification_status === 'pending'
-                        ? 'Pending Review'
-                        : 'Self-Declared'}
+                        ? tx('Pending Review')
+                        : q.verification_status === 'rejected'
+                        ? tx('Not approved')
+                        : q.verification_status === 'expired'
+                        ? tx('Expired')
+                        : tx('Self-Declared')}
                     </span>
+                    {q.verification_status !== 'verified' && (
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#D2D2D7] px-3 py-1 text-[11px] font-semibold text-[#111318] focus-within:ring-2 focus-within:ring-[#0055FF] hover:border-[#111318]">
+                        <Upload className="h-3 w-3" />
+                        {uploadingCert === q.id ? tx('Uploading...') : tx('Upload certificate')}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,.pdf"
+                          disabled={uploadingCert !== null}
+                          className="sr-only"
+                          onChange={(e) => {
+                            uploadCertificate(q.id, e.target.files?.[0]);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    )}
                     <button
                       type="button"
                       onClick={() => deleteQualification(q.id)}
+                      aria-label={tx('Delete qualification')}
                       className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -474,7 +550,7 @@ export function ProDashboardCredentialsTab({
             <div className="flex items-center gap-2">
               <GraduationCap className="h-4 w-4 text-[#0055FF]" />
               <h2 className="font-display text-base font-bold text-[#111318]">
-                Vocational Training &amp; Education
+                {tx('Vocational Training & Education')}
               </h2>
             </div>
 
@@ -484,7 +560,7 @@ export function ProDashboardCredentialsTab({
                 required
                 value={eduInst}
                 onChange={(e) => setEduInst(e.target.value)}
-                placeholder="Institute (e.g. CGTTI German Tech, VTA, NAITA)"
+                placeholder={tx('Institute (e.g. CGTTI German Tech, VTA, NAITA)')}
                 className="blu-input text-xs"
               />
               <input
@@ -492,21 +568,21 @@ export function ProDashboardCredentialsTab({
                 required
                 value={eduProgram}
                 onChange={(e) => setEduProgram(e.target.value)}
-                placeholder="Course / Diploma Name"
+                placeholder={tx('Course / Diploma Name')}
                 className="blu-input text-xs"
               />
               <input
                 type="number"
                 value={eduStart}
                 onChange={(e) => setEduStart(e.target.value)}
-                placeholder="Start Year (e.g. 2019)"
+                placeholder={tx('Start Year (e.g. 2019)')}
                 className="blu-input text-xs"
               />
               <input
                 type="number"
                 value={eduEnd}
                 onChange={(e) => setEduEnd(e.target.value)}
-                placeholder="End Year (e.g. 2021)"
+                placeholder={tx('End Year (e.g. 2021)')}
                 className="blu-input text-xs"
               />
               <button
@@ -514,7 +590,7 @@ export function ProDashboardCredentialsTab({
                 className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] sm:w-fit"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Education
+                {tx('Add Education')}
               </button>
             </form>
 
@@ -527,12 +603,13 @@ export function ProDashboardCredentialsTab({
                     </p>
                     <p className="text-xs text-[#525866]">
                       {edu.institution}
-                      {edu.start_year ? ` · ${edu.start_year}-${edu.end_year || 'Present'}` : ''}
+                      {edu.start_year ? ` · ${edu.start_year}-${edu.end_year || tx('Present')}` : ''}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => deleteEducation(edu.id)}
+                    aria-label={tx('Delete education')}
                     className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

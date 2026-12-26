@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight, Store } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -59,6 +60,7 @@ export default async function JobsByDistrictPage({
 }: {
   params: Promise<{ district: string }>;
 }) {
+  const tx = await getT();
   const { district } = await params;
   const meta = findDistrictBySlugOrName(district);
   const normalizedDistrict = meta?.name || toTitleCase(district);
@@ -80,7 +82,7 @@ export default async function JobsByDistrictPage({
         `/api/v1/jobs?district=${encodeURIComponent(normalizedDistrict)}`,
         { token: null, cache: 'no-store' }
       ),
-      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap?lang=en', {
+      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', {
         token: null,
         cache: 'no-store',
       }),
@@ -122,16 +124,15 @@ export default async function JobsByDistrictPage({
       <JsonLd data={jsonLd} />
       <div className="blu-container">
         <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]">
-          <ArrowLeft className="h-3.5 w-3.5" /> All Opportunities
+          <ArrowLeft className="h-3.5 w-3.5" />{' '}{tx('All Opportunities')}
         </Link>
         <div className="mt-4 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
-              Skilled Trade Jobs in {normalizedDistrict}
+              {tx('Skilled Trade Jobs in {0}', [normalizedDistrict])}
             </h1>
             <p className="mt-2 text-sm text-[#525866]">
-              Open domestic vacancies, contracts, and apprenticeships across {normalizedDistrict}
-              {meta ? ` (${meta.hubHint})` : ''}, Sri Lanka.
+              {tx('Open domestic vacancies, contracts, and apprenticeships across {0}{1}, Sri Lanka.', [normalizedDistrict, meta ? ` (${meta.hubHint})` : ''])}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -139,7 +140,7 @@ export default async function JobsByDistrictPage({
               href={`/professionals?district=${encodeURIComponent(normalizedDistrict)}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
             >
-              {normalizedDistrict} Skilled Workers
+              {tx('{0} Skilled Workers', [normalizedDistrict])}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
@@ -147,7 +148,7 @@ export default async function JobsByDistrictPage({
               className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
             >
               <Store className="h-3.5 w-3.5" />
-              {normalizedDistrict} Hardware
+              {tx('{0} Hardware', [normalizedDistrict])}
             </Link>
           </div>
         </div>
@@ -163,7 +164,7 @@ export default async function JobsByDistrictPage({
         <section className="mt-12 grid gap-6 border-t border-[#E5E7EB] pt-8 md:grid-cols-2">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
-              Find Skilled Workers in {normalizedDistrict}
+              {tx('Find Skilled Workers in {0}', [normalizedDistrict])}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {ALL_TRADE_SEO_PROFILES.slice(0, 8).map((t) => (
@@ -172,14 +173,14 @@ export default async function JobsByDistrictPage({
                   href={`/professionals/${t.slug}/${districtSlug}`}
                   className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
                 >
-                  {t.workerSingular} in {normalizedDistrict}
+                  {tx('{0} in {1}', [tx(t.workerSingular), normalizedDistrict])}
                 </Link>
               ))}
             </div>
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
-              Skilled Jobs in Other Sri Lankan Districts
+              {tx('Skilled Jobs in Other Sri Lankan Districts')}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {SRI_LANKA_DISTRICTS_GEO.filter((d) => d.slug !== districtSlug)
@@ -190,7 +191,7 @@ export default async function JobsByDistrictPage({
                     href={`/jobs/location/${d.slug}`}
                     className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
                   >
-                    {d.name} Jobs
+                    {tx('{0} Jobs', [tx(d.name)])}
                   </Link>
                 ))}
             </div>

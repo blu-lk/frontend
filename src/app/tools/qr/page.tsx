@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import QRCode from 'qrcode';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import {
@@ -35,6 +36,7 @@ function escapeWifiField(v: string): string {
 }
 
 export default function QrStudioPage() {
+  const tx = useT();
   const [mode, setMode] = useState<QrMode>('wifi');
 
   // Wi-Fi + Password + Security + Hidden
@@ -127,7 +129,7 @@ export default function QrStudioPage() {
       })
       .catch(() => {
         setDataUrl('');
-        setQrError('Payload exceeds QR code capacity. Shorten text or lower error correction level.');
+        setQrError(tx('Payload exceeds QR code capacity. Shorten text or lower error correction level.'));
       });
 
     QRCode.toString(payload, {
@@ -138,7 +140,7 @@ export default function QrStudioPage() {
     })
       .then(setSvgStr)
       .catch(() => setSvgStr(''));
-  }, [payload, fg, bg, ecLevel, resolution]);
+  }, [payload, fg, bg, ecLevel, resolution, tx]);
 
   function downloadPng() {
     if (!dataUrl) return;
@@ -225,19 +227,19 @@ export default function QrStudioPage() {
   }
 
   const tabs: { id: QrMode; label: string; icon: typeof Link2 }[] = [
-    { id: 'wifi', label: 'Wi-Fi & Password', icon: Wifi },
-    { id: 'vcard', label: 'vCard Contact', icon: UserSquare2 },
-    { id: 'phone', label: 'Phone Number', icon: Phone },
-    { id: 'text', label: 'Plain Text', icon: Type },
-    { id: 'url', label: 'Website URL', icon: Link2 },
-    { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
-    { id: 'email', label: 'Email', icon: Mail },
+    { id: 'wifi', label: tx('Wi-Fi & Password'), icon: Wifi },
+    { id: 'vcard', label: tx('vCard Contact'), icon: UserSquare2 },
+    { id: 'phone', label: tx('Phone Number'), icon: Phone },
+    { id: 'text', label: tx('Plain Text'), icon: Type },
+    { id: 'url', label: tx('Website URL'), icon: Link2 },
+    { id: 'whatsapp', label: tx('WhatsApp'), icon: MessageCircle },
+    { id: 'email', label: tx('Email'), icon: Mail },
   ];
 
   return (
     <ToolShell
-      title="Blu QR Code Studio"
-      subtitle="Generate crisp QR codes for Wi-Fi networks & passwords, vCard contacts, phone numbers, plain text, URLs, and WhatsApp."
+      title={tx('Blu QR Code Studio')}
+      subtitle={tx('Generate crisp QR codes for Wi-Fi networks & passwords, vCard contacts, phone numbers, plain text, URLs, and WhatsApp.')}
     >
       {/* Mode Pills */}
       <div className="flex flex-wrap gap-2">
@@ -254,7 +256,7 @@ export default function QrStudioPage() {
             <t.icon
               className={`h-3.5 w-3.5 ${mode === t.id ? 'text-[#2997FF]' : 'text-[#0055FF]'}`}
             />
-            {t.label}
+            {tx(t.label)}
           </button>
         ))}
       </div>
@@ -265,45 +267,45 @@ export default function QrStudioPage() {
           {mode === 'wifi' && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="qr-wifi-ssid" className="text-xs font-semibold text-[#1D1D1F]">Network Name (SSID)</label>
+                <label htmlFor="qr-wifi-ssid" className="text-xs font-semibold text-[#1D1D1F]">{tx('Network Name (SSID)')}</label>
                 <input
                   id="qr-wifi-ssid"
                   value={wifiSsid}
                   onChange={(e) => setWifiSsid(e.target.value)}
-                  placeholder="MyHome_WiFi"
+                  placeholder={tx('MyHome_WiFi')}
                   className="blu-input mt-1.5"
                 />
               </div>
               <div>
-                <label htmlFor="qr-wifi-enc" className="text-xs font-semibold text-[#1D1D1F]">Security Encryption</label>
+                <label htmlFor="qr-wifi-enc" className="text-xs font-semibold text-[#1D1D1F]">{tx('Security Encryption')}</label>
                 <select
                   id="qr-wifi-enc"
                   value={wifiEnc}
                   onChange={(e) => setWifiEnc(e.target.value as 'WPA' | 'WEP' | 'nopass')}
                   className="blu-input mt-1.5"
                 >
-                  <option value="WPA">WPA / WPA2 / WPA3</option>
-                  <option value="WEP">WEP</option>
-                  <option value="nopass">Open (No Password)</option>
+                  <option value="WPA">{tx('WPA / WPA2 / WPA3')}</option>
+                  <option value="WEP">{tx('WEP')}</option>
+                  <option value="nopass">{tx('Open (No Password)')}</option>
                 </select>
               </div>
               {wifiEnc !== 'nopass' && (
                 <div className="sm:col-span-2">
-                  <label htmlFor="qr-wifi-pass" className="text-xs font-semibold text-[#1D1D1F]">Wi-Fi Password</label>
+                  <label htmlFor="qr-wifi-pass" className="text-xs font-semibold text-[#1D1D1F]">{tx('Wi-Fi Password')}</label>
                   <div className="relative mt-1.5">
                     <input
                       id="qr-wifi-pass"
                       type={showWifiPass ? 'text' : 'password'}
                       value={wifiPass}
                       onChange={(e) => setWifiPass(e.target.value)}
-                      placeholder="Enter Wi-Fi password"
+                      placeholder={tx('Enter Wi-Fi password')}
                       className="blu-input pr-11"
                     />
                     <button
                       type="button"
                       onClick={() => setShowWifiPass((v) => !v)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6E73] hover:text-[#1D1D1F]"
-                      aria-label={showWifiPass ? 'Hide password' : 'Show password'}
+                      aria-label={showWifiPass ? tx('Hide password') : tx('Show password')}
                     >
                       {showWifiPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -317,7 +319,7 @@ export default function QrStudioPage() {
                   onChange={(e) => setWifiHidden(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0055FF]"
                 />
-                Hidden Wi-Fi Network (SSID not broadcast)
+                {tx('Hidden Wi-Fi Network (SSID not broadcast)')}
               </label>
             </div>
           )}
@@ -325,31 +327,31 @@ export default function QrStudioPage() {
           {mode === 'vcard' && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Full Name</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Full Name')}</label>
                 <input value={vName} onChange={(e) => setVName(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Job Title / Role</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Job Title / Role')}</label>
                 <input value={vTitle} onChange={(e) => setVTitle(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Company / Organization</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Company / Organization')}</label>
                 <input value={vOrg} onChange={(e) => setVOrg(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Phone Number</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Phone Number')}</label>
                 <input value={vPhone} onChange={(e) => setVPhone(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Email</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Email')}</label>
                 <input value={vEmail} onChange={(e) => setVEmail(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Website</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Website')}</label>
                 <input value={vWebsite} onChange={(e) => setVWebsite(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-xs font-semibold text-[#1D1D1F]">Address / City</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Address / City')}</label>
                 <input value={vAddress} onChange={(e) => setVAddress(e.target.value)} className="blu-input mt-1.5" />
               </div>
             </div>
@@ -357,7 +359,7 @@ export default function QrStudioPage() {
 
           {mode === 'phone' && (
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Phone Number (with country code)</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Phone Number (with country code)')}</label>
               <input
                 value={phoneNum}
                 onChange={(e) => setPhoneNum(e.target.value)}
@@ -365,19 +367,19 @@ export default function QrStudioPage() {
                 className="blu-input mt-1.5"
               />
               <p className="mt-1.5 text-xs text-[#6E6E73]">
-                Scanning opens the phone dialer immediately with this number.
+                {tx('Scanning opens the phone dialer immediately with this number.')}
               </p>
             </div>
           )}
 
           {mode === 'text' && (
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Plain Text / Note / Credentials</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Plain Text / Note / Credentials')}</label>
               <textarea
                 rows={5}
                 value={textVal}
                 onChange={(e) => setTextVal(e.target.value)}
-                placeholder="Type any text, instructions, bank details, or codes..."
+                placeholder={tx('Type any text, instructions, bank details, or codes...')}
                 className="blu-input mt-1.5"
               />
             </div>
@@ -385,7 +387,7 @@ export default function QrStudioPage() {
 
           {mode === 'url' && (
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Destination Website URL</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Destination Website URL')}</label>
               <input value={urlVal} onChange={(e) => setUrlVal(e.target.value)} className="blu-input mt-1.5" />
             </div>
           )}
@@ -393,11 +395,11 @@ export default function QrStudioPage() {
           {mode === 'whatsapp' && (
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">WhatsApp Number (digits with country code)</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('WhatsApp Number (digits with country code)')}</label>
                 <input value={waPhone} onChange={(e) => setWaPhone(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Pre-filled Message</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Pre-filled Message')}</label>
                 <textarea rows={3} value={waMsg} onChange={(e) => setWaMsg(e.target.value)} className="blu-input mt-1.5" />
               </div>
             </div>
@@ -406,15 +408,15 @@ export default function QrStudioPage() {
           {mode === 'email' && (
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Recipient Email</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Recipient Email')}</label>
                 <input value={emailTo} onChange={(e) => setEmailTo(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Subject</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Subject')}</label>
                 <input value={emailSub} onChange={(e) => setEmailSub(e.target.value)} className="blu-input mt-1.5" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Message Body</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Message Body')}</label>
                 <textarea rows={3} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} className="blu-input mt-1.5" />
               </div>
             </div>
@@ -424,32 +426,32 @@ export default function QrStudioPage() {
           <div className="border-t border-[#E5E5EA] pt-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <label className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
-                Color Theme Presets
+                {tx('Color Theme Presets')}
               </label>
               <div className="flex items-center gap-3 text-xs">
                 <label className="flex items-center gap-1.5 text-[#6E6E73]">
-                  Error Correction
+                  {tx('Error Correction')}
                   <select
                     value={ecLevel}
                     onChange={(e) => setEcLevel(e.target.value as EcLevel)}
                     className="rounded-lg border border-[#D2D2D7] bg-white px-2 py-1 text-xs font-semibold text-[#1D1D1F]"
                   >
-                    <option value="L">Low (7%)</option>
-                    <option value="M">Medium (15%)</option>
-                    <option value="Q">Quartile (25%)</option>
-                    <option value="H">High (30%)</option>
+                    <option value="L">{tx('Low (7%)')}</option>
+                    <option value="M">{tx('Medium (15%)')}</option>
+                    <option value="Q">{tx('Quartile (25%)')}</option>
+                    <option value="H">{tx('High (30%)')}</option>
                   </select>
                 </label>
                 <label className="flex items-center gap-1.5 text-[#6E6E73]">
-                  Size
+                  {tx('Size')}
                   <select
                     value={resolution}
                     onChange={(e) => setResolution(Number(e.target.value))}
                     className="rounded-lg border border-[#D2D2D7] bg-white px-2 py-1 text-xs font-semibold text-[#1D1D1F]"
                   >
-                    <option value={512}>512px</option>
-                    <option value={1024}>1024px</option>
-                    <option value={2048}>2048px</option>
+                    <option value={512}>{tx('512px')}</option>
+                    <option value={1024}>{tx('1024px')}</option>
+                    <option value={2048}>{tx('2048px')}</option>
                   </select>
                 </label>
               </div>
@@ -470,14 +472,14 @@ export default function QrStudioPage() {
                     className="h-3.5 w-3.5 rounded-full border border-black/15"
                     style={{ background: p.fg }}
                   />
-                  {p.name}
+                  {tx(p.name)}
                 </button>
               ))}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="flex items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
-                Foreground
+                {tx('Foreground')}
                 <input
                   type="color"
                   value={fg}
@@ -486,7 +488,7 @@ export default function QrStudioPage() {
                 />
               </label>
               <label className="flex items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
-                Background
+                {tx('Background')}
                 <input
                   type="color"
                   value={bg}
@@ -496,10 +498,10 @@ export default function QrStudioPage() {
               </label>
               <div>
                 <input
-                  aria-label="PDF Card Caption"
+                  aria-label={tx('PDF Card Caption')}
                   value={cardLabel}
                   onChange={(e) => setCardLabel(e.target.value)}
-                  placeholder="PDF Card Caption"
+                  placeholder={tx('PDF Card Caption')}
                   className="blu-input !py-1.5 !text-xs"
                 />
               </div>
@@ -514,10 +516,10 @@ export default function QrStudioPage() {
             style={{ backgroundColor: bg }}
           >
             {dataUrl ? (
-              <img src={dataUrl} alt="Live QR code" className="h-60 w-60 rounded-xl" />
+              <img src={dataUrl} alt={tx('Live QR code')} className="h-60 w-60 rounded-xl" />
             ) : (
               <div className="flex h-60 w-60 items-center justify-center rounded-xl bg-rose-50 p-4 text-center text-xs font-semibold text-rose-700">
-                {qrError || 'Enter content to generate QR code'}
+                {qrError || tx('Enter content to generate QR code')}
               </div>
             )}
           </div>
@@ -531,20 +533,20 @@ export default function QrStudioPage() {
                 className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#0055FF]"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? 'Copied' : 'Copy'}
+                {copied ? tx('Copied') : tx('Copy')}
               </button>
             </div>
           </div>
 
           <div className="mt-5 grid w-full grid-cols-3 gap-2.5">
             <button onClick={downloadPng} className="blu-btn-primary !px-3 !py-2.5 !text-xs">
-              <Download className="h-3.5 w-3.5" /> PNG
+              <Download className="h-3.5 w-3.5" />{' '}{tx('PNG')}
             </button>
             <button onClick={downloadSvg} className="blu-btn-dark !px-3 !py-2.5 !text-xs">
-              <Download className="h-3.5 w-3.5" /> SVG
+              <Download className="h-3.5 w-3.5" />{' '}{tx('SVG')}
             </button>
             <button onClick={downloadQrPdf} className="blu-btn-outline !px-3 !py-2.5 !text-xs">
-              <FileDown className="h-3.5 w-3.5" /> Card PDF
+              <FileDown className="h-3.5 w-3.5" />{' '}{tx('Card PDF')}
             </button>
           </div>
         </div>

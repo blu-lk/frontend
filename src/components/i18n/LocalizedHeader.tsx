@@ -11,7 +11,7 @@ export function LocalizedHeroCopy({
   variant: PageHeaderVariant;
   theme?: 'dark' | 'light';
 }) {
-  const { locale, dict } = useLocale();
+  const { dict } = useLocale();
   const p = dict.pages;
 
   const content: Record<PageHeaderVariant, { eyebrow: string; title: string; subtitle?: string }> = {
@@ -60,9 +60,6 @@ export function LocalizedHeroCopy({
         <h1 className="mt-4 font-display text-4xl font-bold leading-[1.04] tracking-[-0.04em] text-[#111318] sm:text-6xl">
           {c.title}
         </h1>
-        {locale !== 'en' && p?.languageNote && (
-          <p className="mt-4 text-xs leading-relaxed text-[#525866]">{p.languageNote}</p>
-        )}
       </div>
     );
   }
@@ -77,9 +74,6 @@ export function LocalizedHeroCopy({
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
           {c.subtitle}
         </p>
-      )}
-      {locale !== 'en' && p?.languageNote && (
-        <p className="mt-3 max-w-3xl text-xs leading-relaxed text-[#94A3B8]">{p.languageNote}</p>
       )}
     </div>
   );

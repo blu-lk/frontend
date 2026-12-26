@@ -1,0 +1,109 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { apiFetch, resolveMediaUrl } from '@/lib/api';
+
+interface AdminPostRow {
+  id: number;
+  body?: string | null;
+  visibility: string;
+  moderation_status: string;
+  moderation_note?: string | null;
+  created_at: string;
+  media: { id: number; url: string | null }[];
+  author: { slug?: string | null; name?: string | null };
+}
+
+export function AdminPostsPanel({ note, onDone }: { note: string; onDone: () => void }) {
+  const [posts, setPosts] = useState<AdminPostRow[] | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiFetch<{ data: AdminPostRow[] }>('/api/v1/admin/posts');
+      setPosts(res.data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to load posts.');
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function moderate(id: number, action: 'hide' | 'restore') {
+    setBusyId(id);
+    setError('');
+    try {
+      await apiFetch(`/api/v1/admin/posts/${id}/moderate`, {
+        method: 'POST',
+        body: JSON.stringify({
+          action,
+          reason:
+            note.trim() ||
+            (action === 'hide' ? 'Hidden by Blu moderation for a policy violation.' : 'Restored after review.'),
+        }),
+      });
+      onDone();
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to update this post.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <h2 className="font-display text-base font-bold text-[#111318]">Work Posts ({posts?.length ?? 0})</h2>
+      <p className="mt-1 text-xs text-[#6E6E73]">
+        Latest 100 posts. Reports with the type &ldquo;post&rdquo; refer to the post number shown here.
+      </p>
+      {error && <p role="alert" className="mt-3 text-xs font-semibold text-rose-700">{error}</p>}
+      <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+        {posts === null && !error && <p className="py-6 text-[#6E6E73]">Loading...</p>}
+        {posts?.length === 0 && <p className="py-6 text-[#6E6E73]">No posts yet.</p>}
+        {posts?.map((post) => (
+          <div key={post.id} className="flex items-start justify-between gap-4 py-4">
+            <div className="min-w-0">
+              <p className="font-bold text-[#111318]">
+                #{post.id} ·{' '}
+                {post.author.slug ? (
+                  <Link href={`/in/${post.author.slug}`} target="_blank" className="hover:text-[#0055FF]">
+                    {post.author.name}
+                  </Link>
+                ) : (
+                  'Unknown author'
+                )}{' '}
+                · {post.visibility} · {post.moderation_status}
+              </p>
+              {post.body && <p className="mt-1 whitespace-pre-line break-words text-[#374151]">{post.body}</p>}
+              {post.moderation_note && <p className="mt-1 text-rose-700">{post.moderation_note}</p>}
+              {post.media.length > 0 && (
+                <div className="mt-2 flex gap-2">
+                  {post.media.map((m) => (
+                    <a key={m.id} href={resolveMediaUrl(m.url) || '#'} target="_blank" rel="noreferrer">
+                      <img src={resolveMediaUrl(m.url) || ''} alt={`Photo on post ${post.id}`} className="h-16 w-16 rounded-lg object-cover" />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={busyId === post.id}
+              onClick={() => moderate(post.id, post.moderation_status === 'hidden' ? 'restore' : 'hide')}
+              className={`shrink-0 rounded-full px-3 py-1.5 font-semibold text-white disabled:opacity-50 ${
+                post.moderation_status === 'hidden' ? 'bg-emerald-600' : 'bg-rose-600'
+              }`}
+            >
+              {post.moderation_status === 'hidden' ? 'Restore' : 'Hide'}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

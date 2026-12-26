@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Download, Link2, Plus, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
@@ -22,6 +23,7 @@ interface DiagramEdge {
 const NODE_COLORS = ['#16191E', '#3769E8', '#0F766E', '#7C3AED', '#B45309'];
 
 export default function DiagramCanvasPage() {
+  const tx = useT();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [title, setTitle] = useState('Electrical Commissioning Workflow');
   const [nodes, setNodes] = useState<DiagramNode[]>([
@@ -44,7 +46,7 @@ export default function DiagramCanvasPage() {
     const id = `n${Date.now()}`;
     setNodes((p) => [
       ...p,
-      { id, label: 'New Step', x: 140 + ((p.length * 40) % 420), y: 240, color: '#3769E8' },
+      { id, label: tx('New Step'), x: 140 + ((p.length * 40) % 420), y: 240, color: '#3769E8' },
     ]);
     setSelectedId(id);
   }
@@ -88,8 +90,8 @@ export default function DiagramCanvasPage() {
 
   return (
     <ToolShell
-      title="Blu Diagram Canvas"
-      subtitle="Drag nodes freely, connect workflows visually, export crisp vector SVG, or save to Blu Cloud."
+      title={tx('Blu Diagram Canvas')}
+      subtitle={tx('Drag nodes freely, connect workflows visually, export crisp vector SVG, or save to Blu Cloud.')}
       actions={
         <>
           <CloudSaveButton kind="diagrams" title={title} payload={{ title, nodes, edges }} />
@@ -97,7 +99,7 @@ export default function DiagramCanvasPage() {
             onClick={exportSvg}
             className="blu-btn-outline !py-1.5 !px-3 !text-xs"
           >
-            <Download className="h-3.5 w-3.5" /> Export SVG
+            <Download className="h-3.5 w-3.5" />{' '}{tx('Export SVG')}
           </button>
         </>
       }
@@ -112,7 +114,7 @@ export default function DiagramCanvasPage() {
               className="rounded-lg border border-blu-border bg-white px-3 py-1.5 text-sm font-bold text-blu-ink"
             />
             <button onClick={addNode} className="blu-btn-dark !py-2 !px-3.5 !text-xs">
-              <Plus className="h-3.5 w-3.5" /> Add Node
+              <Plus className="h-3.5 w-3.5" />{' '}{tx('Add Node')}
             </button>
             <button
               onClick={() => selectedId && setConnectFrom(connectFrom ? null : selectedId)}
@@ -124,7 +126,7 @@ export default function DiagramCanvasPage() {
               }`}
             >
               <Link2 className="h-3.5 w-3.5" />
-              {connectFrom ? 'Click target node...' : 'Connect Arrow'}
+              {connectFrom ? tx('Click target node...') : tx('Connect Arrow')}
             </button>
           </div>
 
@@ -154,7 +156,7 @@ export default function DiagramCanvasPage() {
               <button
                 onClick={removeSelected}
                 className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50"
-                title="Delete node"
+                title={tx('Delete node')}
               >
                 <Trash2 className="h-4 w-4" />
               </button>

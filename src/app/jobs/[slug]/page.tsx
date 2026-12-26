@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { getLocale, getT } from '@/lib/i18n-server';
+import { formatDate } from '@/lib/translate';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
@@ -70,6 +72,8 @@ export default async function JobDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const tx = await getT();
+  const locale = await getLocale();
   const { slug } = await params;
   const job = await fetchJob(slug);
 
@@ -137,7 +141,7 @@ export default async function JobDetailPage({
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#B4BAC6] transition hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Blu Careers
+            {tx('Back to Blu Careers')}
           </Link>
 
           <div className="mt-6 max-w-4xl">
@@ -152,7 +156,7 @@ export default async function JobDetailPage({
                   {job.company.is_verified && (
                     <BadgeCheck
                       className="h-4 w-4 text-[#60A5FA]"
-                      aria-label="Verified Employer"
+                      aria-label={tx('Verified Employer')}
                     />
                   )}
                 </Link>
@@ -160,7 +164,7 @@ export default async function JobDetailPage({
               <span className="text-white/30">·</span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-[#60A5FA]" />
-                {job.district}, Sri Lanka
+                {tx('{0}, Sri Lanka', [job.district])}
               </span>
               {job.trade_category && (
                 <>
@@ -176,11 +180,7 @@ export default async function JobDetailPage({
 
             {job.salary_visibility === 'public' && (job.salary_min || job.salary_max) && (
               <div className="mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-5 py-2 text-base font-bold text-emerald-300 tabular-nums">
-                Remuneration: {job.salary_currency || 'LKR'}{' '}
-                {job.salary_min ? job.salary_min.toLocaleString() : ''}
-                {job.salary_min && job.salary_max ? ' - ' : ''}
-                {job.salary_max ? job.salary_max.toLocaleString() : ''} /{' '}
-                {job.salary_period || 'monthly'}
+                {tx('Remuneration: {0} {1}{2}{3} / {4}', [job.salary_currency || 'LKR', job.salary_min ? job.salary_min.toLocaleString() : '', job.salary_min && job.salary_max ? ' - ' : '', job.salary_max ? job.salary_max.toLocaleString() : '', tx(job.salary_period || 'monthly')])}
               </div>
             )}
           </div>
@@ -189,30 +189,29 @@ export default async function JobDetailPage({
           <div className="mt-8 grid gap-4 rounded-2xl border border-white/[0.12] bg-[#252830] p-5 sm:grid-cols-2 lg:grid-cols-4 lg:p-6">
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
-                Employment Type
+                {tx('Employment Type')}
               </span>
-              <p className="mt-1.5 text-base font-extrabold text-white">{empInfo.label}</p>
+              <p className="mt-1.5 text-base font-extrabold text-white">{tx(empInfo.label)}</p>
             </div>
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
-                Work Location
+                {tx('Work Location')}
               </span>
               <p className="mt-1.5 text-base font-extrabold text-white">
-                {job.location_detail ? `${job.location_detail}, ${job.district}` : job.district}
+                {job.location_detail ? `${job.location_detail}, ${tx(job.district)}` : tx(job.district)}
               </p>
             </div>
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
-                Experience &amp; NVQ
+                {tx('Experience & NVQ')}
               </span>
               <p className="mt-1.5 text-base font-extrabold text-white tabular-nums">
-                {job.min_years_experience}+ yrs
-                {job.min_nvq_level ? ` · Min NVQ ${job.min_nvq_level}` : ''}
+                {tx('{0}+ yrs{1}', [job.min_years_experience, job.min_nvq_level ? tx(' · Min NVQ {0}', [job.min_nvq_level]) : ''])}
               </p>
             </div>
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
-                Openings
+                {tx('Openings')}
               </span>
               <p className="mt-1.5 text-base font-extrabold text-white tabular-nums">
                 {job.vacancies_count || 1}{' '}
@@ -230,7 +229,7 @@ export default async function JobDetailPage({
             <section className="rounded-3xl border border-[#E5E7EB] bg-white p-7 sm:p-10">
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#0055FF]">
-                  Role Description &amp; Responsibilities
+                  {tx('Role Description & Responsibilities')}
                 </h2>
                 <p className="mt-4 whitespace-pre-line text-[17px] leading-[1.85] text-[#1D212A]">
                   {job.description}
@@ -240,7 +239,7 @@ export default async function JobDetailPage({
               {job.required_skills && job.required_skills.length > 0 && (
                 <div className="mt-9 border-t border-[#E5E7EB] pt-8">
                   <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#525866]">
-                    Required Technical Skills
+                    {tx('Required Technical Skills')}
                   </h2>
                   <div className="mt-4 flex flex-wrap gap-2.5">
                     {job.required_skills.map((skill) => (
@@ -258,7 +257,7 @@ export default async function JobDetailPage({
               {job.required_qualifications && job.required_qualifications.length > 0 && (
                 <div className="mt-9 border-t border-[#E5E7EB] pt-8">
                   <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#525866]">
-                    Preferred Qualifications &amp; Certifications
+                    {tx('Preferred Qualifications & Certifications')}
                   </h2>
                   <ul className="mt-4 space-y-3 text-base text-[#1D212A]">
                     {job.required_qualifications.map((q) => (
@@ -274,7 +273,7 @@ export default async function JobDetailPage({
               {job.application_instructions && (
                 <div className="mt-9 rounded-2xl border border-[#D2D2D7] bg-[#F7F6F2] p-6 text-[15px] leading-relaxed text-[#252830]">
                   <p className="font-display text-base font-extrabold text-[#111318]">
-                    Application Notes from Employer
+                    {tx('Application Notes from Employer')}
                   </p>
                   <p className="mt-2 whitespace-pre-line">{job.application_instructions}</p>
                 </div>
@@ -284,18 +283,18 @@ export default async function JobDetailPage({
                 {job.published_at && (
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar className="h-4 w-4 text-[#6E6E73]" />
-                    Posted {new Date(job.published_at).toLocaleDateString()}
+                    {tx('Posted {0}', [formatDate(job.published_at, locale)])}
                   </span>
                 )}
                 {job.expires_at && (
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-[#6E6E73]" />
-                    Deadline {new Date(job.expires_at).toLocaleDateString()}
+                    {tx('Deadline {0}', [formatDate(job.expires_at, locale)])}
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <Users className="h-4 w-4 text-[#6E6E73]" />
-                  {job.applications_count} applicants
+                  {tx('{0} applicants', [job.applications_count])}
                 </span>
               </div>
             </section>
@@ -309,7 +308,7 @@ export default async function JobDetailPage({
               {job.company && (
                 <div className="rounded-3xl border border-[#E5E7EB] bg-white p-7">
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#525866]">
-                    Hiring Organization
+                    {tx('Hiring Organization')}
                   </p>
                   <div className="mt-4 flex items-center gap-3.5">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1D212A] font-display text-base font-extrabold text-white">
@@ -320,15 +319,15 @@ export default async function JobDetailPage({
                         {job.company.name}
                       </p>
                       <p className="text-sm text-[#4B5563]">
-                        {job.company.is_verified ? 'Verified Employer' : 'Registered Organization'}
+                        {job.company.is_verified ? tx('Verified Employer') : tx('Registered Organization')}
                       </p>
                     </div>
                   </div>
                   <div className="mt-4 flex items-center gap-2 text-sm text-[#4B5563]">
                     <MapPin className="h-4 w-4 text-[#0055FF]" />
                     <span>
-                      {job.company.district || job.district} ·{' '}
-                      {job.company.industry || 'Skilled Trades'}
+                      {tx(job.company.district || job.district)} ·{' '}
+                      {job.company.industry || tx('Skilled Trades')}
                     </span>
                   </div>
                   <Link
@@ -336,7 +335,7 @@ export default async function JobDetailPage({
                     className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#D2D2D7] bg-[#F7F6F2] px-5 py-3 text-sm font-semibold text-[#111318] transition hover:border-[#1D212A] hover:bg-white"
                   >
                     <Briefcase className="h-4 w-4" />
-                    View Company Profile
+                    {tx('View Company Profile')}
                   </Link>
                 </div>
               )}
@@ -350,7 +349,7 @@ export default async function JobDetailPage({
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-blu-inkMuted">
-              {empInfo.label} · {job.district}
+              {tx(empInfo.label)} · {tx(job.district)}
             </p>
             <p className="truncate text-sm font-extrabold text-blu-ink tabular-nums">
               {salarySummary || job.title}
@@ -360,7 +359,7 @@ export default async function JobDetailPage({
             href="#apply-panel"
             className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           >
-            {job.has_applied ? 'View Application' : 'Review & Apply'}
+            {job.has_applied ? tx('View Application') : tx('Review & Apply')}
           </a>
         </div>
       </div>

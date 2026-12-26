@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import {
   CheckCircle2,
@@ -50,6 +51,7 @@ function triggerPdfDownload(bytes: Uint8Array, filename: string) {
 }
 
 export default function VisualPdfSignerPage() {
+  const tx = useT();
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [sourceUrl, setSourceUrl] = useState('');
   const [pageCount, setPageCount] = useState(0);
@@ -116,11 +118,11 @@ export default function VisualPdfSignerPage() {
         }
       })
       .catch(() => {
-        setError('Could not inspect this PDF file.');
+        setError(tx('Could not inspect this PDF file.'));
       });
 
     return () => URL.revokeObjectURL(url);
-  }, [pdfFile]);
+  }, [pdfFile, tx]);
 
   useEffect(() => {
     if (!signedBytes) {
@@ -146,14 +148,14 @@ export default function VisualPdfSignerPage() {
 
   async function applySignature(shouldDownload: boolean) {
     if (!pdfFile) {
-      setError('Upload a PDF document first.');
+      setError(tx('Upload a PDF document first.'));
       return;
     }
     if (!activeSigDataUrl) {
       setError(
         sigMode === 'draw'
-          ? 'Draw your signature on the pad before signing.'
-          : 'Enter your name to generate a typed signature.'
+          ? tx('Draw your signature on the pad before signing.')
+          : tx('Enter your name to generate a typed signature.')
       );
       return;
     }
@@ -170,7 +172,7 @@ export default function VisualPdfSignerPage() {
       const { width, height } = page.getSize();
 
       const base64 = activeSigDataUrl.split(',')[1];
-      if (!base64) throw new Error('Signature image is empty.');
+      if (!base64) throw new Error(tx('Signature image is empty.'));
       const sigBytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
       const sigImg = await doc.embedPng(sigBytes);
 
@@ -228,14 +230,14 @@ export default function VisualPdfSignerPage() {
       const outBytes = await doc.save();
       setSignedBytes(outBytes);
       setViewerTab('signed');
-      setStatusMsg(`Signed page ${pageIdx + 1} of ${pages.length} cleanly in your browser.`);
+      setStatusMsg(tx('Signed page {0} of {1} cleanly in your browser.', [pageIdx + 1, pages.length]));
 
       if (shouldDownload) {
         const cleanName = pdfFile.name.replace(/\.pdf$/i, '');
         triggerPdfDownload(outBytes, `signed-${cleanName}.pdf`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign this PDF.');
+      setError(err instanceof Error ? err.message : tx('Unable to sign this PDF.'));
     } finally {
       setBusy(false);
     }
@@ -245,8 +247,8 @@ export default function VisualPdfSignerPage() {
 
   return (
     <ToolShell
-      title="Blu Visual PDF Signer"
-      subtitle="Upload any PDF, draw or type your signature, place it visually on the page, and download the signed PDF locally."
+      title={tx('Blu Visual PDF Signer')}
+      subtitle={tx('Upload any PDF, draw or type your signature, place it visually on the page, and download the signed PDF locally.')}
     >
       <div className="grid gap-6 lg:grid-cols-12">
         {/* LEFT RAIL: Upload, Signature Creation, Placement Controls */}
@@ -259,14 +261,14 @@ export default function VisualPdfSignerPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-[#1D1D1F]">
-                  {pdfFile ? pdfFile.name : 'Choose a PDF to sign'}
+                  {pdfFile ? pdfFile.name : tx('Choose a PDF to sign')}
                 </div>
                 <div className="text-xs text-[#6E6E73]">
                   {pdfFile
-                    ? `${pageCount} ${pageCount === 1 ? 'page' : 'pages'} · ${(
+                    ? tx('{0} {1} · {2} KB', [pageCount, pageCount === 1 ? tx('page') : tx('pages'), (
                         pdfFile.size / 1024
-                      ).toFixed(1)} KB`
-                    : 'Private: files never leave your browser'}
+                      ).toFixed(1)])
+                    : tx('Private: files never leave your browser')}
                 </div>
               </div>
               <input
@@ -289,7 +291,7 @@ export default function VisualPdfSignerPage() {
                     sigMode === 'draw' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73]'
                   }`}
                 >
-                  <PenTool className="h-3.5 w-3.5" /> Draw
+                  <PenTool className="h-3.5 w-3.5" />{' '}{tx('Draw')}
                 </button>
                 <button
                   type="button"
@@ -298,7 +300,7 @@ export default function VisualPdfSignerPage() {
                     sigMode === 'type' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73]'
                   }`}
                 >
-                  <Type className="h-3.5 w-3.5" /> Type
+                  <Type className="h-3.5 w-3.5" />{' '}{tx('Type')}
                 </button>
               </div>
 
@@ -308,7 +310,7 @@ export default function VisualPdfSignerPage() {
                     key={ink.id}
                     type="button"
                     onClick={() => setInkColor(ink.id)}
-                    title={ink.label}
+                    title={tx(ink.label)}
                     className={`h-6 w-6 rounded-full border-2 transition ${
                       inkColor === ink.id ? 'scale-110 border-[#0055FF]' : 'border-transparent'
                     }`}
@@ -320,14 +322,14 @@ export default function VisualPdfSignerPage() {
 
             {sigMode === 'draw' ? (
               <SignaturePad
-                label="Your Signature"
+                label={tx('Your Signature')}
                 inkColor={inkColor}
                 height={128}
                 onChange={setDrawnSigUrl}
               />
             ) : (
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">Type Full Name</label>
+                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Type Full Name')}</label>
                 <input
                   value={typedName}
                   onChange={(e) => setTypedName(e.target.value)}
@@ -335,7 +337,7 @@ export default function VisualPdfSignerPage() {
                 />
                 {typedSigUrl && (
                   <div className="mt-3 flex h-20 items-center justify-center rounded-xl border border-[#E5E5EA] bg-[#F5F5F7]/60 px-4">
-                    <img src={typedSigUrl} alt="Typed signature preview" className="max-h-16 object-contain" />
+                    <img src={typedSigUrl} alt={tx('Typed signature preview')} className="max-h-16 object-contain" />
                   </div>
                 )}
               </div>
@@ -343,17 +345,17 @@ export default function VisualPdfSignerPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="sign-caption" className="text-xs font-semibold text-[#1D1D1F]">Signer Name / Title (Optional)</label>
+                <label htmlFor="sign-caption" className="text-xs font-semibold text-[#1D1D1F]">{tx('Signer Name / Title (Optional)')}</label>
                 <input
                   id="sign-caption"
                   value={signerCaption}
                   onChange={(e) => setSignerCaption(e.target.value)}
-                  placeholder="e.g. Director, Blu"
+                  placeholder={tx('e.g. Director, Blu')}
                   className="blu-input mt-1 !py-2 !text-xs"
                 />
               </div>
               <div>
-                <label htmlFor="sign-date" className="text-xs font-semibold text-[#1D1D1F]">Date</label>
+                <label htmlFor="sign-date" className="text-xs font-semibold text-[#1D1D1F]">{tx('Date')}</label>
                 <input
                   id="sign-date"
                   type="date"
@@ -363,12 +365,12 @@ export default function VisualPdfSignerPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="sign-stamp" className="text-xs font-semibold text-[#1D1D1F]">Optional Stamp Label</label>
+                <label htmlFor="sign-stamp" className="text-xs font-semibold text-[#1D1D1F]">{tx('Optional Stamp Label')}</label>
                 <input
                   id="sign-stamp"
                   value={stampText}
                   onChange={(e) => setStampText(e.target.value)}
-                  placeholder="e.g. APPROVED, PAID, VERIFIED (leave blank for none)"
+                  placeholder={tx('e.g. APPROVED, PAID, VERIFIED (leave blank for none)')}
                   className="blu-input mt-1 !py-2 !text-xs"
                 />
               </div>
@@ -379,11 +381,11 @@ export default function VisualPdfSignerPage() {
           <div className="blu-card p-5 space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#1D1D1F]">
-                Click Page Map to Place Signature
+                {tx('Click Page Map to Place Signature')}
               </span>
               {pageCount > 0 && (
                 <div className="flex items-center gap-1.5 text-xs">
-                  <label htmlFor="sign-target-page" className="text-[#6E6E73]">Page</label>
+                  <label htmlFor="sign-target-page" className="text-[#6E6E73]">{tx('Page')}</label>
                   <input
                     id="sign-target-page"
                     type="number"
@@ -421,20 +423,20 @@ export default function VisualPdfSignerPage() {
                   }}
                   className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded border border-[#0055FF] bg-[#0055FF]/15 px-1 py-0.5 text-center text-[8px] font-bold text-[#0055FF]"
                 >
-                  SIGN
+                  {tx('SIGN')}
                 </div>
               </div>
 
               <div className="flex-1 space-y-2.5 text-xs">
                 <div>
                   <div className="flex justify-between text-[#6E6E73]">
-                    <label htmlFor="sign-pos-x">Horizontal (X)</label>
+                    <label htmlFor="sign-pos-x">{tx('Horizontal (X)')}</label>
                     <span className="font-semibold text-[#1D1D1F] tabular-nums">{posX}%</span>
                   </div>
                   <input
                     id="sign-pos-x"
                     type="range"
-                    aria-label="Signature horizontal position X"
+                    aria-label={tx('Signature horizontal position X')}
                     min={10}
                     max={90}
                     value={posX}
@@ -444,13 +446,13 @@ export default function VisualPdfSignerPage() {
                 </div>
                 <div>
                   <div className="flex justify-between text-[#6E6E73]">
-                    <label htmlFor="sign-pos-y">Vertical (Y)</label>
+                    <label htmlFor="sign-pos-y">{tx('Vertical (Y)')}</label>
                     <span className="font-semibold text-[#1D1D1F] tabular-nums">{posY}%</span>
                   </div>
                   <input
                     id="sign-pos-y"
                     type="range"
-                    aria-label="Signature vertical position Y"
+                    aria-label={tx('Signature vertical position Y')}
                     min={10}
                     max={92}
                     value={posY}
@@ -460,13 +462,13 @@ export default function VisualPdfSignerPage() {
                 </div>
                 <div>
                   <div className="flex justify-between text-[#6E6E73]">
-                    <label htmlFor="sign-width">Signature Width</label>
+                    <label htmlFor="sign-width">{tx('Signature Width')}</label>
                     <span className="font-semibold text-[#1D1D1F] tabular-nums">{sigWidthPct}%</span>
                   </div>
                   <input
                     id="sign-width"
                     type="range"
-                    aria-label="Signature width percentage"
+                    aria-label={tx('Signature width percentage')}
                     min={14}
                     max={45}
                     value={sigWidthPct}
@@ -497,7 +499,7 @@ export default function VisualPdfSignerPage() {
                 className="blu-btn-outline !py-3"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
-                Preview Signed
+                {tx('Preview Signed')}
               </button>
               <button
                 type="button"
@@ -506,7 +508,7 @@ export default function VisualPdfSignerPage() {
                 className="blu-btn-primary !py-3"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                Download Signed
+                {tx('Download Signed')}
               </button>
             </div>
           </div>
@@ -518,7 +520,7 @@ export default function VisualPdfSignerPage() {
             <div className="flex items-center gap-2">
               <FileSignature className="h-4 w-4 text-[#0055FF]" />
               <span className="font-display text-sm font-semibold text-[#1D1D1F]">
-                Signed Document Visualizer
+                {tx('Signed Document Visualizer')}
               </span>
             </div>
 
@@ -532,7 +534,7 @@ export default function VisualPdfSignerPage() {
                       viewerTab === 'source' ? 'bg-white text-[#1D1D1F] shadow-sm' : 'text-[#6E6E73]'
                     }`}
                   >
-                    Original
+                    {tx('Original')}
                   </button>
                   <button
                     type="button"
@@ -541,7 +543,7 @@ export default function VisualPdfSignerPage() {
                       viewerTab === 'signed' ? 'bg-[#0055FF] text-white shadow-sm' : 'text-[#6E6E73]'
                     }`}
                   >
-                    Signed PDF
+                    {tx('Signed PDF')}
                   </button>
                 </div>
               )}
@@ -553,7 +555,7 @@ export default function VisualPdfSignerPage() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1 text-xs font-semibold text-[#1D1D1F]"
                 >
-                  Open <ExternalLink className="h-3 w-3" />
+                  {tx('Open')}{' '}<ExternalLink className="h-3 w-3" />
                 </a>
               )}
             </div>
@@ -563,7 +565,7 @@ export default function VisualPdfSignerPage() {
             {activePreviewUrl ? (
               <div className="overflow-hidden rounded-xl border border-[#E5E5EA] bg-white shadow-sm">
                 <iframe
-                  title="PDF Signer Live Visualizer"
+                  title={tx('PDF Signer Live Visualizer')}
                   src={activePreviewUrl}
                   className="h-[640px] w-full"
                 />
@@ -572,11 +574,10 @@ export default function VisualPdfSignerPage() {
               <div className="flex h-[560px] flex-col items-center justify-center rounded-xl border border-dashed border-[#D2D2D7] bg-white p-8 text-center">
                 <FileSignature className="h-11 w-11 text-[#86868B]" />
                 <p className="mt-4 font-display text-base font-semibold text-[#1D1D1F]">
-                  Upload any PDF to sign &amp; preview live
+                  {tx('Upload any PDF to sign & preview live')}
                 </p>
                 <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#6E6E73]">
-                  Ideal for Sri Lankan tenancy agreements, service quotations, completion forms, and
-                  contracts. Processed 100% locally in your browser.
+                  {tx('Ideal for Sri Lankan tenancy agreements, service quotations, completion forms, and contracts. Processed 100% locally in your browser.')}
                 </p>
               </div>
             )}

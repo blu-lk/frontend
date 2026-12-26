@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import { ArrowRight, IdCard, Search } from 'lucide-react';
 import { TOOL_SUITES } from '@/components/tools/ToolShell';
 import { apiFetch } from '@/lib/api';
 
 export default function TradeToolkitHubPage() {
+  const tx = useT();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'trade' | 'docs'>('all');
   const [disabledTools, setDisabledTools] = useState<string[]>([]);
@@ -54,15 +56,13 @@ export default function TradeToolkitHubPage() {
         <div className="flex flex-col justify-between gap-6 border-b border-[#E5E7EB] pb-8 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
-              Secondary Utility Suite · Browser-Native &amp; Free
+              {tx('Secondary Utility Suite · Browser-Native & Free')}
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-5xl">
-              Blu Trade Toolkit
+              {tx('Blu Trade Toolkit')}
             </h1>
             <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-[#525866]">
-              Practical daily utilities for Sri Lankan tradespeople and contractors: signed warranty
-              certificates, LKR quotations and invoices, 16 material estimators, before/after
-              visuals, PDF signing, and electricity bill calculations.
+              {tx('Practical daily utilities for Sri Lankan tradespeople and contractors: signed warranty certificates, LKR quotations and invoices, 16 material estimators, before/after visuals, PDF signing, and electricity bill calculations.')}
             </p>
           </div>
 
@@ -71,19 +71,19 @@ export default function TradeToolkitHubPage() {
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
               <input
                 type="text"
-                aria-label="Search Blu Trade Toolkit"
+                aria-label={tx('Search Blu Trade Toolkit')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search: warranty, invoice, estimator, pdf sign, qr..."
+                placeholder={tx('Search: warranty, invoice, estimator, pdf sign, qr...')}
                 className="w-full rounded-full border border-[#D2D2D7] bg-[#F7F6F2] py-2.5 pl-11 pr-4 text-sm text-[#111318] placeholder:text-[#86868B] transition focus:border-[#0055FF] focus:bg-white focus:outline-none"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
-                  ['all', `All Trade Tools (${visibleSuites.length})`],
-                  ['trade', `Field & Trade (${tradeCount})`],
-                  ['docs', `Documents & Quick Builders (${docsCount})`],
+                  ['all', tx('All Trade Tools ({0})', [visibleSuites.length])],
+                  ['trade', tx('Field & Trade ({0})', [tradeCount])],
+                  ['docs', tx('Documents & Quick Builders ({0})', [docsCount])],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -109,11 +109,10 @@ export default function TradeToolkitHubPage() {
             <IdCard className="mt-0.5 h-5 w-5 shrink-0 text-[#0055FF]" />
             <div>
               <p className="font-display text-sm font-bold text-[#111318]">
-                Looking for your permanent Blu Card, Portfolio, or PDF CV?
+                {tx('Looking for your permanent Blu Card, Portfolio, or PDF CV?')}
               </p>
               <p className="text-xs text-[#525866]">
-                Every Blu Professional Profile includes an automatically synced Blu Card, project
-                portfolio, and downloadable multilingual PDF CV.
+                {tx('Every Blu Professional Profile includes an automatically synced Blu Card, project portfolio, and downloadable multilingual PDF CV.')}
               </p>
             </div>
           </div>
@@ -121,7 +120,7 @@ export default function TradeToolkitHubPage() {
             href="/dashboard"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC]"
           >
-            Open Professional Dashboard
+            {tx('Open Professional Dashboard')}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -130,10 +129,10 @@ export default function TradeToolkitHubPage() {
         {tradeTools.length === 0 && docTools.length === 0 && (
           <div className="mt-10 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-10 text-center">
             <p className="font-display text-lg font-bold text-[#111318]">
-              No trade tools match &ldquo;{query}&rdquo;
+              {tx('No trade tools match “{0}”', [query])}
             </p>
             <p className="mt-1 text-sm text-[#525866]">
-              Try searching for wire sizing, solar, handover, warranty, invoice, PDF, or QR.
+              {tx('Try searching for wire sizing, solar, handover, warranty, invoice, PDF, or QR.')}
             </p>
             <button
               type="button"
@@ -143,7 +142,7 @@ export default function TradeToolkitHubPage() {
               }}
               className="mt-4 inline-flex items-center rounded-full bg-[#111318] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
             >
-              Show All Trade Tools
+              {tx('Show All Trade Tools')}
             </button>
           </div>
         )}
@@ -153,10 +152,10 @@ export default function TradeToolkitHubPage() {
           <section className="mt-10">
             <div className="flex items-baseline justify-between">
               <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#0055FF]">
-                Field &amp; Trade Essentials
+                {tx('Field & Trade Essentials')}
               </h2>
               <span className="text-xs text-[#6E6E73]">
-                Warranty, Invoices, Estimators, Before/After, PDF Signer &amp; CEB Power
+                {tx('Warranty, Invoices, Estimators, Before/After, PDF Signer & CEB Power')}
               </span>
             </div>
             <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -174,9 +173,9 @@ export default function TradeToolkitHubPage() {
                       <ArrowRight className="h-4 w-4 text-[#86868B] transition-transform group-hover:translate-x-0.5 group-hover:text-[#111318]" />
                     </div>
                     <h3 className="mt-5 font-display text-base font-bold text-[#111318] group-hover:text-[#0055FF]">
-                      {suite.name}
+                      {tx(suite.name)}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">{suite.desc}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">{tx(suite.desc)}</p>
                   </div>
                 </Link>
               ))}
@@ -189,9 +188,9 @@ export default function TradeToolkitHubPage() {
           <section className="mt-12">
             <div className="flex items-baseline justify-between">
               <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#111318]">
-                Document, Image &amp; Quick Builders
+                {tx('Document, Image & Quick Builders')}
               </h2>
-              <span className="text-xs text-[#6E6E73]">PDF Studio, Image Optimizer, Sheets &amp; Docs</span>
+              <span className="text-xs text-[#6E6E73]">{tx('PDF Studio, Image Optimizer, Sheets & Docs')}</span>
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {docTools.map((suite) => (
@@ -207,9 +206,9 @@ export default function TradeToolkitHubPage() {
                     <ArrowRight className="h-4 w-4 text-[#86868B] group-hover:text-[#111318]" />
                   </div>
                   <h3 className="mt-4 font-display text-[15px] font-bold text-[#111318] group-hover:text-[#0055FF]">
-                    {suite.name}
+                    {tx(suite.name)}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#525866]">{suite.desc}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#525866]">{tx(suite.desc)}</p>
                 </Link>
               ))}
             </div>

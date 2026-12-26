@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   MessageCircle,
   MessageSquareQuote,
+  Newspaper,
   Settings,
   ShieldCheck,
   Trash2,
@@ -30,9 +31,11 @@ import {
 } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { isAdminUser, useAuth } from '@/lib/auth';
-import { useLocale } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { compressImageForUpload, downloadProfessionalCvPdf } from '@/lib/cv-pdf';
 import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
+import { EmailVerificationBanner } from '@/components/dashboard/EmailVerificationBanner';
+import { ProDashboardPostsTab } from '@/components/dashboard/ProDashboardPostsTab';
 import { ProDashboardPortfolioTab } from '@/components/dashboard/ProDashboardPortfolioTab';
 import { ProDashboardCredentialsTab } from '@/components/dashboard/ProDashboardCredentialsTab';
 import { ProDashboardVerificationTab } from '@/components/dashboard/ProDashboardVerificationTab';
@@ -53,6 +56,7 @@ type TabId =
   | 'skills'
   | 'qualifications'
   | 'portfolio'
+  | 'posts'
   | 'card'
   | 'cv'
   | 'network'
@@ -74,6 +78,7 @@ const TOOLKIT_LINKS = [
 ];
 
 export default function ProfessionalDashboardPage() {
+  const tx = useT();
   const router = useRouter();
   const { user, authenticated, loading, logout } = useAuth();
   const { dict } = useLocale();
@@ -86,7 +91,7 @@ export default function ProfessionalDashboardPage() {
     setSiteUrl(window.location.origin);
     const requested = new URLSearchParams(window.location.search).get('tab');
     const validTabs: TabId[] = [
-      'overview', 'profile', 'skills', 'qualifications', 'portfolio',
+      'overview', 'profile', 'skills', 'qualifications', 'portfolio', 'posts',
       'card', 'cv', 'network', 'recommendations', 'careers',
       'notifications', 'verification', 'toolkit', 'settings',
     ];
@@ -236,9 +241,9 @@ export default function ProfessionalDashboardPage() {
       setProfile(res.profile);
       setCompletion(res.completion);
       hydrateForm(res.profile);
-      setBannerMsg('Professional profile saved.');
+      setBannerMsg(tx('Professional profile saved.'));
     } catch (err) {
-      setBannerErr(err instanceof Error ? err.message : 'Unable to save profile.');
+      setBannerErr(err instanceof Error ? err.message : tx('Unable to save profile.'));
     } finally {
       setSavingProfile(false);
     }
@@ -254,10 +259,10 @@ export default function ProfessionalDashboardPage() {
       const fd = new FormData();
       fd.append('image', compressed);
       await apiFetch(`/api/v1/me/profile/${slot}`, { method: 'POST', body: fd });
-      setBannerMsg(`${slot === 'avatar' ? 'Profile photo' : 'Cover photo'} updated.`);
+      setBannerMsg(`${slot === 'avatar' ? tx('Profile photo') : tx('Cover photo')} updated.`);
       await loadWorkspace();
     } catch (err) {
-      setBannerErr(err instanceof Error ? err.message : 'Image upload failed.');
+      setBannerErr(err instanceof Error ? err.message : tx('Image upload failed.'));
     } finally {
       setUploadingMedia(null);
     }
@@ -280,38 +285,39 @@ export default function ProfessionalDashboardPage() {
   if (loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] text-sm text-[#525866]">
-        Loading your Blu Dashboard...
+        {tx('Loading your Blu Dashboard...')}
       </div>
     );
   }
 
   const navItems: DashboardNavItem[] = [
-    { id: 'overview', label: dict.dashboard.overview || 'Overview', icon: LayoutDashboard, group: 'Identity' },
-    { id: 'profile', label: dict.dashboard.myProfile || 'My Profile', icon: UserCircle2, group: 'Identity' },
-    { id: 'skills', label: 'Skills & Experience', icon: Briefcase, group: 'Identity' },
-    { id: 'qualifications', label: 'Qualifications', icon: Award, group: 'Identity' },
+    { id: 'overview', label: dict.dashboard.overview || 'Overview', icon: LayoutDashboard, group: tx('Identity') },
+    { id: 'profile', label: dict.dashboard.myProfile || 'My Profile', icon: UserCircle2, group: tx('Identity') },
+    { id: 'skills', label: tx('Skills & Experience'), icon: Briefcase, group: tx('Identity') },
+    { id: 'qualifications', label: tx('Qualifications'), icon: Award, group: tx('Identity') },
     {
       id: 'portfolio',
       label: dict.dashboard.portfolio || 'Portfolio',
       icon: FolderKanban,
       badge: profile?.projects.length || undefined,
-      group: 'Showcase',
+      group: tx('Showcase'),
     },
-    { id: 'card', label: dict.dashboard.bluCard || 'Blu Card', icon: IdCard, group: 'Showcase' },
-    { id: 'cv', label: 'CV Export', icon: FileText, group: 'Showcase' },
-    { id: 'network', label: dict.dashboard.myNetwork || 'My Network & Affiliations', icon: Users, group: 'Network & Careers' },
-    { id: 'recommendations', label: 'Recommendations', icon: MessageSquareQuote, group: 'Network & Careers' },
-    { id: 'careers', label: dict.dashboard.opportunities || 'Opportunities & Apps', icon: Compass, group: 'Network & Careers' },
+    { id: 'posts', label: tx('Posts'), icon: Newspaper, group: tx('Showcase') },
+    { id: 'card', label: dict.dashboard.bluCard || 'Blu Card', icon: IdCard, group: tx('Showcase') },
+    { id: 'cv', label: tx('CV Export'), icon: FileText, group: tx('Showcase') },
+    { id: 'network', label: dict.dashboard.myNetwork || 'My Network & Affiliations', icon: Users, group: tx('Network & Careers') },
+    { id: 'recommendations', label: tx('Recommendations'), icon: MessageSquareQuote, group: tx('Network & Careers') },
+    { id: 'careers', label: dict.dashboard.opportunities || 'Opportunities & Apps', icon: Compass, group: tx('Network & Careers') },
     {
       id: 'notifications',
-      label: 'Notifications & Activity',
+      label: tx('Notifications & Activity'),
       icon: Bell,
       badge: unreadNotifs || undefined,
-      group: 'Network & Careers',
+      group: tx('Network & Careers'),
     },
-    { id: 'verification', label: dict.dashboard.verification || 'Verification', icon: ShieldCheck, group: 'Trust & Tools' },
-    { id: 'toolkit', label: dict.dashboard.tradeTools || 'Trade Toolkit', icon: Wrench, group: 'Trust & Tools' },
-    { id: 'settings', label: dict.dashboard.settings || 'Account & Privacy', icon: Settings, group: 'Trust & Tools' },
+    { id: 'verification', label: dict.dashboard.verification || 'Verification', icon: ShieldCheck, group: tx('Trust & Tools') },
+    { id: 'toolkit', label: dict.dashboard.tradeTools || 'Trade Toolkit', icon: Wrench, group: tx('Trust & Tools') },
+    { id: 'settings', label: dict.dashboard.settings || 'Account & Privacy', icon: Settings, group: tx('Trust & Tools') },
   ];
 
   const publicProfileUrl = profile ? `${siteUrl}/in/${profile.slug}` : '';
@@ -360,13 +366,11 @@ export default function ProfessionalDashboardPage() {
 
   return (
     <DashboardShell
-      brandBadge="Professional"
-      title={navItems.find((n) => n.id === tab)?.label || 'Dashboard'}
-      subtitle={
-        profile
-          ? `${profile.published ? 'Published' : 'Private Draft'} · blu.lk/in/${profile.slug}`
-          : 'Complete onboarding to claim your blu.lk/in/ profile'
-      }
+      brandBadge={tx('Professional')}
+      title={tx(navItems.find((n) => n.id === tab)?.label) || tx('Dashboard')}
+      subtitle={profile
+          ? tx('{0} · blu.lk/in/{1}', [profile.published ? tx('Published') : tx('Private Draft'), profile.slug])
+          : tx('Complete onboarding to claim your blu.lk/in/ profile')}
       user={user}
       navItems={navItems}
       activeId={tab}
@@ -380,12 +384,12 @@ export default function ProfessionalDashboardPage() {
         router.push('/');
       }}
       footerLinks={[
-        ...(isAdminUser(user) ? [{ label: 'Admin Moderation Console', href: '/admin' }] : []),
-        { label: 'Employer Portal', href: '/employer/dashboard' },
-        { label: 'Browse Opportunities', href: '/jobs' },
-        { label: 'Discover Professionals', href: '/professionals' },
-        { label: 'Blu Trade Toolkit', href: '/tools' },
-        { label: 'Public Website', href: '/' },
+        ...(isAdminUser(user) ? [{ label: tx('Admin Moderation Console'), href: '/admin' }] : []),
+        { label: tx('Employer Portal'), href: '/employer/dashboard' },
+        { label: tx('Browse Opportunities'), href: '/jobs' },
+        { label: tx('Discover Professionals'), href: '/professionals' },
+        { label: tx('Blu Trade Toolkit'), href: '/tools' },
+        { label: tx('Public Website'), href: '/' },
       ]}
       topAction={
         profile?.published ? (
@@ -394,7 +398,7 @@ export default function ProfessionalDashboardPage() {
             target="_blank"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
           >
-            View Live Profile
+            {tx('View Live Profile')}
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         ) : (
@@ -402,40 +406,39 @@ export default function ProfessionalDashboardPage() {
             href="/onboarding"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0044CC]"
           >
-            {profile ? 'Publish Profile' : 'Start Onboarding'}
+            {profile ? tx('Publish Profile') : tx('Start Onboarding')}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         )
       }
     >
+      <EmailVerificationBanner />
       {loadingData ? (
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center text-sm text-[#525866]">
-          Loading your professional identity...
+          {tx('Loading your professional identity...')}
         </div>
       ) : !profile && tab !== 'settings' && tab !== 'toolkit' ? (
         /* Prompt un-onboarded users cleanly into 3-minute onboarding */
         <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 sm:p-12">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
-            Get Started
+            {tx('Get Started')}
           </p>
           <h2 className="mt-2 font-display text-2xl font-bold text-[#111318] sm:text-3xl">
-            Set up your Blu Professional Profile
+            {tx('Set up your Blu Professional Profile')}
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#525866]">
-            Choose your trade, district, and headline in under 3 minutes to unlock your public
-            profile, integrated Blu Card, PDF CV export, and portfolio manager. Nothing is
-            published until you explicitly opt in.
+            {tx('Choose your trade, district, and headline in under 3 minutes to unlock your public profile, integrated Blu Card, PDF CV export, and portfolio manager. Nothing is published until you explicitly opt in.')}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/onboarding" className="blu-btn-primary">
-              Launch Guided Onboarding
+              {tx('Launch Guided Onboarding')}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/employer/dashboard" className="blu-btn-outline">
-              Open Employer Portal
+              {tx('Open Employer Portal')}
             </Link>
             <Link href="/tools" className="blu-btn-outline">
-              Open Trade Toolkit
+              {tx('Open Trade Toolkit')}
             </Link>
           </div>
         </div>
@@ -457,7 +460,7 @@ export default function ProfessionalDashboardPage() {
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                  <p className="text-xs font-semibold text-[#6E6E73]">Profile Completion</p>
+                  <p className="text-xs font-semibold text-[#6E6E73]">{tx('Profile Completion')}</p>
                   <p className="mt-1 font-display text-3xl font-bold text-[#111318] tabular-nums">
                     {completion.score}%
                   </p>
@@ -470,34 +473,34 @@ export default function ProfessionalDashboardPage() {
                 </div>
 
                 <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                  <p className="text-xs font-semibold text-[#6E6E73]">Publication Status</p>
+                  <p className="text-xs font-semibold text-[#6E6E73]">{tx('Publication Status')}</p>
                   <p className="mt-1 font-display text-2xl font-bold text-[#111318]">
                     {profile.moderation_status === 'restricted'
-                      ? 'Restricted'
+                      ? tx('Restricted')
                       : profile.published
                       ? profile.visibility === 'unlisted'
-                        ? 'Unlisted Link'
-                        : 'Public & Live'
-                      : 'Private Draft'}
+                        ? tx('Unlisted Link')
+                        : tx('Public & Live')
+                      : tx('Private Draft')}
                   </p>
                   <p className="mt-1 text-xs text-[#525866]">
                     {profile.published
-                      ? `${profile.profile_views_count ?? 0} total profile views recorded`
-                      : 'Hidden from public directory until you opt in'}
+                      ? tx('{0} total profile views recorded', [profile.profile_views_count ?? 0])
+                      : tx('Hidden from public directory until you opt in')}
                   </p>
                 </div>
 
                 <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                  <p className="text-xs font-semibold text-[#6E6E73]">Verification Status</p>
+                  <p className="text-xs font-semibold text-[#6E6E73]">{tx('Verification Status')}</p>
                   <p className="mt-1 font-display text-2xl font-bold text-[#111318]">
-                    {profile.verification.identity_verified ? 'Identity Verified' : 'Self-Declared'}
+                    {profile.verification.identity_verified ? tx('Identity Verified') : tx('Self-Declared')}
                   </p>
                   <button
                     type="button"
                     onClick={() => setTab('verification')}
                     className="mt-1 text-xs font-semibold text-[#0055FF] hover:underline"
                   >
-                    Manage NIC &amp; NVQ verification
+                    {tx('Manage NIC & NVQ verification')}
                   </button>
                 </div>
               </div>
@@ -506,7 +509,7 @@ export default function ProfessionalDashboardPage() {
               <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#111318] p-6 text-white sm:flex-row sm:items-center">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#93B5FF]">
-                    Your Canonical Profile URL
+                    {tx('Your Canonical Profile URL')}
                   </p>
                   <p className="mt-1 font-mono text-sm font-semibold">{publicProfileUrl}</p>
                 </div>
@@ -517,7 +520,7 @@ export default function ProfessionalDashboardPage() {
                     className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:bg-[#F5F5F7]"
                   >
                     {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copiedLink ? 'Copied' : 'Copy Link'}
+                    {copiedLink ? tx('Copied') : tx('Copy Link')}
                   </button>
                   <a
                     href={`https://wa.me/?text=${encodeURIComponent(
@@ -528,14 +531,14 @@ export default function ProfessionalDashboardPage() {
                     className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
-                    Share WhatsApp
+                    {tx('Share WhatsApp')}
                   </a>
                   <button
                     type="button"
                     onClick={() => setTab('card')}
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
                   >
-                    Open Blu Card
+                    {tx('Open Blu Card')}
                   </button>
                 </div>
               </div>
@@ -543,7 +546,7 @@ export default function ProfessionalDashboardPage() {
               {/* Actionable Completion Checklist */}
               <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
                 <h2 className="font-display text-base font-bold text-[#111318]">
-                  Actionable Profile Checklist
+                  {tx('Actionable Profile Checklist')}
                 </h2>
                 <div className="mt-4 divide-y divide-[#F0F0F2]">
                   {completion.checklist.map((item) => (
@@ -562,7 +565,7 @@ export default function ProfessionalDashboardPage() {
                           <CheckCircle2 className="h-4 w-4" />
                         </span>
                         <span className={item.done ? 'text-[#6E6E73] line-through' : 'font-medium text-[#111318]'}>
-                          {item.label}
+                          {tx(item.label)}
                         </span>
                       </div>
                       {!item.done && (
@@ -576,7 +579,7 @@ export default function ProfessionalDashboardPage() {
                           }}
                           className="text-xs font-semibold text-[#0055FF] hover:underline"
                         >
-                          Complete
+                          {tx('Complete')}
                         </button>
                       )}
                     </div>
@@ -607,10 +610,10 @@ export default function ProfessionalDashboardPage() {
                     </div>
                   )}
                   <div>
-                    <p className="text-xs font-bold text-[#111318]">Profile Photograph</p>
+                    <p className="text-xs font-bold text-[#111318]">{tx('Profile Photograph')}</p>
                     <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#111318] ring-1 ring-[#D2D2D7] hover:ring-[#0055FF]">
                       <Upload className="h-3.5 w-3.5" />
-                      {uploadingMedia === 'avatar' ? 'Uploading...' : 'Upload Avatar'}
+                      {uploadingMedia === 'avatar' ? tx('Uploading...') : tx('Upload Avatar')}
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -626,14 +629,14 @@ export default function ProfessionalDashboardPage() {
 
                 <div className="flex items-center justify-between gap-4 rounded-xl bg-[#F7F6F2] p-4">
                   <div>
-                    <p className="text-xs font-bold text-[#111318]">Cover Banner</p>
+                    <p className="text-xs font-bold text-[#111318]">{tx('Cover Banner')}</p>
                     <p className="text-[11px] text-[#6E6E73]">
-                      {profile.cover_url ? 'Custom cover active' : 'Using default graphite banner'}
+                      {profile.cover_url ? tx('Custom cover active') : tx('Using default graphite banner')}
                     </p>
                   </div>
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#111318] ring-1 ring-[#D2D2D7] hover:ring-[#0055FF]">
                     <Upload className="h-3.5 w-3.5" />
-                    {uploadingMedia === 'cover' ? 'Uploading...' : 'Upload Cover'}
+                    {uploadingMedia === 'cover' ? tx('Uploading...') : tx('Upload Cover')}
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
@@ -649,7 +652,7 @@ export default function ProfessionalDashboardPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Display Name *</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Display Name *')}</span>
                   <input
                     type="text"
                     required
@@ -660,7 +663,7 @@ export default function ProfessionalDashboardPage() {
                 </label>
                 <label className="block">
                   <span className="text-xs font-semibold text-[#111318]">
-                    Public URL Slug (blu.lk/in/...)
+                    {tx('Public URL Slug (blu.lk/in/...)')}
                   </span>
                   <input
                     type="text"
@@ -670,7 +673,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold text-[#111318]">Professional Headline</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Professional Headline')}</span>
                   <input
                     type="text"
                     value={headline}
@@ -679,13 +682,13 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Primary Profession</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Primary Profession')}</span>
                   <select
                     value={primaryCategoryId}
                     onChange={(e) => setPrimaryCategoryId(e.target.value ? Number(e.target.value) : '')}
                     className="blu-input mt-1 text-xs"
                   >
-                    <option value="">Select profession...</option>
+                    <option value="">{tx('Select profession...')}</option>
                     {taxonomies.categories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
@@ -695,18 +698,18 @@ export default function ProfessionalDashboardPage() {
                 </label>
                 <label className="block">
                   <span className="text-xs font-semibold text-[#111318]">
-                    Specializations (comma separated)
+                    {tx('Specializations (comma separated)')}
                   </span>
                   <input
                     type="text"
                     value={specInput}
                     onChange={(e) => setSpecInput(e.target.value)}
-                    placeholder="3-Phase Panels, Hybrid Solar, Earthing"
+                    placeholder={tx('3-Phase Panels, Hybrid Solar, Earthing')}
                     className="blu-input mt-1 text-xs"
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold text-[#111318]">Professional Biography</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Professional Biography')}</span>
                   <textarea
                     rows={4}
                     value={bio}
@@ -715,7 +718,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">District</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('District')}</span>
                   <select
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
@@ -723,23 +726,23 @@ export default function ProfessionalDashboardPage() {
                   >
                     {taxonomies.districts.map((d) => (
                       <option key={d} value={d}>
-                        {d}
+                        {tx(d)}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Town / Sub-area</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Town / Sub-area')}</span>
                   <input
                     type="text"
                     value={subLocation}
                     onChange={(e) => setSubLocation(e.target.value)}
-                    placeholder="e.g. Nawala, Kadawatha, Peradeniya"
+                    placeholder={tx('e.g. Nawala, Kadawatha, Peradeniya')}
                     className="blu-input mt-1 text-xs"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Years of Experience</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Years of Experience')}</span>
                   <input
                     type="number"
                     min={0}
@@ -750,22 +753,22 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Employment Status</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Employment Status')}</span>
                   <select
                     value={employmentStatus}
                     onChange={(e) => setEmploymentStatus(e.target.value)}
                     className="blu-input mt-1 text-xs"
                   >
-                    <option value="self_employed">Self-Employed / Independent</option>
-                    <option value="employed">Employed</option>
-                    <option value="contractor">Contractor / Crew Lead</option>
-                    <option value="seeking">Actively Seeking Work</option>
-                    <option value="apprentice">Apprentice</option>
-                    <option value="student">Vocational Student / Graduate</option>
+                    <option value="self_employed">{tx('Self-Employed / Independent')}</option>
+                    <option value="employed">{tx('Employed')}</option>
+                    <option value="contractor">{tx('Contractor / Crew Lead')}</option>
+                    <option value="seeking">{tx('Actively Seeking Work')}</option>
+                    <option value="apprentice">{tx('Apprentice')}</option>
+                    <option value="student">{tx('Vocational Student / Graduate')}</option>
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Languages</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Languages')}</span>
                   <input
                     type="text"
                     value={languagesInput}
@@ -774,7 +777,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">WhatsApp Number</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('WhatsApp Number')}</span>
                   <input
                     type="tel"
                     value={whatsapp}
@@ -783,7 +786,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Direct Phone</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Direct Phone')}</span>
                   <input
                     type="tel"
                     value={phone}
@@ -792,7 +795,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Public Email</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Public Email')}</span>
                   <input
                     type="email"
                     value={email}
@@ -801,7 +804,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">Website / Portfolio URL</span>
+                  <span className="text-xs font-semibold text-[#111318]">{tx('Website / Portfolio URL')}</span>
                   <input
                     type="url"
                     value={website}
@@ -820,7 +823,7 @@ export default function ProfessionalDashboardPage() {
                     onChange={(e) => setOpenToWork(e.target.checked)}
                     className="h-4 w-4 rounded accent-[#0055FF]"
                   />
-                  Open to full-time work
+                  {tx('Open to full-time work')}
                 </label>
                 <label className="flex cursor-pointer items-center gap-2">
                   <input
@@ -829,7 +832,7 @@ export default function ProfessionalDashboardPage() {
                     onChange={(e) => setAvailableForContract(e.target.checked)}
                     className="h-4 w-4 rounded accent-[#0055FF]"
                   />
-                  Available for contracts
+                  {tx('Available for contracts')}
                 </label>
               </div>
 
@@ -838,7 +841,7 @@ export default function ProfessionalDashboardPage() {
                 disabled={savingProfile}
                 className="rounded-full bg-[#0055FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
               >
-                {savingProfile ? 'Saving...' : 'Save Profile Changes'}
+                {savingProfile ? tx('Saving...') : tx('Save Profile Changes')}
               </button>
             </form>
           )}
@@ -872,16 +875,18 @@ export default function ProfessionalDashboardPage() {
             />
           )}
 
+          {tab === 'posts' && profile && <ProDashboardPostsTab profile={profile} />}
+
           {/* 6. INTEGRATED BLU CARD */}
           {tab === 'card' && liveCardPayload && (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-5">
                 <div>
                   <h2 className="font-display text-base font-bold text-[#111318]">
-                    Integrated Digital Blu Card
+                    {tx('Integrated Digital Blu Card')}
                   </h2>
                   <p className="text-xs text-[#6E6E73]">
-                    Synced directly from your Blu Profile and contact privacy settings.
+                    {tx('Synced directly from your Blu Profile and contact privacy settings.')}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -896,7 +901,7 @@ export default function ProfessionalDashboardPage() {
                           : 'bg-[#F5F5F7] text-[#525866] hover:text-[#111318]'
                       }`}
                     >
-                      {t}
+                      {tx(t)}
                     </button>
                   ))}
                 </div>
@@ -913,12 +918,10 @@ export default function ProfessionalDashboardPage() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="font-display text-lg font-bold text-[#111318]">
-                    Professional CV &amp; Portfolio PDF Export
+                    {tx('Professional CV & Portfolio PDF Export')}
                   </h2>
                   <p className="mt-1 text-xs text-[#525866]">
-                    Generated directly from your live Blu Profile with QR code verification link,
-                    clear Verified vs Self-Declared credential badges, permitted contacts, and full
-                    English, Sinhala, and Tamil script support.
+                    {tx('Generated directly from your live Blu Profile with QR code verification link, clear Verified vs Self-Declared credential badges, permitted contacts, and full English, Sinhala, and Tamil script support.')}
                   </p>
                 </div>
                 <button
@@ -935,19 +938,19 @@ export default function ProfessionalDashboardPage() {
                   className="inline-flex items-center gap-2 rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
                 >
                   <Download className="h-4 w-4" />
-                  {exportingCv ? 'Building A4 PDF...' : 'Download PDF CV'}
+                  {exportingCv ? tx('Building A4 PDF...') : tx('Download PDF CV')}
                 </button>
               </div>
 
               <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5 text-xs space-y-2.5">
-                <p className="font-bold text-[#111318]">Included in your generated PDF:</p>
+                <p className="font-bold text-[#111318]">{tx('Included in your generated PDF:')}</p>
                 <ul className="grid gap-1.5 text-[#374151] sm:grid-cols-2">
-                  <li>· Name, Headline, Trade &amp; District ({profile.district || 'Not set'})</li>
-                  <li>· {profile.skills.length} selected trade skill(s)</li>
-                  <li>· {profile.experiences.length} work experience entry(ies)</li>
-                  <li>· {profile.qualifications.length} qualification(s) &amp; {profile.educations.length} education item(s)</li>
-                  <li>· {profile.projects.length} portfolio project highlight(s)</li>
-                  <li>· QR code linking to blu.lk/in/{profile.slug}</li>
+                  <li>{tx('· Name, Headline, Trade & District ({0})', [profile.district || tx('Not set')])}</li>
+                  <li>{tx('· {0} selected trade skill(s)', [profile.skills.length])}</li>
+                  <li>{tx('· {0} work experience entry(ies)', [profile.experiences.length])}</li>
+                  <li>{tx('· {0} qualification(s) & {1} education item(s)', [profile.qualifications.length, profile.educations.length])}</li>
+                  <li>{tx('· {0} portfolio project highlight(s)', [profile.projects.length])}</li>
+                  <li>{tx('· QR code linking to blu.lk/in/{0}', [profile.slug])}</li>
                 </ul>
               </div>
             </div>
@@ -968,7 +971,11 @@ export default function ProfessionalDashboardPage() {
 
           {/* 8. VERIFICATION */}
           {tab === 'verification' && profile && (
-            <ProDashboardVerificationTab profile={profile} onProfileUpdated={loadWorkspace} />
+            <ProDashboardVerificationTab
+              profile={profile}
+              onProfileUpdated={loadWorkspace}
+              onOpenQualifications={() => setTab('qualifications')}
+            />
           )}
 
           {/* 9. TRADE TOOLKIT */}
@@ -978,14 +985,14 @@ export default function ProfessionalDashboardPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="font-display text-base font-bold text-[#111318]">
-                      Blu Trade Toolkit
+                      {tx('Blu Trade Toolkit')}
                     </h2>
                     <p className="text-xs text-[#6E6E73]">
-                      Browser-native utilities for field quotations, warranties, and calculations.
+                      {tx('Browser-native utilities for field quotations, warranties, and calculations.')}
                     </p>
                   </div>
                   <Link href="/tools" className="text-xs font-semibold text-[#0055FF] hover:underline">
-                    Open all trade tools
+                    {tx('Open all trade tools')}
                   </Link>
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -995,8 +1002,8 @@ export default function ProfessionalDashboardPage() {
                       href={t.href}
                       className="rounded-xl border border-[#E5E7EB] p-4 transition hover:border-[#111318] hover:bg-[#F7F6F2]"
                     >
-                      <p className="font-display text-sm font-bold text-[#111318]">{t.name}</p>
-                      <p className="mt-1 text-xs text-[#525866]">{t.desc}</p>
+                      <p className="font-display text-sm font-bold text-[#111318]">{tx(t.name)}</p>
+                      <p className="mt-1 text-xs text-[#525866]">{tx(t.desc)}</p>
                     </Link>
                   ))}
                 </div>
@@ -1004,11 +1011,11 @@ export default function ProfessionalDashboardPage() {
 
               <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
                 <h3 className="font-display text-sm font-bold text-[#111318]">
-                  Cloud-Saved Tool Documents ({savedTools.length})
+                  {tx('Cloud-Saved Tool Documents ({0})', [savedTools.length])}
                 </h3>
                 {savedTools.length === 0 ? (
                   <p className="mt-2 text-xs text-[#6E6E73]">
-                    No cloud saves yet. Save any invoice, warranty certificate, sheet, or document to sync it here.
+                    {tx('No cloud saves yet. Save any invoice, warranty certificate, sheet, or document to sync it here.')}
                   </p>
                 ) : (
                   <div className="mt-3 divide-y divide-[#F0F0F2] text-xs">
@@ -1034,27 +1041,27 @@ export default function ProfessionalDashboardPage() {
                               href={toolHref}
                               className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
                             >
-                              Open
+                              {tx('Open')}
                               <ExternalLink className="h-3 w-3" />
                             </Link>
                             <button
                               type="button"
-                              aria-label={`Delete saved document ${item.title}`}
+                              aria-label={tx('Delete saved document {0}', [item.title])}
                               onClick={async () => {
                                 try {
                                   await apiFetch(`/api/tools/items/${item.id}`, { method: 'DELETE' });
                                   setSavedTools((prev) => prev.filter((x) => x.id !== item.id));
-                                  setBannerMsg(`Removed saved document "${item.title}".`);
+                                  setBannerMsg(tx('Removed saved document "{0}".', [item.title]));
                                 } catch (err) {
                                   setBannerErr(
-                                    err instanceof Error ? err.message : 'Unable to delete saved item.'
+                                    err instanceof Error ? err.message : tx('Unable to delete saved item.')
                                   );
                                 }
                               }}
                               className="inline-flex items-center gap-1 text-rose-600 hover:underline"
                             >
                               <Trash2 className="h-3 w-3" />
-                              Delete
+                              {tx('Delete')}
                             </button>
                           </div>
                         </div>

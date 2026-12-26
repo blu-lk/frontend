@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import { ToolJsonLd } from '@/components/seo/ToolJsonLd';
 
 export const metadata: Metadata = {
@@ -12,16 +13,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RouteMetadataLayout({
+export default async function RouteMetadataLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const tx = await getT();
   return (
     <>
       <ToolJsonLd
         name="Browser PDF Merge, Split, Rotate & Watermark"
-        description="Merge, split, rotate, and watermark PDF quotations, BOQs, and certificates locally in your browser without uploading private files."
+        description={tx('Merge, split, rotate, and watermark PDF quotations, BOQs, and certificates locally in your browser without uploading private files.')}
         path="/tools/pdf"
       />
       {children}

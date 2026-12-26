@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useT } from '@/lib/i18n';
 import { Download, Eraser, Plus, Trash2, Upload } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
@@ -188,6 +189,7 @@ const DEFAULT_SHEETS: SheetTab[] = [
 ];
 
 export default function FormulaSheetsPage() {
+  const tx = useT();
   const [title, setTitle] = useState('Blu Workbook');
   const [sheets, setSheets] = useState<SheetTab[]>(DEFAULT_SHEETS);
   const [activeSheetId, setActiveSheetId] = useState('budget');
@@ -296,13 +298,13 @@ export default function FormulaSheetsPage() {
 
   return (
     <ToolShell
-      title="Blu Formula Sheets"
-      subtitle="Multi-sheet spreadsheet with =SUM, =AVG, =MIN, =MAX, =COUNT formulas, live column stats, and CSV import/export."
+      title={tx('Blu Formula Sheets')}
+      subtitle={tx('Multi-sheet spreadsheet with =SUM, =AVG, =MIN, =MAX, =COUNT formulas, live column stats, and CSV import/export.')}
       actions={
         <>
           <CloudSaveButton kind="sheets" title={title} payload={{ title, sheets }} />
           <label className="cursor-pointer blu-btn-outline !py-1.5 !px-3 !text-xs">
-            <Upload className="h-3.5 w-3.5" /> Import CSV
+            <Upload className="h-3.5 w-3.5" />{' '}{tx('Import CSV')}
             <input
               type="file"
               accept=".csv,text/csv"
@@ -311,7 +313,7 @@ export default function FormulaSheetsPage() {
             />
           </label>
           <button onClick={exportCsv} className="blu-btn-primary !py-1.5 !px-3.5 !text-xs">
-            <Download className="h-3.5 w-3.5" /> Export CSV
+            <Download className="h-3.5 w-3.5" />{' '}{tx('Export CSV')}
           </button>
         </>
       }
@@ -331,23 +333,23 @@ export default function FormulaSheetsPage() {
             <input
               value={sheet.grid[activeCell] || ''}
               onChange={(e) => setCell(activeCell, e.target.value)}
-              placeholder="Enter value or formula like =SUM(D2:D4) or =B2*C2"
+              placeholder={tx('Enter value or formula like =SUM(D2:D4) or =B2*C2')}
               className="flex-1 min-w-[220px] rounded-xl border border-[#D1D5DB] bg-white px-4 py-2 font-mono text-sm text-[#0F1115] focus:border-[#3769E8] focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setCell(activeCell, '')}
               className="inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#0F1115]"
-              title="Clear selected cell"
+              title={tx('Clear selected cell')}
             >
-              <Eraser className="h-3.5 w-3.5" /> Clear
+              <Eraser className="h-3.5 w-3.5" />{' '}{tx('Clear')}
             </button>
           </div>
 
           {/* Quick Formula Chips */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-bold text-[#6B7280] mr-1">Insert formula:</span>
+              <span className="text-xs font-bold text-[#6B7280] mr-1">{tx('Insert formula:')}</span>
               {(['SUM', 'AVG', 'MIN', 'MAX'] as const).map((fn) => (
                 <button
                   key={fn}
@@ -364,7 +366,7 @@ export default function FormulaSheetsPage() {
               onClick={() => updateActiveSheet((s) => ({ ...s, rows: s.rows + 5 }))}
               className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-bold text-[#0F1115] hover:border-[#0F1115]"
             >
-              <Plus className="h-3.5 w-3.5" /> Add 5 Rows
+              <Plus className="h-3.5 w-3.5" />{' '}{tx('Add 5 Rows')}
             </button>
           </div>
         </div>
@@ -458,7 +460,7 @@ export default function FormulaSheetsPage() {
                     type="button"
                     onClick={() => removeSheet(s.id)}
                     className="opacity-60 hover:opacity-100"
-                    title="Delete sheet"
+                    title={tx('Delete sheet')}
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -470,19 +472,19 @@ export default function FormulaSheetsPage() {
               onClick={addSheet}
               className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-bold text-[#3769E8] hover:border-[#3769E8]"
             >
-              <Plus className="h-3.5 w-3.5" /> New Sheet
+              <Plus className="h-3.5 w-3.5" />{' '}{tx('New Sheet')}
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#4B5563] tabular-nums">
             <span>
-              Col {colStats.col} Count: <strong className="text-[#0F1115]">{colStats.count}</strong>
+              {tx('Col {0} Count:', [colStats.col])}{' '}<strong className="text-[#0F1115]">{colStats.count}</strong>
             </span>
             <span>
-              Auto-SUM: <strong className="text-[#3769E8]">{colStats.sum.toLocaleString()}</strong>
+              {tx('Auto-SUM:')}{' '}<strong className="text-[#3769E8]">{colStats.sum.toLocaleString()}</strong>
             </span>
             <span>
-              Auto-AVG: <strong className="text-[#0F1115]">{colStats.avg.toFixed(2)}</strong>
+              {tx('Auto-AVG:')}{' '}<strong className="text-[#0F1115]">{colStats.avg.toFixed(2)}</strong>
             </span>
           </div>
         </div>
