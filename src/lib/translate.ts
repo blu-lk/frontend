@@ -43,6 +43,17 @@ const MONTHS: Record<BluLocale, string[]> = {
  * Sri Lankan calendar date in the visitor's language. Month names are listed here because
  * browsers often lack Sinhala and Tamil date data, which would also break hydration.
  */
+/** "3 hours ago" for the past week, then the date. */
+export function formatAge(value: string, locale: BluLocale): string {
+  const seconds = (Date.now() - new Date(value).getTime()) / 1000;
+  if (!(seconds >= 0 && seconds < 7 * 86400)) return formatDate(value, locale);
+  const ago = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (seconds < 60) return ago.format(0, 'second');
+  if (seconds < 3600) return ago.format(-Math.floor(seconds / 60), 'minute');
+  if (seconds < 86400) return ago.format(-Math.floor(seconds / 3600), 'hour');
+  return ago.format(-Math.floor(seconds / 86400), 'day');
+}
+
 export function formatDate(value: string | number | Date, locale: BluLocale): string {
   const time = new Date(value).getTime();
   if (Number.isNaN(time)) return '';

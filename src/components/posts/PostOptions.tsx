@@ -47,8 +47,6 @@ export function PostOptions({
 }) {
   const { tx } = useLocale();
   const trades = useTrades();
-  const style =
-    'min-h-[40px] max-w-[13rem] rounded-full border border-[#D2D2D7] bg-white px-3 py-2 text-xs font-semibold text-[#111318]';
 
   return (
     <>
@@ -56,7 +54,7 @@ export function PostOptions({
         value={categoryId ?? ''}
         onChange={(e) => onCategory(e.target.value ? Number(e.target.value) : null)}
         aria-label={tx('Trade')}
-        className={style}
+        className="blu-pill-select"
       >
         <option value="">{tx('Add a trade (optional)')}</option>
         {trades.map((trade) => (
@@ -70,7 +68,7 @@ export function PostOptions({
           value={visibility}
           onChange={(e) => onVisibility(e.target.value as PostVisibility)}
           aria-label={tx('Who can see this post')}
-          className={style}
+          className="blu-pill-select"
         >
           <option value="public">{tx('Everyone')}</option>
           <option value="connections">{tx('Connections only')}</option>

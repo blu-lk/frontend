@@ -177,7 +177,7 @@ function CommentForm({
 
   return (
     <form onSubmit={submit} className="flex items-start gap-2.5">
-      <PostAvatar name={me.name} url={me.avatar_url} size="sm" />
+      <PostAvatar name={me.name} url={me.avatar_url} team={me.is_team} size="sm" />
       <div className="min-w-0 flex-1">
         <textarea
           id={replyTo ? undefined : `comment-box-${postId}`}
@@ -276,7 +276,7 @@ function CommentRow({
 
   return (
     <article id={`comment-${comment.id}`} className="flex scroll-mt-24 items-start gap-2.5 rounded-xl target:bg-[#EEF4FF]">
-      <PostAvatar name={comment.author.name} url={comment.author.avatar_url} size="sm" />
+      <PostAvatar name={comment.author.name} url={comment.author.avatar_url} team={comment.author.is_team} size="sm" />
       <div className="min-w-0 flex-1 text-sm">
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-[#6E6E73]">
           {comment.author.slug ? (

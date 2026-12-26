@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { Columns2, ImagePlus, PenLine, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
+import { readDraft } from '@/lib/post-helpers';
 import { PostAvatar } from '@/components/posts/PostAvatar';
 import { UpdateForm } from '@/components/posts/UpdateForm';
 import type { WorkPost, WorkPostKind } from '@/types/pro';
@@ -14,30 +16,92 @@ const ArticleForm = dynamic(() => import('@/components/posts/ArticleForm').then(
 export function PostComposer({
   onPosted,
   asTeam = false,
+  startClosed = false,
 }: {
   onPosted: (post: WorkPost) => void;
   /** Administrators can post publicly as the Blu team without a worker profile. */
   asTeam?: boolean;
+  /** Shows one line until it is used, so the posts below stay in view. */
+  startClosed?: boolean;
 }) {
   const tx = useT();
   const { user } = useAuth();
   const [kind, setKind] = useState<WorkPostKind>('update');
   const [articleOpened, setArticleOpened] = useState(false);
+  const [open, setOpen] = useState(!startClosed);
+  const [used, setUsed] = useState(!startClosed);
+  const form = useRef<HTMLDivElement>(null);
+  const draftKey = `blu-draft-${user?.id}${asTeam ? '-team' : ''}`;
+
+  // Unfinished writing should be seen, not hidden behind the closed box.
+  useEffect(() => {
+    if (!startClosed || !readDraft(draftKey)) return;
+    setUsed(true);
+    setOpen(true);
+  }, [startClosed, draftKey]);
   if (!user) return null;
 
+  function choose(id: WorkPostKind) {
+    setKind(id);
+    if (id === 'article') setArticleOpened(true);
+  }
+
+  function start(id: WorkPostKind) {
+    choose(id);
+    setUsed(true);
+    setOpen(true);
+    requestAnimationFrame(() => form.current?.querySelector<HTMLTextAreaElement>('div:not([hidden]) > form textarea')?.focus());
+  }
+
   const trade = asTeam ? null : (user.professional_profile?.primary_category_id ?? null);
-  const draftKey = `blu-draft-${user.id}${asTeam ? '-team' : ''}`;
   const kinds: [WorkPostKind, string][] = [
     ['update', tx('Update')],
     ['before_after', tx('Before and after')],
     ['article', tx('Blog')],
   ];
 
+  const avatar = (
+    <PostAvatar name={user.display_name || 'Blu'} url={user.professional_profile?.avatar_url} team={asTeam} />
+  );
+  const shortcut =
+    'flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-xs font-semibold text-[#374151] hover:bg-[#F5F5F7] sm:flex-row sm:gap-2 sm:text-sm';
+
   return (
-    <section aria-label={tx('New post')} className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
+    <section aria-label={tx('New post')} className="rounded-2xl border border-[#E5E7EB] bg-white">
+      {!open && (
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center gap-3">
+            {avatar}
+            <button
+              type="button"
+              onClick={() => start('update')}
+              className="min-h-[48px] min-w-0 flex-1 rounded-full border border-[#D2D2D7] bg-[#F7F6F2] px-5 py-2 text-left text-base leading-snug text-[#525866] hover:border-[#9CA3AF] hover:bg-white"
+            >
+              {asTeam ? tx('Post as Blu') : tx('What did you work on today?')}
+            </button>
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-1">
+            <button type="button" onClick={() => start('update')} className={shortcut}>
+              <ImagePlus className="h-5 w-5 text-[#0055FF]" aria-hidden="true" />
+              {tx('Photos')}
+            </button>
+            <button type="button" onClick={() => start('before_after')} className={shortcut}>
+              <Columns2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+              {tx('Before and after')}
+            </button>
+            <button type="button" onClick={() => start('article')} className={shortcut}>
+              <PenLine className="h-5 w-5 text-amber-600" aria-hidden="true" />
+              {tx('Blog')}
+            </button>
+          </div>
+        </div>
+      )}
+      {/* Closing keeps the form in place, so nothing written is lost. */}
+      {used && (
+      <div ref={form} hidden={!open} className="p-5 sm:p-6">
       <div className="mb-5 flex items-center gap-3">
-        <PostAvatar name={asTeam ? 'Blu' : user.display_name || 'Blu'} url={asTeam ? null : user.professional_profile?.avatar_url} />
-        <div className="min-w-0">
+        {avatar}
+        <div className="min-w-0 flex-1">
           <h2 className="font-display text-base font-bold text-[#111318]">{asTeam ? tx('Post as Blu') : tx('Share your work')}</h2>
           <div className="mt-1 flex flex-wrap gap-1">
             {kinds.map(([id, label]) => (
@@ -45,10 +109,7 @@ export function PostComposer({
                 key={id}
                 type="button"
                 aria-pressed={kind === id}
-                onClick={() => {
-                  setKind(id);
-                  if (id === 'article') setArticleOpened(true);
-                }}
+                onClick={() => choose(id)}
                 className={`min-h-[32px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                   kind === id ? 'bg-[#111318] text-white' : 'bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]'
                 }`}
@@ -58,6 +119,11 @@ export function PostComposer({
             ))}
           </div>
         </div>
+        {startClosed && (
+          <button type="button" onClick={() => setOpen(false)} aria-label={tx('Close')} className="self-start rounded-full p-2.5 text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#111318]">
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
       {/* Both stay mounted, so switching never loses what was written. */}
@@ -68,6 +134,8 @@ export function PostComposer({
         <div hidden={kind !== 'article'}>
           <ArticleForm asTeam={asTeam} draftKey={`${draftKey}-article`} defaultCategoryId={trade} onSaved={onPosted} />
         </div>
+      )}
+      </div>
       )}
     </section>
   );

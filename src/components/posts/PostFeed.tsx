@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Newspaper } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { PostCard } from '@/components/posts/PostCard';
@@ -13,6 +15,7 @@ export function PostFeed({
   manage = false,
   reloadKey = 0,
   emptyText,
+  emptyLink,
 }: {
   endpoint: string;
   initial?: WorkPostPage;
@@ -20,6 +23,7 @@ export function PostFeed({
   manage?: boolean;
   reloadKey?: number;
   emptyText: string;
+  emptyLink?: { href: string; label: string };
 }) {
   const tx = useT();
   const [posts, setPosts] = useState<WorkPost[]>(initial?.posts ?? []);
@@ -54,7 +58,7 @@ export function PostFeed({
   }, [load, reloadKey]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {posts.map((post) => (
         <PostCard
           key={post.id}
@@ -65,9 +69,19 @@ export function PostFeed({
         />
       ))}
       {!loading && !failed && posts.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-[#D2D2D7] p-8 text-center text-sm text-[#6E6E73]">
-          {emptyText}
-        </p>
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white px-6 py-12 text-center">
+          <Newspaper className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden="true" />
+          <p className="mt-3 text-base text-[#525866]">{emptyText}</p>
+          {emptyLink && (
+            <Link
+              href={emptyLink.href}
+              scroll={false}
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-[#D2D2D7] px-5 text-sm font-semibold text-[#111318] hover:border-[#111318]"
+            >
+              {emptyLink.label}
+            </Link>
+          )}
+        </div>
       )}
       {failed && (
         <p role="alert" className="text-center text-sm text-rose-700">

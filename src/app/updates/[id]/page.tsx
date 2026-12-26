@@ -7,7 +7,7 @@ import { ApiError, apiFetch, resolveMediaUrl } from '@/lib/api';
 import { readCurrentSession } from '@/lib/bff-session';
 import { getT } from '@/lib/i18n-server';
 import { PostPageView } from '@/components/posts/PostPageView';
-import { WorkerDisclaimer } from '@/components/legal/WorkerDisclaimer';
+import { UpdatesRail } from '@/components/posts/UpdatesRail';
 import type { WorkPost } from '@/types/pro';
 
 export const dynamic = 'force-dynamic';
@@ -65,13 +65,15 @@ export default async function PostPage({ params }: Params) {
 
   return (
     <div className="bg-[#F7F6F2]">
-      <div className="blu-container max-w-2xl py-8 sm:py-12">
+      <div className="blu-container grid max-w-6xl gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mx-auto w-full min-w-0 max-w-[720px]">
         <Link href={post.kind === 'article' ? '/blog' : '/updates'} className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#525866] hover:text-[#111318]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {post.kind === 'article' ? tx('Blu Journal') : tx('All work updates')}
         </Link>
         <PostPageView post={post} />
-        <WorkerDisclaimer className="mt-6" />
+        </div>
+        <UpdatesRail className="mx-auto w-full max-w-[720px] self-start lg:sticky lg:top-24" />
       </div>
     </div>
   );
