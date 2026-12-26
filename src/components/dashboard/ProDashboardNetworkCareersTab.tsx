@@ -941,6 +941,7 @@ export function ProDashboardNetworkCareersTab({
                   ['notify_applications', 'Job Applications'],
                   ['notify_opportunities', 'New Opportunities'],
                   ['notify_verification', 'Verification Status'],
+                  ['notify_posts', 'Likes and Comments'],
                 ].map(([key, label]) => (
                   <label key={key} className="flex cursor-pointer items-center gap-2 text-[#374151]">
                     <input

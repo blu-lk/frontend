@@ -1,33 +1,54 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { BadgeCheck, Flag, Pencil, Trash2, Users } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { useLocale } from '@/lib/i18n';
 import { formatDate } from '@/lib/translate';
+import { ArticleBody } from '@/components/posts/ArticleBody';
+import { PostActions } from '@/components/posts/PostActions';
+import { PostAvatar } from '@/components/posts/PostAvatar';
+import { PostComments } from '@/components/posts/PostComments';
+import { PostPhotos } from '@/components/posts/PostPhotos';
+import { PostText } from '@/components/posts/PostText';
 import type { WorkPost } from '@/types/pro';
+
+// Only downloaded when someone edits a post.
+const UpdateForm = dynamic(() => import('@/components/posts/UpdateForm').then((m) => m.UpdateForm), { ssr: false });
+const ArticleForm = dynamic(() => import('@/components/posts/ArticleForm').then((m) => m.ArticleForm), { ssr: false });
 
 export function PostCard({
   post,
   showAuthor = true,
+  full = false,
   onChanged,
   onDeleted,
 }: {
   post: WorkPost;
   showAuthor?: boolean;
+  /** The post's own page: whole text and comments open. */
+  full?: boolean;
   onChanged?: (post: WorkPost) => void;
   onDeleted?: (id: number) => void;
 }) {
   const { locale, tx } = useLocale();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(post.body || '');
+  const [editing, setEditing] = useState<WorkPost | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [commentsOpen, setCommentsOpen] = useState(full);
+  const [commentCount, setCommentCount] = useState(post.comment_count);
+  useEffect(() => setCommentCount(post.comment_count), [post.comment_count]);
 
   const canManage = post.is_mine && Boolean(onChanged && onDeleted);
-  const photos = post.media.filter((m) => m.url);
+  const isArticle = post.kind === 'article';
+  const href = `/updates/${post.id}`;
+  const cover = isArticle ? resolveMediaUrl(post.media.find((m) => m.url)?.url) : null;
+  // Blogs being reviewed cannot be liked, commented on or shared yet.
+  const isPublic = !post.moderation_status || post.moderation_status === 'published';
+  const Title = full ? 'h1' : 'h3';
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -41,15 +62,17 @@ export function PostCard({
     }
   }
 
-  const save = () =>
+  const startEditing = () =>
     run(async () => {
-      const res = await apiFetch<{ post: WorkPost }>(`/api/v1/me/posts/${post.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ body: draft }),
-      });
-      onChanged?.(res.post);
-      setEditing(false);
+      setEditing(
+        isArticle && !post.content ? (await apiFetch<{ post: WorkPost }>(`/api/v1/posts/${post.id}`)).post : post
+      );
     });
+
+  const saved = (next: WorkPost) => {
+    onChanged?.(next);
+    setEditing(null);
+  };
 
   const remove = () =>
     run(async () => {
@@ -70,21 +93,7 @@ export function PostCard({
     <article className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          {showAuthor &&
-            (post.author.avatar_url ? (
-              <img
-                src={resolveMediaUrl(post.author.avatar_url) || ''}
-                alt=""
-                className="h-11 w-11 shrink-0 rounded-full object-cover"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#111318] text-xs font-bold text-white"
-              >
-                {post.author.name.slice(0, 2).toUpperCase()}
-              </span>
-            ))}
+          {showAuthor && <PostAvatar name={post.author.name} url={post.author.avatar_url} />}
           <div className="min-w-0">
             {showAuthor && (
               <>
@@ -95,30 +104,27 @@ export function PostCard({
                   >
                     <span className="truncate">{post.author.name}</span>
                     {post.author.identity_verified && (
-                      <BadgeCheck
-                        role="img"
-                        aria-label={tx('Identity Verified')}
-                        className="h-4 w-4 shrink-0 text-[#0055FF]"
-                      />
+                      <BadgeCheck role="img" aria-label={tx('Identity Verified')} className="h-4 w-4 shrink-0 text-[#0055FF]" />
                     )}
                   </Link>
                 ) : (
                   <p className="truncate font-display text-sm font-bold text-[#111318]">{post.author.name}</p>
                 )}
                 <p className="truncate text-xs text-[#525866]">
-                  {(post.author.slug
-                    ? [post.author.headline || post.author.primary_trade, tx(post.author.district)]
-                    : [tx('Blu team')]
+                  {(post.author.is_team
+                    ? [tx('Blu team')]
+                    : [post.author.headline || post.author.primary_trade, tx(post.author.district)]
                   )
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
               </>
             )}
-            <p className="flex items-center gap-1.5 text-xs text-[#6E6E73]">
-              <time dateTime={post.created_at}>
-                {formatDate(post.created_at, locale)}
-              </time>
+            <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-[#6E6E73]">
+              <Link href={href} className="hover:underline">
+                <time dateTime={post.created_at}>{formatDate(post.created_at, locale)}</time>
+              </Link>
+              {post.read_minutes && <span>· {tx('{0} min read', [post.read_minutes])}</span>}
               {post.edited_at && <span>· {tx('Edited')}</span>}
               {post.visibility === 'connections' && (
                 <span className="inline-flex items-center gap-1">
@@ -133,12 +139,10 @@ export function PostCard({
           <div className="flex shrink-0 gap-1">
             <button
               type="button"
-              onClick={() => {
-                setDraft(post.body || '');
-                setEditing((v) => !v);
-              }}
+              disabled={busy}
+              onClick={() => (editing ? setEditing(null) : startEditing())}
               aria-label={tx('Edit post')}
-              className="rounded-lg p-2 text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#111318]"
+              className="rounded-lg p-2.5 text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#111318]"
             >
               <Pencil className="h-4 w-4" />
             </button>
@@ -146,7 +150,7 @@ export function PostCard({
               type="button"
               onClick={() => setConfirming(true)}
               aria-label={tx('Delete post')}
-              className="rounded-lg p-2 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
+              className="rounded-lg p-2.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -159,7 +163,7 @@ export function PostCard({
               onClick={report}
               aria-label={tx('Report post')}
               title={tx('Report post')}
-              className="shrink-0 rounded-lg p-2 text-[#9CA3AF] hover:bg-[#F5F5F7] hover:text-[#111318]"
+              className="shrink-0 rounded-lg p-2.5 text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#111318]"
             >
               <Flag className="h-4 w-4" />
             </button>
@@ -173,54 +177,15 @@ export function PostCard({
         </p>
       )}
 
-      {editing ? (
-        <div className="mt-4 space-y-2">
-          <textarea
-            rows={4}
-            maxLength={3000}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            aria-label={tx('Edit post')}
-            className="blu-input text-sm"
-          />
-          <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={save} className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60">
-              {tx('Save')}
-            </button>
-            <button type="button" onClick={() => setEditing(false)} className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold">
-              {tx('Cancel')}
-            </button>
-          </div>
-        </div>
-      ) : (
-        post.body && (
-          <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-[#111318]">
-            {post.body}
-          </p>
-        )
+      {post.moderation_status === 'pending' && (
+        <p className="mt-3 rounded-xl bg-[#EEF4FF] px-3 py-2 text-xs font-medium text-[#1E3A8A]">
+          {tx('Waiting for Blu to review. Only you and Blu can see this blog.')}
+        </p>
       )}
-
-      {photos.length > 0 && (
-        <div className={`mt-4 grid gap-2 ${photos.length > 1 ? 'grid-cols-2' : ''}`}>
-          {photos.map((m, index) => (
-            <a
-              key={m.id}
-              href={resolveMediaUrl(m.url) || '#'}
-              target="_blank"
-              rel="noreferrer"
-              className="block overflow-hidden rounded-xl bg-[#F5F5F7]"
-            >
-              <img
-                src={resolveMediaUrl(m.url) || ''}
-                alt={tx('Photo {0} of work by {1}', [index + 1, post.author.name])}
-                loading="lazy"
-                width={m.width || undefined}
-                height={m.height || undefined}
-                className={photos.length > 1 ? 'aspect-square h-full w-full object-cover' : 'max-h-[560px] w-full object-contain'}
-              />
-            </a>
-          ))}
-        </div>
+      {post.moderation_status === 'rejected' && (
+        <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+          {tx('Blu asked for changes. Edit your blog and send it again.')} {post.moderation_note}
+        </p>
       )}
 
       {confirming && (
@@ -239,6 +204,76 @@ export function PostCard({
           {note}
         </p>
       )}
+
+      {editing ? (
+        <div className="mt-5">
+          {isArticle ? (
+            <ArticleForm editing={editing} asTeam={post.author.is_team} onSaved={saved} onCancel={() => setEditing(null)} />
+          ) : (
+            <UpdateForm
+              editing={editing}
+              compare={post.kind === 'before_after'}
+              asTeam={post.author.is_team}
+              onPosted={saved}
+              onCancel={() => setEditing(null)}
+            />
+          )}
+        </div>
+      ) : isArticle ? (
+        <>
+          <Title className={`mt-4 break-words font-display font-bold leading-tight tracking-[-0.02em] text-[#111318] ${full ? 'text-3xl sm:text-4xl' : 'text-xl'}`}>
+            {full ? post.title : <Link href={href} className="hover:text-[#0055FF]">{post.title}</Link>}
+          </Title>
+          {full && post.content ? (
+            <div className="mt-6">
+              <ArticleBody content={post.content} photos={post.media} photoAlt={tx('Photo from “{0}”', [post.title])} />
+            </div>
+          ) : (
+            <>
+              <p className="mt-2 line-clamp-3 break-words text-base leading-relaxed text-[#525866]">{post.body}</p>
+              {cover && (
+                <Link href={href} tabIndex={-1} aria-hidden="true" className="mt-4 block overflow-hidden rounded-xl bg-[#F5F5F7]">
+                  <img src={cover} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+                </Link>
+              )}
+              <Link href={href} className="mt-3 inline-block text-sm font-semibold text-[#0055FF] hover:underline">
+                {tx('Read blog')}
+              </Link>
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          {post.body && <PostText text={post.body} full={full} className="mt-4 text-base leading-relaxed text-[#111318]" />}
+          <PostPhotos post={post} />
+        </>
+      )}
+
+      {!editing && post.category && (
+        <p className="mt-4">
+          <Link
+            href={`/updates?category=${post.category.slug}`}
+            className="inline-block rounded-full bg-[#F3F4F6] px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#E5E7EB]"
+          >
+            {post.category.name}
+          </Link>
+        </p>
+      )}
+
+      {/* Left out while the server is still on a version without likes and comments. */}
+      {isPublic && typeof post.like_count === 'number' && (
+        <PostActions
+          post={post}
+          commentCount={commentCount}
+          commentsOpen={commentsOpen}
+          onToggleComments={() => {
+            // On the post's own page comments stay open, so this goes to the comment box instead.
+            if (full) document.getElementById(`comment-box-${post.id}`)?.focus();
+            else setCommentsOpen((v) => !v);
+          }}
+        />
+      )}
+      {isPublic && commentsOpen && <PostComments postId={post.id} onCount={(n) => setCommentCount((c) => Math.max(0, c + n))} />}
     </article>
   );
 }

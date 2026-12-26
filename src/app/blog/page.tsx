@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { getBlogPhoto } from '@/lib/media';
 import type { BluBlog } from '@/types/blu';
+import type { WorkPostPage } from '@/types/pro';
 
 export const metadata: Metadata = {
   title: 'Blu Journal',
@@ -24,22 +25,65 @@ function readMinutes(html?: string | null): number {
   return Math.max(3, Math.ceil(words / 180));
 }
 
-export default async function BlogListPage() {
+export default async function BlogListPage({ searchParams }: { searchParams: Promise<{ before?: string | string[] }> }) {
   const tx = await getT();
-  let blogs: BluBlog[] = [];
-  try {
-    const res = await apiFetch<{ data: BluBlog[] }>('/api/web/blogs', {
+  const requested = (await searchParams).before;
+  const before = typeof requested === 'string' && /^[1-9]\d{0,17}$/.test(requested) ? requested : '';
+  const [official, workers] = await Promise.all([
+    apiFetch<{ data: BluBlog[] }>('/api/web/blogs', { token: null, revalidate: 60 }).catch(() => null),
+    apiFetch<WorkPostPage>(`/api/v1/posts?kind=article${before ? `&before=${before}` : ''}`, {
       token: null,
-      revalidate: 60,
-    });
-    blogs = res.data || [];
-  } catch {
-    blogs = [];
-  }
+      cache: 'no-store',
+    }).catch(() => null),
+  ]);
+  const blogs = official?.data || [];
+  // A server without blogs ignores the filter and sends ordinary updates.
+  const workerBlogs = (workers?.posts || []).filter((post) => post.kind === 'article');
 
   const featured = blogs[0] ?? null;
   const secondary = blogs.slice(1, 3);
   const archive = blogs.slice(3);
+
+  // Written by members and approved by an administrator.
+  const workerSection = (workerBlogs.length > 0 || before) && (
+    <section id="worker-blogs" className={`scroll-mt-28 ${featured ? 'mt-16 border-b border-[#E5E7EB] pb-16' : ''}`}>
+      <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#111318]">{tx('Blogs by skilled workers')}</h2>
+      <p className="mt-2 text-sm text-[#525866]">{tx('Tips and stories from people who do the work.')}</p>
+      <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {workerBlogs.map((post) => {
+          const cover = resolveMediaUrl(post.media.find((m) => m.url)?.url);
+          return (
+            <Link key={post.id} href={`/updates/${post.id}`} className="group flex flex-col border-t border-[#E5E7EB] pt-6">
+              {cover && (
+                <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#F7F6F2]">
+                  <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </div>
+              )}
+              <p className="text-xs font-semibold text-[#6B7280]">
+                {post.author.name} · {tx('{0} min read', [post.read_minutes || 1])}
+              </p>
+              <h3 className="mt-2 break-words font-display text-xl font-semibold leading-snug text-[#111318] transition group-hover:text-[#0055FF]">
+                {post.title}
+              </h3>
+              <p className="mt-2.5 line-clamp-3 break-words text-sm leading-relaxed text-[#525866]">{post.body}</p>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="mt-8 flex flex-wrap gap-5 text-sm font-semibold text-[#0055FF]">
+        {before && (
+          <Link href="/blog#worker-blogs" className="hover:underline">
+            {tx('Newest blogs')}
+          </Link>
+        )}
+        {workers?.next_before && workerBlogs.length > 0 && (
+          <Link href={`/blog?before=${workers.next_before}#worker-blogs`} className="hover:underline">
+            {tx('Older blogs')}
+          </Link>
+        )}
+      </div>
+    </section>
+  );
 
   return (
     <div className="bg-white text-[#111318]">
@@ -69,7 +113,7 @@ export default async function BlogListPage() {
 
       <div className="blu-container py-14 lg:py-20">
         {!featured ? (
-          <div className="py-20 text-center text-sm text-[#6B7280]">{tx('No stories published yet.')}</div>
+          workerSection || <div className="py-20 text-center text-sm text-[#6B7280]">{tx('No stories published yet.')}</div>
         ) : (
           <>
             {/* Cover Story */}
@@ -160,6 +204,8 @@ export default async function BlogListPage() {
                 })}
               </section>
             )}
+
+            {workerSection}
 
             {/* Structured Editorial Archive */}
             {archive.length > 0 && (

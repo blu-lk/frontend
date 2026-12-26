@@ -41,6 +41,7 @@ import {
   AdminOverviewPanel,
   type AdminInsightsPayload,
 } from '@/components/admin/AdminOverviewPanel';
+import { AdminBlogReviews } from '@/components/admin/AdminBlogReviews';
 import { AdminPostsPanel } from '@/components/admin/AdminPostsPanel';
 import {
   AdminAudiencePanel,
@@ -108,6 +109,7 @@ interface AdminMetrics {
   restricted_profiles: number;
   published_projects: number;
   pending_kyc_documents: number;
+  pending_blogs?: number;
   pending_company_verifications?: number;
   verified_companies?: number;
   open_opportunities?: number;
@@ -784,7 +786,13 @@ export default function AdminModerationConsolePage() {
       badge: metrics?.new_employer_inquiries || undefined,
       group: 'Companies & Careers',
     },
-    { id: 'blogs', label: 'Blu Journal / Blog', icon: BookOpen, group: 'Content & Supply' },
+    {
+      id: 'blogs',
+      label: 'Blu Journal / Blog',
+      icon: BookOpen,
+      group: 'Content & Supply',
+      badge: metrics?.pending_blogs || undefined,
+    },
     {
       id: 'hardware',
       label: 'Hardware Stores',
@@ -887,6 +895,7 @@ export default function AdminModerationConsolePage() {
           />
         )}
 
+        {tab === 'blogs' && <AdminBlogReviews onReviewed={loadAdminData} />}
         {tab === 'blogs' && (
           <AdminBlogsPanel
             blogs={blogsList}

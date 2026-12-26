@@ -109,6 +109,8 @@ export interface BluUser {
     slug: string;
     published: boolean;
     indexable: boolean;
+    avatar_url?: string | null;
+    primary_category_id?: number | null;
   } | null;
   profile_image?: string | null;
   user_role?: string[];

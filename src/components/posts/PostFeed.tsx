@@ -34,7 +34,7 @@ export function PostFeed({
       setLoading(true);
       setFailed(false);
       try {
-        const page = await apiFetch<WorkPostPage>(before ? `${endpoint}?before=${before}` : endpoint);
+        const page = await apiFetch<WorkPostPage>(before ? `${endpoint}${endpoint.includes('?') ? '&' : '?'}before=${before}` : endpoint);
         if (current !== request.current) return;
         setPosts((prev) => (before ? [...prev, ...page.posts] : page.posts));
         setNext(page.next_before);
