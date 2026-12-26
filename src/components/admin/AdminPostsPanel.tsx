@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { DeleteForever } from '@/components/admin/DeleteForever';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
+import { AdminCommentsPanel } from '@/components/admin/AdminCommentsPanel';
 import { PostComposer } from '@/components/posts/PostComposer';
 
 interface AdminPostRow {
   id: number;
+  title?: string | null;
   body?: string | null;
   visibility: string;
   moderation_status: string;
@@ -80,9 +83,18 @@ export function AdminPostsPanel({ note, onDone }: { note: string; onDone: () => 
                   ) : (
                     post.author.name || 'Unknown author'
                   )}{' '}
-                  · {post.visibility} · {post.moderation_status}
+                  · {post.visibility} ·{' '}
+                  {post.moderation_status === 'pending'
+                    ? 'waiting for review in Blu Journal / Blog'
+                    : post.moderation_status === 'rejected'
+                      ? 'changes requested'
+                      : post.moderation_status}
                 </p>
-                {post.body && <p className="mt-1 whitespace-pre-line break-words text-[#374151]">{post.body}</p>}
+                {post.title && <p className="mt-1 font-semibold text-[#111318]">{post.title}</p>}
+                {post.body && <p className="mt-1 line-clamp-6 whitespace-pre-line break-words text-[#374151]">{post.body}</p>}
+                <Link href={`/updates/${post.id}`} target="_blank" className="mt-1 inline-block font-semibold text-[#0055FF] hover:underline">
+                  Open post
+                </Link>
                 {post.moderation_note && <p className="mt-1 text-rose-700">{post.moderation_note}</p>}
                 {post.media.length > 0 && (
                   <div className="mt-2 flex gap-2">
@@ -94,20 +106,34 @@ export function AdminPostsPanel({ note, onDone }: { note: string; onDone: () => 
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                disabled={busyId === post.id}
-                onClick={() => moderate(post.id, post.moderation_status === 'hidden' ? 'restore' : 'hide')}
-                className={`shrink-0 rounded-full px-3 py-1.5 font-semibold text-white disabled:opacity-50 ${
-                  post.moderation_status === 'hidden' ? 'bg-emerald-600' : 'bg-rose-600'
-                }`}
-              >
-                {post.moderation_status === 'hidden' ? 'Restore' : 'Hide'}
-              </button>
+              <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                {['published', 'hidden'].includes(post.moderation_status) && (
+                  <button
+                    type="button"
+                    disabled={busyId === post.id}
+                    onClick={() => moderate(post.id, post.moderation_status === 'hidden' ? 'restore' : 'hide')}
+                    className={`rounded-full px-3 py-1.5 font-semibold text-white disabled:opacity-50 ${
+                      post.moderation_status === 'hidden' ? 'bg-emerald-600' : 'bg-rose-600'
+                    }`}
+                  >
+                    {post.moderation_status === 'hidden' ? 'Restore' : 'Hide'}
+                  </button>
+                )}
+                <DeleteForever
+                  path={`/api/v1/admin/posts/${post.id}`}
+                  note={note}
+                  onError={setError}
+                  onDeleted={async () => {
+                    onDone();
+                    await load();
+                  }}
+                />
+              </div>
             </div>
           ))}
         </div>
       </div>
+      <AdminCommentsPanel note={note} onDone={onDone} />
     </div>
   );
 }

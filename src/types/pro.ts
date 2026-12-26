@@ -432,26 +432,75 @@ export interface ActivityEventItem {
   company?: { slug: string; name: string; is_verified: boolean; logo_url?: string | null } | null;
 }
 
+export interface PostAuthor {
+  /** Null for the Blu team and for members without a public profile. */
+  slug: string | null;
+  name: string;
+  headline?: string | null;
+  district?: string | null;
+  avatar_url?: string | null;
+  primary_trade?: string | null;
+  identity_verified: boolean;
+  is_team: boolean;
+}
+
+export interface PostPhoto {
+  id: number;
+  url: string | null;
+  width?: number | null;
+  height?: number | null;
+}
+
+/** The article editor's document. The server keeps only the block and mark types listed here. */
+export interface ArticleNode {
+  type: string;
+  attrs?: { level?: number; photo?: number; href?: string; src?: string };
+  text?: string;
+  marks?: { type: string; attrs?: { href?: string } }[];
+  content?: ArticleNode[];
+}
+
+export type WorkPostKind = 'update' | 'before_after' | 'article';
+
 export interface WorkPost {
   id: number;
+  kind: WorkPostKind;
+  title?: string | null;
   body?: string | null;
+  content?: ArticleNode | null;
+  read_minutes?: number | null;
+  category?: { id: number; slug: string; name: string } | null;
   visibility: 'public' | 'connections';
   created_at: string;
   edited_at?: string | null;
+  /** This member may change the post. Administrators share every Blu team post. */
   is_mine: boolean;
+  like_count: number;
+  comment_count: number;
+  liked: boolean;
   moderation_status?: string | null;
   moderation_note?: string | null;
-  media: { id: number; url: string | null; width?: number | null; height?: number | null }[];
-  author: {
-    /** Null for posts written by the Blu team. */
-    slug: string | null;
-    name: string;
-    headline?: string | null;
-    district?: string | null;
-    avatar_url?: string | null;
-    primary_trade?: string | null;
-    identity_verified: boolean;
-  };
+  media: PostPhoto[];
+  author: PostAuthor;
+}
+
+export interface PostComment {
+  id: number;
+  parent_id: number | null;
+  body: string;
+  created_at: string;
+  edited_at?: string | null;
+  author: PostAuthor;
+  by_post_author: boolean;
+  is_mine: boolean;
+  can_delete: boolean;
+  replies?: PostComment[];
+}
+
+export interface PostCommentPage {
+  comments: PostComment[];
+  next_after: number | null;
+  commenting_as: PostAuthor | null;
 }
 
 export interface WorkPostPage {

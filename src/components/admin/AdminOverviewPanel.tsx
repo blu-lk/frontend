@@ -24,6 +24,7 @@ export interface AdminOverviewMetrics {
   restricted_profiles: number;
   published_projects: number;
   pending_kyc_documents: number;
+  pending_blogs?: number;
   pending_company_verifications?: number;
   verified_companies?: number;
   open_opportunities?: number;
@@ -136,6 +137,12 @@ export function AdminOverviewPanel({
       label: 'Company BR Reviews',
       count: metrics?.pending_company_verifications ?? 0,
       icon: Building2,
+    },
+    {
+      tab: 'blogs',
+      label: 'Blogs by Workers',
+      count: metrics?.pending_blogs ?? 0,
+      icon: BookOpen,
     },
     {
       tab: 'hardware',

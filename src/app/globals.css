@@ -123,6 +123,48 @@
     @apply min-h-[48px] w-full rounded-control border border-blu-borderStrong bg-blu-surface px-4 py-3 text-[15.5px] text-blu-ink placeholder:text-blu-inkMuted transition focus:border-blu-electric focus:outline-none focus:ring-4 focus:ring-blu-electric/15 disabled:cursor-not-allowed disabled:bg-blu-warm disabled:opacity-60;
   }
 
+  /* Article text, shared by the editor and the published page */
+  .blu-article {
+    @apply break-words text-[17px] leading-[1.75] text-[#1F2430];
+  }
+  .blu-article > * + * {
+    @apply mt-5;
+  }
+  .blu-article > :first-child {
+    margin-top: 0 !important;
+  }
+  .blu-article h2 {
+    @apply mt-9 font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-[#111318];
+  }
+  .blu-article h3 {
+    @apply mt-7 font-display text-xl font-bold leading-snug text-[#111318];
+  }
+  .blu-article ul {
+    @apply list-disc space-y-1.5 pl-6;
+  }
+  .blu-article ol {
+    @apply list-decimal space-y-1.5 pl-6;
+  }
+  .blu-article blockquote {
+    @apply border-l-4 border-[#0055FF] pl-4 text-[#525866];
+  }
+  .blu-article a {
+    @apply text-[#0055FF] underline underline-offset-2;
+  }
+  .blu-article hr {
+    @apply mx-auto my-9 w-24 border-t-2 border-[#D2D2D7];
+  }
+  .blu-article img {
+    @apply mx-auto h-auto max-h-[640px] w-auto max-w-full rounded-xl;
+  }
+  .blu-article img.ProseMirror-selectednode {
+    @apply ring-2 ring-[#0055FF] ring-offset-2;
+  }
+  .blu-article p.is-editor-empty:first-child::before {
+    @apply pointer-events-none float-left h-0 text-[#6E6E73];
+    content: attr(data-placeholder);
+  }
+
   /* Consistent non-breaking styling for any native <select> elements */
   select.blu-input {
     appearance: none;
