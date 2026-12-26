@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useT } from '@/lib/i18n';
 import { apiFetch, BFF_SESSION_SENTINEL } from './api';
 import type { BluUser } from '@/types/blu';
 
@@ -32,6 +33,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const tx = useT();
   const [user, setUser] = useState<BluUser | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -72,11 +74,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       body: JSON.stringify({ email: email.trim().toLowerCase(), password, remember }),
     });
     if (!res.user) {
-      throw new Error('Authentication succeeded but no account details were returned.');
+      throw new Error(tx('Authentication succeeded but no account details were returned.'));
     }
     setUser(res.user);
     return res.user;
-  }, []);
+  }, [tx]);
 
   const register = useCallback(
     async (payload: {

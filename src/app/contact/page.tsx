@@ -13,7 +13,7 @@ import {
   Send,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { useLocale } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { getSriLankanPhoneError } from '@/lib/phone';
 
 const TOPIC_MAP: Record<string, string> = {
@@ -25,6 +25,7 @@ const TOPIC_MAP: Record<string, string> = {
 };
 
 function ContactInner() {
+  const tx = useT();
   const searchParams = useSearchParams();
   const { dict } = useLocale();
   const topicParam = searchParams.get('topic') || '';
@@ -74,7 +75,7 @@ function ContactInner() {
         user_message: '',
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to send message right now.');
+      setError(err instanceof Error ? err.message : tx('Unable to send message right now.'));
     } finally {
       setSubmitting(false);
     }
@@ -106,7 +107,7 @@ function ContactInner() {
                 </div>
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">
-                    Phone &amp; Helpline
+                    {tx('Phone & Helpline')}
                   </div>
                   <a
                     href="tel:+94777934540"
@@ -115,7 +116,7 @@ function ContactInner() {
                     +94 777 934 540
                   </a>
                   <p className="mt-0.5 text-xs text-[#525866]">
-                    Direct support for skilled professionals, employers, and verification inquiries.
+                    {tx('Direct support for skilled professionals, employers, and verification inquiries.')}
                   </p>
                 </div>
               </div>
@@ -128,7 +129,7 @@ function ContactInner() {
                 </div>
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">
-                    WhatsApp Support
+                    {tx('WhatsApp Support')}
                   </div>
                   <a
                     href="https://wa.me/94777934540"
@@ -136,10 +137,10 @@ function ContactInner() {
                     rel="noreferrer"
                     className="mt-1 inline-flex items-center gap-1 text-base font-bold text-[#111318] hover:text-[#0055FF]"
                   >
-                    Chat on WhatsApp
+                    {tx('Chat on WhatsApp')}
                   </a>
                   <p className="mt-0.5 text-xs text-[#525866]">
-                    Fastest option for onboarding help, verification questions, and employer inquiries.
+                    {tx('Fastest option for onboarding help, verification questions, and employer inquiries.')}
                   </p>
                 </div>
               </div>
@@ -152,16 +153,16 @@ function ContactInner() {
                 </div>
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">
-                    Email Support
+                    {tx('Email Support')}
                   </div>
                   <a
                     href="mailto:support@blu.lk"
                     className="mt-1 block text-base font-bold text-[#111318] hover:text-[#0055FF]"
                   >
-                    support@blu.lk
+                    {tx('support@blu.lk')}
                   </a>
                   <p className="mt-0.5 text-xs text-[#525866]">
-                    Typical response time: under 4 business hours.
+                    {tx('Typical response time: under 4 business hours.')}
                   </p>
                 </div>
               </div>
@@ -171,19 +172,19 @@ function ContactInner() {
               <div className="flex items-center gap-2.5 text-sm text-[#111318]">
                 <Clock className="h-4 w-4 text-[#0055FF]" />
                 <span>
-                  <strong>Hours:</strong> Mon to Sun, 8:00 AM to 8:00 PM (IST)
+                  <strong>{tx('Hours:')}</strong>{' '}{tx('Mon to Sun, 8:00 AM to 8:00 PM (IST)')}
                 </span>
               </div>
               <div className="flex items-center gap-2.5 text-sm text-[#111318]">
                 <MapPin className="h-4 w-4 text-[#0055FF]" />
                 <span>
-                  <strong>Coverage:</strong> Colombo, Gampaha, Kandy, Galle &amp; Islandwide
+                  <strong>{tx('Coverage:')}</strong>{' '}{tx('Colombo, Gampaha, Kandy, Galle & Islandwide')}
                 </span>
               </div>
               <div className="border-t border-[#E5E7EB] pt-3 text-xs text-[#525866]">
-                Hiring skilled technicians for your company?{' '}
+                {tx('Hiring skilled technicians for your company?')}{' '}
                 <Link href="/employers" className="font-semibold text-[#0055FF] hover:underline">
-                  Register Employer Interest
+                  {tx('Register Employer Interest')}
                 </Link>
               </div>
             </div>
@@ -192,15 +193,15 @@ function ContactInner() {
           {/* Contact Inquiry Form */}
           <div className="lg:col-span-7">
             <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 shadow-blu-soft">
-              <h2 className="text-xl font-extrabold text-[#111318]">Send us a message</h2>
+              <h2 className="text-xl font-extrabold text-[#111318]">{tx('Send us a message')}</h2>
               <p className="mt-1 text-xs text-[#525866]">
-                Include your Blu profile URL, store location, or account email so our team can assist quickly.
+                {tx('Include your Blu profile URL, store location, or account email so our team can assist quickly.')}
               </p>
 
               {done && (
                 <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
                   <CheckCircle2 className="h-5 w-5 shrink-0" />
-                  Message sent successfully. Our team will reply shortly.
+                  {tx('Message sent successfully. Our team will reply shortly.')}
                 </div>
               )}
               {error && (
@@ -212,7 +213,7 @@ function ContactInner() {
               <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="contact-first-name" className="text-xs font-bold text-[#111318]">
-                    First Name *
+                    {tx('First Name *')}
                   </label>
                   <input
                     id="contact-first-name"
@@ -220,12 +221,12 @@ function ContactInner() {
                     value={form.first_name}
                     onChange={(e) => setForm({ ...form, first_name: e.target.value })}
                     className="blu-input mt-1.5"
-                    placeholder="First name"
+                    placeholder={tx('First name')}
                   />
                 </div>
                 <div>
                   <label htmlFor="contact-last-name" className="text-xs font-bold text-[#111318]">
-                    Last Name *
+                    {tx('Last Name *')}
                   </label>
                   <input
                     id="contact-last-name"
@@ -233,12 +234,12 @@ function ContactInner() {
                     value={form.last_name}
                     onChange={(e) => setForm({ ...form, last_name: e.target.value })}
                     className="blu-input mt-1.5"
-                    placeholder="Last name"
+                    placeholder={tx('Last name')}
                   />
                 </div>
                 <div>
                   <label htmlFor="contact-email" className="text-xs font-bold text-[#111318]">
-                    Email *
+                    {tx('Email *')}
                   </label>
                   <input
                     id="contact-email"
@@ -252,7 +253,7 @@ function ContactInner() {
                 </div>
                 <div>
                   <label htmlFor="contact-phone" className="text-xs font-bold text-[#111318]">
-                    Phone / WhatsApp
+                    {tx('Phone / WhatsApp')}
                   </label>
                   <input
                     id="contact-phone"
@@ -265,7 +266,7 @@ function ContactInner() {
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="contact-topic" className="text-xs font-bold text-[#111318]">
-                    Topic *
+                    {tx('Topic *')}
                   </label>
                   <select
                     id="contact-topic"
@@ -273,18 +274,18 @@ function ContactInner() {
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                     className="blu-input mt-1.5"
                   >
-                    <option>Professional Profile &amp; Verification</option>
-                    <option>Employer Partnership &amp; Hiring</option>
-                    <option>Hardware Store / Trade Supplier Listing</option>
-                    <option>Trade Toolkit Feedback</option>
-                    <option>Privacy &amp; Data Request (PDPA)</option>
-                    <option>Legacy Account Inquiry</option>
-                    <option>General Inquiry</option>
+                    <option>{tx('Professional Profile & Verification')}</option>
+                    <option>{tx('Employer Partnership & Hiring')}</option>
+                    <option>{tx('Hardware Store / Trade Supplier Listing')}</option>
+                    <option>{tx('Trade Toolkit Feedback')}</option>
+                    <option>{tx('Privacy & Data Request (PDPA)')}</option>
+                    <option>{tx('Legacy Account Inquiry')}</option>
+                    <option>{tx('General Inquiry')}</option>
                   </select>
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="contact-message" className="text-xs font-bold text-[#111318]">
-                    Message *
+                    {tx('Message *')}
                   </label>
                   <textarea
                     id="contact-message"
@@ -293,13 +294,13 @@ function ContactInner() {
                     value={form.user_message}
                     onChange={(e) => setForm({ ...form, user_message: e.target.value })}
                     className="blu-input mt-1.5"
-                    placeholder="Tell us how we can help..."
+                    placeholder={tx('Tell us how we can help...')}
                   />
                 </div>
                 <div className="pt-1 sm:col-span-2">
                   <button type="submit" disabled={submitting} className="blu-btn-primary w-full !py-3.5">
                     <Send className="h-4 w-4" />
-                    {submitting ? 'Sending Message...' : 'Send Message'}
+                    {submitting ? tx('Sending Message...') : tx('Send Message')}
                   </button>
                 </div>
               </form>

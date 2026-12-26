@@ -157,6 +157,12 @@
   );
 }
 
+/* Letter spacing splits Sinhala and Tamil letters from their vowel signs */
+html:lang(si) *,
+html:lang(ta) * {
+  letter-spacing: normal !important;
+}
+
 /* Clean print / PDF isolation */
 @media print {
   @page {

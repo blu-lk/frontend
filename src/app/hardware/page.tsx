@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import { ArrowRight } from 'lucide-react';
 import { HardwareFinderClient } from '@/components/hardware/HardwareFinderClient';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
@@ -88,7 +89,8 @@ const hardwareJsonLd = {
   ],
 };
 
-export default function HardwareNearMePage() {
+export default async function HardwareNearMePage() {
+  const tx = await getT();
   return (
     <div className="bg-blu-warm pb-20 text-blu-ink">
       <JsonLd data={hardwareJsonLd} />
@@ -105,7 +107,7 @@ export default function HardwareNearMePage() {
                 href="#list-hardware-store"
                 className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
               >
-                List Your Hardware Store
+                {tx('List Your Hardware Store')}
                 <ArrowRight className="h-4 w-4" />
               </a>
             </div>
@@ -118,9 +120,9 @@ export default function HardwareNearMePage() {
 
         {/* AEO Direct-Answer FAQ Section */}
         <section className="blu-aeo-faq rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
-          <p className="blu-eyebrow">Quick Sourcing Answers</p>
+          <p className="blu-eyebrow">{tx('Quick Sourcing Answers')}</p>
           <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
-            Frequently Asked Questions About Hardware Supplies in Sri Lanka
+            {tx('Frequently Asked Questions About Hardware Supplies in Sri Lanka')}
           </h2>
           <dl className="mt-6 grid gap-6 md:grid-cols-2">
             {HARDWARE_FAQS.map((item) => (
@@ -128,8 +130,8 @@ export default function HardwareNearMePage() {
                 key={item.q}
                 className="rounded-card border border-blu-border/80 bg-blu-warm/50 p-5"
               >
-                <dt className="font-display text-base font-bold text-blu-ink">{item.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">{item.a}</dd>
+                <dt className="font-display text-base font-bold text-blu-ink">{tx(item.q)}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">{tx(item.a)}</dd>
               </div>
             ))}
           </dl>

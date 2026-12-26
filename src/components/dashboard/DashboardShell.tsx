@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { BluUser } from '@/types/blu';
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 
 export interface DashboardNavItem {
   id: string;
@@ -33,6 +35,8 @@ interface DashboardShellProps {
   onSelect?: (id: string) => void;
   onLogout: () => Promise<void> | void;
   topAction?: React.ReactNode;
+  /** The admin console is English only, so it hides the language control. */
+  showLanguage?: boolean;
   footerLinks?: { label: string; href: string; external?: boolean }[];
   children: React.ReactNode;
 }
@@ -48,6 +52,7 @@ export function DashboardShell({
   onSelect,
   onLogout,
   topAction,
+  showLanguage = true,
   footerLinks = [
     { label: 'Discover Professionals', href: '/professionals' },
     { label: 'Blu Trade Toolkit', href: '/tools' },
@@ -55,6 +60,7 @@ export function DashboardShell({
   ],
   children,
 }: DashboardShellProps) {
+  const tx = useT();
   const resolvedLabel = workspaceLabel || brandBadge || 'Workspace';
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -70,12 +76,12 @@ export function DashboardShell({
         <Link href="/" className="flex items-center gap-3">
           <img
             src="/images/blu-logo.png"
-            alt="Blu"
+            alt={tx('Blu')}
             className="h-8 w-8 rounded-full object-contain ring-1 ring-white/15"
           />
           <div>
             <div className="font-display text-lg font-bold leading-none tracking-[-0.03em] text-white">
-              Blu
+              {tx('Blu')}
             </div>
             <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
               {resolvedLabel}
@@ -86,7 +92,7 @@ export function DashboardShell({
           type="button"
           onClick={() => setMobileOpen(false)}
           className="rounded-lg p-1.5 text-[#9CA3AF] hover:bg-[#252830] hover:text-white lg:hidden"
-          aria-label="Close sidebar"
+          aria-label={tx('Close sidebar')}
         >
           <X className="h-5 w-5" />
         </button>
@@ -168,6 +174,11 @@ export function DashboardShell({
 
       {/* Bottom Quick Destinations + User Sign Out */}
       <div className="border-t border-[#252830] p-4 space-y-3">
+        {showLanguage && (
+          <div className="sm:hidden">
+            <LanguageSwitcher dark />
+          </div>
+        )}
         <div className="space-y-1">
           {footerLinks.map((lnk) =>
             lnk.external ? (
@@ -201,7 +212,7 @@ export function DashboardShell({
             </div>
             <div className="min-w-0">
               <div className="truncate text-xs font-semibold text-white">
-                {user.display_name || user.first_name || 'Blu Member'}
+                {user.display_name || user.first_name || tx('Blu Member')}
               </div>
               <div className="truncate text-[11px] text-[#9CA3AF]">{user.email}</div>
             </div>
@@ -209,8 +220,8 @@ export function DashboardShell({
           <button
             type="button"
             onClick={() => onLogout()}
-            title="Sign out"
-            aria-label="Sign out"
+            title={tx('Sign out')}
+            aria-label={tx('Sign out')}
             className="rounded-lg p-1.5 text-[#9CA3AF] transition hover:bg-rose-500/15 hover:text-rose-400"
           >
             <LogOut className="h-4 w-4" />
@@ -249,7 +260,7 @@ export function DashboardShell({
               type="button"
               onClick={() => setMobileOpen(true)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#111318] lg:hidden"
-              aria-label="Open menu"
+              aria-label={tx('Open menu')}
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -263,7 +274,14 @@ export function DashboardShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">{topAction}</div>
+          <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+            {showLanguage && (
+              <div className="hidden sm:block">
+                <LanguageSwitcher />
+              </div>
+            )}
+            {topAction}
+          </div>
         </header>
 
         {/* Scrollable Workspace Body */}

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { resolveMediaUrl } from '@/lib/api';
 import { getBlogPhoto } from '@/lib/media';
-import { useLocale } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { BluSelect } from '@/components/ui/BluSelect';
 import { Badge } from '@/components/ui/Badge';
 import { Button, LinkButton } from '@/components/ui/Button';
@@ -68,6 +68,7 @@ function formatEmploymentType(type: string): string {
 }
 
 export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
+  const tx = useT();
   const router = useRouter();
   const { dict } = useLocale();
   const [searchQuery, setSearchQuery] = useState('');
@@ -93,7 +94,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
 
   const districtOptions = [
     { value: '', label: dict.home.allDistricts },
-    ...PRIORITY_DISTRICTS.map((d) => ({ value: d, label: d })),
+    ...PRIORITY_DISTRICTS.map((d) => ({ value: d, label: tx(d) })),
   ];
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -179,7 +180,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={dict.home.searchPlaceholder}
-                  aria-label="Search skilled professionals"
+                  aria-label={tx('Search skilled professionals')}
                   className="min-h-[50px] w-full rounded-control bg-transparent py-3 pl-12 pr-3 text-base text-white placeholder:text-blu-darkMuted focus:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
                 />
               </div>
@@ -188,7 +189,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 value={selectedDistrict}
                 onChange={setSelectedDistrict}
                 options={districtOptions}
-                ariaLabel="Filter by district"
+                ariaLabel={tx('Filter by district')}
                 name="district"
                 theme="dark"
                 size="lg"
@@ -235,7 +236,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   : 'border-transparent text-[#6B7280] hover:text-[#111318]'
               }`}
             >
-              All Trades
+              {tx('All Trades')}
             </button>
             {tradePills.map((t) => {
               const active = activeTradeFilter === t.slug;
@@ -277,13 +278,13 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                       {pro.featured_project_cover || pro.cover_url ? (
                         <img
                           src={resolveMediaUrl(pro.featured_project_cover || pro.cover_url) || ''}
-                          alt={`${pro.name} work showcase`}
+                          alt={tx('{0} work showcase', [pro.name])}
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <div className="flex h-full w-full items-end bg-gradient-to-br from-blu-charcoal to-blu-charcoal2 p-4">
                           <span className="type-meta text-blu-actionDark">
-                            {pro.primary_category?.name || 'Blu Professional'}
+                            {pro.primary_category?.name || tx('Blu Professional')}
                           </span>
                         </div>
                       )}
@@ -315,7 +316,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                         {pro.verification.identity_verified && (
                           <BadgeCheck
                             className="h-5 w-5 shrink-0 text-blu-electric"
-                            aria-label="Identity Verified"
+                            aria-label={tx('Identity Verified')}
                           />
                         )}
                       </div>
@@ -324,14 +325,14 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                         {pro.district && (
                           <span className="inline-flex items-center gap-1.5 font-medium">
                             <MapPin className="h-4 w-4 text-blu-inkMuted" />
-                            {pro.district}
+                            {tx(pro.district)}
                           </span>
                         )}
                         {pro.years_experience > 0 && (
-                          <span className="tabular-nums">· {pro.years_experience} yrs exp</span>
+                          <span className="tabular-nums">{tx('· {0} yrs exp', [pro.years_experience])}</span>
                         )}
                         {pro.highest_nvq_level && (
-                          <Badge variant="neutral">NVQ {pro.highest_nvq_level}</Badge>
+                          <Badge variant="neutral">{tx('NVQ {0}', [pro.highest_nvq_level])}</Badge>
                         )}
                         {pro.open_to_work && <Badge variant="openToWork">{dict.badges.openToWork}</Badge>}
                       </div>
@@ -340,11 +341,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
 
                   <div className="flex items-center justify-between border-t border-blu-border/70 px-5 py-3.5 text-sm">
                     <span className="font-medium text-blu-inkMuted">
-                      {pro.projects_count} portfolio{' '}
-                      {pro.projects_count === 1 ? 'project' : 'projects'}
+                      {pro.projects_count === 1 ? tx('1 project') : tx('{0} projects', [pro.projects_count])}
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold text-blu-electric">
-                      View Profile
+                      {tx('View Profile')}
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
@@ -354,25 +354,24 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
           ) : (
             <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-panel border border-blu-border bg-blu-warm p-7 sm:flex-row sm:items-center sm:p-9">
               <div className="max-w-xl">
-                <p className="type-meta text-blu-electric">Directory Open</p>
+                <p className="type-meta text-blu-electric">{tx('Directory Open')}</p>
                 <h3 className="mt-2 font-display text-2xl font-extrabold text-blu-ink">
                   {activeTradeFilter
-                    ? 'Be the first published specialist in this trade.'
-                    : 'Be among the first verified Sri Lankan technicians published on Blu.'}
+                    ? tx('Be the first published specialist in this trade.')
+                    : tx('Be among the first verified Sri Lankan technicians published on Blu.')}
                 </h3>
                 <p className="mt-2 text-base text-blu-inkSecondary">
-                  Blu never publishes fabricated profiles. Browse all published trades or create your
-                  own verified Blu Profile for free.
+                  {tx('Blu never publishes fabricated profiles. Browse all published trades or create your own verified Blu Profile for free.')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 {activeTradeFilter && (
                   <Button variant="outline" size="md" onClick={() => setActiveTradeFilter('')}>
-                    Show All Trades
+                    {tx('Show All Trades')}
                   </Button>
                 )}
                 <LinkButton href="/sign-up" variant="primary" size="md">
-                  Create Free Profile
+                  {tx('Create Free Profile')}
                   <ArrowRight className="h-4 w-4" />
                 </LinkButton>
               </div>
@@ -383,12 +382,12 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
           {featuredProjects.length > 0 && (
             <div className="mt-14 border-t border-blu-border pt-12">
               <div className="flex items-center justify-between gap-4">
-                <p className="type-meta text-blu-inkMuted">Featured Proof-of-Work</p>
+                <p className="type-meta text-blu-inkMuted">{tx('Featured Proof-of-Work')}</p>
                 <Link
                   href="/professionals"
                   className="text-sm font-semibold text-blu-electric hover:underline"
                 >
-                  Browse portfolios →
+                  {tx('Browse portfolios →')}
                 </Link>
               </div>
 
@@ -410,10 +409,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         {featuredProjects[0].has_before_after && (
-                          <Badge variant="identity">Before &amp; After</Badge>
+                          <Badge variant="identity">{tx('Before & After')}</Badge>
                         )}
                         <Badge variant="neutral">
-                          {featuredProjects[0].district || 'Sri Lanka'}
+                          {featuredProjects[0].district || tx('Sri Lanka')}
                         </Badge>
                       </div>
                       <h3 className="mt-4 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink group-hover:text-blu-electric sm:text-3xl">
@@ -421,15 +420,12 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                       </h3>
                       {featuredProjects[0].professional && (
                         <p className="mt-3 text-base text-blu-inkSecondary">
-                          Documented by{' '}
-                          <span className="font-semibold text-blu-ink">
-                            {featuredProjects[0].professional.name}
-                          </span>
+                          {tx('Documented by {0}', [featuredProjects[0].professional.name])}
                         </p>
                       )}
                     </div>
                     <div className="mt-8 inline-flex items-center gap-2 text-base font-semibold text-blu-electric">
-                      Inspect Project Case Study
+                      {tx('Inspect Project Case Study')}
                       <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                     </div>
                   </div>
@@ -457,15 +453,15 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                       </div>
                       <div className="p-5 sm:p-6">
                         <p className="text-xs font-bold text-blu-electric">
-                          {project.has_before_after ? 'Before & After · ' : ''}
-                          {project.district || 'Sri Lanka'}
+                          {project.has_before_after ? tx('Before & After · ') : ''}
+                          {tx(project.district) || tx('Sri Lanka')}
                         </p>
                         <h4 className="mt-1.5 line-clamp-1 font-display text-lg font-extrabold text-blu-ink group-hover:text-blu-electric">
                           {project.title}
                         </h4>
                         {project.professional && (
                           <p className="mt-1.5 text-sm text-blu-inkSecondary">
-                            by {project.professional.name}
+                            {tx('by {0}', [project.professional.name])}
                           </p>
                         )}
                       </div>
@@ -521,7 +517,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                           {job.company.is_verified && (
                             <BadgeCheck
                               className="h-4 w-4 text-blu-electric"
-                              aria-label="Verified Employer"
+                              aria-label={tx('Verified Employer')}
                             />
                           )}
                         </span>
@@ -529,7 +525,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                       <span>·</span>
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-4 w-4 text-blu-inkMuted" />
-                        {job.district}, Sri Lanka
+                        {tx('{0}, Sri Lanka', [job.district])}
                       </span>
                     </div>
 
@@ -543,7 +539,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                         <Badge variant="neutral">{job.trade_category.name}</Badge>
                       )}
                       {job.min_nvq_level && (
-                        <Badge variant="identity">Min NVQ {job.min_nvq_level}</Badge>
+                        <Badge variant="identity">{tx('Min NVQ {0}', [job.min_nvq_level])}</Badge>
                       )}
                     </div>
                   </div>
@@ -552,10 +548,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     <span className="rounded-full bg-blu-verifiedTint px-3.5 py-1.5 text-sm font-bold text-emerald-800 tabular-nums">
                       {job.salary_visibility === 'public' && (job.salary_min || job.salary_max)
                         ? `${job.salary_currency || 'LKR'} ${job.salary_min?.toLocaleString() || ''}${job.salary_min && job.salary_max ? ' - ' : ''}${job.salary_max?.toLocaleString() || ''}`
-                        : 'Remuneration negotiable'}
+                        : tx('Remuneration negotiable')}
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-blu-electric">
-                      Review &amp; Apply
+                      {tx('Review & Apply')}
                       <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>
                   </div>
@@ -568,12 +564,12 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
           {featuredCompanies.length > 0 && (
             <div className="pt-2">
               <div className="flex items-center justify-between gap-4">
-                <p className="type-meta text-blu-inkMuted">Verified &amp; Registered Employers</p>
+                <p className="type-meta text-blu-inkMuted">{tx('Verified & Registered Employers')}</p>
                 <Link
                   href="/companies"
                   className="inline-flex items-center gap-1 text-sm font-semibold text-blu-electric hover:underline"
                 >
-                  All companies
+                  {tx('All companies')}
                   <ChevronRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -606,15 +602,14 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                           )}
                         </div>
                         <p className="mt-0.5 text-sm text-blu-inkSecondary">
-                          {comp.industry || 'Skilled Trades'} · {comp.district || 'Sri Lanka'}
+                          {comp.industry || tx('Skilled Trades')} · {tx(comp.district) || tx('Sri Lanka')}
                         </p>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-3 text-sm font-bold text-blu-ink tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
                         <Briefcase className="h-4 w-4 text-blu-electric" />
-                        {comp.active_jobs_count} open{' '}
-                        {comp.active_jobs_count === 1 ? 'role' : 'roles'}
+                        {comp.active_jobs_count === 1 ? tx('1 open role') : tx('{0} open roles', [comp.active_jobs_count])}
                       </span>
                       <ArrowUpRight className="h-4 w-4 text-blu-inkMuted group-hover:text-blu-electric" />
                     </div>
@@ -686,7 +681,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   href={tool.href}
                   className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-blu-borderStrong bg-blu-surface px-5 py-2.5 text-sm font-semibold text-blu-ink transition hover:border-blu-charcoal hover:bg-blu-charcoal hover:text-white"
                 >
-                  {tool.label}
+                  {tx(tool.label)}
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               ))}
@@ -724,7 +719,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   </div>
                   <div className="p-7">
                     <p className="text-sm font-bold text-blu-electric">
-                      {leadBlog.reading_minutes || 4} min read
+                      {tx('{0} min read', [leadBlog.reading_minutes || 4])}
                     </p>
                     <h3 className="mt-2 font-display text-2xl font-extrabold text-blu-ink group-hover:text-blu-electric">
                       {leadBlog.title}
@@ -753,7 +748,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-blu-inkMuted">
-                          {b.reading_minutes || 3} min read
+                          {tx('{0} min read', [b.reading_minutes || 3])}
                         </p>
                         <h3 className="mt-1.5 line-clamp-2 font-display text-base font-extrabold text-blu-ink group-hover:text-blu-electric">
                           {b.title}
@@ -772,45 +767,45 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
       <section className="blu-home-faq border-t border-blu-border bg-blu-warm py-16 sm:py-20">
         <div className="blu-container">
           <div className="max-w-2xl">
-            <p className="blu-eyebrow">Quick Answers</p>
+            <p className="blu-eyebrow">{tx('Quick Answers')}</p>
             <h2 className="type-h2 mt-2 text-blu-ink">
-              Common Questions About Blu Sri Lanka
+              {tx('Common Questions About Blu Sri Lanka')}
             </h2>
           </div>
 
           <dl className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[
               {
-                q: 'What is Blu Sri Lanka?',
-                a: 'Blu is Sri Lanka\'s professional network, visual proof-of-work portfolio platform, domestic career hub, and free trade toolkit built for skilled technicians, contractors, and NVQ graduates.',
+                q: tx('What is Blu Sri Lanka?'),
+                a: tx("Blu is Sri Lanka's professional network, visual proof-of-work portfolio platform, domestic career hub, and free trade toolkit built for skilled technicians, contractors, and NVQ graduates."),
               },
               {
-                q: 'How are identity & NVQ credentials verified?',
-                a: 'Blu separates verified items from self-declared details. Identity Verified confirms private NIC & selfie review; Qualification Verified confirms review of NVQ (Levels 1-7), TVEC, NAITA, VTA, or CGTTI certificates.',
+                q: tx('How are identity & NVQ credentials verified?'),
+                a: tx('Blu separates verified items from self-declared details. Identity Verified confirms private NIC & selfie review; Qualification Verified confirms review of NVQ (Levels 1-7), TVEC, NAITA, VTA, or CGTTI certificates.'),
               },
               {
-                q: 'What is included in a digital Blu Card?',
-                a: 'Every published profile gets a shareable blu.lk/in/ card with your portrait, QR code, WhatsApp link, one-tap .vcf contact file, downloadable PNG card, and printable 300-DPI PDF business card.',
+                q: tx('What is included in a digital Blu Card?'),
+                a: tx('Every published profile gets a shareable blu.lk/in/ card with your portrait, QR code, WhatsApp link, one-tap .vcf contact file, downloadable PNG card, and printable 300-DPI PDF business card.'),
               },
               {
-                q: 'Are the Trade Toolkit & Hardware Finder free?',
-                a: 'Yes. All 16 browser-native tools, including the BS 7671 Wire Sizer, CEB Solar PV Sizer, LKR Invoice Builder, Warranty Certificate, and live 25-district Hardware Near Me finder, are free.',
+                q: tx('Are the Trade Toolkit & Hardware Finder free?'),
+                a: tx('Yes. All 16 browser-native tools, including the BS 7671 Wire Sizer, CEB Solar PV Sizer, LKR Invoice Builder, Warranty Certificate, and live 25-district Hardware Near Me finder, are free.'),
               },
               {
-                q: 'How do Sri Lankan employers hire on Blu?',
-                a: 'Companies and MEP contractors register a free Company Page, verify their business registration, publish domestic roles or apprenticeships, and filter consenting NVQ talent by trade and district.',
+                q: tx('How do Sri Lankan employers hire on Blu?'),
+                a: tx('Companies and MEP contractors register a free Company Page, verify their business registration, publish domestic roles or apprenticeships, and filter consenting NVQ talent by trade and district.'),
               },
               {
-                q: 'Does Blu cover all 25 districts of Sri Lanka?',
-                a: 'Yes. Technicians, employers, vacancies, and live hardware store discovery cover all 25 Sri Lankan districts from Colombo, Gampaha, and Kandy to Galle, Kurunegala, Jaffna, and Batticaloa.',
+                q: tx('Does Blu cover all 25 districts of Sri Lanka?'),
+                a: tx('Yes. Technicians, employers, vacancies, and live hardware store discovery cover all 25 Sri Lankan districts from Colombo, Gampaha, and Kandy to Galle, Kurunegala, Jaffna, and Batticaloa.'),
               },
             ].map((item) => (
               <div
                 key={item.q}
                 className="rounded-panel border border-blu-border bg-blu-surface p-6"
               >
-                <dt className="font-display text-base font-extrabold text-blu-ink">{item.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">{item.a}</dd>
+                <dt className="font-display text-base font-extrabold text-blu-ink">{tx(item.q)}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">{tx(item.a)}</dd>
               </div>
             ))}
           </dl>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import { ToolJsonLd } from '@/components/seo/ToolJsonLd';
 
 export const metadata: Metadata = {
@@ -12,16 +13,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RouteMetadataLayout({
+export default async function RouteMetadataLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const tx = await getT();
   return (
     <>
       <ToolJsonLd
         name="Site Inspection & Handover Checklist"
-        description="Print-ready A4 site commissioning checklists for Sri Lankan Electrical, HVAC, Solar PV, and Plumbing professionals with WhatsApp export."
+        description={tx('Print-ready A4 site commissioning checklists for Sri Lankan Electrical, HVAC, Solar PV, and Plumbing professionals with WhatsApp export.')}
         path="/tools/handover"
       />
       {children}

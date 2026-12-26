@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Cloud, Check, Loader2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -15,6 +16,7 @@ export function CloudSaveButton({
   title: string;
   payload: Record<string, unknown>;
 }) {
+  const tx = useT();
   const { user, token } = useAuth();
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -41,7 +43,7 @@ export function CloudSaveButton({
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Save failed');
+      setError(err instanceof Error ? err.message : tx('Save failed'));
     } finally {
       setSaving(false);
     }
@@ -62,7 +64,7 @@ export function CloudSaveButton({
         ) : (
           <Cloud className="h-3.5 w-3.5" />
         )}
-        {saving ? 'Saving...' : saved ? 'Saved to Cloud' : 'Save to Cloud'}
+        {saving ? tx('Saving...') : saved ? tx('Saved to Cloud') : tx('Save to Cloud')}
       </button>
       {error && <span className="text-xs text-rose-600">{error}</span>}
     </div>

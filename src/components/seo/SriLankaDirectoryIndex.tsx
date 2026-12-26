@@ -1,35 +1,37 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import { ALL_TRADE_SEO_PROFILES } from '@/lib/seo-trades';
 import { SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
 
 const TOP_DISTRICTS = SRI_LANKA_DISTRICTS_GEO.slice(0, 12);
 
-export function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs' }) {
+export async function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs' }) {
+  const tx = await getT();
   return (
     <section
-      aria-label="Browse Sri Lanka directories by trade and district"
+      aria-label={tx('Browse Sri Lanka directories by trade and district')}
       className="mt-16 border-t border-[#E2E4E9] pt-10"
     >
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#525866]">
-            All 15 Trades · All 25 Districts of Sri Lanka
+            {tx('All 15 Trades · All 25 Districts of Sri Lanka')}
           </p>
           <h2 className="mt-1.5 font-display text-lg font-bold tracking-[-0.02em] text-[#111318]">
             {mode === 'professionals'
-              ? 'Find Verified Blue-Collar Workers & Technicians by Trade and District'
-              : 'Explore Skilled Trade Jobs & Apprenticeships Across Sri Lanka'}
+              ? tx('Find Verified Blue-Collar Workers & Technicians by Trade and District')
+              : tx('Explore Skilled Trade Jobs & Apprenticeships Across Sri Lanka')}
           </h2>
         </div>
         <div className="flex flex-wrap gap-4 text-xs font-semibold">
           <Link href="/hardware" className="text-[#0055FF] hover:underline">
-            Hardware Stores Near Me
+            {tx('Hardware Stores Near Me')}
           </Link>
           <Link
             href={mode === 'professionals' ? '/categories' : '/companies'}
             className="text-[#0055FF] hover:underline"
           >
-            {mode === 'professionals' ? 'All 15 Trade Categories' : 'Registered Employers'}
+            {mode === 'professionals' ? tx('All 15 Trade Categories') : tx('Registered Employers')}
           </Link>
         </div>
       </div>
@@ -43,7 +45,7 @@ export function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs
                   href={`/professionals/${trade.slug}`}
                   className="text-xs font-bold text-[#111318] hover:text-[#0055FF]"
                 >
-                  {trade.workerPlural}
+                  {tx(trade.workerPlural)}
                 </Link>
                 <ul className="mt-2.5 space-y-1.5">
                   {TOP_DISTRICTS.slice(0, 6).map((d) => (
@@ -52,7 +54,7 @@ export function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs
                         href={`/professionals/${trade.slug}/${d.slug}`}
                         className="text-xs text-[#525866] transition hover:text-[#111318] hover:underline"
                       >
-                        {trade.workerSingular} in {d.name}
+                        {tx('{0} in {1}', [tx(trade.workerSingular), tx(d.name)])}
                       </Link>
                     </li>
                   ))}
@@ -63,7 +65,7 @@ export function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs
 
           <div className="mt-8 border-t border-[#E2E4E9] pt-6">
             <p className="text-xs font-bold text-[#111318]">
-              More Skilled Worker Directories Across Sri Lanka
+              {tx('More Skilled Worker Directories Across Sri Lanka')}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {ALL_TRADE_SEO_PROFILES.slice(5).map((trade) => (
@@ -72,7 +74,7 @@ export function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs
                   href={`/professionals/${trade.slug}`}
                   className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold text-[#525866] transition hover:border-[#0055FF] hover:text-[#0055FF]"
                 >
-                  {trade.workerPlural}
+                  {tx(trade.workerPlural)}
                 </Link>
               ))}
             </div>
@@ -82,7 +84,7 @@ export function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs
         <div className="mt-6 grid gap-8 md:grid-cols-2">
           <div>
             <p className="text-xs font-bold text-[#111318]">
-              Domestic Skilled Jobs by Trade (All 15 Trades)
+              {tx('Domestic Skilled Jobs by Trade (All 15 Trades)')}
             </p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
               {ALL_TRADE_SEO_PROFILES.map((trade) => (
@@ -91,14 +93,14 @@ export function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs
                   href={`/jobs/category/${trade.slug}`}
                   className="text-xs text-[#525866] transition hover:text-[#111318] hover:underline"
                 >
-                  {trade.workerSingular} Jobs
+                  {tx('{0} Jobs', [tx(trade.workerSingular)])}
                 </Link>
               ))}
             </div>
           </div>
           <div>
             <p className="text-xs font-bold text-[#111318]">
-              Domestic Skilled Jobs by Sri Lankan District (All 25 Districts)
+              {tx('Domestic Skilled Jobs by Sri Lankan District (All 25 Districts)')}
             </p>
             <div className="mt-3 flex flex-wrap gap-x-3.5 gap-y-2">
               {SRI_LANKA_DISTRICTS_GEO.map((d) => (
@@ -107,7 +109,7 @@ export function SriLankaDirectoryIndex({ mode }: { mode: 'professionals' | 'jobs
                   href={`/jobs/location/${d.slug}`}
                   className="text-xs text-[#525866] transition hover:text-[#111318] hover:underline"
                 >
-                  Jobs in {d.name}
+                  {tx('Jobs in {0}', [tx(d.name)])}
                 </Link>
               ))}
             </div>

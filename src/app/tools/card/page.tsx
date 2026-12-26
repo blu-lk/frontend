@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import QRCode from 'qrcode';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { Download, FileDown, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
@@ -31,6 +32,7 @@ function wrapLines(text: string, maxChars: number): string[] {
 }
 
 export default function BusinessCardToolPage() {
+  const tx = useT();
   const [name, setName] = useState('Kasun Perera');
   const [title, setTitle] = useState('Master HVAC & Electrical Technician');
   const [company, setCompany] = useState('Colombo CoolCare Services');
@@ -249,17 +251,17 @@ export default function BusinessCardToolPage() {
 
   return (
     <ToolShell
-      title="Blu Digital Business Card"
-      subtitle="Design a clean business card with scannable vCard QR code and direct card-only PDF export."
+      title={tx('Blu Digital Business Card')}
+      subtitle={tx('Design a clean business card with scannable vCard QR code and direct card-only PDF export.')}
       actions={
         <>
           <CloudSaveButton
             kind="business"
-            title={`Business Card: ${name}`}
+            title={tx('Business Card: {0}', [name])}
             payload={{ type: 'business_card', name, title, company, city, phone, whatsapp, email, website, tagline, theme }}
           />
           <button onClick={downloadVcf} className="blu-btn-outline !py-1.5 !px-3 !text-xs">
-            <Download className="h-3.5 w-3.5" /> Download .vcf
+            <Download className="h-3.5 w-3.5" />{' '}{tx('Download .vcf')}
           </button>
           <button
             onClick={downloadCardPdf}
@@ -267,7 +269,7 @@ export default function BusinessCardToolPage() {
             className="blu-btn-primary !py-1.5 !px-3.5 !text-xs"
           >
             <FileDown className="h-3.5 w-3.5" />
-            {exporting ? 'Generating PDF...' : 'Download Card PDF'}
+            {exporting ? tx('Generating PDF...') : tx('Download Card PDF')}
           </button>
         </>
       }
@@ -276,7 +278,7 @@ export default function BusinessCardToolPage() {
         {/* Editor Form */}
         <div className="blu-card p-6 space-y-4 lg:col-span-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-[#111318]">Card Details</h2>
+            <h2 className="font-display text-base font-semibold text-[#111318]">{tx('Card Details')}</h2>
             <div className="flex gap-1.5">
               {(
                 [
@@ -295,7 +297,7 @@ export default function BusinessCardToolPage() {
                       : 'border border-[#E5E7EB] bg-white text-[#525866] hover:border-[#111318]'
                   }`}
                 >
-                  {label}
+                  {tx(label)}
                 </button>
               ))}
             </div>
@@ -303,39 +305,39 @@ export default function BusinessCardToolPage() {
 
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold text-[#111318]">Full Name</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('Full Name')}</label>
               <input value={name} onChange={(e) => setName(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">Role / Trade Title</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('Role / Trade Title')}</label>
               <input value={title} onChange={(e) => setTitle(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">Business / Brand</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('Business / Brand')}</label>
               <input value={company} onChange={(e) => setCompany(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">City / Area</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('City / Area')}</label>
               <input value={city} onChange={(e) => setCity(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">Phone</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('Phone')}</label>
               <input value={phone} onChange={(e) => setPhone(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">WhatsApp Number</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('WhatsApp Number')}</label>
               <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">Email</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('Email')}</label>
               <input value={email} onChange={(e) => setEmail(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">Website</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('Website')}</label>
               <input value={website} onChange={(e) => setWebsite(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#111318]">Short Specialty Tagline</label>
+              <label className="text-xs font-semibold text-[#111318]">{tx('Short Specialty Tagline')}</label>
               <input value={tagline} onChange={(e) => setTagline(e.target.value)} className="blu-input mt-1" />
             </div>
           </div>
@@ -352,9 +354,9 @@ export default function BusinessCardToolPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <img src="/images/blu-logo.png" alt="Blu" className="h-5 w-5 rounded-full" />
+                  <img src="/images/blu-logo.png" alt={tx('Blu')} className="h-5 w-5 rounded-full" />
                   <span className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${mutedClass}`}>
-                    {company || 'Blu Verified Pro'}
+                    {company || tx('Blu Verified Pro')}
                   </span>
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-bold tracking-tight">{name}</h3>
@@ -362,7 +364,7 @@ export default function BusinessCardToolPage() {
               </div>
               {qrUrl && (
                 <div className="shrink-0 rounded-xl bg-white p-1.5 shadow-sm">
-                  <img src={qrUrl} alt="Scan vCard QR" className="h-20 w-20" />
+                  <img src={qrUrl} alt={tx('Scan vCard QR')} className="h-20 w-20" />
                 </div>
               )}
             </div>
@@ -401,7 +403,7 @@ export default function BusinessCardToolPage() {
                     : 'bg-white text-[#111318] hover:bg-white/90'
                 }`}
               >
-                Save Contact (.vcf)
+                {tx('Save Contact (.vcf)')}
               </button>
               {whatsapp && (
                 <a
@@ -414,15 +416,14 @@ export default function BusinessCardToolPage() {
                       : 'border border-white/25 bg-white/10 text-white'
                   }`}
                 >
-                  <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                  <MessageCircle className="h-3.5 w-3.5" />{' '}{tx('WhatsApp')}
                 </a>
               )}
             </div>
           </div>
 
           <p className="mt-5 text-center text-xs text-[#6B7280]">
-            Clicking <strong className="text-[#111318]">Download Card PDF</strong> generates a clean
-            card-only PDF with your embedded QR code and zero extra page chrome.
+            {tx('“Download Card PDF” creates a clean PDF of the card only, including your QR code.')}
           </p>
         </div>
       </div>

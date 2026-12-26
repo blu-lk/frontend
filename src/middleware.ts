@@ -101,7 +101,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/admin') ||
     pathname.startsWith('/sign-in') ||
     pathname.startsWith('/sign-up') ||
-    pathname.startsWith('/forgot-password')
+    pathname.startsWith('/verify-email')
   ) {
     const res = NextResponse.next();
     res.headers.set('Cache-Control', 'private, no-store');
@@ -136,6 +136,6 @@ export const config = {
     '/admin/:path*',
     '/sign-in',
     '/sign-up',
-    '/forgot-password',
+    '/verify-email',
   ],
 };

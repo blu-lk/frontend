@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
 import { Bell, Check } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -15,6 +16,7 @@ export function CompanyFollowButton({
   initialFollowing: boolean;
   initialFollowersCount: number;
 }) {
+  const tx = useT();
   const router = useRouter();
   const { authenticated } = useAuth();
   const [following, setFollowing] = useState(initialFollowing);
@@ -51,7 +53,7 @@ export function CompanyFollowButton({
       }`}
     >
       {following ? <Check className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
-      {following ? 'Following' : 'Follow Company'} · {count}
+      {following ? tx('Following') : tx('Follow Company')} · {count}
     </button>
   );
 }

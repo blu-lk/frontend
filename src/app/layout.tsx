@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth';
 import { LocaleProvider } from '@/lib/i18n';
+import { getLocale } from '@/lib/i18n-server';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 
@@ -145,9 +146,10 @@ const orgJsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
+    <html lang={locale}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -158,7 +160,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={orgJsonLd} />
       </head>
       <body className="min-h-screen flex flex-col font-sans bg-blu-surface text-blu-ink antialiased">
-        <LocaleProvider>
+        <LocaleProvider initialLocale={locale}>
           <AuthProvider>
             <SiteChrome>{children}</SiteChrome>
           </AuthProvider>

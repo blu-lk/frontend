@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Calculator, Plus, Printer, Receipt, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
@@ -16,6 +17,7 @@ interface LineItem {
 }
 
 export default function BusinessStudioPage() {
+  const tx = useT();
   const { user } = useAuth();
   const [tab, setTab] = useState<'invoice' | 'calculators'>('invoice');
   const [proProfile, setProProfile] = useState<ProfessionalProfileDetail | null>(null);
@@ -93,8 +95,8 @@ export default function BusinessStudioPage() {
 
   return (
     <ToolShell
-      title="Blu Business & Invoice Studio"
-      subtitle="Live print-ready LKR invoices, quotations, profit margin, break-even, and service job estimators."
+      title={tx('Blu Business & Invoice Studio')}
+      subtitle={tx('Live print-ready LKR invoices, quotations, profit margin, break-even, and service job estimators.')}
       actions={
         <>
           <CloudSaveButton
@@ -107,7 +109,7 @@ export default function BusinessStudioPage() {
               onClick={() => window.print()}
               className="blu-btn-primary !py-1.5 !px-3.5 !text-xs"
             >
-              <Printer className="h-3.5 w-3.5" /> Download PDF
+              <Printer className="h-3.5 w-3.5" />{' '}{tx('Download PDF')}
             </button>
           )}
         </>
@@ -122,7 +124,7 @@ export default function BusinessStudioPage() {
               : 'border border-blu-border bg-white text-blu-graphite'
           }`}
         >
-          <Receipt className="h-4 w-4 text-blu-electric" /> Invoice & Quotation Builder
+          <Receipt className="h-4 w-4 text-blu-electric" />{' '}{tx('Invoice & Quotation Builder')}
         </button>
         <button
           onClick={() => setTab('calculators')}
@@ -132,7 +134,7 @@ export default function BusinessStudioPage() {
               : 'border border-blu-border bg-white text-blu-graphite'
           }`}
         >
-          <Calculator className="h-4 w-4 text-blu-electric" /> Profit & Job Estimators
+          <Calculator className="h-4 w-4 text-blu-electric" />{' '}{tx('Profit & Job Estimators')}
         </button>
       </div>
 
@@ -142,19 +144,19 @@ export default function BusinessStudioPage() {
           <div className="blu-card p-6 space-y-5 lg:col-span-6 print:hidden">
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label htmlFor="biz-doc-type" className="text-xs font-semibold text-blu-graphite">Document Type</label>
+                <label htmlFor="biz-doc-type" className="text-xs font-semibold text-blu-graphite">{tx('Document Type')}</label>
                 <select
                   id="biz-doc-type"
                   value={docType}
                   onChange={(e) => setDocType(e.target.value as 'INVOICE' | 'QUOTATION')}
                   className="blu-input mt-1"
                 >
-                  <option value="INVOICE">Invoice</option>
-                  <option value="QUOTATION">Quotation</option>
+                  <option value="INVOICE">{tx('Invoice')}</option>
+                  <option value="QUOTATION">{tx('Quotation')}</option>
                 </select>
               </div>
               <div>
-                <label htmlFor="biz-doc-num" className="text-xs font-semibold text-blu-graphite">Number</label>
+                <label htmlFor="biz-doc-num" className="text-xs font-semibold text-blu-graphite">{tx('Number')}</label>
                 <input
                   id="biz-doc-num"
                   value={docNumber}
@@ -163,22 +165,22 @@ export default function BusinessStudioPage() {
                 />
               </div>
               <div>
-                <label htmlFor="biz-currency" className="text-xs font-semibold text-blu-graphite">Currency</label>
+                <label htmlFor="biz-currency" className="text-xs font-semibold text-blu-graphite">{tx('Currency')}</label>
                 <select
                   id="biz-currency"
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as 'LKR' | 'USD')}
                   className="blu-input mt-1"
                 >
-                  <option value="LKR">LKR (Rs.)</option>
-                  <option value="USD">USD ($)</option>
+                  <option value="LKR">{tx('LKR (Rs.)')}</option>
+                  <option value="USD">{tx('USD ($)')}</option>
                 </select>
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="biz-from-name" className="text-xs font-semibold text-blu-graphite">From (Your Business)</label>
+                <label htmlFor="biz-from-name" className="text-xs font-semibold text-blu-graphite">{tx('From (Your Business)')}</label>
                 <input
                   id="biz-from-name"
                   value={fromName}
@@ -186,7 +188,7 @@ export default function BusinessStudioPage() {
                   className="blu-input mt-1"
                 />
                 <textarea
-                  aria-label="Your business contact details"
+                  aria-label={tx('Your business contact details')}
                   rows={2}
                   value={fromDetails}
                   onChange={(e) => setFromDetails(e.target.value)}
@@ -194,7 +196,7 @@ export default function BusinessStudioPage() {
                 />
               </div>
               <div>
-                <label htmlFor="biz-to-name" className="text-xs font-semibold text-blu-graphite">Bill To (Client)</label>
+                <label htmlFor="biz-to-name" className="text-xs font-semibold text-blu-graphite">{tx('Bill To (Client)')}</label>
                 <input
                   id="biz-to-name"
                   value={toName}
@@ -202,7 +204,7 @@ export default function BusinessStudioPage() {
                   className="blu-input mt-1"
                 />
                 <textarea
-                  aria-label="Client billing details"
+                  aria-label={tx('Client billing details')}
                   rows={2}
                   value={toDetails}
                   onChange={(e) => setToDetails(e.target.value)}
@@ -214,19 +216,19 @@ export default function BusinessStudioPage() {
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-blu-muted">
-                  Line Items
+                  {tx('Line Items')}
                 </span>
                 <button
                   type="button"
                   onClick={() =>
                     setItems((prev) => [
                       ...prev,
-                      { id: String(Date.now()), description: 'New Item', qty: 1, unitPrice: 1000 },
+                      { id: String(Date.now()), description: tx('New Item'), qty: 1, unitPrice: 1000 },
                     ])
                   }
                   className="inline-flex items-center gap-1 text-xs font-bold text-blu-action hover:underline"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Add Row
+                  <Plus className="h-3.5 w-3.5" />{' '}{tx('Add Row')}
                 </button>
               </div>
 
@@ -234,7 +236,7 @@ export default function BusinessStudioPage() {
                 {items.map((item, idx) => (
                   <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
                     <input
-                      aria-label={`Line item ${idx + 1} description`}
+                      aria-label={tx('Line item {0} description', [idx + 1])}
                       value={item.description}
                       onChange={(e) =>
                         setItems((p) =>
@@ -244,7 +246,7 @@ export default function BusinessStudioPage() {
                       className="blu-input col-span-6 !py-2 text-xs"
                     />
                     <input
-                      aria-label={`Line item ${idx + 1} quantity`}
+                      aria-label={tx('Line item {0} quantity', [idx + 1])}
                       type="number"
                       min={1}
                       value={item.qty}
@@ -256,7 +258,7 @@ export default function BusinessStudioPage() {
                       className="blu-input col-span-2 !py-2 text-xs"
                     />
                     <input
-                      aria-label={`Line item ${idx + 1} unit price`}
+                      aria-label={tx('Line item {0} unit price', [idx + 1])}
                       type="number"
                       min={0}
                       value={item.unitPrice}
@@ -271,7 +273,7 @@ export default function BusinessStudioPage() {
                     />
                     <button
                       type="button"
-                      aria-label={`Remove ${item.description || 'line item'}`}
+                      aria-label={tx('Remove {0}', [item.description || tx('line item')])}
                       onClick={() => setItems((p) => p.filter((x) => x.id !== item.id))}
                       className="col-span-1 flex justify-center text-rose-500 hover:text-rose-700"
                     >
@@ -284,7 +286,7 @@ export default function BusinessStudioPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="biz-discount" className="text-xs font-semibold text-blu-graphite">Discount ({currency})</label>
+                <label htmlFor="biz-discount" className="text-xs font-semibold text-blu-graphite">{tx('Discount ({0})', [currency])}</label>
                 <input
                   id="biz-discount"
                   type="number"
@@ -295,7 +297,7 @@ export default function BusinessStudioPage() {
                 />
               </div>
               <div>
-                <label htmlFor="biz-tax" className="text-xs font-semibold text-blu-graphite">VAT / Tax (%)</label>
+                <label htmlFor="biz-tax" className="text-xs font-semibold text-blu-graphite">{tx('VAT / Tax (%)')}</label>
                 <input
                   id="biz-tax"
                   type="number"
@@ -309,7 +311,7 @@ export default function BusinessStudioPage() {
             </div>
 
             <div>
-              <label htmlFor="biz-notes" className="text-xs font-semibold text-blu-graphite">Footer Notes</label>
+              <label htmlFor="biz-notes" className="text-xs font-semibold text-blu-graphite">{tx('Footer Notes')}</label>
               <textarea
                 id="biz-notes"
                 rows={2}
@@ -323,14 +325,14 @@ export default function BusinessStudioPage() {
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] p-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#111318]">
-                    Blu Professional Identity
+                    {tx('Blu Professional Identity')}
                   </span>
                   <button
                     type="button"
                     onClick={applyProfileDetails}
                     className="text-xs font-semibold text-[#0055FF] hover:underline"
                   >
-                    Fill from my profile
+                    {tx('Fill from my profile')}
                   </button>
                 </div>
                 {proProfile.slug && (
@@ -342,9 +344,8 @@ export default function BusinessStudioPage() {
                       className="mt-0.5 rounded border-[#D1D5DB] text-[#0055FF]"
                     />
                     <span>
-                      Include my public Blu profile link (
-                      <strong className="text-[#111318]">blu.lk/in/{proProfile.slug}</strong>) in
-                      the printed document footer.
+                      {tx('Include my public Blu profile link (')}
+                      <strong className="text-[#111318]">blu.lk/in/{proProfile.slug}</strong>{tx(') in the printed document footer.')}
                     </span>
                   </label>
                 )}
@@ -370,7 +371,7 @@ export default function BusinessStudioPage() {
 
             <div className="mt-6">
               <div className="text-[11px] font-bold uppercase tracking-wider text-blu-muted">
-                Prepared For
+                {tx('Prepared For')}
               </div>
               <div className="mt-1 text-sm font-bold text-blu-ink">{toName}</div>
               <p className="whitespace-pre-line text-xs text-blu-readable">{toDetails}</p>
@@ -379,10 +380,10 @@ export default function BusinessStudioPage() {
             <table className="mt-6 w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-blu-border text-blu-muted">
-                  <th className="py-2 font-semibold">Description</th>
-                  <th className="py-2 text-right font-semibold">Qty</th>
-                  <th className="py-2 text-right font-semibold">Rate</th>
-                  <th className="py-2 text-right font-semibold">Amount</th>
+                  <th className="py-2 font-semibold">{tx('Description')}</th>
+                  <th className="py-2 text-right font-semibold">{tx('Qty')}</th>
+                  <th className="py-2 text-right font-semibold">{tx('Rate')}</th>
+                  <th className="py-2 text-right font-semibold">{tx('Amount')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-blu-border/60">
@@ -401,23 +402,23 @@ export default function BusinessStudioPage() {
 
             <div className="mt-6 ml-auto max-w-xs space-y-2 border-t border-blu-border pt-4 text-xs">
               <div className="flex justify-between text-blu-readable">
-                <span>Subtotal</span>
+                <span>{tx('Subtotal')}</span>
                 <span>{fmt(subtotal)}</span>
               </div>
               {safeDiscount > 0 && (
                 <div className="flex justify-between text-emerald-700">
-                  <span>Discount</span>
+                  <span>{tx('Discount')}</span>
                   <span>-{fmt(safeDiscount)}</span>
                 </div>
               )}
               {safeTaxRate > 0 && (
                 <div className="flex justify-between text-blu-readable">
-                  <span>Tax ({safeTaxRate}%)</span>
+                  <span>{tx('Tax ({0}%)', [safeTaxRate])}</span>
                   <span>{fmt(tax)}</span>
                 </div>
               )}
               <div className="flex justify-between border-t border-blu-border pt-2 text-base font-extrabold text-blu-ink">
-                <span>Total</span>
+                <span>{tx('Total')}</span>
                 <span>{fmt(total)}</span>
               </div>
             </div>
@@ -427,7 +428,7 @@ export default function BusinessStudioPage() {
             )}
             {includeBluBranding && proProfile?.slug && (
               <p className="mt-3 text-[11px] font-medium text-[#0055FF]">
-                Verified Professional Profile: blu.lk/in/{proProfile.slug}
+                {tx('Verified Professional Profile: blu.lk/in/{0}', [proProfile.slug])}
               </p>
             )}
           </div>
@@ -436,9 +437,9 @@ export default function BusinessStudioPage() {
         <div className="mt-6 grid gap-6 md:grid-cols-3">
           {/* Margin & Markup */}
           <div className="blu-card p-6 space-y-4">
-            <h2 className="text-lg font-extrabold text-blu-ink">Profit Margin & Markup</h2>
+            <h2 className="text-lg font-extrabold text-blu-ink">{tx('Profit Margin & Markup')}</h2>
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">Cost (LKR)</label>
+              <label className="text-xs font-semibold text-blu-graphite">{tx('Cost (LKR)')}</label>
               <input
                 type="number"
                 value={cost}
@@ -447,7 +448,7 @@ export default function BusinessStudioPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">Selling Price (LKR)</label>
+              <label className="text-xs font-semibold text-blu-graphite">{tx('Selling Price (LKR)')}</label>
               <input
                 type="number"
                 value={revenue}
@@ -457,15 +458,15 @@ export default function BusinessStudioPage() {
             </div>
             <div className="rounded-2xl bg-blu-ink p-4 text-white space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-blu-inverseMuted">Gross Profit</span>
-                <span className="font-bold">LKR {grossProfit.toLocaleString()}</span>
+                <span className="text-blu-inverseMuted">{tx('Gross Profit')}</span>
+                <span className="font-bold">{tx('LKR {0}', [grossProfit.toLocaleString()])}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-blu-inverseMuted">Margin</span>
+                <span className="text-blu-inverseMuted">{tx('Margin')}</span>
                 <span className="font-bold text-blu-actionDark">{profitMargin.toFixed(1)}%</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-blu-inverseMuted">Markup</span>
+                <span className="text-blu-inverseMuted">{tx('Markup')}</span>
                 <span className="font-bold text-emerald-300">{markupRatio.toFixed(1)}%</span>
               </div>
             </div>
@@ -473,9 +474,9 @@ export default function BusinessStudioPage() {
 
           {/* Break-even */}
           <div className="blu-card p-6 space-y-4">
-            <h2 className="text-lg font-extrabold text-blu-ink">Break-Even Calculator</h2>
+            <h2 className="text-lg font-extrabold text-blu-ink">{tx('Break-Even Calculator')}</h2>
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">Monthly Fixed Costs (LKR)</label>
+              <label className="text-xs font-semibold text-blu-graphite">{tx('Monthly Fixed Costs (LKR)')}</label>
               <input
                 type="number"
                 value={fixedCosts}
@@ -484,7 +485,7 @@ export default function BusinessStudioPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">Profit per Job / Unit (LKR)</label>
+              <label className="text-xs font-semibold text-blu-graphite">{tx('Profit per Job / Unit (LKR)')}</label>
               <input
                 type="number"
                 value={unitMargin}
@@ -493,14 +494,14 @@ export default function BusinessStudioPage() {
               />
             </div>
             <div className="rounded-2xl bg-blu-ink p-4 text-white">
-              <div className="text-xs text-blu-inverseMuted">Jobs needed to break even</div>
+              <div className="text-xs text-blu-inverseMuted">{tx('Jobs needed to break even')}</div>
               {breakEvenUnits === null ? (
                 <div className="mt-1 text-base font-bold text-rose-400">
-                  Unreachable: profit per job must be greater than LKR 0
+                  {tx('Unreachable: profit per job must be greater than LKR 0')}
                 </div>
               ) : (
                 <div className="mt-1 text-3xl font-extrabold text-blu-actionDark tabular-nums">
-                  {breakEvenUnits.toLocaleString()} jobs
+                  {tx('{0} jobs', [breakEvenUnits.toLocaleString()])}
                 </div>
               )}
             </div>
@@ -508,10 +509,10 @@ export default function BusinessStudioPage() {
 
           {/* Job Cost Estimator */}
           <div className="blu-card p-6 space-y-3">
-            <h2 className="text-lg font-extrabold text-blu-ink">Service Job Estimator</h2>
+            <h2 className="text-lg font-extrabold text-blu-ink">{tx('Service Job Estimator')}</h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Technicians</label>
+                <label className="text-xs font-semibold text-blu-graphite">{tx('Technicians')}</label>
                 <input
                   type="number"
                   value={workers}
@@ -520,7 +521,7 @@ export default function BusinessStudioPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Hours</label>
+                <label className="text-xs font-semibold text-blu-graphite">{tx('Hours')}</label>
                 <input
                   type="number"
                   value={hours}
@@ -529,7 +530,7 @@ export default function BusinessStudioPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Rate / hr (LKR)</label>
+                <label className="text-xs font-semibold text-blu-graphite">{tx('Rate / hr (LKR)')}</label>
                 <input
                   type="number"
                   value={hourlyRate}
@@ -538,7 +539,7 @@ export default function BusinessStudioPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-blu-graphite">Materials (LKR)</label>
+                <label className="text-xs font-semibold text-blu-graphite">{tx('Materials (LKR)')}</label>
                 <input
                   type="number"
                   value={materials}
@@ -548,7 +549,7 @@ export default function BusinessStudioPage() {
               </div>
             </div>
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">Markup (%): {markupPct}%</label>
+              <label className="text-xs font-semibold text-blu-graphite">{tx('Markup (%): {0}%', [markupPct])}</label>
               <input
                 type="range"
                 min={0}
@@ -560,12 +561,12 @@ export default function BusinessStudioPage() {
             </div>
             <div className="rounded-2xl bg-blu-ink p-4 text-white space-y-1 text-sm">
               <div className="flex justify-between text-xs text-blu-inverseMuted">
-                <span>Labour + Materials</span>
-                <span>LKR {jobSubtotal.toLocaleString()}</span>
+                <span>{tx('Labour + Materials')}</span>
+                <span>{tx('LKR {0}', [jobSubtotal.toLocaleString()])}</span>
               </div>
               <div className="flex justify-between text-lg font-extrabold text-blu-actionDark">
-                <span>Client Quote</span>
-                <span>LKR {Math.round(jobQuote).toLocaleString()}</span>
+                <span>{tx('Client Quote')}</span>
+                <span>{tx('LKR {0}', [Math.round(jobQuote).toLocaleString()])}</span>
               </div>
             </div>
           </div>

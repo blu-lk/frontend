@@ -112,7 +112,7 @@ export interface ProfessionalQualificationItem {
   certificate_ref_masked?: string | null;
   issued_at?: string | null;
   expires_at?: string | null;
-  verification_status: 'self_declared' | 'pending' | 'verified' | 'rejected';
+  verification_status: 'self_declared' | 'pending' | 'verified' | 'rejected' | 'expired';
   verified_at?: string | null;
   review_note?: string | null;
 }
@@ -325,6 +325,7 @@ export interface JobOpportunityItem {
   application_instructions?: string | null;
   status?: string;
   moderation_status?: string;
+  moderation_note?: string | null;
   is_featured?: boolean;
   accepting_applications?: boolean;
   is_indexable?: boolean;
@@ -429,4 +430,30 @@ export interface ActivityEventItem {
   created_at: string;
   actor?: { slug: string; name: string; headline?: string | null; avatar_url?: string | null } | null;
   company?: { slug: string; name: string; is_verified: boolean; logo_url?: string | null } | null;
+}
+
+export interface WorkPost {
+  id: number;
+  body?: string | null;
+  visibility: 'public' | 'connections';
+  created_at: string;
+  edited_at?: string | null;
+  is_mine: boolean;
+  moderation_status?: string | null;
+  moderation_note?: string | null;
+  media: { id: number; url: string | null; width?: number | null; height?: number | null }[];
+  author: {
+    slug: string;
+    name: string;
+    headline?: string | null;
+    district?: string | null;
+    avatar_url?: string | null;
+    primary_trade?: string | null;
+    identity_verified: boolean;
+  };
+}
+
+export interface WorkPostPage {
+  posts: WorkPost[];
+  next_before: number | null;
 }

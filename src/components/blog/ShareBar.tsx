@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Check, Link2, Mail, MessageCircle, Share2 } from 'lucide-react';
 
 interface ShareBarProps {
@@ -10,6 +11,7 @@ interface ShareBarProps {
 }
 
 export function ShareBar({ title, path, compact = false }: ShareBarProps) {
+  const tx = useT();
   const [copied, setCopied] = useState(false);
 
   const getUrl = () => {
@@ -47,48 +49,48 @@ export function ShareBar({ title, path, compact = false }: ShareBarProps) {
     <div className="flex flex-wrap items-center gap-2">
       {!compact && (
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#6B7280] mr-1">
-          <Share2 className="h-3.5 w-3.5 text-[#3769E8]" /> Share
+          <Share2 className="h-3.5 w-3.5 text-[#3769E8]" />{' '}{tx('Share')}
         </span>
       )}
 
-      <button type="button" onClick={() => openShare('whatsapp')} className={btnCls} title="Share on WhatsApp">
+      <button type="button" onClick={() => openShare('whatsapp')} className={btnCls} title={tx('Share on WhatsApp')}>
         <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-        <span>WhatsApp</span>
+        <span>{tx('WhatsApp')}</span>
       </button>
 
-      <button type="button" onClick={() => openShare('facebook')} className={btnCls} title="Share on Facebook">
+      <button type="button" onClick={() => openShare('facebook')} className={btnCls} title={tx('Share on Facebook')}>
         <svg className="h-3.5 w-3.5 fill-current text-[#1877F2]" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.3l.7-3H13V9.5c0-.28.22-.5.5-.5Z" />
         </svg>
-        {!compact && <span>Facebook</span>}
+        {!compact && <span>{tx('Facebook')}</span>}
       </button>
 
-      <button type="button" onClick={() => openShare('linkedin')} className={btnCls} title="Share on LinkedIn">
+      <button type="button" onClick={() => openShare('linkedin')} className={btnCls} title={tx('Share on LinkedIn')}>
         <svg className="h-3.5 w-3.5 fill-current text-[#0A66C2]" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5A2 2 0 1 0 5.25 7.5A2 2 0 1 0 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.22 8.22C14.37 8.22 13.38 9.24 12.92 9.98V8.5H9.55C9.6 9.48 9.55 19.5 9.55 19.5H12.92V13.36C12.92 13.02 12.95 12.69 13.05 12.45C13.32 11.78 13.94 11.09 14.98 11.09C16.34 11.09 16.88 12.13 16.88 13.65V19.5H20.25L20.44 13.02Z" />
         </svg>
-        {!compact && <span>LinkedIn</span>}
+        {!compact && <span>{tx('LinkedIn')}</span>}
       </button>
 
-      <button type="button" onClick={() => openShare('x')} className={btnCls} title="Share on X">
+      <button type="button" onClick={() => openShare('x')} className={btnCls} title={tx('Share on X')}>
         <svg className="h-3.5 w-3.5 fill-current text-[#0F1115]" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
         </svg>
         {!compact && <span>X</span>}
       </button>
 
-      <button type="button" onClick={() => openShare('email')} className={btnCls} title="Share via Email">
+      <button type="button" onClick={() => openShare('email')} className={btnCls} title={tx('Share via Email')}>
         <Mail className="h-3.5 w-3.5 text-[#4B5563]" />
-        {!compact && <span>Email</span>}
+        {!compact && <span>{tx('Email')}</span>}
       </button>
 
-      <button type="button" onClick={copyLink} className={btnCls} title="Copy link">
+      <button type="button" onClick={copyLink} className={btnCls} title={tx('Copy link')}>
         {copied ? (
           <Check className="h-3.5 w-3.5 text-emerald-600" />
         ) : (
           <Link2 className="h-3.5 w-3.5 text-[#4B5563]" />
         )}
-        <span>{copied ? 'Copied' : 'Copy link'}</span>
+        <span>{copied ? tx('Copied') : tx('Copy link')}</span>
       </button>
     </div>
   );

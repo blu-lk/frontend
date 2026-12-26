@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, MapPin, Store, Wrench } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -67,6 +68,7 @@ export default async function TradeDistrictDirectoryPage({
 }: {
   params: Promise<{ trade: string; district: string }>;
 }) {
+  const tx = await getT();
   const { trade, district } = await params;
   const seo = findTradeSeoProfile(trade);
   const districtMeta = findDistrictBySlugOrName(district);
@@ -103,7 +105,9 @@ export default async function TradeDistrictDirectoryPage({
 
   const matched = taxonomies.categories.find((c) => c.slug === trade);
   const title = seo?.workerPlural || matched?.name || toTitleCase(trade);
-  const faqs = seo ? buildTradeDistrictFaqs(seo, districtName) : [];
+  const visibleTitle = tx(title);
+  const inlineTitle = visibleTitle === title ? title.toLowerCase() : visibleTitle;
+  const faqs = seo ? buildTradeDistrictFaqs(seo, tx, districtName) : [];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -159,31 +163,29 @@ export default async function TradeDistrictDirectoryPage({
     <div className="bg-[#F7F6F2] py-10 lg:py-14">
       <JsonLd data={jsonLd} />
       <div className="blu-container">
-        <nav className="mb-4 flex items-center gap-1.5 text-xs font-medium text-[#525866]" aria-label="Breadcrumb">
+        <nav className="mb-4 flex items-center gap-1.5 text-xs font-medium text-[#525866]" aria-label={tx('Breadcrumb')}>
           <Link href="/" className="hover:text-[#111318]">
-            Home
+            {tx('Home')}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
           <Link href="/professionals" className="hover:text-[#111318]">
-            Professionals
+            {tx('Professionals')}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
           <Link href={`/professionals/${trade}`} className="hover:text-[#111318]">
-            {title}
+            {visibleTitle}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <span className="text-[#111318]">{districtName}</span>
+          <span className="text-[#111318]">{tx(districtName)}</span>
         </nav>
 
         <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-4xl">
-              {title} in {districtName}
+              {tx('{0} in {1}', [visibleTitle, tx(districtName)])}
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#525866] sm:text-base">
-              Published {title.toLowerCase()} and verified proof-of-work portfolios serving{' '}
-              {districtName}
-              {districtMeta ? ` (${districtMeta.hubHint})` : ''}, Sri Lanka.
+              {tx('Published {0} and verified proof-of-work portfolios serving {1}{2}, Sri Lanka.', [inlineTitle, tx(districtName), districtMeta ? ` (${districtMeta.hubHint})` : ''])}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -191,7 +193,7 @@ export default async function TradeDistrictDirectoryPage({
               href={`/jobs/location/${districtSlug}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
             >
-              {districtName} Trade Jobs
+              {tx('{0} Trade Jobs', [tx(districtName)])}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
@@ -199,7 +201,7 @@ export default async function TradeDistrictDirectoryPage({
               className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
             >
               <Store className="h-3.5 w-3.5" />
-              {districtName} Hardware Stores
+              {tx('{0} Hardware Stores', [tx(districtName)])}
             </Link>
           </div>
         </div>
@@ -217,17 +219,17 @@ export default async function TradeDistrictDirectoryPage({
           <section className="blu-local-faq mt-14 grid gap-6 lg:grid-cols-12">
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 lg:col-span-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0055FF]">
-                {districtName} Local Guide
+                {tx('{0} Local Guide', [tx(districtName)])}
               </p>
               <h2 className="mt-1.5 font-display text-lg font-bold text-[#111318]">
-                Hiring {seo.workerPlural} in {districtName}
+                {tx('Hiring {0} in {1}', [tx(seo.workerPlural), tx(districtName)])}
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#525866]">{seo.summary}</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#525866]">{tx(seo.summary)}</p>
               <ul className="mt-3 space-y-1.5 text-xs text-[#252830]">
                 {seo.typicalWork.map((w) => (
                   <li key={w} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0055FF]" />
-                    {w}
+                    {tx(w)}
                   </li>
                 ))}
               </ul>
@@ -237,14 +239,14 @@ export default async function TradeDistrictDirectoryPage({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0055FF] hover:underline"
                 >
                   <Wrench className="h-3.5 w-3.5" />
-                  {seo.recommendedTool.label}
+                  {tx(seo.recommendedTool.label)}
                 </Link>
               </div>
             </div>
 
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 lg:col-span-7">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#525866]">
-                {districtName} Quick Answers
+                {tx('{0} Quick Answers', [tx(districtName)])}
               </p>
               <dl className="mt-3 space-y-3.5">
                 {faqs.map((faq) => (
@@ -262,7 +264,7 @@ export default async function TradeDistrictDirectoryPage({
         <section className="mt-8 grid gap-6 rounded-2xl border border-[#E5E7EB] bg-white p-6 md:grid-cols-2">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
-              Other Skilled Trades in {districtName}
+              {tx('Other Skilled Trades in {0}', [tx(districtName)])}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {ALL_TRADE_SEO_PROFILES.filter((t) => t.slug !== trade)
@@ -273,14 +275,14 @@ export default async function TradeDistrictDirectoryPage({
                     href={`/professionals/${t.slug}/${districtSlug}`}
                     className="rounded-full border border-[#E5E7EB] bg-[#F7F6F2] px-3 py-1 text-xs font-semibold text-[#252830] hover:border-[#0055FF] hover:text-[#0055FF]"
                   >
-                    {t.workerSingular} in {districtName}
+                    {tx('{0} in {1}', [tx(t.workerSingular), tx(districtName)])}
                   </Link>
                 ))}
             </div>
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
-              {seo?.workerPlural || title} in Nearby Districts
+              {tx('{0} in Nearby Districts', [seo?.workerPlural || visibleTitle])}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {SRI_LANKA_DISTRICTS_GEO.filter((d) => d.slug !== districtSlug)
@@ -292,7 +294,7 @@ export default async function TradeDistrictDirectoryPage({
                     className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-[#F7F6F2] px-3 py-1 text-xs font-semibold text-[#252830] hover:border-[#0055FF] hover:text-[#0055FF]"
                   >
                     <MapPin className="h-3 w-3 text-[#0055FF]" />
-                    {d.name}
+                    {tx(d.name)}
                   </Link>
                 ))}
             </div>

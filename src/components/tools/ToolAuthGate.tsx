@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useT } from '@/lib/i18n';
 import { Loader2, Lock, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 
@@ -17,13 +18,14 @@ export function ToolAuthGate({
   highlights: string[];
   children: React.ReactNode;
 }) {
+  const tx = useT();
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
       <div className="blu-card flex flex-col items-center justify-center py-20 text-sm text-[#6B7280]">
         <Loader2 className="h-6 w-6 animate-spin text-[#3769E8]" />
-        <span className="mt-3">Checking account access...</span>
+        <span className="mt-3">{tx('Checking account access...')}</span>
       </div>
     );
   }
@@ -35,10 +37,10 @@ export function ToolAuthGate({
           <Lock className="h-6 w-6" />
         </div>
         <span className="mt-5 inline-block rounded-full bg-[#F3F4F6] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#374151]">
-          Blu Member Workspace
+          {tx('Blu Member Workspace')}
         </span>
         <h2 className="mt-3 text-2xl font-extrabold text-[#0F1115] sm:text-3xl">
-          Sign in to open {toolName}
+          {tx('Sign in to open {0}', [toolName])}
         </h2>
         <p className="mx-auto mt-2.5 max-w-lg text-base leading-relaxed text-[#4B5563]">
           {description}
@@ -58,13 +60,13 @@ export function ToolAuthGate({
             href={`/sign-in?next=${encodeURIComponent(returnPath)}`}
             className="blu-btn-primary !px-8"
           >
-            Sign in to continue
+            {tx('Sign in to continue')}
           </Link>
           <Link
             href={`/sign-up?next=${encodeURIComponent(returnPath)}`}
             className="blu-btn-outline !px-8"
           >
-            Create free account
+            {tx('Create free account')}
           </Link>
         </div>
       </div>

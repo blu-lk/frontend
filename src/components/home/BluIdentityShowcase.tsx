@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import {
@@ -71,6 +72,7 @@ function titleCaseFromHandle(slug: string): string {
 }
 
 export function BluIdentityShowcase() {
+  const tx = useT();
   const [activeTab, setActiveTab] = useState<ShowcaseTab>('profile');
   const [cardTheme, setCardTheme] = useState<CardTheme>('charcoal');
   const [rawHandle, setRawHandle] = useState('ruwan-electrical');
@@ -123,14 +125,13 @@ export function BluIdentityShowcase() {
       <div className="min-w-0 lg:col-span-5">
         <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
           <span className="h-2 w-2 rounded-full bg-[#0055FF]" />
-          Live URL Handle Preview
+          {tx('Live URL Handle Preview')}
         </p>
         <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl">
-          Try your permanent blu.lk/in/ handle live.
+          {tx('Try your permanent blu.lk/in/ handle live.')}
         </h2>
         <p className="mt-4 text-base leading-[1.7] text-[#C8CDD8] sm:text-[17px]">
-          Type your name or trade below to see how your permanent Blu URL, live scannable QR Blu
-          Card, and one-tap application snapshot work together.
+          {tx('Type your name or trade below to see how your permanent Blu URL, live scannable QR Blu Card, and one-tap application snapshot work together.')}
         </p>
 
         {/* Interactive Handle Input Box */}
@@ -139,15 +140,15 @@ export function BluIdentityShowcase() {
             htmlFor="live-blu-handle-input"
             className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-[#93B5FF]"
           >
-            <span>Customize Preview Handle</span>
+            <span>{tx('Customize Preview Handle')}</span>
             <span className={handleValid ? 'text-emerald-400' : 'text-amber-300'}>
-              {handleValid ? 'Valid format' : 'Min 3 chars'}
+              {handleValid ? tx('Valid format') : tx('Min 3 chars')}
             </span>
           </label>
           <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 items-center rounded-xl border border-white/15 bg-[#181C23] px-3.5 py-3 focus-within:border-[#0055FF]">
               <span className="shrink-0 font-mono text-sm font-semibold text-[#8C94A3]">
-                blu.lk/in/
+                {tx('blu.lk/in/')}
               </span>
               <input
                 id="live-blu-handle-input"
@@ -162,14 +163,14 @@ export function BluIdentityShowcase() {
               type="button"
               onClick={copyPreviewUrl}
               className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#181C23] px-4 text-xs font-semibold text-white transition hover:border-white/40"
-              aria-label="Copy preview URL"
+              aria-label={tx('Copy preview URL')}
             >
               <Copy className="h-3.5 w-3.5 text-[#60A5FA]" />
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? tx('Copied') : tx('Copy')}
             </button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[#9CA3AF]">Try:</span>
+            <span className="text-xs text-[#9CA3AF]">{tx('Try:')}</span>
             {HANDLE_PRESETS.map((p) => (
               <button
                 key={p.handle}
@@ -188,7 +189,7 @@ export function BluIdentityShowcase() {
         </div>
 
         {/* Interactive Tab Selector */}
-        <div className="mt-6 space-y-2.5" role="tablist" aria-label="Blu platform previews">
+        <div className="mt-6 space-y-2.5" role="tablist" aria-label={tx('Blu platform previews')}>
           {TABS.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -212,8 +213,8 @@ export function BluIdentityShowcase() {
                   {item.code}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-base font-extrabold text-white">{item.label}</p>
-                  <p className="mt-0.5 text-sm text-[#B4BAC6]">{item.caption}</p>
+                  <p className="font-display text-base font-extrabold text-white">{tx(item.label)}</p>
+                  <p className="mt-0.5 text-sm text-[#B4BAC6]">{tx(item.caption)}</p>
                 </div>
                 <ArrowRight
                   className={`mt-1 h-4 w-4 shrink-0 transition ${
@@ -232,7 +233,7 @@ export function BluIdentityShowcase() {
             href={`/sign-up?handle=${encodeURIComponent(normalizedSlug)}`}
             className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#0055FF] px-7 py-3.5 text-base font-semibold text-white transition hover:bg-[#1A6BFF]"
           >
-            Claim blu.lk/in/{normalizedSlug}
+            {tx('Claim blu.lk/in/{0}', [normalizedSlug])}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -257,7 +258,7 @@ export function BluIdentityShowcase() {
               </span>
             </div>
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
-              Live Preview
+              {tx('Live Preview')}
             </span>
           </div>
 
@@ -273,23 +274,23 @@ export function BluIdentityShowcase() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-display text-2xl font-extrabold text-white">
-                          {displayName}
+                          {tx(displayName)}
                         </p>
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/25 px-3 py-1 text-xs font-bold text-[#93B5FF]">
                           <BadgeCheck className="h-3.5 w-3.5" />
-                          Identity Verified
+                          {tx('Identity Verified')}
                         </span>
                       </div>
-                      <p className="mt-1 text-base text-[#D1D5DB]">{displayHeadline}</p>
+                      <p className="mt-1 text-base text-[#D1D5DB]">{tx(displayHeadline)}</p>
                       <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-[#9CA3AF]">
                         <MapPin className="h-4 w-4 text-[#0055FF]" />
-                        {displayDistrict} District · English, සිංහල &amp; தமிழ்
+                        {tx('{0} District · English, සිංහල & தமிழ்', [tx(displayDistrict)])}
                       </p>
                     </div>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-bold text-emerald-300">
                     <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    Open to Work
+                    {tx('Open to Work')}
                   </span>
                 </div>
 
@@ -297,20 +298,20 @@ export function BluIdentityShowcase() {
                 <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.1] bg-[#181C23] p-5 sm:flex-row sm:items-center">
                   <div className="min-w-0">
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
-                      Your Shareable Public Profile URL
+                      {tx('Your Shareable Public Profile URL')}
                     </p>
                     <p className="mt-1.5 break-all font-mono text-base font-bold text-white">
                       {canonicalUrl}
                     </p>
                     <p className="mt-1 text-xs text-[#9CA3AF]">
-                      Works on WhatsApp previews, Google Search, printed cards, and PDF CVs.
+                      {tx('Works on WhatsApp previews, Google Search, printed cards, and PDF CVs.')}
                     </p>
                   </div>
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5">
                     {qrDataUrl ? (
                       <img
                         src={qrDataUrl}
-                        alt={`QR code for ${canonicalUrl}`}
+                        alt={tx('QR code for {0}', [canonicalUrl])}
                         className="h-full w-full object-contain"
                       />
                     ) : (
@@ -322,40 +323,40 @@ export function BluIdentityShowcase() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="rounded-2xl border border-white/[0.1] bg-[#181C23] p-5">
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
-                      Verified Credentials
+                      {tx('Verified Credentials')}
                     </p>
                     <div className="mt-3.5 space-y-2.5 text-sm">
                       <div className="flex items-center justify-between gap-2 text-white">
-                        <span>NVQ Level 4 Trade Cert</span>
-                        <span className="font-bold text-emerald-300">Verified</span>
+                        <span>{tx('NVQ Level 4 Trade Cert')}</span>
+                        <span className="font-bold text-emerald-300">{tx('Verified')}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2 text-[#D1D5DB]">
-                        <span>Employer Affiliation</span>
-                        <span className="font-bold text-emerald-300">Confirmed</span>
+                        <span>{tx('Employer Affiliation')}</span>
+                        <span className="font-bold text-emerald-300">{tx('Confirmed')}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2 text-[#B4BAC6]">
-                        <span>Additional Skills</span>
-                        <span className="text-[#9CA3AF]">Self-Declared</span>
+                        <span>{tx('Additional Skills')}</span>
+                        <span className="text-[#9CA3AF]">{tx('Self-Declared')}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="rounded-2xl border border-white/[0.1] bg-[#181C23] p-5">
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
-                      Included Automatically
+                      {tx('Included Automatically')}
                     </p>
                     <ul className="mt-3.5 space-y-2.5 text-sm text-[#D1D5DB]">
                       <li className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0055FF]" />
-                        Before &amp; After gallery (EXIF stripped)
+                        {tx('Before & After gallery (EXIF stripped)')}
                       </li>
                       <li className="flex items-center gap-2">
                         <FileText className="h-4 w-4 shrink-0 text-[#0055FF]" />
-                        Instant multilingual A4 PDF CV
+                        {tx('Instant multilingual A4 PDF CV')}
                       </li>
                       <li className="flex items-center gap-2">
                         <ShieldCheck className="h-4 w-4 shrink-0 text-[#0055FF]" />
-                        Private until explicit opt-in
+                        {tx('Private until explicit opt-in')}
                       </li>
                     </ul>
                   </div>
@@ -366,7 +367,7 @@ export function BluIdentityShowcase() {
             {activeTab === 'card' && (
               <div className="space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-[#D1D5DB]">Live Card Theme Switcher</p>
+                  <p className="text-sm font-semibold text-[#D1D5DB]">{tx('Live Card Theme Switcher')}</p>
                   <div className="inline-flex rounded-full border border-white/15 bg-[#181C23] p-1 text-xs font-bold">
                     {(['charcoal', 'cobalt', 'alabaster'] as CardTheme[]).map((t) => (
                       <button
@@ -396,13 +397,13 @@ export function BluIdentityShowcase() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <img src="/images/blu-logo.png" alt="Blu" className="h-7 w-7 rounded-full" />
+                      <img src="/images/blu-logo.png" alt={tx('Blu')} className="h-7 w-7 rounded-full" />
                       <span
                         className={`text-xs font-bold uppercase tracking-[0.18em] ${
                           cardTheme === 'alabaster' ? 'text-[#0055FF]' : 'text-white/90'
                         }`}
                       >
-                        Blu Card
+                        {tx('Blu Card')}
                       </span>
                     </div>
                     <span
@@ -412,21 +413,21 @@ export function BluIdentityShowcase() {
                           : 'bg-white/15 text-white'
                       }`}
                     >
-                      vCard + QR + WhatsApp
+                      {tx('vCard + QR + WhatsApp')}
                     </span>
                   </div>
 
                   <div className="mt-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                     <div className="min-w-0">
                       <p className="font-display text-2xl font-extrabold sm:text-3xl">
-                        {displayName}
+                        {tx(displayName)}
                       </p>
                       <p
                         className={`mt-1.5 text-sm ${
                           cardTheme === 'alabaster' ? 'text-[#4B5563]' : 'text-white/85'
                         }`}
                       >
-                        {displayHeadline} · {displayDistrict}
+                        {tx(displayHeadline)} · {tx(displayDistrict)}
                       </p>
                       <p className="mt-4 break-all font-mono text-sm font-bold">
                         blu.lk/in/{normalizedSlug}
@@ -436,7 +437,7 @@ export function BluIdentityShowcase() {
                       {qrDataUrl ? (
                         <img
                           src={qrDataUrl}
-                          alt={`QR code for ${canonicalUrl}`}
+                          alt={tx('QR code for {0}', [canonicalUrl])}
                           className="h-full w-full object-contain"
                         />
                       ) : (
@@ -448,13 +449,13 @@ export function BluIdentityShowcase() {
 
                 <div className="grid grid-cols-1 gap-2.5 text-center text-sm font-semibold text-[#E5E7EB] sm:grid-cols-3">
                   <div className="rounded-xl border border-white/[0.1] bg-[#181C23] py-3">
-                    Save .VCF Contact
+                    {tx('Save .VCF Contact')}
                   </div>
                   <div className="rounded-xl border border-white/[0.1] bg-[#181C23] py-3">
-                    Share on WhatsApp
+                    {tx('Share on WhatsApp')}
                   </div>
                   <div className="rounded-xl border border-white/[0.1] bg-[#181C23] py-3">
-                    Print PDF Card
+                    {tx('Print PDF Card')}
                   </div>
                 </div>
               </div>
@@ -465,13 +466,13 @@ export function BluIdentityShowcase() {
                 <div className="flex items-start justify-between gap-3 border-b border-white/[0.1] pb-5">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
-                      One-Tap Domestic Application · blu.lk/in/{normalizedSlug}
+                      {tx('One-Tap Domestic Application · blu.lk/in/{0}', [normalizedSlug])}
                     </p>
                     <p className="mt-1.5 font-display text-xl font-extrabold text-white">
-                      Senior 3-Phase Electrical Technician
+                      {tx('Senior 3-Phase Electrical Technician')}
                     </p>
                     <p className="mt-1 text-sm text-[#B4BAC6]">
-                      Verified Sri Lankan Engineering Employer · {displayDistrict} · Full-Time
+                      {tx('Verified Sri Lankan Engineering Employer · {0} · Full-Time', [tx(displayDistrict)])}
                     </p>
                   </div>
                   <Briefcase className="h-6 w-6 shrink-0 text-[#0055FF]" />
@@ -481,23 +482,21 @@ export function BluIdentityShowcase() {
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#181C23] px-4 py-3.5 text-white">
                     <span className="inline-flex items-center gap-2.5">
                       <UserCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-                      Permitted Profile, Skills, NVQ &amp; Portfolio
+                      {tx('Permitted Profile, Skills, NVQ & Portfolio')}
                     </span>
-                    <span className="font-bold text-emerald-300">Included</span>
+                    <span className="font-bold text-emerald-300">{tx('Included')}</span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#181C23] px-4 py-3.5 text-[#D1D5DB]">
                     <span className="inline-flex items-center gap-2.5">
                       <Lock className="h-4 w-4 shrink-0 text-[#60A5FA]" />
-                      Private NIC Scans, Selfies &amp; KYC Files
+                      {tx('Private NIC Scans, Selfies & KYC Files')}
                     </span>
-                    <span className="font-bold text-[#93B5FF]">Never Shared</span>
+                    <span className="font-bold text-[#93B5FF]">{tx('Never Shared')}</span>
                   </div>
                 </div>
 
                 <p className="rounded-xl border border-[#0055FF]/35 bg-[#0055FF]/15 px-5 py-4 text-sm leading-relaxed text-[#E2E8F0]">
-                  Blu freezes an immutable snapshot of{' '}
-                  <strong className="font-mono text-white">blu.lk/in/{normalizedSlug}</strong> when
-                  you apply so later profile edits never silently alter past applications.
+                  {tx('Blu saves a copy of {0} when you apply, so later profile edits never change past applications.', [`blu.lk/in/${normalizedSlug}`])}
                 </p>
               </div>
             )}

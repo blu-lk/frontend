@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -50,6 +51,7 @@ export function JobsExplorer({
     verified_company_only?: boolean;
   };
 }) {
+  const tx = useT();
   const router = useRouter();
   const { authenticated } = useAuth();
 
@@ -66,26 +68,26 @@ export function JobsExplorer({
 
   const tradeOptions: BluSelectOption[] = useMemo(
     () => [
-      { value: '', label: 'All Skilled Trades' },
+      { value: '', label: tx('All Skilled Trades') },
       ...taxonomies.categories.map((c) => ({ value: c.slug, label: c.name })),
     ],
-    [taxonomies.categories]
+    [taxonomies.categories, tx]
   );
 
   const districtOptions: BluSelectOption[] = useMemo(
     () => [
-      { value: '', label: 'All Districts' },
-      ...taxonomies.districts.map((d) => ({ value: d, label: d })),
+      { value: '', label: tx('All Districts') },
+      ...taxonomies.districts.map((d) => ({ value: d, label: tx(d) })),
     ],
-    [taxonomies.districts]
+    [taxonomies.districts, tx]
   );
 
   const nvqOptions: BluSelectOption[] = useMemo(
     () => [
-      { value: '', label: 'Any NVQ Level' },
-      ...taxonomies.nvq_levels.map((n) => ({ value: n.code, label: `Min ${n.label}` })),
+      { value: '', label: tx('Any NVQ Level') },
+      ...taxonomies.nvq_levels.map((n) => ({ value: n.code, label: tx('Min {0}', [tx(n.label)]) })),
     ],
-    [taxonomies.nvq_levels]
+    [taxonomies.nvq_levels, tx]
   );
 
   function navigateWithFilters() {
@@ -156,37 +158,37 @@ export function JobsExplorer({
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
             <input
               type="text"
-              aria-label="Search career opportunities"
+              aria-label={tx('Search career opportunities')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search job title, skill, or employer..."
+              placeholder={tx('Search job title, skill, or employer...')}
               className="blu-input pl-11"
             />
           </div>
 
           <div className="hidden md:col-span-3 md:block">
             <BluSelect
-              ariaLabel="Trade"
+              ariaLabel={tx('Trade')}
               value={trade}
               onChange={setTrade}
               options={tradeOptions}
-              placeholder="All Skilled Trades"
+              placeholder={tx('All Skilled Trades')}
             />
           </div>
 
           <div className="hidden md:col-span-2 md:block">
             <BluSelect
-              ariaLabel="District"
+              ariaLabel={tx('District')}
               value={district}
               onChange={setDistrict}
               options={districtOptions}
-              placeholder="All Districts"
+              placeholder={tx('All Districts')}
             />
           </div>
 
           <div className="flex gap-2.5 md:col-span-2">
             <Button type="submit" variant="charcoal" size="md" className="flex-1 rounded-control">
-              Search Roles
+              {tx('Search Roles')}
             </Button>
             <Button
               type="button"
@@ -196,7 +198,7 @@ export function JobsExplorer({
               className="rounded-control px-4 md:hidden"
             >
               <Filter className="h-4 w-4" />
-              <span>Filters</span>
+              <span>{tx('Filters')}</span>
               {activeFilterCount > 0 && (
                 <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-blu-electric px-1.5 text-[11px] font-bold text-white">
                   {activeFilterCount}
@@ -218,7 +220,7 @@ export function JobsExplorer({
                   : 'border-[#E2E4E9] bg-white text-[#4B5563] hover:border-[#111318] hover:text-[#111318]'
               }`}
             >
-              All Types
+              {tx('All Types')}
             </button>
             {Object.entries(EMP_LABELS).map(([key, label]) => (
               <button
@@ -231,7 +233,7 @@ export function JobsExplorer({
                     : 'border-[#E2E4E9] bg-white text-[#4B5563] hover:border-[#111318] hover:text-[#111318]'
                 }`}
               >
-                {label}
+                {tx(label)}
               </button>
             ))}
           </div>
@@ -239,11 +241,11 @@ export function JobsExplorer({
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <div className="w-48">
               <BluSelect
-                ariaLabel="Minimum NVQ level"
+                ariaLabel={tx('Minimum NVQ level')}
                 value={minNvq}
                 onChange={setMinNvq}
                 options={nvqOptions}
-                placeholder="Any NVQ Level"
+                placeholder={tx('Any NVQ Level')}
               />
             </div>
             <label className="flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#DCE0E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318]">
@@ -253,7 +255,7 @@ export function JobsExplorer({
                 onChange={(e) => setVerifiedOnly(e.target.checked)}
                 className="h-3.5 w-3.5 rounded accent-[#111318]"
               />
-              Verified Employers Only
+              {tx('Verified Employers Only')}
             </label>
           </div>
         </div>
@@ -262,10 +264,9 @@ export function JobsExplorer({
       {/* Results Header */}
       <div className="mt-7 flex flex-wrap items-center justify-between gap-2 text-sm text-blu-inkSecondary">
         <span>
-          <strong className="text-blu-ink tabular-nums">{total}</strong> domestic Sri Lankan{' '}
-          {total === 1 ? 'opportunity' : 'opportunities'} open
+          {total === 1 ? tx('1 job open in Sri Lanka') : tx('{0} jobs open in Sri Lanka', [total])}
         </span>
-        <span>Apply in one tap using your Blu Professional Profile</span>
+        <span>{tx('Apply in one tap using your Blu Professional Profile')}</span>
       </div>
 
       {/* Swiss Typographic Hairline Opportunity Index */}
@@ -273,20 +274,20 @@ export function JobsExplorer({
         <div className="mt-6">
           <EmptyState
             icon={<Briefcase className="h-6 w-6" />}
-            title="No matching open roles yet"
-            description="Keep your Blu Professional Profile published and open to work so verified Sri Lankan employers can discover you, or register your company to post the first roles."
+            title={tx('No matching open roles yet')}
+            description={tx('Keep your Blu Professional Profile published and open to work so verified Sri Lankan employers can discover you, or register your company to post the first roles.')}
             actions={
               <>
                 {activeFilterCount > 0 && (
                   <Button variant="outline" onClick={resetAllFilters}>
-                    Reset Filters
+                    {tx('Reset Filters')}
                   </Button>
                 )}
                 <LinkButton href="/companies/register" variant="primary">
-                  Post a Skilled Vacancy
+                  {tx('Post a Skilled Vacancy')}
                 </LinkButton>
                 <LinkButton href="/professionals" variant="outline">
-                  Browse Skilled Professionals
+                  {tx('Browse Skilled Professionals')}
                 </LinkButton>
               </>
             }
@@ -314,7 +315,7 @@ export function JobsExplorer({
                           {job.company.is_verified && (
                             <BadgeCheck
                               className="h-4 w-4 text-blu-electric"
-                              aria-label="Verified Employer"
+                              aria-label={tx('Verified Employer')}
                             />
                           )}
                         </Link>
@@ -322,7 +323,7 @@ export function JobsExplorer({
                       <span>·</span>
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-4 w-4 text-blu-inkMuted" />
-                        {job.district}, Sri Lanka
+                        {tx('{0}, Sri Lanka', [job.district])}
                       </span>
                     </div>
 
@@ -334,17 +335,17 @@ export function JobsExplorer({
 
                     <div className="mt-3.5 flex flex-wrap gap-2">
                       <Badge variant="charcoal">
-                        {EMP_LABELS[job.employment_type] || job.employment_type}
+                        {tx(EMP_LABELS[job.employment_type]) || job.employment_type}
                       </Badge>
                       {job.trade_category && (
                         <Badge variant="neutral">{job.trade_category.name}</Badge>
                       )}
                       {job.min_nvq_level && (
-                        <Badge variant="identity">Min NVQ {job.min_nvq_level}</Badge>
+                        <Badge variant="identity">{tx('Min NVQ {0}', [job.min_nvq_level])}</Badge>
                       )}
                       {job.min_years_experience > 0 && (
                         <Badge variant="selfDeclared">
-                          {job.min_years_experience}+ yrs experience
+                          {tx('{0}+ yrs experience', [job.min_years_experience])}
                         </Badge>
                       )}
                       {salaryText && <Badge variant="salary">{salaryText}</Badge>}
@@ -355,7 +356,7 @@ export function JobsExplorer({
                     <button
                       type="button"
                       onClick={() => toggleSave(job)}
-                      aria-label={job.is_saved ? 'Unsave opportunity' : 'Save opportunity'}
+                      aria-label={job.is_saved ? tx('Unsave opportunity') : tx('Save opportunity')}
                       className={`inline-flex h-12 w-12 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                         job.is_saved
                           ? 'border-blu-electric bg-blu-electricTint text-blu-electric'
@@ -374,7 +375,7 @@ export function JobsExplorer({
                       size="md"
                       className="flex-1 sm:flex-none"
                     >
-                      {job.has_applied ? 'View Application' : 'Review & Apply'}
+                      {job.has_applied ? tx('View Application') : tx('Review & Apply')}
                       <ArrowRight className="h-4 w-4" />
                     </LinkButton>
                   </div>
@@ -389,8 +390,8 @@ export function JobsExplorer({
       <BottomSheet
         open={mobileSheetOpen}
         onClose={() => setMobileSheetOpen(false)}
-        title="Filter Careers"
-        subtitle="Filter domestic Sri Lankan roles by trade, district, employment type, and NVQ level."
+        title={tx('Filter Careers')}
+        subtitle={tx('Filter domestic Sri Lankan roles by trade, district, employment type, and NVQ level.')}
         footer={
           <div className="flex gap-3">
             <Button
@@ -403,7 +404,7 @@ export function JobsExplorer({
               }}
               className="flex-1"
             >
-              Reset
+              {tx('Reset')}
             </Button>
             <Button
               type="button"
@@ -415,36 +416,36 @@ export function JobsExplorer({
               }}
               className="flex-[2]"
             >
-              Show Roles
+              {tx('Show Roles')}
             </Button>
           </div>
         }
       >
         <div className="space-y-5">
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-blu-ink">Skilled Trade</label>
+            <label className="mb-1.5 block text-sm font-semibold text-blu-ink">{tx('Skilled Trade')}</label>
             <BluSelect
-              ariaLabel="Mobile Trade filter"
+              ariaLabel={tx('Mobile Trade filter')}
               value={trade}
               onChange={setTrade}
               options={tradeOptions}
-              placeholder="All Skilled Trades"
+              placeholder={tx('All Skilled Trades')}
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-blu-ink">District</label>
+            <label className="mb-1.5 block text-sm font-semibold text-blu-ink">{tx('District')}</label>
             <BluSelect
-              ariaLabel="Mobile District filter"
+              ariaLabel={tx('Mobile District filter')}
               value={district}
               onChange={setDistrict}
               options={districtOptions}
-              placeholder="All Districts"
+              placeholder={tx('All Districts')}
             />
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-semibold text-blu-ink">Employment Type</p>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('Employment Type')}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -455,7 +456,7 @@ export function JobsExplorer({
                     : 'bg-blu-warm text-blu-inkSecondary'
                 }`}
               >
-                All Types
+                {tx('All Types')}
               </button>
               {Object.entries(EMP_LABELS).map(([key, label]) => (
                 <button
@@ -468,7 +469,7 @@ export function JobsExplorer({
                       : 'bg-blu-warm text-blu-inkSecondary'
                   }`}
                 >
-                  {label}
+                  {tx(label)}
                 </button>
               ))}
             </div>
@@ -476,14 +477,14 @@ export function JobsExplorer({
 
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-blu-ink">
-              Minimum NVQ Level
+              {tx('Minimum NVQ Level')}
             </label>
             <BluSelect
-              ariaLabel="Mobile Minimum NVQ level"
+              ariaLabel={tx('Minimum NVQ level')}
               value={minNvq}
               onChange={setMinNvq}
               options={nvqOptions}
-              placeholder="Any NVQ Level"
+              placeholder={tx('Any NVQ Level')}
             />
           </div>
 
@@ -494,7 +495,7 @@ export function JobsExplorer({
               onChange={(e) => setVerifiedOnly(e.target.checked)}
               className="h-4 w-4 rounded accent-blu-electric"
             />
-            Verified Employers Only
+            {tx('Verified Employers Only')}
           </label>
         </div>
       </BottomSheet>

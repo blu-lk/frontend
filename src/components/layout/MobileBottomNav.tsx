@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Briefcase, Home, UserCircle2, Users } from 'lucide-react';
 import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
-import { useLocale } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 
 /**
  * Native-feeling thumb-zone bottom navigation bar for mobile viewports (< lg).
  * Automatically yields on job/profile detail routes that render a dedicated sticky action bar.
  */
 export function MobileBottomNav() {
+  const tx = useT();
   const pathname = usePathname();
   const { user, loading } = useAuth();
   const { dict } = useLocale();
@@ -54,7 +55,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      aria-label="Mobile bottom navigation"
+      aria-label={tx('Mobile bottom navigation')}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-blu-border bg-white/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-4">
@@ -71,7 +72,7 @@ export function MobileBottomNav() {
               }`}
             >
               <Icon className={`h-5 w-5 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
-              <span className="truncate">{item.label}</span>
+              <span className="truncate">{tx(item.label)}</span>
             </Link>
           );
         })}

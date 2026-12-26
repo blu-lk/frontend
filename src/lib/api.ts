@@ -10,6 +10,12 @@ const PUBLIC_MEDIA_BASE = (
   'http://127.0.0.1:8000'
 ).replace(/\/$/, '');
 
+// Set by lib/i18n-server so this module stays importable from client components.
+let resolveServerLocale: (() => Promise<string>) | null = null;
+export function registerServerLocale(resolver: () => Promise<string>) {
+  resolveServerLocale = resolver;
+}
+
 export const BFF_SESSION_SENTINEL = '__bff_cookie__';
 
 export function getApiUrl(path: string): string {
@@ -105,9 +111,14 @@ export async function apiFetch<T>(
         mergedHeaders['X-Blu-CSRF'] = csrf;
       }
     }
-  } else if (token && token !== BFF_SESSION_SENTINEL) {
-    // Explicit server-to-server Bearer token (only on server components/route handlers).
-    mergedHeaders.Authorization = `Bearer ${token}`;
+  } else {
+    if (!mergedHeaders['Accept-Language'] && resolveServerLocale) {
+      mergedHeaders['Accept-Language'] = await resolveServerLocale();
+    }
+    if (token && token !== BFF_SESSION_SENTINEL) {
+      // Explicit server-to-server Bearer token (only on server components/route handlers).
+      mergedHeaders.Authorization = `Bearer ${token}`;
+    }
   }
 
   const nextOpts: RequestInit & { next?: { revalidate?: number | false } } = {

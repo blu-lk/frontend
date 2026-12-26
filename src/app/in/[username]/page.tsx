@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
@@ -23,7 +24,9 @@ import { ProfileQuickQrCard } from '@/components/pro/ProfileQuickQrCard';
 import { ProfileNetworkActions } from '@/components/network/ProfileNetworkActions';
 import { Badge } from '@/components/ui/Badge';
 import { JsonLd } from '@/components/seo/JsonLd';
-import type { ProfessionalProfileDetail } from '@/types/pro';
+import { PostFeed } from '@/components/posts/PostFeed';
+import { WorkerDisclaimer } from '@/components/legal/WorkerDisclaimer';
+import type { ProfessionalProfileDetail, WorkPostPage } from '@/types/pro';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,12 +89,18 @@ export default async function PublicProfessionalProfilePage({
 }: {
   params: Promise<{ username: string }>;
 }) {
+  const tx = await getT();
   const { username } = await params;
   const profile = await loadPublicProfile(username);
 
   if (!profile) {
     notFound();
   }
+
+  const posts = await apiFetch<WorkPostPage>(`/api/v1/professionals/${profile.slug}/posts`, {
+    token: null,
+    cache: 'no-store',
+  }).catch(() => null);
 
   const canonicalUrl = `${SITE_URL}/in/${profile.slug}`;
   const avatarSrc = profile.avatar_url ? resolveMediaUrl(profile.avatar_url) : null;
@@ -153,7 +162,7 @@ export default async function PublicProfessionalProfilePage({
         {coverSrc ? (
           <img
             src={coverSrc}
-            alt={`${profile.name} field work cover`}
+            alt={tx('{0} field work cover', [profile.name])}
             className="h-full w-full object-cover object-center opacity-85"
           />
         ) : (
@@ -166,7 +175,7 @@ export default async function PublicProfessionalProfilePage({
             className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/20 bg-blu-charcoal/70 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:border-white/50 hover:bg-blu-charcoal"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Discover Skilled Professionals
+            {tx('Discover Skilled Professionals')}
           </Link>
         </div>
       </div>
@@ -191,7 +200,7 @@ export default async function PublicProfessionalProfilePage({
                 )}
                 {profile.verification.identity_verified && (
                   <span
-                    title="Blu Identity Verified"
+                    title={tx('Blu Identity Verified')}
                     className="absolute -bottom-1.5 -right-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-blu-electric text-white shadow-sm"
                   >
                     <BadgeCheck className="h-4 w-4" />
@@ -209,13 +218,13 @@ export default async function PublicProfessionalProfilePage({
                     {profile.verification.identity_verified && (
                       <Badge variant="identity">
                         <BadgeCheck className="h-3.5 w-3.5" />
-                        Identity Verified
+                        {tx('Identity Verified')}
                       </Badge>
                     )}
                     {profile.verification.qualification_verified && (
                       <Badge variant="qualification">
                         <ShieldCheck className="h-3.5 w-3.5" />
-                        Qualification Verified
+                        {tx('Qualification Verified')}
                       </Badge>
                     )}
                   </div>
@@ -238,21 +247,20 @@ export default async function PublicProfessionalProfilePage({
                   {profile.district && (
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-4 w-4 text-blu-inkMuted" />
-                      {profile.sub_location ? `${profile.sub_location}, ` : ''}
-                      {profile.district}, Sri Lanka
+                      {tx('{0}{1}, Sri Lanka', [profile.sub_location ? `${profile.sub_location}, ` : '', tx(profile.district)])}
                     </span>
                   )}
                   {profile.languages.length > 0 && (
-                    <span>· {profile.languages.join(', ')}</span>
+                    <span>· {profile.languages.map((name) => tx(name)).join(', ')}</span>
                   )}
                 </div>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {profile.open_to_work && <Badge variant="openToWork">Open to Work</Badge>}
+              {profile.open_to_work && <Badge variant="openToWork">{tx('Open to Work')}</Badge>}
               {profile.available_for_contract && (
-                <Badge variant="neutral">Available for Contracts</Badge>
+                <Badge variant="neutral">{tx('Available for Contracts')}</Badge>
               )}
             </div>
           </div>
@@ -261,36 +269,36 @@ export default async function PublicProfessionalProfilePage({
           <div className="mt-7 grid grid-cols-2 gap-3 rounded-card border border-blu-border bg-blu-warm p-4 sm:grid-cols-4 sm:p-5">
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blu-inkMuted">
-                Experience
+                {tx('Experience')}
               </p>
               <p className="mt-1 font-display text-lg font-extrabold text-blu-ink tabular-nums">
-                {profile.years_experience > 0 ? `${profile.years_experience} Years` : 'Emerging Pro'}
+                {profile.years_experience > 0 ? tx('{0} Years', [profile.years_experience]) : tx('Emerging Pro')}
               </p>
             </div>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blu-inkMuted">
-                NVQ / Credentials
+                {tx('NVQ / Credentials')}
               </p>
               <p className="mt-1 font-display text-lg font-extrabold text-blu-ink tabular-nums">
-                {highestNvq ? `NVQ ${highestNvq}` : `${profile.qualifications.length} Listed`}
+                {highestNvq ? `NVQ ${highestNvq}` : tx('{0} Listed', [profile.qualifications.length])}
               </p>
             </div>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blu-inkMuted">
-                Proof of Work
+                {tx('Proof of Work')}
               </p>
               <p className="mt-1 font-display text-lg font-extrabold text-blu-ink tabular-nums">
-                {profile.projects.length} {profile.projects.length === 1 ? 'Project' : 'Projects'}
+                {profile.projects.length} {profile.projects.length === 1 ? tx('Project') : tx('Projects')}
               </p>
             </div>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blu-inkMuted">
-                Network
+                {tx('Network')}
               </p>
               <p className="mt-1 inline-flex items-center gap-1.5 font-display text-lg font-extrabold text-blu-ink tabular-nums">
                 <Users className="h-4 w-4 text-blu-electric" />
                 {profile.network_stats?.connections_count ?? 0}
-                <span className="text-xs font-semibold text-blu-inkSecondary">connections</span>
+                <span className="text-xs font-semibold text-blu-inkSecondary">{tx('connections')}</span>
               </p>
             </div>
           </div>
@@ -314,7 +322,7 @@ export default async function PublicProfessionalProfilePage({
             <section className="rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="type-meta text-blu-inkMuted">
-                  Portfolio &amp; Completed Work ({profile.projects.length})
+                  {tx('Portfolio & Completed Work ({0})', [profile.projects.length])}
                 </h2>
               </div>
 
@@ -361,7 +369,7 @@ export default async function PublicProfessionalProfilePage({
                             {project.title}
                           </Link>
                           <p className="mt-1 text-xs font-medium text-blu-inkSecondary">
-                            {[project.trade_category?.name, project.district, project.completed_year]
+                            {[project.trade_category?.name, tx(project.district), project.completed_year]
                               .filter(Boolean)
                               .join(' · ')}
                           </p>
@@ -370,7 +378,7 @@ export default async function PublicProfessionalProfilePage({
                           href={`/projects/${project.slug}`}
                           className="inline-flex items-center gap-1.5 text-sm font-semibold text-blu-electric hover:underline"
                         >
-                          Case study
+                          {tx('Case study')}
                           <ExternalLink className="h-3.5 w-3.5" />
                         </Link>
                       </div>
@@ -398,15 +406,28 @@ export default async function PublicProfessionalProfilePage({
                 </div>
               ) : (
                 <p className="mt-4 text-sm text-blu-inkMuted">
-                  No public portfolio projects published yet.
+                  {tx('No public portfolio projects published yet.')}
                 </p>
               )}
             </section>
 
+            {/* Work updates */}
+            {posts && posts.posts.length > 0 && (
+              <section className="rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
+                <h2 className="type-meta mb-5 text-blu-inkMuted">{tx('Work updates')}</h2>
+                <PostFeed
+                  endpoint={`/api/v1/professionals/${profile.slug}/posts`}
+                  initial={posts}
+                  showAuthor={false}
+                  emptyText=""
+                />
+              </section>
+            )}
+
             {/* About */}
             {profile.bio && (
               <section className="rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
-                <h2 className="type-meta text-blu-inkMuted">About</h2>
+                <h2 className="type-meta text-blu-inkMuted">{tx('About')}</h2>
                 <p className="mt-4 whitespace-pre-line text-base leading-[1.8] text-blu-ink">
                   {profile.bio}
                 </p>
@@ -425,7 +446,7 @@ export default async function PublicProfessionalProfilePage({
             {/* Skills */}
             {profile.skills.length > 0 && (
               <section className="rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
-                <h2 className="type-meta text-blu-inkMuted">Trade Skills</h2>
+                <h2 className="type-meta text-blu-inkMuted">{tx('Trade Skills')}</h2>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {profile.skills.map((skill) => (
                     <Link
@@ -436,7 +457,7 @@ export default async function PublicProfessionalProfilePage({
                       <span>{skill.name}</span>
                       {skill.proficiency && (
                         <span className="font-mono text-[10px] font-semibold uppercase text-blu-inkMuted">
-                          · {skill.proficiency}
+                          · {tx(skill.proficiency)}
                         </span>
                       )}
                     </Link>
@@ -448,7 +469,7 @@ export default async function PublicProfessionalProfilePage({
             {/* Work Experience */}
             {profile.experiences.length > 0 && (
               <section className="rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
-                <h2 className="type-meta text-blu-inkMuted">Work Experience &amp; Affiliations</h2>
+                <h2 className="type-meta text-blu-inkMuted">{tx('Work Experience & Affiliations')}</h2>
                 <div className="mt-5 divide-y divide-blu-border/70">
                   {profile.experiences.map((exp) => (
                     <div key={exp.id} className="py-5 first:pt-0 last:pb-0">
@@ -461,12 +482,12 @@ export default async function PublicProfessionalProfilePage({
                             {exp.affiliation_status === 'verified' ? (
                               <Badge variant="qualification">
                                 <CheckCircle2 className="h-3 w-3" />
-                                Verified Affiliation
+                                {tx('Verified Affiliation')}
                               </Badge>
                             ) : exp.affiliation_status === 'pending' ? (
-                              <Badge variant="neutral">Affiliation Pending</Badge>
+                              <Badge variant="neutral">{tx('Affiliation Pending')}</Badge>
                             ) : (
-                              <Badge variant="selfDeclared">Self-Declared</Badge>
+                              <Badge variant="selfDeclared">{tx('Self-Declared')}</Badge>
                             )}
                           </div>
                           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-medium text-blu-inkSecondary">
@@ -481,13 +502,13 @@ export default async function PublicProfessionalProfilePage({
                             ) : (
                               <span>{exp.company_name}</span>
                             )}
-                            {exp.district ? <span>· {exp.district}</span> : null}
+                            {exp.district ? <span>· {tx(exp.district)}</span> : null}
                           </p>
                         </div>
                         <span className="font-mono text-xs font-semibold text-blu-inkMuted tabular-nums">
                           {[
                             exp.start_date?.slice(0, 7),
-                            exp.is_current ? 'Present' : exp.end_date?.slice(0, 7),
+                            exp.is_current ? tx('Present') : exp.end_date?.slice(0, 7),
                           ]
                             .filter(Boolean)
                             .join(' to ')}
@@ -508,7 +529,7 @@ export default async function PublicProfessionalProfilePage({
             {(profile.qualifications.length > 0 || profile.educations.length > 0) && (
               <section className="rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
                 <h2 className="type-meta text-blu-inkMuted">
-                  Qualifications, NVQ &amp; Vocational Education
+                  {tx('Qualifications, NVQ & Vocational Education')}
                 </h2>
 
                 {profile.qualifications.length > 0 && (
@@ -523,22 +544,22 @@ export default async function PublicProfessionalProfilePage({
                           <div>
                             <h3 className="font-display text-base font-extrabold text-blu-ink">
                               {q.title}
-                              {q.nvq_level ? ` (NVQ ${q.nvq_level})` : ''}
+                              {q.nvq_level ? tx(' (NVQ {0})', [q.nvq_level]) : ''}
                             </h3>
                             <p className="mt-0.5 text-sm text-blu-inkSecondary">
                               {q.issuer}
-                              {q.issued_at ? ` · Issued ${q.issued_at.slice(0, 7)}` : ''}
+                              {q.issued_at ? tx(' · Issued {0}', [q.issued_at.slice(0, 7)]) : ''}
                             </p>
                           </div>
                         </div>
                         {q.verification_status === 'verified' ? (
                           <Badge variant="qualification" className="self-start sm:self-center">
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            Qualification Verified
+                            {tx('Qualification Verified')}
                           </Badge>
                         ) : (
                           <Badge variant="selfDeclared" className="self-start sm:self-center">
-                            Self-Declared
+                            {q.verification_status === 'expired' ? tx('Expired') : tx('Self-Declared')}
                           </Badge>
                         )}
                       </div>
@@ -558,7 +579,7 @@ export default async function PublicProfessionalProfilePage({
                           <p className="text-sm text-blu-inkSecondary">
                             {edu.institution}
                             {edu.start_year
-                              ? ` · ${edu.start_year} - ${edu.is_current ? 'Present' : edu.end_year || ''}`
+                              ? ` · ${edu.start_year} - ${edu.is_current ? tx('Present') : edu.end_year || ''}`
                               : ''}
                           </p>
                         </div>
@@ -575,10 +596,10 @@ export default async function PublicProfessionalProfilePage({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="inline-flex items-center gap-2 type-meta text-blu-inkMuted">
                     <MessageSquareQuote className="h-4 w-4 text-blu-electric" />
-                    Professional Recommendations ({profile.recommendations.length})
+                    {tx('Professional Recommendations ({0})', [profile.recommendations.length])}
                   </h2>
                   <span className="text-xs text-blu-inkMuted">
-                    Relationship evidence explicitly labeled
+                    {tx('Relationship evidence explicitly labeled')}
                   </span>
                 </div>
 
@@ -599,13 +620,11 @@ export default async function PublicProfessionalProfilePage({
                             </Link>
                           ) : (
                             <p className="font-display text-base font-extrabold text-blu-ink">
-                              {rec.author?.name || 'Blu Professional'}
+                              {rec.author?.name || tx('Blu Professional')}
                             </p>
                           )}
                           <p className="text-xs text-blu-inkSecondary">
-                            {rec.author?.headline ? `${rec.author.headline} · ` : ''}
-                            Relationship: {rec.relationship_type.replace('_', ' ')}
-                            {rec.relationship_context ? ` (${rec.relationship_context})` : ''}
+                            {tx('{0}Relationship: {1}{2}', [rec.author?.headline ? `${rec.author.headline} · ` : '', tx(rec.relationship_type.replace('_', ' ')), rec.relationship_context ? ` (${rec.relationship_context})` : ''])}
                           </p>
                         </div>
                         <Badge
@@ -616,7 +635,7 @@ export default async function PublicProfessionalProfilePage({
                               : 'selfDeclared'
                           }
                         >
-                          {rec.evidence_label}
+                          {tx(rec.evidence_label)}
                         </Badge>
                       </div>
                       <p className="mt-3 text-base leading-relaxed text-blu-ink">
@@ -633,26 +652,26 @@ export default async function PublicProfessionalProfilePage({
           <aside className="space-y-6 lg:col-span-4">
             <div className="lg:sticky lg:top-28 space-y-6">
               <div className="rounded-panel border border-blu-border bg-blu-surface p-6">
-                <h2 className="type-meta text-blu-inkMuted">Verification Status</h2>
+                <h2 className="type-meta text-blu-inkMuted">{tx('Verification Status')}</h2>
                 <ul className="mt-4 space-y-3.5 text-sm">
                   <li className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-blu-ink">Government ID &amp; Selfie</span>
+                    <span className="font-medium text-blu-ink">{tx('Government ID & Selfie')}</span>
                     <Badge
                       variant={profile.verification.identity_verified ? 'identity' : 'selfDeclared'}
                     >
-                      {profile.verification.identity_verified ? 'Identity Verified' : 'Self-Declared'}
+                      {profile.verification.identity_verified ? tx('Identity Verified') : tx('Self-Declared')}
                     </Badge>
                   </li>
                   <li className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-blu-ink">Trade Credentials</span>
+                    <span className="font-medium text-blu-ink">{tx('Trade Credentials')}</span>
                     <Badge
                       variant={profile.verification.trade_verified ? 'identity' : 'selfDeclared'}
                     >
-                      {profile.verification.trade_verified ? 'Trade Verified' : 'Self-Declared'}
+                      {profile.verification.trade_verified ? tx('Trade Verified') : tx('Self-Declared')}
                     </Badge>
                   </li>
                   <li className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-blu-ink">NVQ / Certificates</span>
+                    <span className="font-medium text-blu-ink">{tx('NVQ / Certificates')}</span>
                     <Badge
                       variant={
                         profile.verification.qualification_verified
@@ -661,8 +680,8 @@ export default async function PublicProfessionalProfilePage({
                       }
                     >
                       {profile.verification.qualification_verified
-                        ? 'Qualification Verified'
-                        : 'Self-Declared'}
+                        ? tx('Qualification Verified')
+                        : tx('Self-Declared')}
                     </Badge>
                   </li>
                 </ul>
@@ -672,6 +691,8 @@ export default async function PublicProfessionalProfilePage({
                   <span>{profile.verification.disclaimer}</span>
                 </div>
               </div>
+
+              <WorkerDisclaimer />
 
               <ProfileQuickQrCard
                 slug={profile.slug}
@@ -711,7 +732,7 @@ export default async function PublicProfessionalProfilePage({
             href={`/in/${profile.slug}/card`}
             className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           >
-            Open Blu Card
+            {tx('Open Blu Card')}
           </Link>
         </div>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import {
   AirVent,
@@ -278,6 +279,7 @@ function categoryColor(cat: ApplianceCategory): string {
 }
 
 export default function SriLankaElectricityCalculatorPage() {
+  const tx = useT();
   const [mode, setMode] = useState<'builder' | 'quick'>('builder');
   const [quickUnits, setQuickUnits] = useState<number>(220);
   const [billingDays, setBillingDays] = useState<number>(30);
@@ -564,8 +566,8 @@ export default function SriLankaElectricityCalculatorPage() {
 
   return (
     <ToolShell
-      title="Sri Lanka Electricity & AC Cost Calculator"
-      subtitle="Estimate monthly CEB domestic bills in LKR, audit home appliance usage, and simulate AC servicing savings."
+      title={tx('Sri Lanka Electricity & AC Cost Calculator')}
+      subtitle={tx('Estimate monthly CEB domestic bills in LKR, audit home appliance usage, and simulate AC servicing savings.')}
       actions={
         <>
           <button
@@ -574,7 +576,7 @@ export default function SriLankaElectricityCalculatorPage() {
             className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] transition hover:border-[#1D1D1F]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset
+            {tx('Reset')}
           </button>
           <button
             type="button"
@@ -583,7 +585,7 @@ export default function SriLankaElectricityCalculatorPage() {
             className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0044CC] disabled:opacity-60"
           >
             <Download className="h-3.5 w-3.5" />
-            {exporting ? 'Generating PDF...' : 'Download Energy Report PDF'}
+            {exporting ? tx('Generating PDF...') : tx('Download Energy Report PDF')}
           </button>
         </>
       }
@@ -603,7 +605,7 @@ export default function SriLankaElectricityCalculatorPage() {
                     : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                 }`}
               >
-                Home Appliance Builder
+                {tx('Home Appliance Builder')}
               </button>
               <button
                 type="button"
@@ -614,7 +616,7 @@ export default function SriLankaElectricityCalculatorPage() {
                     : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                 }`}
               >
-                Quick Units (kWh)
+                {tx('Quick Units (kWh)')}
               </button>
             </div>
 
@@ -629,7 +631,7 @@ export default function SriLankaElectricityCalculatorPage() {
                 }`}
               >
                 <Sliders className="h-3.5 w-3.5" />
-                Edit CEB Rates
+                {tx('Edit CEB Rates')}
               </button>
             </div>
           </div>
@@ -640,10 +642,10 @@ export default function SriLankaElectricityCalculatorPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
                 <div>
                   <h2 className="text-sm font-bold text-[#1D1D1F]">
-                    Reference Sri Lanka CEB Domestic Rates (LKR / kWh)
+                    {tx('Reference Sri Lanka CEB Domestic Rates (LKR / kWh)')}
                   </h2>
                   <p className="text-xs text-[#6E6E73]">
-                    Pre-filled with reference domestic slabs. Adjust any slab rate if CEB updates tariffs.
+                    {tx('Pre-filled with reference domestic slabs. Adjust any slab rate if CEB updates tariffs.')}
                   </p>
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
@@ -653,7 +655,7 @@ export default function SriLankaElectricityCalculatorPage() {
                     onChange={(e) => setIncludeSscl(e.target.checked)}
                     className="h-4 w-4 rounded accent-[#0055FF]"
                   />
-                  Include {rates.ssclPercent}% SSCL
+                  {tx('Include {0}% SSCL', [rates.ssclPercent])}
                 </label>
               </div>
 
@@ -677,7 +679,7 @@ export default function SriLankaElectricityCalculatorPage() {
                   ] as [keyof TariffRates, string][]
                 ).map(([key, label]) => (
                   <label key={key} className="block">
-                    <span className="text-[11px] font-semibold text-[#6E6E73]">{label}</span>
+                    <span className="text-[11px] font-semibold text-[#6E6E73]">{tx(label)}</span>
                     <input
                       type="number"
                       step="0.5"
@@ -700,17 +702,17 @@ export default function SriLankaElectricityCalculatorPage() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
-                    Monthly Electricity Usage
+                    {tx('Monthly Electricity Usage')}
                   </span>
                   <div className="mt-1 flex items-baseline gap-2">
                     <span className="font-display text-4xl font-extrabold tracking-tight text-[#1D1D1F] tabular-nums">
                       {quickUnits}
                     </span>
-                    <span className="text-sm font-semibold text-[#6E6E73]">kWh / month</span>
+                    <span className="text-sm font-semibold text-[#6E6E73]">{tx('kWh / month')}</span>
                   </div>
                 </div>
                 <div className="w-32">
-                  <label className="text-[11px] font-semibold text-[#6E6E73]">Exact kWh</label>
+                  <label className="text-[11px] font-semibold text-[#6E6E73]">{tx('Exact kWh')}</label>
                   <input
                     type="number"
                     min={0}
@@ -733,17 +735,17 @@ export default function SriLankaElectricityCalculatorPage() {
                   className="h-2 w-full cursor-pointer appearance-none rounded-full bg-[#E5E5EA] accent-[#0055FF]"
                 />
                 <div className="mt-2 flex justify-between text-[11px] font-medium text-[#6E6E73] tabular-nums">
-                  <span>0 kWh</span>
-                  <span>60 kWh</span>
-                  <span>120 kWh</span>
-                  <span>180 kWh</span>
-                  <span>350 kWh</span>
-                  <span>600+ kWh</span>
+                  <span>{tx('0 kWh')}</span>
+                  <span>{tx('60 kWh')}</span>
+                  <span>{tx('120 kWh')}</span>
+                  <span>{tx('180 kWh')}</span>
+                  <span>{tx('350 kWh')}</span>
+                  <span>{tx('600+ kWh')}</span>
                 </div>
               </div>
 
               <div className="mt-6 border-t border-[#E5E5EA] pt-5">
-                <p className="text-xs font-semibold text-[#6E6E73]">Typical Sri Lankan Households</p>
+                <p className="text-xs font-semibold text-[#6E6E73]">{tx('Typical Sri Lankan Households')}</p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   {HOUSEHOLD_PRESETS.map((preset) => (
                     <button
@@ -756,9 +758,9 @@ export default function SriLankaElectricityCalculatorPage() {
                           : 'border-[#E5E5EA] bg-[#F5F5F7]/60 hover:border-[#1D1D1F]'
                       }`}
                     >
-                      <div className="text-xs font-bold text-[#1D1D1F]">{preset.label}</div>
+                      <div className="text-xs font-bold text-[#1D1D1F]">{tx(preset.label)}</div>
                       <div className="mt-0.5 text-[11px] font-semibold text-[#6E6E73] tabular-nums">
-                        {preset.sub}
+                        {tx(preset.sub)}
                       </div>
                     </button>
                   ))}
@@ -770,23 +772,23 @@ export default function SriLankaElectricityCalculatorPage() {
             <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
                 <div>
-                  <h2 className="text-base font-bold text-[#1D1D1F]">Home Appliances Load Audit</h2>
+                  <h2 className="text-base font-bold text-[#1D1D1F]">{tx('Home Appliances Load Audit')}</h2>
                   <p className="text-xs text-[#6E6E73]">
-                    Toggle appliances, set wattage and daily hours to calculate your exact CEB bill.
+                    {tx('Toggle appliances, set wattage and daily hours to calculate your exact CEB bill.')}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 rounded-full bg-[#F5F5F7] px-3 py-1.5 text-xs font-semibold text-[#1D1D1F]">
-                  <span>Cycle:</span>
+                  <span>{tx('Cycle:')}</span>
                   <input
                     type="number"
-                    aria-label="Billing cycle days"
+                    aria-label={tx('Billing cycle days')}
                     min={1}
                     max={60}
                     value={billingDays}
                     onChange={(e) => setBillingDays(Math.max(1, Math.min(60, Number(e.target.value) || 30)))}
                     className="w-10 bg-transparent text-center font-bold text-[#0055FF] outline-none tabular-nums"
                   />
-                  <span className="text-[#6E6E73]">days</span>
+                  <span className="text-[#6E6E73]">{tx('days')}</span>
                 </div>
               </div>
 
@@ -802,7 +804,7 @@ export default function SriLankaElectricityCalculatorPage() {
                       <button
                         type="button"
                         onClick={() => updateAppliance(item.id, { enabled: !item.enabled })}
-                        aria-label={`Toggle ${item.name}`}
+                        aria-label={tx('Toggle {0}', [tx(item.name)])}
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
                           item.enabled
                             ? 'border-[#0055FF] bg-[#0055FF] text-white'
@@ -817,12 +819,12 @@ export default function SriLankaElectricityCalculatorPage() {
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: categoryColor(item.category) }}
                           />
-                          <span className="text-sm font-semibold text-[#1D1D1F]">{item.name}</span>
+                          <span className="text-sm font-semibold text-[#1D1D1F]">{tx(item.name)}</span>
                         </div>
                         <span className="text-[11px] font-medium text-[#6E6E73] tabular-nums">
                           {item.enabled
-                            ? `${item.monthlyKwh.toFixed(1)} kWh / ${billingDays}d`
-                            : 'Excluded from estimate'}
+                            ? tx('{0} kWh / {1}d', [item.monthlyKwh.toFixed(1), billingDays])
+                            : tx('Excluded from estimate')}
                         </span>
                       </div>
                     </div>
@@ -873,7 +875,7 @@ export default function SriLankaElectricityCalculatorPage() {
                       <button
                         type="button"
                         onClick={() => removeAppliance(item.id)}
-                        aria-label={`Remove ${item.name}`}
+                        aria-label={tx('Remove {0}', [tx(item.name)])}
                         className="rounded-lg p-1.5 text-[#9CA3AF] transition hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -890,48 +892,48 @@ export default function SriLankaElectricityCalculatorPage() {
               >
                 <input
                   type="text"
-                  aria-label="Custom appliance name"
-                  placeholder="Add appliance (e.g. EV Charger, Rice Cooker)"
+                  aria-label={tx('Custom appliance name')}
+                  placeholder={tx('Add appliance (e.g. EV Charger, Rice Cooker)')}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] sm:col-span-5"
                 />
                 <input
                   type="number"
-                  aria-label="Custom appliance wattage"
+                  aria-label={tx('Custom appliance wattage')}
                   min={1}
-                  placeholder="Watts"
+                  placeholder={tx('Watts')}
                   value={newWatts}
                   onChange={(e) => setNewWatts(e.target.value)}
                   className="rounded-lg border border-[#E5E5EA] bg-white px-2.5 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] tabular-nums sm:col-span-2"
                 />
                 <input
                   type="number"
-                  aria-label="Custom appliance hours per day"
+                  aria-label={tx('Custom appliance hours per day')}
                   step="0.5"
                   min={0.1}
                   max={24}
-                  placeholder="Hrs/day"
+                  placeholder={tx('Hrs/day')}
                   value={newHours}
                   onChange={(e) => setNewHours(e.target.value)}
                   className="rounded-lg border border-[#E5E5EA] bg-white px-2.5 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] tabular-nums sm:col-span-2"
                 />
                 <select
-                  aria-label="Custom appliance category"
+                  aria-label={tx('Custom appliance category')}
                   value={newCat}
                   onChange={(e) => setNewCat(e.target.value as ApplianceCategory)}
                   className="rounded-lg border border-[#E5E5EA] bg-white px-2 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] sm:col-span-2"
                 >
-                  <option value="cooling">Cooling</option>
-                  <option value="heating">Heating</option>
-                  <option value="kitchen">Kitchen</option>
-                  <option value="lighting">Lighting</option>
-                  <option value="utility">Utility</option>
+                  <option value="cooling">{tx('Cooling')}</option>
+                  <option value="heating">{tx('Heating')}</option>
+                  <option value="kitchen">{tx('Kitchen')}</option>
+                  <option value="lighting">{tx('Lighting')}</option>
+                  <option value="utility">{tx('Utility')}</option>
                 </select>
                 <button
                   type="submit"
                   className="inline-flex items-center justify-center rounded-lg bg-[#1D1D1F] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#0055FF] sm:col-span-1"
-                  title="Add appliance"
+                  title={tx('Add appliance')}
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -943,9 +945,9 @@ export default function SriLankaElectricityCalculatorPage() {
           {mode === 'builder' && sortedEnabledAppliances.length > 0 && (
             <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#1D1D1F]">Energy Share by Appliance</h3>
+                <h3 className="text-sm font-bold text-[#1D1D1F]">{tx('Energy Share by Appliance')}</h3>
                 <span className="text-xs font-semibold text-[#6E6E73] tabular-nums">
-                  {activeTotalKwh.toFixed(1)} kWh total
+                  {tx('{0} kWh total', [activeTotalKwh.toFixed(1)])}
                 </span>
               </div>
               <div className="mt-4 space-y-3">
@@ -955,9 +957,9 @@ export default function SriLankaElectricityCalculatorPage() {
                   return (
                     <div key={item.id}>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#1D1D1F]">{item.name}</span>
+                        <span className="font-semibold text-[#1D1D1F]">{tx(item.name)}</span>
                         <span className="font-semibold text-[#6E6E73] tabular-nums">
-                          {item.monthlyKwh.toFixed(1)} kWh ({pct.toFixed(0)}%) · ~{formatLkr(approxLkr)}
+                          {tx('{0} kWh ({1}%) · ~{2}', [item.monthlyKwh.toFixed(1), pct.toFixed(0), tx(formatLkr(approxLkr))])}
                         </span>
                       </div>
                       <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#F5F5F7]">
@@ -984,35 +986,35 @@ export default function SriLankaElectricityCalculatorPage() {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/85">
                 <Zap className="h-3.5 w-3.5 text-[#3B82F6]" />
-                CEB Domestic Estimate
+                {tx('CEB Domestic Estimate')}
               </span>
-              <span className="text-xs font-semibold text-white/60">Slab: {bill.highestBlock}</span>
+              <span className="text-xs font-semibold text-white/60">{tx('Slab: {0}', [bill.highestBlock])}</span>
             </div>
 
             <div className="mt-5">
-              <p className="text-xs font-medium text-white/60">Estimated Monthly Bill</p>
+              <p className="text-xs font-medium text-white/60">{tx('Estimated Monthly Bill')}</p>
               <p className="mt-1 font-display text-4xl font-extrabold tracking-tight text-white tabular-nums sm:text-[42px]">
-                {formatLkr(bill.total)}
+                {tx(formatLkr(bill.total))}
               </p>
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
               <div>
-                <p className="text-[11px] text-white/55">Monthly Units</p>
+                <p className="text-[11px] text-white/55">{tx('Monthly Units')}</p>
                 <p className="mt-0.5 text-sm font-bold text-white tabular-nums">
-                  {bill.units.toFixed(1)} kWh
+                  {tx('{0} kWh', [bill.units.toFixed(1)])}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-white/55">Daily Cost</p>
+                <p className="text-[11px] text-white/55">{tx('Daily Cost')}</p>
                 <p className="mt-0.5 text-sm font-bold text-white tabular-nums">
-                  {formatLkr(bill.dailyCost)}
+                  {tx(formatLkr(bill.dailyCost))}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-white/55">Avg / kWh</p>
+                <p className="text-[11px] text-white/55">{tx('Avg / kWh')}</p>
                 <p className="mt-0.5 text-sm font-bold text-white tabular-nums">
-                  LKR {bill.avgPerKwh.toFixed(1)}
+                  {tx('LKR {0}', [bill.avgPerKwh.toFixed(1)])}
                 </p>
               </div>
             </div>
@@ -1020,21 +1022,21 @@ export default function SriLankaElectricityCalculatorPage() {
 
           {/* Progressive Slab Breakdown Table */}
           <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
-            <h3 className="text-sm font-bold text-[#1D1D1F]">Tariff Slab Breakdown</h3>
+            <h3 className="text-sm font-bold text-[#1D1D1F]">{tx('Tariff Slab Breakdown')}</h3>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#E5E5EA] text-[11px] font-semibold text-[#6E6E73]">
-                    <th className="pb-2">Slab</th>
-                    <th className="pb-2 text-right">kWh</th>
-                    <th className="pb-2 text-right">Rate</th>
-                    <th className="pb-2 text-right">LKR</th>
+                    <th className="pb-2">{tx('Slab')}</th>
+                    <th className="pb-2 text-right">{tx('kWh')}</th>
+                    <th className="pb-2 text-right">{tx('Rate')}</th>
+                    <th className="pb-2 text-right">{tx('LKR')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F0F2] tabular-nums">
                   {bill.slabs.map((slab) => (
                     <tr key={slab.label}>
-                      <td className="py-2 font-medium text-[#1D1D1F]">{slab.label}</td>
+                      <td className="py-2 font-medium text-[#1D1D1F]">{tx(slab.label)}</td>
                       <td className="py-2 text-right text-[#6E6E73]">{slab.units.toFixed(1)}</td>
                       <td className="py-2 text-right text-[#6E6E73]">{slab.rate.toFixed(0)}</td>
                       <td className="py-2 text-right font-semibold text-[#1D1D1F]">
@@ -1044,7 +1046,7 @@ export default function SriLankaElectricityCalculatorPage() {
                   ))}
                   <tr>
                     <td className="py-2 text-[#6E6E73]" colSpan={3}>
-                      Fixed Monthly Charge
+                      {tx('Fixed Monthly Charge')}
                     </td>
                     <td className="py-2 text-right font-semibold text-[#1D1D1F]">
                       {Math.round(bill.fixedCharge).toLocaleString('en-LK')}
@@ -1053,7 +1055,7 @@ export default function SriLankaElectricityCalculatorPage() {
                   {includeSscl && (
                     <tr>
                       <td className="py-2 text-[#6E6E73]" colSpan={3}>
-                        SSCL Levy ({rates.ssclPercent}%)
+                        {tx('SSCL Levy ({0}%)', [rates.ssclPercent])}
                       </td>
                       <td className="py-2 text-right font-semibold text-[#1D1D1F]">
                         {Math.round(bill.sscl).toLocaleString('en-LK')}
@@ -1064,16 +1066,15 @@ export default function SriLankaElectricityCalculatorPage() {
                 <tfoot>
                   <tr className="border-t border-[#1D1D1F]/15 text-sm font-bold text-[#1D1D1F] tabular-nums">
                     <td className="pt-3" colSpan={3}>
-                      Total Estimate
+                      {tx('Total Estimate')}
                     </td>
-                    <td className="pt-3 text-right text-[#0055FF]">{formatLkr(bill.total)}</td>
+                    <td className="pt-3 text-right text-[#0055FF]">{tx(formatLkr(bill.total))}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
             <p className="mt-3 text-[11px] leading-relaxed text-[#6E6E73]">
-              Reference Sri Lanka domestic progressive slab estimate. Actual CEB/LECO billing may
-              vary slightly by exact meter reading days.
+              {tx('Reference Sri Lanka domestic progressive slab estimate. Actual CEB/LECO billing may vary slightly by exact meter reading days.')}
             </p>
           </div>
 
@@ -1081,21 +1082,20 @@ export default function SriLankaElectricityCalculatorPage() {
           <div className="rounded-2xl border border-[#0055FF]/20 bg-gradient-to-b from-[#F5F9FF] to-white p-5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#0055FF]">
               <AirVent className="h-4 w-4" />
-              AC Servicing &amp; 25°C Efficiency Simulator
+              {tx('AC Servicing & 25°C Efficiency Simulator')}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
-              Dust-clogged coils and low refrigerant push AC units into higher CEB tariff blocks
-              (LKR 65/kWh). Estimate savings from regular servicing and setting AC to 25°C.
+              {tx('Dust-clogged coils and low refrigerant push AC units into higher CEB tariff blocks (LKR 65/kWh). Estimate savings from regular servicing and setting AC to 25°C.')}
             </p>
 
             <div className="mt-4">
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-[#1D1D1F]">Cooling Efficiency Gain</span>
-                <span className="text-[#0055FF] tabular-nums">{acEfficiencyGain}% lower AC draw</span>
+                <span className="text-[#1D1D1F]">{tx('Cooling Efficiency Gain')}</span>
+                <span className="text-[#0055FF] tabular-nums">{tx('{0}% lower AC draw', [acEfficiencyGain])}</span>
               </div>
               <input
                 type="range"
-                aria-label="Cooling efficiency gain percentage"
+                aria-label={tx('Cooling efficiency gain percentage')}
                 min={5}
                 max={30}
                 step={1}
@@ -1107,23 +1107,23 @@ export default function SriLankaElectricityCalculatorPage() {
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
-                <p className="text-[11px] font-medium text-[#6E6E73]">Monthly Savings</p>
+                <p className="text-[11px] font-medium text-[#6E6E73]">{tx('Monthly Savings')}</p>
                 <p className="mt-0.5 text-lg font-extrabold text-emerald-600 tabular-nums">
-                  {formatLkr(efficiencySummary.monthlySavings)}
+                  {tx(formatLkr(efficiencySummary.monthlySavings))}
                 </p>
                 <p className="text-[11px] text-[#6E6E73] tabular-nums">
-                  -{efficiencySummary.savedKwh.toFixed(1)} kWh / mo
+                  {tx('-{0} kWh / mo', [efficiencySummary.savedKwh.toFixed(1)])}
                 </p>
               </div>
               <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
-                <p className="text-[11px] font-medium text-[#6E6E73]">Annual Savings</p>
+                <p className="text-[11px] font-medium text-[#6E6E73]">{tx('Annual Savings')}</p>
                 <p className="mt-0.5 text-lg font-extrabold text-[#1D1D1F] tabular-nums">
-                  {formatLkr(efficiencySummary.annualSavings)}
+                  {tx(formatLkr(efficiencySummary.annualSavings))}
                 </p>
                 <p className="text-[11px] text-[#6E6E73] tabular-nums">
                   {efficiencySummary.paybackMonths > 0 && efficiencySummary.paybackMonths < 24
-                    ? `Tune-up pays back in ~${efficiencySummary.paybackMonths.toFixed(1)} mo`
-                    : 'Lower peak slab exposure'}
+                    ? tx('Tune-up pays back in ~{0} mo', [efficiencySummary.paybackMonths.toFixed(1)])
+                    : tx('Lower peak slab exposure')}
                 </p>
               </div>
             </div>
@@ -1133,14 +1133,14 @@ export default function SriLankaElectricityCalculatorPage() {
                 href="/professionals/hvac-refrigeration"
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
               >
-                Find HVAC Technicians
+                {tx('Find HVAC Technicians')}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href="/professionals/electrical-industrial-wiring"
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] transition hover:border-[#1D1D1F]"
               >
-                Find Electricians
+                {tx('Find Electricians')}
               </Link>
             </div>
           </div>
@@ -1149,23 +1149,23 @@ export default function SriLankaElectricityCalculatorPage() {
           <div className="grid grid-cols-3 gap-2.5">
             <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
               <Wind className="h-4 w-4 text-[#0055FF]" />
-              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">Clean Filters</p>
+              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">{tx('Clean Filters')}</p>
               <p className="mt-0.5 text-[10px] leading-snug text-[#6E6E73]">
-                Wash AC mesh every 30 days in Colombo humidity.
+                {tx('Wash AC mesh every 30 days in Colombo humidity.')}
               </p>
             </div>
             <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
               <Flame className="h-4 w-4 text-rose-500" />
-              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">Geyser Timer</p>
+              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">{tx('Geyser Timer')}</p>
               <p className="mt-0.5 text-[10px] leading-snug text-[#6E6E73]">
-                Switch off storage heaters after showers.
+                {tx('Switch off storage heaters after showers.')}
               </p>
             </div>
             <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
               <Lightbulb className="h-4 w-4 text-amber-500" />
-              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">180+ Cliff</p>
+              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">{tx('180+ Cliff')}</p>
               <p className="mt-0.5 text-[10px] leading-snug text-[#6E6E73]">
-                Units above 180 kWh cost over 3x lower slabs.
+                {tx('Units above 180 kWh cost over 3x lower slabs.')}
               </p>
             </div>
           </div>

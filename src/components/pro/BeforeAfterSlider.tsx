@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { MoveHorizontal } from 'lucide-react';
 
 export function BeforeAfterSlider({
@@ -12,6 +13,7 @@ export function BeforeAfterSlider({
   afterUrl: string;
   title: string;
 }) {
+  const tx = useT();
   const [split, setSplit] = useState(50);
 
   return (
@@ -20,7 +22,7 @@ export function BeforeAfterSlider({
         {/* After (Full Base) */}
         <img
           src={afterUrl}
-          alt={`${title} after completion`}
+          alt={tx('{0} after completion', [title])}
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -31,17 +33,17 @@ export function BeforeAfterSlider({
         >
           <img
             src={beforeUrl}
-            alt={`${title} before work`}
+            alt={tx('{0} before work', [title])}
             className="h-full w-full object-cover"
           />
         </div>
 
         {/* Labels */}
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-          Before
+          {tx('Before')}
         </span>
         <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#0055FF]/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-          After
+          {tx('After')}
         </span>
 
         {/* Divider Line + Handle */}
@@ -61,7 +63,7 @@ export function BeforeAfterSlider({
           max={95}
           value={split}
           onChange={(e) => setSplit(Number(e.target.value))}
-          aria-label={`Compare before and after photos for ${title}`}
+          aria-label={tx('Compare before and after photos for {0}', [title])}
           className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
         />
       </div>

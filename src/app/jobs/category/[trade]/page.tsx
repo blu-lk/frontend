@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -57,6 +58,7 @@ export default async function JobsByCategoryPage({
 }: {
   params: Promise<{ trade: string }>;
 }) {
+  const tx = await getT();
   const { trade } = await params;
   const seo = findTradeSeoProfile(trade);
 
@@ -76,7 +78,7 @@ export default async function JobsByCategoryPage({
         `/api/v1/jobs?trade=${encodeURIComponent(trade)}`,
         { token: null, cache: 'no-store' }
       ),
-      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap?lang=en', {
+      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', {
         token: null,
         cache: 'no-store',
       }),
@@ -90,6 +92,7 @@ export default async function JobsByCategoryPage({
 
   const matchedCat = taxonomies.categories.find((c) => c.slug === trade);
   const categoryTitle = seo ? `${seo.workerSingular} Jobs` : matchedCat?.name || `${toTitleCase(trade)} Jobs`;
+  const visibleTitle = seo ? tx('{0} Jobs', [tx(seo.workerSingular)]) : tx(categoryTitle);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -134,22 +137,22 @@ export default async function JobsByCategoryPage({
       <JsonLd data={jsonLd} />
       <div className="blu-container">
         <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]">
-          <ArrowLeft className="h-3.5 w-3.5" /> All Opportunities
+          <ArrowLeft className="h-3.5 w-3.5" />{' '}{tx('All Opportunities')}
         </Link>
         <div className="mt-4 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
-              {categoryTitle} in Sri Lanka
+              {tx('{0} in Sri Lanka', [visibleTitle])}
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[#525866]">
-              {seo?.summary || 'Domestic skilled employment, fixed-term contracts, and NVQ apprenticeships in Sri Lanka.'}
+              {tx(seo?.summary) || tx('Domestic skilled employment, fixed-term contracts, and NVQ apprenticeships in Sri Lanka.')}
             </p>
           </div>
           <Link
             href={`/professionals/${trade}`}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
           >
-            Browse {seo?.workerPlural || 'Professionals'}
+            {tx('Browse {0}', [seo?.workerPlural || tx('Professionals')])}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -164,7 +167,7 @@ export default async function JobsByCategoryPage({
 
         <section className="mt-12 border-t border-[#E5E7EB] pt-8">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
-            Other Blue-Collar &amp; Technical Job Categories in Sri Lanka
+            {tx('Other Blue-Collar & Technical Job Categories in Sri Lanka')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {ALL_TRADE_SEO_PROFILES.filter((t) => t.slug !== trade).map((t) => (
@@ -173,7 +176,7 @@ export default async function JobsByCategoryPage({
                 href={`/jobs/category/${t.slug}`}
                 className="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
               >
-                {t.workerSingular} Jobs
+                {tx('{0} Jobs', [tx(t.workerSingular)])}
               </Link>
             ))}
           </div>

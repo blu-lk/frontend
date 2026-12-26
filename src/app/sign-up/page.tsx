@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, Check, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { useLocale } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { getSriLankanPhoneError } from '@/lib/phone';
 
 function SignUpInner() {
+  const tx = useT();
   const router = useRouter();
   const params = useSearchParams();
   const { register } = useAuth();
@@ -60,12 +61,14 @@ function SignUpInner() {
       });
 
       if (!created) {
-        setError('Unable to complete registration. Please check your details and try again.');
+        setError(tx('Unable to complete registration. Please check your details and try again.'));
         return;
       }
 
       if (intent === 'employer') {
-        router.push(nextPath.startsWith('/companies/register') ? nextPath : '/companies/register');
+        // Someone invited to a team joins that company instead of registering a new one.
+        const keepsNext = nextPath.startsWith('/companies/register') || nextPath.startsWith('/employer/dashboard?invite=');
+        router.push(keepsNext ? nextPath : '/companies/register');
       } else {
         const safeNext = /^\/(?![\/\\])/.test(nextPath) ? nextPath : '/onboarding';
         if (requestedHandle && safeNext === '/onboarding') {
@@ -75,7 +78,7 @@ function SignUpInner() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create account.');
+      setError(err instanceof Error ? err.message : tx('Unable to create account.'));
     } finally {
       setSubmitting(false);
     }
@@ -86,18 +89,18 @@ function SignUpInner() {
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-6 lg:px-16">
         <div className="mx-auto w-full max-w-[480px]">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
-            Join Blu Free
+            {tx('Join Blu Free')}
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
             {dict.auth?.signUpTitle || 'Create your Blu account'}
           </h1>
           <p className="mt-2.5 text-base text-[#525866]">
-            {intent === 'employer' ? 'Register your company and manage recruitment with your team.' : 'Create your professional profile and digital Blu Card.'}
+            {intent === 'employer' ? tx('Register your company and manage recruitment with your team.') : tx('Create your professional profile and digital Blu Card.')}
           </p>
 
           {requestedHandle && intent === 'professional' && (
             <div className="mt-5 flex items-center justify-between gap-2 rounded-2xl border border-[#0055FF]/25 bg-[#EEF4FF] px-4 py-3 text-sm">
-              <span className="font-medium text-[#1D212A]">Reserved handle preview:</span>
+              <span className="font-medium text-[#1D212A]">{tx('Reserved handle preview:')}</span>
               <span className="truncate font-mono font-bold text-[#0055FF]">
                 blu.lk/in/{requestedHandle}
               </span>
@@ -113,31 +116,31 @@ function SignUpInner() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-semibold text-[#111318]">First Name *</span>
+                <span className="text-xs font-semibold text-[#111318]">{tx('First Name *')}</span>
                 <input
                   type="text"
                   required
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="Kasun"
+                  placeholder={tx('Kasun')}
                   className="blu-input mt-1.5"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-semibold text-[#111318]">Last Name *</span>
+                <span className="text-xs font-semibold text-[#111318]">{tx('Last Name *')}</span>
                 <input
                   type="text"
                   required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Perera"
+                  placeholder={tx('Perera')}
                   className="blu-input mt-1.5"
                 />
               </label>
             </div>
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">Email Address *</span>
+              <span className="text-xs font-semibold text-[#111318]">{tx('Email Address *')}</span>
               <input
                 type="email"
                 required
@@ -151,7 +154,7 @@ function SignUpInner() {
 
             <label className="block">
               <span className="text-xs font-semibold text-[#111318]">
-                Phone / WhatsApp (Optional)
+                {tx('Phone / WhatsApp (Optional)')}
               </span>
               <input
                 type="tel"
@@ -163,7 +166,7 @@ function SignUpInner() {
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">Password (8+ chars) *</span>
+              <span className="text-xs font-semibold text-[#111318]">{tx('Password (8+ chars) *')}</span>
               <div className="relative mt-1.5">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -172,18 +175,18 @@ function SignUpInner() {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Create a strong password"
+                  placeholder={tx('Create a strong password')}
                   className="blu-input pr-20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
-                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  aria-label={showPw ? tx('Hide password') : tx('Show password')}
                   aria-pressed={showPw}
                   className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#525866] transition hover:bg-[#F3F4F6] hover:text-[#111318]"
                 >
                   {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                  <span>{showPw ? 'Hide' : 'Show'}</span>
+                  <span>{showPw ? tx('Hide') : tx('Show')}</span>
                 </button>
               </div>
             </label>
@@ -195,7 +198,7 @@ function SignUpInner() {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0055FF]"
               />
-              <span>Keep me signed in for 7 days</span>
+              <span>{tx('Keep me signed in for 7 days')}</span>
             </label>
 
             <button
@@ -204,26 +207,33 @@ function SignUpInner() {
               className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0055FF] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0044CC] disabled:opacity-60"
             >
               {submitting
-                ? 'Creating account...'
+                ? tx('Creating account...')
                 : intent === 'employer'
-                  ? 'Continue to Company Registration'
-                  : 'Continue to Profile Setup'}
+                  ? tx('Continue to Company Registration')
+                  : tx('Continue to Profile Setup')}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
-          <p className="mt-5 text-center text-xs text-[#6E6E73]">
-            Nothing on your profile is published publicly until you explicitly opt in and confirm
-            your privacy settings.
+          <p className="mt-5 text-center text-xs text-[#525866]">
+            {tx('By creating an account you agree to these documents:')}{' '}
+            <Link href="/legal/terms" className="font-semibold text-[#0055FF] hover:underline">{tx('Terms & Conditions')}</Link>
+            {' · '}
+            <Link href="/legal/privacy-policy" className="font-semibold text-[#0055FF] hover:underline">{tx('Privacy Policy')}</Link>
+            {' · '}
+            <Link href="/legal/disclaimer" className="font-semibold text-[#0055FF] hover:underline">{tx('Disclaimer')}</Link>
+          </p>
+          <p className="mt-3 text-center text-xs text-[#6E6E73]">
+            {tx('Nothing on your profile is published publicly until you explicitly opt in and confirm your privacy settings.')}
           </p>
 
           <p className="mt-4 text-center text-sm text-[#525866]">
-            Already have a Blu account?{' '}
+            {tx('Already have a Blu account?')}{' '}
             <Link
               href={nextPath && nextPath !== '/onboarding' ? `/sign-in?next=${encodeURIComponent(nextPath)}` : '/sign-in'}
               className="font-semibold text-[#0055FF] hover:underline"
             >
-              Sign in
+              {tx('Sign in')}
             </Link>
           </p>
         </div>
@@ -234,17 +244,17 @@ function SignUpInner() {
         <div className="overflow-hidden rounded-2xl border border-white/10">
           <img
             src="/images/workforce/hvac-plant.jpg"
-            alt="Sri Lankan HVAC and MEP mechanical technician commissioning commercial cooling equipment"
+            alt={tx('Sri Lankan HVAC and MEP mechanical technician commissioning commercial cooling equipment')}
             className="aspect-[16/10] w-full object-cover"
           />
         </div>
 
         <div className="mt-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#93B5FF]">
-            Built for Sri Lanka&apos;s Skilled Workforce
+            {tx("Built for Sri Lanka's Skilled Workforce")}
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold leading-snug">
-            Own your professional identity across every project and employer.
+            {tx('Own your professional identity across every project and employer.')}
           </h2>
           <ul className="mt-6 space-y-2.5 text-sm text-[#D1D5DB]">
             {[
@@ -255,13 +265,13 @@ function SignUpInner() {
             ].map((item) => (
               <li key={item} className="flex items-center gap-2.5">
                 <Check className="h-4 w-4 shrink-0 text-[#0055FF]" />
-                <span>{item}</span>
+                <span>{tx(item)}</span>
               </li>
             ))}
           </ul>
           <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-[#9CA3AF]">
             <ShieldCheck className="h-4 w-4 text-[#0055FF]" />
-            Strict opt-in publication consent · Unpublish anytime
+            {tx('Strict opt-in publication consent · Unpublish anytime')}
           </div>
         </div>
       </div>

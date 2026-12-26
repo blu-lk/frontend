@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Eraser } from 'lucide-react';
 
 interface SignaturePadProps {
@@ -16,6 +17,7 @@ export function SignaturePad({
   height = 136,
   onChange,
 }: SignaturePadProps) {
+  const tx = useT();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const [hasStroke, setHasStroke] = useState(false);
@@ -105,7 +107,7 @@ export function SignaturePad({
           onClick={clear}
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6E6E73] transition hover:text-rose-600"
         >
-          <Eraser className="h-3 w-3" /> Clear
+          <Eraser className="h-3 w-3" />{' '}{tx('Clear')}
         </button>
       </div>
       <div className="relative overflow-hidden rounded-xl border border-dashed border-[#D2D2D7] bg-white">
@@ -120,7 +122,7 @@ export function SignaturePad({
         />
         {!hasStroke && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[#86868B]">
-            Draw signature with mouse or finger
+            {tx('Draw signature with mouse or finger')}
           </div>
         )}
       </div>

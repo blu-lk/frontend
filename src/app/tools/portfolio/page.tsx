@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import {
   Download,
@@ -52,6 +53,7 @@ async function imageUrlToPngBytes(src: string): Promise<Uint8Array | null> {
 }
 
 export default function PortfolioBuilderPage() {
+  const tx = useT();
   const [name, setName] = useState('Nimal Silva & Team');
   const [headline, setHeadline] = useState('Residential Electrical & Solar Installations');
   const [city, setCity] = useState('Colombo & Gampaha');
@@ -362,13 +364,13 @@ export default function PortfolioBuilderPage() {
 
   return (
     <ToolShell
-      title="Blu Pro Portfolio Builder"
-      subtitle="Upload your optional profile & project photos and export a clean portfolio PDF with zero extra page chrome."
+      title={tx('Blu Pro Portfolio Builder')}
+      subtitle={tx('Upload your optional profile & project photos and export a clean portfolio PDF with zero extra page chrome.')}
       actions={
         <>
           <CloudSaveButton
             kind="business"
-            title={`Portfolio: ${name}`}
+            title={tx('Portfolio: {0}', [name])}
             payload={{
               type: 'portfolio',
               name,
@@ -382,7 +384,7 @@ export default function PortfolioBuilderPage() {
             }}
           />
           <button onClick={exportHtml} className="blu-btn-outline !py-1.5 !px-3 !text-xs">
-            <Download className="h-3.5 w-3.5" /> Export HTML
+            <Download className="h-3.5 w-3.5" />{' '}{tx('Export HTML')}
           </button>
           <button
             onClick={downloadPortfolioPdf}
@@ -390,7 +392,7 @@ export default function PortfolioBuilderPage() {
             className="blu-btn-primary !py-1.5 !px-3.5 !text-xs"
           >
             <FileDown className="h-3.5 w-3.5" />
-            {exportingPdf ? 'Generating PDF...' : 'Download Portfolio PDF'}
+            {exportingPdf ? tx('Generating PDF...') : tx('Download Portfolio PDF')}
           </button>
         </>
       }
@@ -399,7 +401,7 @@ export default function PortfolioBuilderPage() {
         {/* Editor */}
         <div className="blu-card p-6 space-y-5 lg:col-span-5">
           <h2 className="font-display text-base font-semibold text-[#1D1D1F]">
-            Profile &amp; Projects
+            {tx('Profile & Projects')}
           </h2>
 
           {/* Optional Profile Photo Upload / Remove */}
@@ -409,7 +411,7 @@ export default function PortfolioBuilderPage() {
                 {showProfilePhoto && profilePhoto ? (
                   <img
                     src={profilePhoto}
-                    alt="Profile"
+                    alt={tx('Profile')}
                     className="h-12 w-12 rounded-xl object-cover ring-1 ring-black/10"
                   />
                 ) : (
@@ -419,10 +421,10 @@ export default function PortfolioBuilderPage() {
                 )}
                 <div>
                   <div className="text-xs font-semibold text-[#1D1D1F]">
-                    Profile Photo <span className="font-normal text-[#6E6E73]">(Optional)</span>
+                    {tx('Profile Photo')}{' '}<span className="font-normal text-[#6E6E73]">{tx('(Optional)')}</span>
                   </div>
                   <div className="text-[11px] text-[#6E6E73]">
-                    Upload your headshot or business logo, or leave blank.
+                    {tx('Upload your headshot or business logo, or leave blank.')}
                   </div>
                 </div>
               </div>
@@ -431,7 +433,7 @@ export default function PortfolioBuilderPage() {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-black">
                 <Upload className="h-3.5 w-3.5" />
-                {profilePhoto ? 'Change Photo' : 'Upload Photo'}
+                {profilePhoto ? tx('Change Photo') : tx('Upload Photo')}
                 <input
                   type="file"
                   accept="image/*"
@@ -447,14 +449,14 @@ export default function PortfolioBuilderPage() {
                     onClick={() => setShowProfilePhoto((v) => !v)}
                     className="rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#1D1D1F]"
                   >
-                    {showProfilePhoto ? 'Hide Photo' : 'Show Photo'}
+                    {showProfilePhoto ? tx('Hide Photo') : tx('Show Photo')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setProfilePhoto('')}
                     className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
                   >
-                    <X className="h-3 w-3" /> Remove
+                    <X className="h-3 w-3" />{' '}{tx('Remove')}
                   </button>
                 </>
               )}
@@ -463,27 +465,27 @@ export default function PortfolioBuilderPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">Name / Crew</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Name / Crew')}</label>
               <input value={name} onChange={(e) => setName(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">City / Area</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('City / Area')}</label>
               <input value={city} onChange={(e) => setCity(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#1D1D1F]">Headline</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Headline')}</label>
               <input value={headline} onChange={(e) => setHeadline(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#1D1D1F]">Phone / WhatsApp</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Phone / WhatsApp')}</label>
               <input value={phone} onChange={(e) => setPhone(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#1D1D1F]">About / Experience</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('About / Experience')}</label>
               <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className="blu-input mt-1 text-xs" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#1D1D1F]">Services (one per line)</label>
+              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Services (one per line)')}</label>
               <textarea rows={3} value={servicesText} onChange={(e) => setServicesText(e.target.value)} className="blu-input mt-1 text-xs" />
             </div>
           </div>
@@ -491,7 +493,7 @@ export default function PortfolioBuilderPage() {
           <div className="border-t border-[#E5E5EA] pt-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
-                Completed Projects ({projects.length})
+                {tx('Completed Projects ({0})', [projects.length])}
               </span>
               <button
                 type="button"
@@ -500,16 +502,16 @@ export default function PortfolioBuilderPage() {
                     ...p,
                     {
                       id: `p${Date.now()}`,
-                      title: 'New Project',
+                      title: tx('New Project'),
                       location: city,
-                      summary: 'Scope and results.',
+                      summary: tx('Scope and results.'),
                       image: '',
                     },
                   ])
                 }
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055FF]"
               >
-                <Plus className="h-3.5 w-3.5" /> Add Project
+                <Plus className="h-3.5 w-3.5" />{' '}{tx('Add Project')}
               </button>
             </div>
 
@@ -530,7 +532,7 @@ export default function PortfolioBuilderPage() {
                       type="button"
                       onClick={() => setProjects((prev) => prev.filter((x) => x.id !== p.id))}
                       className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
-                      title="Delete project"
+                      title={tx('Delete project')}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -544,11 +546,11 @@ export default function PortfolioBuilderPage() {
                           prev.map((x) => (x.id === p.id ? { ...x, location: e.target.value } : x))
                         )
                       }
-                      placeholder="Location"
+                      placeholder={tx('Location')}
                       className="blu-input !py-1.5 text-xs flex-1 min-w-[140px]"
                     />
                     <label className="cursor-pointer inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#1D1D1F]">
-                      <Upload className="h-3 w-3" /> {p.image ? 'Change Photo' : 'Add Photo'}
+                      <Upload className="h-3 w-3" /> {p.image ? tx('Change Photo') : tx('Add Photo')}
                       <input
                         type="file"
                         accept="image/*"
@@ -561,9 +563,9 @@ export default function PortfolioBuilderPage() {
                         type="button"
                         onClick={() => removeProjectPhoto(p.id)}
                         className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#6E6E73] hover:border-rose-200 hover:text-rose-600"
-                        title="Remove project photo (optional)"
+                        title={tx('Remove project photo (optional)')}
                       >
-                        <ImageOff className="h-3 w-3" /> No Photo
+                        <ImageOff className="h-3 w-3" />{' '}{tx('No Photo')}
                       </button>
                     )}
                   </div>
@@ -589,7 +591,7 @@ export default function PortfolioBuilderPage() {
           <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[#E5E5EA] pb-6">
             <div className="flex-1 min-w-0">
               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0055FF]">
-                Professional Portfolio
+                {tx('Professional Portfolio')}
               </span>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F]">
                 {name}
@@ -616,7 +618,7 @@ export default function PortfolioBuilderPage() {
 
           <div className="mt-6">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73]">
-              About
+              {tx('About')}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#1D1D1F]">{bio}</p>
           </div>
@@ -624,7 +626,7 @@ export default function PortfolioBuilderPage() {
           {services.length > 0 && (
             <div className="mt-6">
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73]">
-                Services Offered
+                {tx('Services Offered')}
               </h3>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {services.map((s) => (
@@ -641,7 +643,7 @@ export default function PortfolioBuilderPage() {
 
           <div className="mt-8">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73]">
-              Completed Work
+              {tx('Completed Work')}
             </h3>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               {projects.map((p) => (

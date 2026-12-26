@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { WorkerDisclaimer } from '@/components/legal/WorkerDisclaimer';
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -17,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
-import { useLocale } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { BluSelect, type BluSelectOption } from '@/components/ui/BluSelect';
 import { Badge } from '@/components/ui/Badge';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -75,6 +76,7 @@ export function ProfessionalsExplorer({
   lockedCategorySlug,
   lockedDistrict,
 }: Props) {
+  const tx = useT();
   const { locale } = useLocale();
   const [items, setItems] = useState<ProfessionalSummary[]>(initialProfessionals);
   const [meta, setMeta] = useState(initialMeta);
@@ -180,38 +182,38 @@ export function ProfessionalsExplorer({
 
   const tradeOptions: BluSelectOption[] = useMemo(
     () => [
-      { value: '', label: 'All Skilled Trades' },
+      { value: '', label: tx('All Skilled Trades') },
       ...taxonomies.categories
         .filter((c) => c.tier === 1)
-        .map((c) => ({ value: c.slug, label: c.name, group: 'Priority Technical Trades' })),
+        .map((c) => ({ value: c.slug, label: c.name, group: tx('Priority Technical Trades') })),
       ...taxonomies.categories
         .filter((c) => c.tier > 1)
-        .map((c) => ({ value: c.slug, label: c.name, group: 'All Other Trades' })),
+        .map((c) => ({ value: c.slug, label: c.name, group: tx('All Other Trades') })),
     ],
-    [taxonomies.categories]
+    [taxonomies.categories, tx]
   );
 
   const skillOptions: BluSelectOption[] = useMemo(
     () => [
-      { value: '', label: 'Any Skill' },
+      { value: '', label: tx('Any Skill') },
       ...visibleSkills.map((s) => ({ value: s.slug, label: s.name })),
     ],
-    [visibleSkills]
+    [visibleSkills, tx]
   );
 
   const districtOptions: BluSelectOption[] = useMemo(
     () => [
-      { value: '', label: 'All 25 Districts' },
-      ...taxonomies.districts.map((d) => ({ value: d, label: d })),
+      { value: '', label: tx('All 25 Districts') },
+      ...taxonomies.districts.map((d) => ({ value: d, label: tx(d) })),
     ],
-    [taxonomies.districts]
+    [taxonomies.districts, tx]
   );
 
   const verifiedOptions: BluSelectOption[] = [
-    { value: '', label: 'All Published Profiles' },
-    { value: 'any', label: 'Any Blu Verification' },
-    { value: 'identity', label: 'Identity Verified (NIC + Selfie)' },
-    { value: 'qualification', label: 'Qualification Verified (NVQ/Cert)' },
+    { value: '', label: tx('All Published Profiles') },
+    { value: 'any', label: tx('Any Blu Verification') },
+    { value: 'identity', label: tx('Identity Verified (NIC + Selfie)') },
+    { value: 'qualification', label: tx('Qualification Verified (NVQ/Cert)') },
   ];
 
   // Active removable chips
@@ -233,12 +235,12 @@ export function ProfessionalsExplorer({
     activeChips.push({ key: 'skill', label: selectedSkillObj?.name || skill, clear: () => setSkill('') });
   }
   if (minExp) {
-    activeChips.push({ key: 'minExp', label: `${minExp}+ yrs exp`, clear: () => setMinExp('') });
+    activeChips.push({ key: 'minExp', label: tx('{0}+ yrs exp', [minExp]), clear: () => setMinExp('') });
   }
   if (nvqLevel) {
     activeChips.push({
       key: 'nvq',
-      label: nvqLevel === 'any' ? 'Has NVQ' : `NVQ ${nvqLevel}`,
+      label: nvqLevel === 'any' ? tx('Has NVQ') : `NVQ ${nvqLevel}`,
       clear: () => setNvqLevel(''),
     });
   }
@@ -247,27 +249,27 @@ export function ProfessionalsExplorer({
       key: 'verified',
       label:
         verified === 'identity'
-          ? 'Identity Verified'
+          ? tx('Identity Verified')
           : verified === 'qualification'
-            ? 'Qualification Verified'
-            : 'Blu Verified',
+            ? tx('Qualification Verified')
+            : tx('Blu Verified'),
       clear: () => setVerified(''),
     });
   }
   if (openToWork) {
-    activeChips.push({ key: 'openToWork', label: 'Open to Work', clear: () => setOpenToWork(false) });
+    activeChips.push({ key: 'openToWork', label: tx('Open to Work'), clear: () => setOpenToWork(false) });
   }
   if (contractOnly) {
     activeChips.push({
       key: 'contract',
-      label: 'Contract Ready',
+      label: tx('Contract Ready'),
       clear: () => setContractOnly(false),
     });
   }
   if (specialization.trim()) {
     activeChips.push({
       key: 'spec',
-      label: `Spec: ${specialization.trim()}`,
+      label: tx('Spec: {0}', [specialization.trim()]),
       clear: () => setSpecialization(''),
     });
   }
@@ -277,49 +279,49 @@ export function ProfessionalsExplorer({
       {!lockedCategorySlug && (
         <div>
           <label className="mb-1.5 block text-sm font-semibold text-blu-ink">
-            Profession / Trade
+            {tx('Profession / Trade')}
           </label>
           <BluSelect
-            ariaLabel="Profession / Trade"
+            ariaLabel={tx('Profession / Trade')}
             value={category}
             onChange={(val) => {
               setCategory(val);
               setSkill('');
             }}
             options={tradeOptions}
-            placeholder="All Skilled Trades"
+            placeholder={tx('All Skilled Trades')}
           />
         </div>
       )}
 
       {!lockedDistrict && (
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-blu-ink">District</label>
+          <label className="mb-1.5 block text-sm font-semibold text-blu-ink">{tx('District')}</label>
           <BluSelect
-            ariaLabel="District"
+            ariaLabel={tx('District')}
             value={district}
             onChange={setDistrict}
             options={districtOptions}
-            placeholder="All 25 Districts"
+            placeholder={tx('All 25 Districts')}
           />
         </div>
       )}
 
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-blu-ink">Skill</label>
+        <label className="mb-1.5 block text-sm font-semibold text-blu-ink">{tx('Skill')}</label>
         <BluSelect
-          ariaLabel="Skill"
+          ariaLabel={tx('Skill')}
           value={skill}
           onChange={setSkill}
           options={skillOptions}
-          placeholder="Any Skill"
+          placeholder={tx('Any Skill')}
         />
       </div>
 
       {/* Architectural Experience Grid */}
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-blu-inkMuted">
-          Minimum Experience
+          {tx('Minimum Experience')}
         </p>
         <div className="grid grid-cols-3 gap-1.5">
           {EXP_PILLS.map((opt) => (
@@ -327,13 +329,13 @@ export function ProfessionalsExplorer({
               key={opt.value || 'any'}
               type="button"
               onClick={() => setMinExp(opt.value)}
-              className={`min-h-[36px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`min-h-[36px] rounded-lg border px-1 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 minExp === opt.value
                   ? 'border-[#111318] bg-[#111318] text-white'
                   : 'border-[#E2E4E9] bg-white text-[#4B5563] hover:border-[#111318] hover:text-[#111318]'
               }`}
             >
-              {opt.label}
+              {tx(opt.label)}
             </button>
           ))}
         </div>
@@ -342,12 +344,12 @@ export function ProfessionalsExplorer({
       {/* Architectural NVQ Qualification Grid */}
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-blu-inkMuted">
-          NVQ Qualification
+          {tx('NVQ Qualification')}
         </p>
         <div className="grid grid-cols-2 gap-1.5">
           {[
-            { value: '', label: 'Any' },
-            { value: 'any', label: 'Has NVQ' },
+            { value: '', label: tx('Any') },
+            { value: 'any', label: tx('Has NVQ') },
             ...taxonomies.nvq_levels.slice(0, 6).map((n) => ({ value: n.code, label: `NVQ ${n.code}` })),
           ].map((opt) => (
             <button
@@ -360,44 +362,44 @@ export function ProfessionalsExplorer({
                   : 'border-[#E2E4E9] bg-white text-[#4B5563] hover:border-[#111318] hover:text-[#111318]'
               }`}
             >
-              {opt.label}
+              {tx(opt.label)}
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-blu-ink">Verification</label>
+        <label className="mb-1.5 block text-sm font-semibold text-blu-ink">{tx('Verification')}</label>
         <BluSelect
-          ariaLabel="Verification"
+          ariaLabel={tx('Verification')}
           value={verified}
           onChange={setVerified}
           options={verifiedOptions}
-          placeholder="All Published Profiles"
+          placeholder={tx('All Published Profiles')}
         />
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-blu-ink">Specialization</label>
+        <label className="mb-1.5 block text-sm font-semibold text-blu-ink">{tx('Specialization')}</label>
         <input
           type="text"
           value={specialization}
           onChange={(e) => setSpecialization(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && fetchResults(1)}
-          placeholder="e.g. VRF, Hybrid Solar, EV"
-          aria-label="Filter by technical specialization"
+          placeholder={tx('e.g. VRF, Hybrid Solar, EV')}
+          aria-label={tx('Filter by technical specialization')}
           className="blu-input"
         />
       </div>
 
       <div className="space-y-2 border-t border-blu-border pt-4">
         <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-blu-inkMuted">
-          Availability
+          {tx('Availability')}
         </p>
         <label className="flex min-h-[42px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#E6E8ED] bg-[#FAF9F7] px-3 py-2 text-xs font-semibold text-blu-ink transition hover:border-[#111318]">
           <span className="inline-flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            Open to full-time work
+            {tx('Open to full-time work')}
           </span>
           <input
             type="checkbox"
@@ -407,7 +409,7 @@ export function ProfessionalsExplorer({
           />
         </label>
         <label className="flex min-h-[42px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#E6E8ED] bg-[#FAF9F7] px-3 py-2 text-xs font-semibold text-blu-ink transition hover:border-[#111318]">
-          <span>Available for contracts</span>
+          <span>{tx('Available for contracts')}</span>
           <input
             type="checkbox"
             checked={contractOnly}
@@ -434,10 +436,10 @@ export function ProfessionalsExplorer({
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
             <input
               type="text"
-              aria-label="Search skilled professionals"
+              aria-label={tx('Search skilled professionals')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by name, trade, skill, NVQ level, or city..."
+              placeholder={tx('Search by name, trade, skill, NVQ level, or city...')}
               className="h-11 w-full rounded-xl border border-transparent bg-[#F7F7F5] pl-10 pr-4 text-sm text-[#111318] placeholder:text-[#6B7280] transition focus:border-[#111318] focus:bg-white focus:outline-none"
             />
           </div>
@@ -445,11 +447,11 @@ export function ProfessionalsExplorer({
           {!lockedDistrict && (
             <div className="hidden w-48 shrink-0 md:block">
               <BluSelect
-                ariaLabel="Quick district filter"
+                ariaLabel={tx('Quick district filter')}
                 value={district}
                 onChange={setDistrict}
                 options={districtOptions}
-                placeholder="All 25 Districts"
+                placeholder={tx('All 25 Districts')}
               />
             </div>
           )}
@@ -461,7 +463,7 @@ export function ProfessionalsExplorer({
               size="md"
               className="h-11 flex-1 rounded-xl px-5 text-sm sm:flex-none"
             >
-              Search
+              {tx('Search')}
             </Button>
             <Button
               type="button"
@@ -471,7 +473,7 @@ export function ProfessionalsExplorer({
               className="h-11 rounded-xl px-3.5 lg:hidden"
             >
               <Filter className="h-4 w-4" />
-              <span>Filters</span>
+              <span>{tx('Filters')}</span>
               {activeFilterCount > 0 && (
                 <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-md bg-[#111318] px-1.5 text-[11px] font-bold text-white">
                   {activeFilterCount}
@@ -486,7 +488,7 @@ export function ProfessionalsExplorer({
           {!lockedCategorySlug && priorityTrades.length > 0 ? (
             <div
               role="tablist"
-              aria-label="Filter by trade category"
+              aria-label={tx('Filter by trade category')}
               className="-mb-2.5 flex items-center gap-5 overflow-x-auto blu-no-scrollbar"
             >
               <button
@@ -500,7 +502,7 @@ export function ProfessionalsExplorer({
                     : 'border-b-2 border-transparent text-[#6B7280] hover:text-[#111318]'
                 }`}
               >
-                All Trades
+                {tx('All Trades')}
               </button>
               {priorityTrades.map((t) => {
                 const active = category === t.slug;
@@ -517,7 +519,7 @@ export function ProfessionalsExplorer({
                         : 'border-b-2 border-transparent text-[#6B7280] hover:text-[#111318]'
                     }`}
                   >
-                    {SHORT_TRADE_TAB_LABELS[t.slug] || t.name}
+                    {tx(SHORT_TRADE_TAB_LABELS[t.slug]) || t.name}
                   </button>
                 );
               })}
@@ -544,7 +546,7 @@ export function ProfessionalsExplorer({
                 }`}
                 aria-hidden="true"
               />
-              Open to Work
+              {tx('Open to Work')}
             </button>
 
             <button
@@ -560,7 +562,7 @@ export function ProfessionalsExplorer({
               <ShieldCheck
                 className={`h-3.5 w-3.5 ${verified ? 'text-[#60A5FA]' : 'text-[#0055FF]'}`}
               />
-              Verified
+              {tx('Verified')}
             </button>
 
             <button
@@ -573,7 +575,7 @@ export function ProfessionalsExplorer({
                   : 'border-[#DCE0E8] bg-white text-[#374151] hover:border-[#111318] hover:text-[#111318]'
               }`}
             >
-              Contract Ready
+              {tx('Contract Ready')}
             </button>
           </div>
         </div>
@@ -585,7 +587,7 @@ export function ProfessionalsExplorer({
           <div className="mb-5 flex items-center justify-between border-b border-[#ECEEF2] pb-4">
             <h2 className="inline-flex items-center gap-2 type-meta text-blu-inkMuted">
               <SlidersHorizontal className="h-3.5 w-3.5 text-[#111318]" />
-              Refine Talent
+              {tx('Refine Talent')}
             </h2>
             {activeFilterCount > 0 && (
               <button
@@ -593,7 +595,7 @@ export function ProfessionalsExplorer({
                 onClick={clearFilters}
                 className="text-xs font-semibold text-blu-electric hover:underline"
               >
-                Reset ({activeFilterCount})
+                {tx('Reset ({0})', [activeFilterCount])}
               </button>
             )}
           </div>
@@ -605,7 +607,7 @@ export function ProfessionalsExplorer({
             onClick={clearFilters}
             className="mt-6 w-full rounded-lg"
           >
-            Reset All Filters
+            {tx('Reset All Filters')}
           </Button>
         </aside>
 
@@ -614,18 +616,17 @@ export function ProfessionalsExplorer({
           <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-[#E2E4E9] bg-white px-4 py-2.5 sm:flex-row sm:items-center sm:px-5">
             <div className="text-sm font-medium text-blu-inkSecondary">
               {loading ? (
-                <span>Refreshing verified directory...</span>
+                <span>{tx('Refreshing verified directory...')}</span>
               ) : (
                 <span>
-                  <strong className="font-bold text-blu-ink tabular-nums">{meta.total}</strong>{' '}
-                  published {meta.total === 1 ? 'professional' : 'professionals'}
+                  {meta.total === 1 ? tx('1 published professional') : tx('{0} published professionals', [meta.total])}
                 </span>
               )}
             </div>
 
             <div
               role="group"
-              aria-label="Sort professionals"
+              aria-label={tx('Sort professionals')}
               className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-[#E6E8ED] bg-[#F3F4F6] p-1"
             >
               {SORT_OPTIONS.map((opt) => {
@@ -642,7 +643,7 @@ export function ProfessionalsExplorer({
                         : 'text-[#525866] hover:text-[#111318]'
                     }`}
                   >
-                    {opt.label}
+                    {tx(opt.label)}
                   </button>
                 );
               })}
@@ -668,7 +669,7 @@ export function ProfessionalsExplorer({
                 onClick={clearFilters}
                 className="px-2 py-1 text-xs font-semibold text-blu-electric hover:underline"
               >
-                Clear all
+                {tx('Clear all')}
               </button>
             </div>
           )}
@@ -696,7 +697,7 @@ export function ProfessionalsExplorer({
                         {coverSrc ? (
                           <img
                             src={resolveMediaUrl(coverSrc) || ''}
-                            alt={`${pro.name} field work`}
+                            alt={tx('{0} field work', [pro.name])}
                             className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-[1.03]"
                           />
                         ) : (
@@ -710,7 +711,7 @@ export function ProfessionalsExplorer({
                                 className="h-1.5 w-1.5 rounded-full bg-emerald-400"
                                 aria-hidden="true"
                               />
-                              Open to Work
+                              {tx('Open to Work')}
                             </span>
                           </div>
                         )}
@@ -733,7 +734,7 @@ export function ProfessionalsExplorer({
                             )}
                             {pro.verification.identity_verified && (
                               <span
-                                title="Identity Verified"
+                                title={tx('Identity Verified')}
                                 className="absolute -bottom-1 -right-1 inline-flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-blu-electric text-white"
                               >
                                 <BadgeCheck className="h-3 w-3" />
@@ -743,7 +744,7 @@ export function ProfessionalsExplorer({
 
                           {pro.highest_nvq_level && (
                             <Badge variant="neutral" className="mb-1">
-                              NVQ {pro.highest_nvq_level}
+                              {tx('NVQ {0}', [pro.highest_nvq_level])}
                             </Badge>
                           )}
                         </div>
@@ -767,12 +768,12 @@ export function ProfessionalsExplorer({
                           {pro.district && (
                             <span className="inline-flex items-center gap-1">
                               <MapPin className="h-4 w-4 text-blu-inkMuted" />
-                              {pro.district}
+                              {tx(pro.district)}
                             </span>
                           )}
                           {pro.years_experience > 0 && (
                             <span className="font-semibold text-blu-ink tabular-nums">
-                              · {pro.years_experience} yrs
+                              {tx('· {0} yrs', [pro.years_experience])}
                             </span>
                           )}
                         </div>
@@ -782,11 +783,11 @@ export function ProfessionalsExplorer({
                           {pro.verification.identity_verified && (
                             <Badge variant="identity">
                               <ShieldCheck className="h-3.5 w-3.5" />
-                              Identity Verified
+                              {tx('Identity Verified')}
                             </Badge>
                           )}
                           {pro.verification.qualification_verified && (
-                            <Badge variant="qualification">Qualification Verified</Badge>
+                            <Badge variant="qualification">{tx('Qualification Verified')}</Badge>
                           )}
                         </div>
 
@@ -807,11 +808,10 @@ export function ProfessionalsExplorer({
 
                     <div className="flex items-center justify-between border-t border-blu-border/70 px-6 py-4 text-sm sm:px-7">
                       <span className="text-blu-inkMuted">
-                        {pro.projects_count} portfolio{' '}
-                        {pro.projects_count === 1 ? 'project' : 'projects'}
+                        {pro.projects_count === 1 ? tx('1 project') : tx('{0} projects', [pro.projects_count])}
                       </span>
                       <span className="inline-flex items-center gap-1 font-semibold text-blu-electric">
-                        View Profile
+                        {tx('View Profile')}
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </div>
@@ -822,15 +822,15 @@ export function ProfessionalsExplorer({
           ) : (
             <EmptyState
               icon={<Users className="h-6 w-6" />}
-              title="No published professionals match these filters yet"
-              description="Try clearing a filter or broadening your district. Are you a skilled technician in this trade? Publish your verified Blu Profile for free."
+              title={tx('No published professionals match these filters yet')}
+              description={tx('Try clearing a filter or broadening your district. Are you a skilled technician in this trade? Publish your verified Blu Profile for free.')}
               actions={
                 <>
                   <Button variant="outline" onClick={clearFilters}>
-                    Clear Filters
+                    {tx('Clear Filters')}
                   </Button>
                   <LinkButton href="/sign-up" variant="primary">
-                    Create Free Profile
+                    {tx('Create Free Profile')}
                   </LinkButton>
                 </>
               }
@@ -848,7 +848,7 @@ export function ProfessionalsExplorer({
                 onClick={() => fetchResults(page - 1)}
               >
                 <ChevronLeft className="h-4 w-4" />
-                Previous
+                {tx('Previous')}
               </Button>
               <span className="px-3 text-sm font-semibold text-blu-inkSecondary tabular-nums">
                 {page} / {meta.last_page}
@@ -860,7 +860,7 @@ export function ProfessionalsExplorer({
                 disabled={page >= meta.last_page || loading}
                 onClick={() => fetchResults(page + 1)}
               >
-                Next
+                {tx('Next')}
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -872,8 +872,8 @@ export function ProfessionalsExplorer({
       <BottomSheet
         open={mobileFiltersOpen}
         onClose={() => setMobileFiltersOpen(false)}
-        title="Filter Directory"
-        subtitle="Refine by trade, district, NVQ level, experience, and verification."
+        title={tx('Filter Directory')}
+        subtitle={tx('Refine by trade, district, NVQ level, experience, and verification.')}
         footer={
           <div className="flex gap-3">
             <Button
@@ -883,7 +883,7 @@ export function ProfessionalsExplorer({
               onClick={clearFilters}
               className="flex-1"
             >
-              Reset
+              {tx('Reset')}
             </Button>
             <Button
               type="button"
@@ -895,14 +895,14 @@ export function ProfessionalsExplorer({
               }}
               className="flex-[2]"
             >
-              Show {meta.total} Pros
+              {tx('Show {0} Pros', [meta.total])}
             </Button>
           </div>
         }
       >
         <div className="space-y-6">
           <div>
-            <p className="mb-2 text-sm font-semibold text-blu-ink">Sort By</p>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('Sort By')}</p>
             <div className="flex flex-wrap gap-2">
               {SORT_OPTIONS.map((opt) => (
                 <button
@@ -915,7 +915,7 @@ export function ProfessionalsExplorer({
                       : 'border border-blu-border bg-blu-warm text-blu-inkSecondary'
                   }`}
                 >
-                  {opt.label}
+                  {tx(opt.label)}
                 </button>
               ))}
             </div>
@@ -923,6 +923,7 @@ export function ProfessionalsExplorer({
           {renderFilterForm()}
         </div>
       </BottomSheet>
+      <WorkerDisclaimer className="mt-8" />
     </div>
   );
 }

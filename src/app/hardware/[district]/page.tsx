@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -54,6 +55,7 @@ export default async function DistrictHardwarePage({
 }: {
   params: Promise<{ district: string }>;
 }) {
+  const tx = await getT();
   const { district } = await params;
   const meta = findDistrictBySlugOrName(district);
   if (!meta) notFound();
@@ -124,20 +126,19 @@ export default async function DistrictHardwarePage({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#93B5FF] hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            All 25 Sri Lankan Districts
+            {tx('All 25 Sri Lankan Districts')}
           </Link>
 
           <div className="mt-4 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
               <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
-                {meta.province} Province · Live Hardware Directory
+                {tx('{0} Province · Live Hardware Directory', [meta.province])}
               </p>
               <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl">
-                Hardware Stores &amp; Trade Suppliers in {meta.name}
+                {tx('Hardware Stores & Trade Suppliers in {0}', [meta.name])}
               </h1>
               <p className="mt-3.5 text-base leading-relaxed text-blu-darkSecondary sm:text-lg">
-                Search live electrical switchgear shops, plumbing &amp; PPR depots, HVAC parts,
-                solar PV suppliers, and general hardware stores across {meta.name} ({meta.hubHint}).
+                {tx('Search live electrical switchgear shops, plumbing & PPR depots, HVAC parts, solar PV suppliers, and general hardware stores across {0} ({1}).', [meta.name, meta.hubHint])}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -145,13 +146,13 @@ export default async function DistrictHardwarePage({
                 href={`/professionals/electrical-industrial-wiring/${meta.slug}`}
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
               >
-                {meta.name} Technicians
+                {tx('{0} Technicians', [meta.name])}
               </Link>
               <Link
                 href={`/jobs/location/${meta.slug}`}
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-blu-electric px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
               >
-                {meta.name} Trade Jobs
+                {tx('{0} Trade Jobs', [meta.name])}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

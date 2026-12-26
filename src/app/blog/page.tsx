@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -24,6 +25,7 @@ function readMinutes(html?: string | null): number {
 }
 
 export default async function BlogListPage() {
+  const tx = await getT();
   let blogs: BluBlog[] = [];
   try {
     const res = await apiFetch<{ data: BluBlog[] }>('/api/web/blogs', {
@@ -45,22 +47,21 @@ export default async function BlogListPage() {
       <header className="border-b border-[#E5E7EB] bg-[#F7F6F2] py-14 lg:py-20">
         <div className="blu-container">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6B7280]">
-            <span>Blu Publication · Colombo, Sri Lanka</span>
-            <span>Skilled Trades · Engineering · Craftsmanship</span>
+            <span>{tx('Blu Publication · Colombo, Sri Lanka')}</span>
+            <span>{tx('Skilled Trades · Engineering · Craftsmanship')}</span>
           </div>
 
           <div className="mt-8 grid items-end gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <h1 className="font-display text-5xl font-semibold tracking-[-0.045em] text-[#111318] sm:text-7xl">
-                Blu Journal
+                {tx('Blu Journal')}
               </h1>
               <p className="mt-2 font-serif text-2xl italic text-[#525866] sm:text-3xl">
-                Field guides and career insights for Sri Lanka&apos;s skilled workforce.
+                {tx("Field guides and career insights for Sri Lanka's skilled workforce.")}
               </p>
             </div>
             <p className="text-sm leading-relaxed text-[#525866] lg:col-span-5">
-              Practical commissioning guides, NVQ credential pathways, BS 7671 electrical &amp; HVAC
-              insights, and portfolio playbooks for skilled technicians and engineering employers.
+              {tx('Practical commissioning guides, NVQ credential pathways, BS 7671 electrical & HVAC insights, and portfolio playbooks for skilled technicians and engineering employers.')}
             </p>
           </div>
         </div>
@@ -68,7 +69,7 @@ export default async function BlogListPage() {
 
       <div className="blu-container py-14 lg:py-20">
         {!featured ? (
-          <div className="py-20 text-center text-sm text-[#6B7280]">No stories published yet.</div>
+          <div className="py-20 text-center text-sm text-[#6B7280]">{tx('No stories published yet.')}</div>
         ) : (
           <>
             {/* Cover Story */}
@@ -87,11 +88,11 @@ export default async function BlogListPage() {
 
                 <div className="lg:col-span-5">
                   <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
-                    <span>Cover Story</span>
+                    <span>{tx('Cover Story')}</span>
                     <span className="text-[#9CA3AF]">·</span>
                     <span className="inline-flex items-center gap-1 text-[#6B7280]">
                       <Clock className="h-3.5 w-3.5" />
-                      {featured.reading_minutes || readMinutes(featured.description)} min read
+                      {tx('{0} min read', [featured.reading_minutes || readMinutes(featured.description)])}
                     </span>
                   </div>
 
@@ -102,15 +103,15 @@ export default async function BlogListPage() {
                   <p className="mt-4 line-clamp-5 text-[15.5px] leading-relaxed text-[#525866]">
                     {stripHtml(featured.description) ||
                       featured.excerpt ||
-                      'Practical maintenance guidance and verified cost insights across Sri Lanka.'}
+                      tx('Practical maintenance guidance and verified cost insights across Sri Lanka.')}
                   </p>
 
                   <div className="mt-8 flex items-center justify-between border-t border-[#E5E7EB] pt-5 text-xs">
                     <span className="font-semibold text-[#111318]">
-                      By {featured.author_name || 'Blu Editorial'}
+                      {tx('By {0}', [featured.author_name || tx('Blu Editorial')])}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-semibold text-[#0055FF]">
-                      Read story <ArrowRight className="h-4 w-4" />
+                      {tx('Read story')}{' '}<ArrowRight className="h-4 w-4" />
                     </span>
                   </div>
                 </div>
@@ -142,9 +143,9 @@ export default async function BlogListPage() {
                         />
                       </div>
                       <div className="mt-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
-                        <span>{blog.reading_minutes || readMinutes(blog.description)} min read</span>
+                        <span>{tx('{0} min read', [blog.reading_minutes || readMinutes(blog.description)])}</span>
                         <span>·</span>
-                        <span>{blog.author_name || 'Blu Editorial'}</span>
+                        <span>{blog.author_name || tx('Blu Editorial')}</span>
                       </div>
                       <h3 className="mt-2.5 font-display text-2xl font-semibold leading-snug text-[#111318] transition group-hover:text-[#0055FF]">
                         {blog.title}
@@ -164,9 +165,9 @@ export default async function BlogListPage() {
             {archive.length > 0 && (
               <section className="mt-16">
                 <div className="mb-8 flex items-center justify-between">
-                  <p className="blu-eyebrow">Editorial Archive</p>
+                  <p className="blu-eyebrow">{tx('Editorial Archive')}</p>
                   <span className="text-xs text-[#6B7280] tabular-nums">
-                    {archive.length} more stories
+                    {tx('{0} more stories', [archive.length])}
                   </span>
                 </div>
                 <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -186,7 +187,7 @@ export default async function BlogListPage() {
                           />
                         </div>
                         <div className="mt-4 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
-                          <span>{blog.reading_minutes || readMinutes(blog.description)} min read</span>
+                          <span>{tx('{0} min read', [blog.reading_minutes || readMinutes(blog.description)])}</span>
                           <ArrowUpRight className="h-4 w-4 text-[#9CA3AF] transition group-hover:text-[#0055FF]" />
                         </div>
                         <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-[#111318] transition group-hover:text-[#0055FF]">

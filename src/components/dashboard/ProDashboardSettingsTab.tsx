@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, ShieldAlert } from 'lucide-react';
+import { Eye, EyeOff, Globe, Lock, ShieldAlert } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import type { ProfessionalProfileDetail } from '@/types/pro';
 
 export function ProDashboardSettingsTab({
@@ -14,6 +16,7 @@ export function ProDashboardSettingsTab({
   profile: ProfessionalProfileDetail | null;
   onProfileUpdated: () => Promise<void>;
 }) {
+  const tx = useT();
   const router = useRouter();
   const { logout } = useAuth();
 
@@ -88,10 +91,10 @@ export function ProDashboardSettingsTab({
           }),
         });
       }
-      setMsg('Privacy and visibility preferences saved.');
+      setMsg(tx('Privacy and visibility preferences saved.'));
       await onProfileUpdated();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Unable to save privacy preferences.');
+      setErr(e instanceof Error ? e.message : tx('Unable to save privacy preferences.'));
     } finally {
       setBusy(false);
     }
@@ -106,10 +109,10 @@ export function ProDashboardSettingsTab({
       setConsent(false);
       setVisibility('private');
       setIndexable(false);
-      setMsg('Profile unpublished. It is now hidden from public search and directory.');
+      setMsg(tx('Profile unpublished. It is now hidden from public search and directory.'));
       await onProfileUpdated();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Unable to unpublish profile.');
+      setErr(e instanceof Error ? e.message : tx('Unable to unpublish profile.'));
     } finally {
       setBusy(false);
     }
@@ -118,7 +121,7 @@ export function ProDashboardSettingsTab({
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      setErr('New password and confirmation do not match.');
+      setErr(tx('New password and confirmation do not match.'));
       return;
     }
     setBusy(true);
@@ -136,9 +139,9 @@ export function ProDashboardSettingsTab({
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setMsg('Password updated and other active sessions signed out.');
+      setMsg(tx('Password updated and other active sessions signed out.'));
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to change password.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to change password.'));
     } finally {
       setBusy(false);
     }
@@ -148,7 +151,7 @@ export function ProDashboardSettingsTab({
     e.preventDefault();
     if (
       typeof window !== 'undefined' &&
-      !window.confirm('Are you sure you want to permanently close your Blu account? Your profile, portfolios, and KYC scans will be removed.')
+      !window.confirm(tx('Are you sure you want to permanently close your Blu account? Your profile, portfolios, and KYC scans will be removed.'))
     ) {
       return;
     }
@@ -162,7 +165,7 @@ export function ProDashboardSettingsTab({
       await logout();
       router.push('/');
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to close account.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to close account.'));
       setBusy(false);
     }
   }
@@ -186,11 +189,10 @@ export function ProDashboardSettingsTab({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-[#111318]">
-                Profile Visibility, Search Indexing &amp; Contact Privacy
+                {tx('Profile Visibility, Search Indexing & Contact Privacy')}
               </h2>
               <p className="text-xs text-[#6E6E73]">
-                Control whether your profile appears in Blu directory, Google search, and which
-                contact channels are revealed.
+                {tx('Control whether your profile appears in Blu directory, Google search, and which contact channels are revealed.')}
               </p>
             </div>
             {profile.published && (
@@ -201,23 +203,23 @@ export function ProDashboardSettingsTab({
                 className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
               >
                 <EyeOff className="h-3.5 w-3.5" />
-                Unpublish Profile
+                {tx('Unpublish Profile')}
               </button>
             )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2.5 rounded-xl bg-[#F7F6F2] p-4 text-xs">
-              <p className="font-bold text-[#111318]">Visibility</p>
+              <p className="font-bold text-[#111318]">{tx('Visibility')}</p>
               <select
-                aria-label="Profile visibility"
+                aria-label={tx('Profile visibility')}
                 value={visibility}
                 onChange={(e) => { setConsent(false); setVisibility(e.target.value as typeof visibility); }}
                 className="blu-input text-xs"
               >
-                <option value="public">Public (Directory + Shareable Link)</option>
-                <option value="unlisted">Unlisted (Direct Blu Card Link Only)</option>
-                <option value="private">Private Draft (Hidden Everywhere)</option>
+                <option value="public">{tx('Public (Directory + Shareable Link)')}</option>
+                <option value="unlisted">{tx('Unlisted (Direct Blu Card Link Only)')}</option>
+                <option value="private">{tx('Private Draft (Hidden Everywhere)')}</option>
               </select>
               <label className="flex cursor-pointer items-center gap-2 pt-1 text-[#374151]">
                 <input
@@ -227,12 +229,12 @@ export function ProDashboardSettingsTab({
                   onChange={(e) => setIndexable(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0055FF]"
                 />
-                Allow search engine indexing (Google / Bing)
+                {tx('Allow search engine indexing (Google / Bing)')}
               </label>
             </div>
 
             <div className="space-y-2 rounded-xl bg-[#F7F6F2] p-4 text-xs">
-              <p className="font-bold text-[#111318]">Public Contact Reveal</p>
+              <p className="font-bold text-[#111318]">{tx('Public Contact Reveal')}</p>
               <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
@@ -240,7 +242,7 @@ export function ProDashboardSettingsTab({
                   onChange={(e) => setShowWhatsapp(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0055FF]"
                 />
-                Allow WhatsApp reveal on profile &amp; Blu Card
+                {tx('Allow WhatsApp reveal on profile & Blu Card')}
               </label>
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -249,7 +251,7 @@ export function ProDashboardSettingsTab({
                   onChange={(e) => setShowPhone(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0055FF]"
                 />
-                Allow direct phone reveal
+                {tx('Allow direct phone reveal')}
               </label>
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -258,7 +260,7 @@ export function ProDashboardSettingsTab({
                   onChange={(e) => setShowEmail(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0055FF]"
                 />
-                Allow email reveal
+                {tx('Allow email reveal')}
               </label>
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -267,7 +269,7 @@ export function ProDashboardSettingsTab({
                   onChange={(e) => setAllowEmployer(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0055FF]"
                 />
-                Allow employer contact requests
+                {tx('Allow employer contact requests')}
               </label>
             </div>
           </div>
@@ -275,7 +277,7 @@ export function ProDashboardSettingsTab({
           {needsConsent && (
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              I agree to publish my profile {visibility === 'public' ? 'in the public directory' : 'for anyone with the link'} with these contact settings.
+              {tx('I agree to publish my profile {0} with these contact settings.', [visibility === 'public' ? tx('in the public directory') : tx('for anyone with the link')])}
             </label>
           )}
           <button
@@ -284,10 +286,18 @@ export function ProDashboardSettingsTab({
             onClick={savePrivacySettings}
             className="rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC]"
           >
-            Save Privacy Settings
+            {tx('Save Privacy Settings')}
           </button>
         </div>
       )}
+
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-[#111318]">
+          <Globe className="h-4 w-4 text-[#0055FF]" />
+          {tx('Language')}
+        </h2>
+        <LanguageSwitcher fullNames />
+      </div>
 
       {/* Password Rotation */}
       <form
@@ -297,7 +307,7 @@ export function ProDashboardSettingsTab({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-bold text-[#111318]">
             <Lock className="h-4 w-4 text-[#0055FF]" />
-            Change Password &amp; Rotate Sessions
+            {tx('Change Password & Rotate Sessions')}
           </div>
           <button
             type="button"
@@ -305,7 +315,7 @@ export function ProDashboardSettingsTab({
             className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] px-3 py-1 text-xs font-semibold text-[#525866] hover:border-[#111318] hover:text-[#111318]"
           >
             {showChangePw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-            {showChangePw ? 'Hide passwords' : 'Show passwords'}
+            {showChangePw ? tx('Hide passwords') : tx('Show passwords')}
           </button>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -314,7 +324,7 @@ export function ProDashboardSettingsTab({
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            placeholder="Current password"
+            placeholder={tx('Current password')}
             className="blu-input text-xs"
           />
           <input
@@ -323,7 +333,7 @@ export function ProDashboardSettingsTab({
             minLength={8}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="New password (8+ chars)"
+            placeholder={tx('New password (8+ chars)')}
             className="blu-input text-xs"
           />
           <input
@@ -332,7 +342,7 @@ export function ProDashboardSettingsTab({
             minLength={8}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Confirm new password"
+            placeholder={tx('Confirm new password')}
             className="blu-input text-xs"
           />
         </div>
@@ -341,7 +351,7 @@ export function ProDashboardSettingsTab({
           disabled={busy}
           className="rounded-full bg-[#111318] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
         >
-          Update Password
+          {tx('Update Password')}
         </button>
       </form>
 
@@ -349,11 +359,10 @@ export function ProDashboardSettingsTab({
       {(legacyArchive.bookings.length > 0 || legacyArchive.payments.length > 0) && (
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
           <h3 className="font-display text-sm font-bold text-[#111318]">
-            Historical Marketplace Archive (Read-Only)
+            {tx('Historical Marketplace Archive (Read-Only)')}
           </h3>
           <p className="mt-1 text-xs text-[#525866]">
-            {legacyArchive.bookings.length} historical booking(s) and {legacyArchive.payments.length}{' '}
-            payment record(s) safely preserved.
+            {tx('{0} historical booking(s) and {1} payment record(s) safely preserved.', [legacyArchive.bookings.length, legacyArchive.payments.length])}
           </p>
         </div>
       )}
@@ -365,12 +374,10 @@ export function ProDashboardSettingsTab({
       >
         <div className="flex items-center gap-2 text-sm font-bold text-rose-700">
           <ShieldAlert className="h-4 w-4" />
-          Close Account &amp; Remove Public Profile
+          {tx('Close Account & Remove Public Profile')}
         </div>
         <p className="text-xs leading-relaxed text-rose-800/80">
-          Closing your account immediately revokes all sessions, permanently removes your public Blu
-          Profile, portfolio photos, and private verification scans, and scrubs personal identifiers.
-          Blu retains historical financial records for accounting and reconciliation.
+          {tx('Closing your account immediately revokes all sessions, permanently removes your public Blu Profile, portfolio photos, and private verification scans, and scrubs personal identifiers. Blu retains historical financial records for accounting and reconciliation.')}
         </p>
         <div className="flex flex-wrap gap-2.5 pt-1">
           <div className="relative w-full max-w-xs">
@@ -379,17 +386,17 @@ export function ProDashboardSettingsTab({
               required
               value={closePassword}
               onChange={(e) => setClosePassword(e.target.value)}
-              placeholder="Confirm password to close account"
+              placeholder={tx('Confirm password to close account')}
               className="blu-input bg-white pr-16 text-xs"
             />
             <button
               type="button"
               onClick={() => setShowClosePw((v) => !v)}
-              aria-label={showClosePw ? 'Hide password' : 'Show password'}
+              aria-label={showClosePw ? tx('Hide password') : tx('Show password')}
               className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded px-1.5 py-1 text-[11px] font-semibold text-[#525866] hover:text-[#111318]"
             >
               {showClosePw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-              <span>{showClosePw ? 'Hide' : 'Show'}</span>
+              <span>{showClosePw ? tx('Hide') : tx('Show')}</span>
             </button>
           </div>
           <button
@@ -397,7 +404,7 @@ export function ProDashboardSettingsTab({
             disabled={busy}
             className="rounded-full bg-rose-600 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-700"
           >
-            Close Account Permanently
+            {tx('Close Account Permanently')}
           </button>
         </div>
       </form>

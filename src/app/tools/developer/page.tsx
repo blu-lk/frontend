@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import YAML from 'yaml';
 import { Check, Copy, Play, RefreshCw } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
@@ -41,6 +42,7 @@ const DEV_TOOLS: { id: DevToolId; label: string; sample: string }[] = [
 ];
 
 export default function DeveloperWorkbenchPage() {
+  const tx = useT();
   const [tool, setTool] = useState<DevToolId>('json-format');
   const [input, setInput] = useState(DEV_TOOLS[0].sample);
   const [regexPattern, setRegexPattern] = useState('\\+94\\s?\\d{2}\\s?\\d{3}\\s?\\d{4}');
@@ -67,7 +69,7 @@ export default function DeveloperWorkbenchPage() {
           break;
         case 'json-to-csv': {
           const arr = JSON.parse(raw);
-          if (!Array.isArray(arr) || arr.length === 0) throw new Error('Provide a JSON array of objects.');
+          if (!Array.isArray(arr) || arr.length === 0) throw new Error(tx('Provide a JSON array of objects.'));
           const keys = Object.keys(arr[0]);
           const rows = arr.map((row) => keys.map((k) => JSON.stringify(row[k] ?? '')).join(','));
           res = [keys.join(','), ...rows].join('\n');
@@ -87,7 +89,7 @@ export default function DeveloperWorkbenchPage() {
           break;
         case 'jwt-decode': {
           const parts = raw.trim().split('.');
-          if (parts.length < 2) throw new Error('Invalid JWT format (expected header.payload.signature).');
+          if (parts.length < 2) throw new Error(tx('Invalid JWT format (expected header.payload.signature).'));
           const dec = (s: string) => JSON.parse(atob(s.replace(/-/g, '+').replace(/_/g, '/')));
           res = JSON.stringify({ header: dec(parts[0]), payload: dec(parts[1]) }, null, 2);
           break;
@@ -117,7 +119,7 @@ export default function DeveloperWorkbenchPage() {
             res = `UTC:     ${d.toUTCString()}\nISO:     ${d.toISOString()}\nColombo: ${d.toLocaleString('en-LK', { timeZone: 'Asia/Colombo' })}`;
           } else {
             const d = new Date(trimmed);
-            if (Number.isNaN(d.getTime())) throw new Error('Enter epoch seconds or an ISO date string.');
+            if (Number.isNaN(d.getTime())) throw new Error(tx('Enter epoch seconds or an ISO date string.'));
             res = `Seconds: ${Math.floor(d.getTime() / 1000)}\nMillis:  ${d.getTime()}\nISO:     ${d.toISOString()}`;
           }
           break;
@@ -131,7 +133,7 @@ export default function DeveloperWorkbenchPage() {
       }
       setOutput(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Processing error');
+      setError(err instanceof Error ? err.message : tx('Processing error'));
     }
   }
 
@@ -152,8 +154,8 @@ export default function DeveloperWorkbenchPage() {
 
   return (
     <ToolShell
-      title="Blu Developer Workbench"
-      subtitle="15 fast client-side utilities: JSON, YAML, CSV, JWT inspection, SHA-256, Regex, Base64, Timestamps & Crypto generators."
+      title={tx('Blu Developer Workbench')}
+      subtitle={tx('15 fast client-side utilities: JSON, YAML, CSV, JWT inspection, SHA-256, Regex, Base64, Timestamps & Crypto generators.')}
     >
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Tool List */}
@@ -169,7 +171,7 @@ export default function DeveloperWorkbenchPage() {
                     : 'text-blu-graphite hover:bg-blu-cloud/70'
                 }`}
               >
-                {t.label}
+                {tx(t.label)}
               </button>
             ))}
           </div>
@@ -179,7 +181,7 @@ export default function DeveloperWorkbenchPage() {
         <div className="space-y-4 lg:col-span-9">
           {tool === 'regex' && (
             <div className="blu-card p-4">
-              <label className="text-xs font-semibold text-blu-graphite">Regex Pattern (global flag)</label>
+              <label className="text-xs font-semibold text-blu-graphite">{tx('Regex Pattern (global flag)')}</label>
               <input
                 value={regexPattern}
                 onChange={(e) => setRegexPattern(e.target.value)}
@@ -191,21 +193,21 @@ export default function DeveloperWorkbenchPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="blu-card p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-blu-muted">Input</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-blu-muted">{tx('Input')}</span>
                 <button onClick={() => run()} className="blu-btn-primary !py-1.5 !px-3.5 !text-xs">
                   {tool === 'uuid' || tool === 'password' ? (
                     <RefreshCw className="h-3.5 w-3.5" />
                   ) : (
                     <Play className="h-3.5 w-3.5" />
                   )}
-                  Run
+                  {tx('Run')}
                 </button>
               </div>
               <textarea
                 rows={15}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Paste your input here..."
+                placeholder={tx('Paste your input here...')}
                 className="mt-3 w-full rounded-xl border border-blu-border bg-blu-canvas/60 p-4 font-mono text-xs text-blu-ink focus:border-blu-electric focus:bg-white focus:outline-none"
               />
             </div>
@@ -213,7 +215,7 @@ export default function DeveloperWorkbenchPage() {
             <div className="blu-card bg-blu-ink p-5 text-white">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-blu-actionDark">
-                  Output
+                  {tx('Output')}
                 </span>
                 <button
                   onClick={copyOut}
@@ -221,7 +223,7 @@ export default function DeveloperWorkbenchPage() {
                   className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-40"
                 >
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? 'Copied' : 'Copy'}
+                  {copied ? tx('Copied') : tx('Copy')}
                 </button>
               </div>
 

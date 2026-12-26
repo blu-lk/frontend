@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -96,6 +97,7 @@ export function HardwareFinderClient({
 }: {
   initialDistrict?: string;
 }) {
+  const tx = useT();
   const normalizedInitial = initialDistrict
     ? findDistrictBySlugOrName(initialDistrict)?.name || ''
     : '';
@@ -143,39 +145,39 @@ export function HardwareFinderClient({
 
   const districtOptions: BluSelectOption[] = useMemo(
     () => [
-      { value: '', label: 'All 25 Districts' },
+      { value: '', label: tx('All 25 Districts') },
       ...SRI_LANKA_DISTRICTS_GEO.map((d) => {
         const cnt = districtCountMap.get(d.name.toLowerCase());
         return {
           value: d.name,
-          label: cnt ? `${d.name} (${cnt})` : `${d.name} District`,
+          label: cnt ? `${tx(d.name)} (${cnt})` : tx('{0} District', [tx(d.name)]),
         };
       }),
     ],
-    [districtCountMap]
+    [districtCountMap, tx]
   );
 
   const areaOptions: BluSelectOption[] = useMemo(
     () => [
       {
         value: '',
-        label: district ? `All Towns / Areas in ${district}` : 'All Towns / Sub-Areas',
+        label: district ? tx('All Towns / Areas in {0}', [district]) : tx('All Towns / Sub-Areas'),
       },
       ...areaFacets.map((a) => ({
         value: a.name,
         label: `${a.name} (${a.count})`,
       })),
     ],
-    [areaFacets, district]
+    [areaFacets, district, tx]
   );
 
   const formDistrictOptions: BluSelectOption[] = useMemo(
     () =>
       SRI_LANKA_DISTRICTS_GEO.map((d) => ({
         value: d.name,
-        label: `${d.name} District`,
+        label: tx('{0} District', [tx(d.name)]),
       })),
-    []
+    [tx]
   );
 
   const activeCategory = findHardwareCategory(category);
@@ -209,13 +211,13 @@ export function HardwareFinderClient({
         setFetchError(
           err instanceof Error
             ? err.message
-            : 'Unable to load hardware stores from Blu right now.'
+            : tx('Unable to load hardware stores from Blu right now.')
         );
       } finally {
         setLoading(false);
       }
     },
-    [district, area, category, submittedKeyword, hasPhoneOnly, featuredOnly]
+    [district, area, category, submittedKeyword, hasPhoneOnly, featuredOnly, tx]
   );
 
   useEffect(() => {
@@ -307,7 +309,7 @@ export function HardwareFinderClient({
       setListingError(
         err instanceof Error
           ? err.message
-          : 'Unable to submit your store details right now. You can also send them via WhatsApp below.'
+          : tx('Unable to submit your store details right now. You can also send them via WhatsApp below.')
       );
     } finally {
       setListingSubmitting(false);
@@ -318,7 +320,7 @@ export function HardwareFinderClient({
     [
       'Hi Blu Support, I would like to list my hardware store on Blu:',
       storeName.trim() ? `Store: ${storeName.trim()}` : 'Store: ',
-      `District: ${storeDistrict}`,
+      tx('District: {0}', [storeDistrict]),
       storeArea.trim() ? `Town / Area: ${storeArea.trim()}` : null,
       storeAddress.trim() ? `Address: ${storeAddress.trim()}` : 'Address: ',
       storeCategories.length > 0 ? `Categories: ${storeCategories.join(', ')}` : null,
@@ -335,13 +337,13 @@ export function HardwareFinderClient({
       <section className="rounded-panel border border-blu-border bg-blu-surface p-5 shadow-blu-soft sm:p-7">
         <div className="flex flex-col justify-between gap-3 border-b border-blu-border pb-5 sm:flex-row sm:items-center">
           <div>
-            <p className="blu-eyebrow">Blu Hardware &amp; Trade Supply Directory</p>
+            <p className="blu-eyebrow">{tx('Blu Hardware & Trade Supply Directory')}</p>
             <h2 className="mt-1 font-display text-xl font-extrabold text-blu-ink sm:text-2xl">
               {district
                 ? area
-                  ? `Hardware Stores in ${area}, ${district}`
-                  : `Hardware Stores in ${district} District`
-                : 'Search Verified Hardware & Trade Suppliers Across Sri Lanka'}
+                  ? tx('Hardware Stores in {0}, {1}', [area, district])
+                  : tx('Hardware Stores in {0} District', [district])
+                : tx('Search Verified Hardware & Trade Suppliers Across Sri Lanka')}
             </h2>
           </div>
           {hasActiveFilters && (
@@ -351,7 +353,7 @@ export function HardwareFinderClient({
               className="inline-flex items-center gap-1.5 self-start rounded-full border border-blu-border bg-blu-warm px-3.5 py-2 text-xs font-semibold text-blu-inkSecondary transition hover:border-blu-charcoal hover:text-blu-ink sm:self-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset Filters
+              {tx('Reset Filters')}
             </button>
           )}
         </div>
@@ -362,37 +364,37 @@ export function HardwareFinderClient({
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
             <input
               type="text"
-              aria-label="Search store name, brand, or street"
+              aria-label={tx('Search store name, brand, or street')}
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="Store name, brand, or street..."
+              placeholder={tx('Store name, brand, or street...')}
               className="blu-input pl-11"
             />
           </div>
 
           <div className="md:col-span-3">
             <BluSelect
-              ariaLabel="Filter by Sri Lankan district"
+              ariaLabel={tx('Filter by Sri Lankan district')}
               value={district}
               onChange={handleDistrictChange}
               options={districtOptions}
-              placeholder="All 25 Districts"
+              placeholder={tx('All 25 Districts')}
             />
           </div>
 
           <div className="md:col-span-3">
             <BluSelect
-              ariaLabel="Filter by town or sub-area"
+              ariaLabel={tx('Filter by town or sub-area')}
               value={area}
               onChange={setArea}
               options={areaOptions}
-              placeholder={district ? `All Areas in ${district}` : 'All Towns / Areas'}
+              placeholder={district ? tx('All Areas in {0}', [tx(district)]) : tx('All Towns / Areas')}
             />
           </div>
 
           <Button type="submit" variant="primary" size="md" className="md:col-span-2">
             <Search className="h-4 w-4" />
-            Filter
+            {tx('Filter')}
           </Button>
         </form>
 
@@ -400,7 +402,7 @@ export function HardwareFinderClient({
         {areaFacets.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-blu-inkMuted">
-              {district ? `${district} Areas:` : 'Popular Towns:'}
+              {district ? tx('{0} Areas:', [tx(district)]) : tx('Popular Towns:')}
             </span>
             <button
               type="button"
@@ -411,7 +413,7 @@ export function HardwareFinderClient({
                   : 'border border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
               }`}
             >
-              All
+              {tx('All')}
             </button>
             {areaFacets.slice(0, 12).map((a) => {
               const active = area.toLowerCase() === a.name.toLowerCase();
@@ -461,9 +463,9 @@ export function HardwareFinderClient({
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-display text-sm font-extrabold text-blu-ink">{cat.label}</p>
+                  <p className="font-display text-sm font-extrabold text-blu-ink">{tx(cat.label)}</p>
                   <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-blu-inkSecondary">
-                    {cat.items}
+                    {tx(cat.items)}
                   </p>
                 </div>
               </button>
@@ -479,18 +481,18 @@ export function HardwareFinderClient({
           <div className="flex flex-col justify-between gap-4 rounded-panel border border-blu-border bg-blu-surface p-5 sm:flex-row sm:items-center">
             <div>
               <p className="blu-eyebrow">
-                {activeCategory.label}
-                {district ? ` · ${district}` : ' · All Sri Lanka'}
+                {tx(activeCategory.label)}
+                {district ? ` · ${tx(district)}` : ` · ${tx('All Sri Lanka')}`}
                 {area ? ` · ${area}` : ''}
               </p>
               <h2 className="mt-1 font-display text-xl font-extrabold text-blu-ink sm:text-2xl">
                 {loading
-                  ? 'Loading hardware directory...'
-                  : `${meta.total} ${meta.total === 1 ? 'approved store' : 'approved stores'}`}
+                  ? tx('Loading hardware directory...')
+                  : `${meta.total} ${meta.total === 1 ? tx('approved store') : tx('approved stores')}`}
               </h2>
               {activeDistrictMeta && (
                 <p className="mt-0.5 text-xs text-blu-inkSecondary">
-                  Key hubs in {activeDistrictMeta.name}: {activeDistrictMeta.hubHint}
+                  {tx('Key hubs in {0}: {1}', [activeDistrictMeta.name, activeDistrictMeta.hubHint])}
                 </p>
               )}
             </div>
@@ -507,7 +509,7 @@ export function HardwareFinderClient({
                 }`}
               >
                 <Star className={`h-3.5 w-3.5 ${featuredOnly ? 'fill-white' : ''}`} />
-                Featured Partners
+                {tx('Featured Partners')}
               </button>
               <button
                 type="button"
@@ -520,13 +522,13 @@ export function HardwareFinderClient({
                 }`}
               >
                 <Phone className="h-3.5 w-3.5" />
-                With Phone
+                {tx('With Phone')}
               </button>
               <a
                 href="#list-hardware-store"
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-blu-electric px-4 py-1.5 text-white transition hover:bg-blu-electricHover"
               >
-                List Your Store
+                {tx('List Your Store')}
                 <ArrowRight className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -558,7 +560,7 @@ export function HardwareFinderClient({
               <p className="font-semibold">{fetchError}</p>
               <div className="mt-4">
                 <Button variant="charcoal" size="sm" onClick={() => fetchBackendStores(page)}>
-                  Retry Loading Stores
+                  {tx('Retry Loading Stores')}
                 </Button>
               </div>
             </div>
@@ -566,23 +568,22 @@ export function HardwareFinderClient({
             <div className="rounded-panel border border-blu-border bg-blu-surface p-8 text-center">
               <Store className="mx-auto h-10 w-10 text-blu-inkMuted" />
               <h3 className="mt-3 font-display text-lg font-extrabold text-blu-ink">
-                No approved hardware stores match these filters yet
+                {tx('No approved hardware stores match these filters yet')}
               </h3>
               <p className="mx-auto mt-1.5 max-w-md text-sm text-blu-inkSecondary">
-                Try clearing a filter, switching districts, or submit a hardware store in{' '}
-                {district || 'your district'} below so our admin team can publish it.
+                {tx('Try clearing a filter, switching districts, or submit a hardware store in {0} below so our admin team can publish it.', [district || tx('your district')])}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 {hasActiveFilters && (
                   <Button variant="outline" size="sm" onClick={clearAllFilters}>
-                    Reset Filters
+                    {tx('Reset Filters')}
                   </Button>
                 )}
                 <a
                   href="#list-hardware-store"
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-blu-electric px-5 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
                 >
-                  List a Hardware Store
+                  {tx('List a Hardware Store')}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -601,7 +602,7 @@ export function HardwareFinderClient({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {store.is_featured && (
-                              <Badge variant="openToWork">Featured Partner</Badge>
+                              <Badge variant="openToWork">{tx('Featured Partner')}</Badge>
                             )}
                             {cats.length > 0 ? (
                               cats.slice(0, 2).map((catId) => (
@@ -610,11 +611,11 @@ export function HardwareFinderClient({
                                 </Badge>
                               ))
                             ) : (
-                              <Badge variant="identity">Hardware</Badge>
+                              <Badge variant="identity">{tx('Hardware')}</Badge>
                             )}
                           </div>
                           <span className="text-[11px] font-bold text-blu-inkMuted">
-                            {store.area ? `${store.area}, ${store.district}` : store.district}
+                            {store.area ? `${store.area}, ${tx(store.district)}` : tx(store.district)}
                           </span>
                         </div>
 
@@ -648,7 +649,7 @@ export function HardwareFinderClient({
                             className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-1.5 text-white transition hover:bg-blu-electric"
                           >
                             <Phone className="h-3 w-3" />
-                            Call
+                            {tx('Call')}
                           </a>
                         )}
                         {store.whatsapp && (
@@ -661,7 +662,7 @@ export function HardwareFinderClient({
                             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1.5 text-emerald-800 transition hover:bg-emerald-100"
                           >
                             <MessageCircle className="h-3 w-3 text-emerald-600" />
-                            WhatsApp
+                            {tx('WhatsApp')}
                           </a>
                         )}
                         {store.maps_url && (
@@ -672,7 +673,7 @@ export function HardwareFinderClient({
                             className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-ink transition hover:border-blu-charcoal"
                           >
                             <Navigation className="h-3 w-3 text-blu-electric" />
-                            Directions
+                            {tx('Directions')}
                           </a>
                         )}
                         {store.website && (
@@ -683,7 +684,7 @@ export function HardwareFinderClient({
                             className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-inkSecondary transition hover:text-blu-ink"
                           >
                             <Globe className="h-3 w-3" />
-                            Site
+                            {tx('Site')}
                           </a>
                         )}
                       </div>
@@ -702,10 +703,10 @@ export function HardwareFinderClient({
                     className="inline-flex items-center gap-1 rounded-full border border-blu-border px-3.5 py-1.5 text-blu-ink transition hover:border-blu-charcoal disabled:opacity-40"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
-                    Previous
+                    {tx('Previous')}
                   </button>
                   <span className="tabular-nums text-blu-inkSecondary">
-                    Page {meta.current_page} of {meta.last_page} ({meta.total} stores)
+                    {tx('Page {0} of {1} ({2} stores)', [meta.current_page, meta.last_page, meta.total])}
                   </span>
                   <button
                     type="button"
@@ -713,7 +714,7 @@ export function HardwareFinderClient({
                     onClick={() => fetchBackendStores(page + 1)}
                     className="inline-flex items-center gap-1 rounded-full border border-blu-border px-3.5 py-1.5 text-blu-ink transition hover:border-blu-charcoal disabled:opacity-40"
                   >
-                    Next
+                    {tx('Next')}
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -730,30 +731,28 @@ export function HardwareFinderClient({
       >
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="blu-eyebrow">Free Supplier Directory Listing</p>
+            <p className="blu-eyebrow">{tx('Free Supplier Directory Listing')}</p>
             <h2 className="mt-2 font-display text-2xl font-extrabold text-blu-ink sm:text-3xl">
-              List Your Hardware Store on Blu
+              {tx('List Your Hardware Store on Blu')}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-blu-inkSecondary sm:text-base">
-              Submit your hardware shop, electrical switchgear outlet, plumbing depot, HVAC spare
-              parts counter, or solar PV distributorship. Submissions go directly to the Blu Admin
-              moderation queue. Once approved, your store appears live in the directory.
+              {tx('Submit your hardware shop, electrical switchgear outlet, plumbing depot, HVAC spare parts counter, or solar PV distributorship. Submissions go directly to the Blu Admin moderation queue. Once approved, your store appears live in the directory.')}
             </p>
 
             <div className="mt-6 space-y-3 rounded-card border border-blu-border bg-blu-warm/70 p-5 text-sm text-blu-inkSecondary">
-              <p className="font-semibold text-blu-ink">What gets listed:</p>
+              <p className="font-semibold text-blu-ink">{tx('What gets listed:')}</p>
               <ul className="space-y-2 text-xs leading-relaxed">
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
-                  Store name, district, town/sub-area &amp; street address
+                  {tx('Store name, district, town/sub-area & street address')}
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
-                  Direct Call &amp; WhatsApp order counter buttons for contractors
+                  {tx('Direct Call & WhatsApp order counter buttons for contractors')}
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
-                  Trade specialties (Electrical, Plumbing, HVAC, Solar, Tools, Paint, Timber, Steel)
+                  {tx('Trade specialties (Electrical, Plumbing, HVAC, Solar, Tools, Paint, Timber, Steel)')}
                 </li>
               </ul>
             </div>
@@ -766,7 +765,7 @@ export function HardwareFinderClient({
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-50 px-5 py-2.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
               >
                 <MessageCircle className="h-4 w-4 text-emerald-600" />
-                Prefer WhatsApp? Send Store Details to +94 777 934 540
+                {tx('Prefer WhatsApp? Send Store Details to +94 777 934 540')}
               </a>
             </div>
           </div>
@@ -776,10 +775,9 @@ export function HardwareFinderClient({
               <div className="mb-5 flex items-start gap-3 rounded-card border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <div>
-                  <p className="font-bold">Store submitted for Blu Admin review!</p>
+                  <p className="font-bold">{tx('Store submitted for Blu Admin review!')}</p>
                   <p className="mt-0.5 text-xs">
-                    Once approved in the Blu Admin panel, your store will appear live across your
-                    district and town.
+                    {tx('Once approved in the Blu Admin panel, your store will appear live across your district and town.')}
                   </p>
                 </div>
               </div>
@@ -795,26 +793,26 @@ export function HardwareFinderClient({
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="text-xs font-semibold text-blu-ink">
-                    Hardware Store / Business Name *
+                    {tx('Hardware Store / Business Name *')}
                   </span>
                   <input
                     type="text"
                     required
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
-                    placeholder="e.g. Lanka Electrical & Hardware"
+                    placeholder={tx('e.g. Lanka Electrical & Hardware')}
                     className="blu-input mt-1.5"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-blu-ink">Contact Person Name *</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Contact Person Name *')}</span>
                   <input
                     type="text"
                     required
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
-                    placeholder="e.g. Nimal Perera"
+                    placeholder={tx('e.g. Nimal Perera')}
                     className="blu-input mt-1.5"
                   />
                 </label>
@@ -823,7 +821,7 @@ export function HardwareFinderClient({
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="text-xs font-semibold text-blu-ink">
-                    Phone / WhatsApp Number *
+                    {tx('Phone / WhatsApp Number *')}
                   </span>
                   <input
                     type="tel"
@@ -836,7 +834,7 @@ export function HardwareFinderClient({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-blu-ink">Email Address *</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Email Address *')}</span>
                   <input
                     type="email"
                     required
@@ -850,10 +848,10 @@ export function HardwareFinderClient({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <span className="block text-xs font-semibold text-blu-ink">District *</span>
+                  <span className="block text-xs font-semibold text-blu-ink">{tx('District *')}</span>
                   <div className="mt-1.5">
                     <BluSelect
-                      ariaLabel="Hardware store district"
+                      ariaLabel={tx('Hardware store district')}
                       value={storeDistrict}
                       onChange={setStoreDistrict}
                       options={formDistrictOptions}
@@ -863,34 +861,34 @@ export function HardwareFinderClient({
 
                 <label className="block">
                   <span className="text-xs font-semibold text-blu-ink">
-                    Town / Sub-Area *
+                    {tx('Town / Sub-Area *')}
                   </span>
                   <input
                     type="text"
                     required
                     value={storeArea}
                     onChange={(e) => setStoreArea(e.target.value)}
-                    placeholder="e.g. Maharagama, Pettah, Peradeniya"
+                    placeholder={tx('e.g. Maharagama, Pettah, Peradeniya')}
                     className="blu-input mt-1.5"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="text-xs font-semibold text-blu-ink">Street Address *</span>
+                <span className="text-xs font-semibold text-blu-ink">{tx('Street Address *')}</span>
                 <input
                   type="text"
                   required
                   value={storeAddress}
                   onChange={(e) => setStoreAddress(e.target.value)}
-                  placeholder="e.g. 42 High Level Rd, Maharagama"
+                  placeholder={tx('e.g. 42 High Level Rd, Maharagama')}
                   className="blu-input mt-1.5"
                 />
               </label>
 
               <div>
                 <span className="block text-xs font-semibold text-blu-ink">
-                  Supply Categories Stocked
+                  {tx('Supply Categories Stocked')}
                 </span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {HARDWARE_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => {
@@ -907,7 +905,7 @@ export function HardwareFinderClient({
                         }`}
                       >
                         {selected && <Check className="h-3 w-3" />}
-                        {cat.shortLabel}
+                        {tx(cat.shortLabel)}
                       </button>
                     );
                   })}
@@ -917,7 +915,7 @@ export function HardwareFinderClient({
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="text-xs font-semibold text-blu-ink">
-                    Google Maps Link (optional)
+                    {tx('Google Maps Link (optional)')}
                   </span>
                   <input
                     type="url"
@@ -930,13 +928,13 @@ export function HardwareFinderClient({
 
                 <label className="block">
                   <span className="text-xs font-semibold text-blu-ink">
-                    Key Brands / Hours (optional)
+                    {tx('Key Brands / Hours (optional)')}
                   </span>
                   <input
                     type="text"
                     value={storeNotes}
                     onChange={(e) => setStoreNotes(e.target.value)}
-                    placeholder="e.g. Kelani, ACL, S-Lon, Open Mon-Sat 8am-7pm"
+                    placeholder={tx('e.g. Kelani, ACL, S-Lon, Open Mon-Sat 8am-7pm')}
                     className="blu-input mt-1.5"
                   />
                 </label>
@@ -951,7 +949,7 @@ export function HardwareFinderClient({
                   className="w-full sm:w-auto"
                 >
                   <Send className="h-4 w-4" />
-                  {listingSubmitting ? 'Submitting to Blu...' : 'Submit Hardware Store Details'}
+                  {listingSubmitting ? tx('Submitting to Blu...') : tx('Submit Hardware Store Details')}
                 </Button>
               </div>
             </form>
@@ -963,16 +961,16 @@ export function HardwareFinderClient({
       <section className="rounded-panel border border-blu-border bg-blu-surface p-6 sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="blu-eyebrow">Island-Wide Coverage</p>
+            <p className="blu-eyebrow">{tx('Island-Wide Coverage')}</p>
             <h2 className="mt-1 font-display text-xl font-extrabold text-blu-ink">
-              Hardware Stores by Sri Lankan District
+              {tx('Hardware Stores by Sri Lankan District')}
             </h2>
           </div>
           <Link
             href="/professionals"
             className="text-xs font-semibold text-blu-electric hover:underline"
           >
-            Find Verified Tradespeople →
+            {tx('Find Verified Tradespeople →')}
           </Link>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
@@ -988,7 +986,7 @@ export function HardwareFinderClient({
                     : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:border-blu-charcoal hover:text-blu-ink'
                 }`}
               >
-                {d.name} Hardware
+                {tx('{0} Hardware', [tx(d.name)])}
               </Link>
             );
           })}

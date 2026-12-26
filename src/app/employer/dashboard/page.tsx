@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -11,6 +12,7 @@ import {
   Check,
   ExternalLink,
   LayoutDashboard,
+  MessageSquare,
   Search,
   Settings,
   ShieldCheck,
@@ -22,7 +24,11 @@ import {
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
+import { CompanyMediaUploader } from '@/components/employer/CompanyMediaUploader';
 import { EmployerJobsAndApplicantsTab } from '@/components/employer/EmployerJobsAndApplicantsTab';
+import { CloseCompanyForm } from '@/components/employer/CloseCompanyForm';
+import { EmployerContactRequestsTab } from '@/components/employer/EmployerContactRequestsTab';
+import { EmployerTeamPanel, type TeamInvitationRow, type TeamMemberRow } from '@/components/employer/EmployerTeamPanel';
 import { EmployerTalentAndShortlistsTab } from '@/components/employer/EmployerTalentAndShortlistsTab';
 import type {
   CompanySummary,
@@ -31,16 +37,19 @@ import type {
   TaxonomiesBootstrap,
 } from '@/types/pro';
 
-type EmpTab =
-  | 'overview'
-  | 'profile'
-  | 'opportunities'
-  | 'applicants'
-  | 'talent'
-  | 'shortlists'
-  | 'team'
-  | 'verification'
-  | 'settings';
+const EMP_TABS = [
+  'overview',
+  'profile',
+  'opportunities',
+  'applicants',
+  'talent',
+  'shortlists',
+  'contacts',
+  'team',
+  'verification',
+  'settings',
+] as const;
+type EmpTab = (typeof EMP_TABS)[number];
 
 interface MyCompanyRow {
   membership_id: number;
@@ -66,14 +75,20 @@ interface AffiliationReq {
   professional?: { slug: string; name: string; headline?: string } | null;
 }
 
-interface TeamMemberRow {
-  id: number;
-  user_id: number;
-  role: string;
-  user?: { name: string; email: string } | null;
+async function loadAllApplications(companyId: number): Promise<JobApplicationItem[]> {
+  const all: JobApplicationItem[] = [];
+  for (let page = 1, last = 1; page <= last; page++) {
+    const res = await apiFetch<{ applications: JobApplicationItem[]; meta: { last_page: number } }>(
+      `/api/v1/companies/${companyId}/applications?page=${page}`
+    );
+    all.push(...(res.applications || []));
+    last = res.meta?.last_page ?? 1;
+  }
+  return all;
 }
 
 export default function EmployerDashboardPage() {
+  const tx = useT();
   const router = useRouter();
   const { user, authenticated, loading, logout } = useAuth();
 
@@ -90,6 +105,7 @@ export default function EmployerDashboardPage() {
   const [opportunities, setOpportunities] = useState<JobOpportunityItem[]>([]);
   const [applications, setApplications] = useState<JobApplicationItem[]>([]);
   const [members, setMembers] = useState<TeamMemberRow[]>([]);
+  const [invitations, setInvitations] = useState<TeamInvitationRow[]>([]);
   const [affiliations, setAffiliations] = useState<AffiliationReq[]>([]);
   const [taxonomies, setTaxonomies] = useState<TaxonomiesBootstrap>({
     locale: 'en',
@@ -109,9 +125,6 @@ export default function EmployerDashboardPage() {
   const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
 
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState<'admin' | 'recruiter' | 'member'>('recruiter');
-
   const [verDocType, setVerDocType] = useState('br_certificate');
   const [verBrRef, setVerBrRef] = useState('');
   const [verNotes, setVerNotes] = useState('');
@@ -123,24 +136,30 @@ export default function EmployerDashboardPage() {
 
   useEffect(() => {
     if (!loading && !authenticated) {
-      router.replace('/sign-in?next=/employer/dashboard');
+      // Keep ?tab= and ?invite= so links from notices and invitation emails survive signing in.
+      router.replace(`/sign-in?next=${encodeURIComponent(`/employer/dashboard${window.location.search}`)}`);
     }
   }, [loading, authenticated, router]);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab') as EmpTab | null;
+    if (requested && EMP_TABS.includes(requested)) setTab(requested);
+  }, []);
 
   const loadCompaniesList = useCallback(async () => {
     if (!authenticated) return;
     try {
       const [compRes, taxRes] = await Promise.all([
         apiFetch<{ companies: MyCompanyRow[]; pending_invitations: PendingInvite[] }>('/api/v1/me/companies'),
-        apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap?lang=en', { token: null }),
+        apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null }),
       ]);
       const list = compRes.companies || [];
       setMyCompanies(list);
       setPendingInvites(compRes.pending_invitations || []);
       setTaxonomies(taxRes);
-      if (list.length > 0) {
-        setActiveCompanyId((prev) => prev ?? list[0].company.id);
-      }
+      setActiveCompanyId((prev) =>
+        list.some((row) => row.company.id === prev) ? prev : list[0]?.company.id ?? null
+      );
     } finally {
       setLoadingInit(false);
     }
@@ -157,7 +176,7 @@ export default function EmployerDashboardPage() {
           verification_records: typeof verRecords;
         }>(`/api/v1/companies/${activeCompanyId}/dashboard`),
         apiFetch<{ opportunities: JobOpportunityItem[] }>(`/api/v1/companies/${activeCompanyId}/jobs`),
-        apiFetch<{ members: TeamMemberRow[] }>(`/api/v1/companies/${activeCompanyId}/memberships`),
+        apiFetch<{ members: TeamMemberRow[]; invitations: TeamInvitationRow[] }>(`/api/v1/companies/${activeCompanyId}/memberships`),
       ]);
       setActiveCompany(dash.company);
       setMembership(dash.membership);
@@ -165,6 +184,7 @@ export default function EmployerDashboardPage() {
       setVerRecords(dash.verification_records || []);
       setOpportunities(jobsRes.opportunities || []);
       setMembers(memRes.members || []);
+      setInvitations(memRes.invitations || []);
 
       setEditName(dash.company.name || '');
       setEditTagline(dash.company.tagline || '');
@@ -176,14 +196,18 @@ export default function EmployerDashboardPage() {
       setEditPhone(dash.company.contact?.phone || '');
 
       if (dash.membership.can_recruit) {
-        apiFetch<{ applications: JobApplicationItem[] }>(`/api/v1/companies/${activeCompanyId}/applications`)
-          .then((r) => setApplications(r.applications || []))
+        loadAllApplications(activeCompanyId)
+          .then(setApplications)
           .catch(() => setApplications([]));
+      } else {
+        setApplications([]);
       }
       if (dash.membership.can_manage) {
         apiFetch<{ affiliations: AffiliationReq[] }>(`/api/v1/companies/${activeCompanyId}/affiliations`)
           .then((r) => setAffiliations(r.affiliations || []))
           .catch(() => setAffiliations([]));
+      } else {
+        setAffiliations([]);
       }
     } catch {
       // handled gracefully
@@ -198,13 +222,43 @@ export default function EmployerDashboardPage() {
     loadActiveCompanyData();
   }, [loadActiveCompanyData]);
 
-  async function acceptInvite(invitationId: number) {
-    await apiFetch('/api/v1/company-invitations/accept', {
-      method: 'POST',
-      body: JSON.stringify({ invitation_id: invitationId }),
-    });
-    setMsg('Company invitation accepted.');
+  const acceptInvite = useCallback(
+    async (invitation: { invitation_id: number } | { token: string }) => {
+      setMsg('');
+      setErr('');
+      try {
+        const res = await apiFetch<{ membership?: { company_id?: number } }>('/api/v1/company-invitations/accept', {
+          method: 'POST',
+          body: JSON.stringify(invitation),
+        });
+        await loadCompaniesList();
+        if (res.membership?.company_id) setActiveCompanyId(res.membership.company_id);
+        setMsg(tx('Company invitation accepted.'));
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : tx('Action failed.'));
+      }
+    },
+    [loadCompaniesList, tx]
+  );
+
+  // Opened from an invitation email.
+  const inviteHandled = useRef(false);
+  useEffect(() => {
+    if (!authenticated || inviteHandled.current) return;
+    const token = new URLSearchParams(window.location.search).get('invite');
+    if (!token) return;
+    inviteHandled.current = true;
+    // Keep the one-time token out of browser history and referrer headers.
+    window.history.replaceState(null, '', '/employer/dashboard');
+    void acceptInvite({ token });
+  }, [authenticated, acceptInvite]);
+
+  async function leftCompany(message: string) {
+    setActiveCompany(null);
+    setMembership(null);
+    setTab('overview');
     await loadCompaniesList();
+    setMsg(message);
   }
 
   async function saveCompanyProfile(e: React.FormEvent) {
@@ -226,10 +280,10 @@ export default function EmployerDashboardPage() {
           contact_phone: editPhone.trim() || null,
         }),
       });
-      setMsg('Company profile updated.');
+      setMsg(tx('Company profile updated.'));
       await loadActiveCompanyData();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to update company.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to update company.'));
     }
   }
 
@@ -252,48 +306,56 @@ export default function EmployerDashboardPage() {
       setVerBrRef('');
       setVerNotes('');
       setVerFile(null);
-      setMsg('Company verification submitted for Blu administrative review.');
+      setMsg(tx('Company verification submitted for Blu administrative review.'));
       await loadActiveCompanyData();
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to submit verification.');
-    }
-  }
-
-  async function inviteTeamMember(e: React.FormEvent) {
-    e.preventDefault();
-    if (!activeCompanyId) return;
-    setMsg('');
-    setErr('');
-    try {
-      await apiFetch(`/api/v1/companies/${activeCompanyId}/invitations`, {
-        method: 'POST',
-        body: JSON.stringify({ email: inviteEmail.trim(), role: inviteRole }),
-      });
-      setInviteEmail('');
-      setMsg('Team invitation created.');
-      await loadActiveCompanyData();
-    } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : 'Unable to invite member.');
+      setErr(e2 instanceof Error ? e2.message : tx('Unable to submit verification.'));
     }
   }
 
   async function reviewAffiliation(experienceId: number, decision: 'verified' | 'rejected') {
     if (!activeCompanyId) return;
-    await apiFetch(`/api/v1/companies/${activeCompanyId}/affiliations/${experienceId}/review`, {
-      method: 'POST',
-      body: JSON.stringify({ decision }),
-    });
-    setMsg(`Employee affiliation marked as ${decision}.`);
-    await loadActiveCompanyData();
+    setMsg('');
+    setErr('');
+    try {
+      await apiFetch(`/api/v1/companies/${activeCompanyId}/affiliations/${experienceId}/review`, {
+        method: 'POST',
+        body: JSON.stringify({ decision }),
+      });
+      setMsg(tx('Employee affiliation marked as {0}.', [tx(decision)]));
+      await loadActiveCompanyData();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : tx('Action failed.'));
+    }
   }
 
   if (loading || loadingInit || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] text-sm text-[#525866]">
-        Loading Employer Workspace...
+        {tx('Loading Employer Workspace...')}
       </div>
     );
   }
+
+  const invitesBox = pendingInvites.length > 0 && (
+    <div className="rounded-2xl border border-[#0055FF]/25 bg-[#F5F9FF] p-4 text-left space-y-2">
+      <p className="text-xs font-bold text-[#0055FF]">{tx('Pending Team Invitations')}</p>
+      {pendingInvites.map((inv) => (
+        <div key={inv.id} className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-[#111318]">
+            {inv.company_name} ({tx(inv.role)})
+          </span>
+          <button
+            type="button"
+            onClick={() => acceptInvite({ invitation_id: inv.id })}
+            className="rounded-full bg-[#0055FF] px-3 py-1 text-xs font-semibold text-white"
+          >
+            {tx('Accept')}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
 
   if (myCompanies.length === 0) {
     return (
@@ -301,45 +363,31 @@ export default function EmployerDashboardPage() {
         <div className="w-full max-w-lg rounded-3xl border border-[#E5E7EB] bg-white p-8 space-y-5 text-center">
           <Building2 className="mx-auto h-10 w-10 text-[#0055FF]" />
           <h1 className="font-display text-2xl font-bold text-[#111318]">
-            Set up your Blu Employer Workspace
+            {tx('Set up your Blu Employer Workspace')}
           </h1>
           <p className="text-sm text-[#525866]">
-            Register your company to publish domestic skilled vacancies, verify employee
-            affiliations, and manage candidates in one place.
+            {tx('Register your company to publish domestic skilled vacancies, verify employee affiliations, and manage candidates in one place.')}
           </p>
 
-          {pendingInvites.length > 0 && (
-            <div className="rounded-2xl border border-[#0055FF]/25 bg-[#F5F9FF] p-4 text-left space-y-2">
-              <p className="text-xs font-bold text-[#0055FF]">Pending Team Invitations</p>
-              {pendingInvites.map((inv) => (
-                <div key={inv.id} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[#111318]">
-                    {inv.company_name} ({inv.role})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => acceptInvite(inv.id)}
-                    className="rounded-full bg-[#0055FF] px-3 py-1 text-xs font-semibold text-white"
-                  >
-                    Accept
-                  </button>
-                </div>
-              ))}
-            </div>
+          {(msg || err) && (
+            <p role={err ? 'alert' : 'status'} className={`text-xs font-semibold ${err ? 'text-rose-700' : 'text-emerald-800'}`}>
+              {err || msg}
+            </p>
           )}
+          {invitesBox}
 
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               href="/companies/register"
               className="rounded-full bg-[#0055FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC]"
             >
-              Register Company
+              {tx('Register Company')}
             </Link>
             <Link
               href="/dashboard"
               className="rounded-full border border-[#D2D2D7] px-6 py-2.5 text-xs font-semibold text-[#111318]"
             >
-              Back to Professional Dashboard
+              {tx('Back to Professional Dashboard')}
             </Link>
           </div>
         </div>
@@ -348,26 +396,25 @@ export default function EmployerDashboardPage() {
   }
 
   const navItems: DashboardNavItem[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'Company' },
-    { id: 'profile', label: 'Company Profile', icon: Building2, group: 'Company' },
-    { id: 'opportunities', label: 'Opportunities', icon: Briefcase, badge: dashMetrics.active_vacancies || undefined, group: 'Recruitment' },
-    { id: 'applicants', label: 'Applicants', icon: Users, badge: dashMetrics.applications_received || undefined, group: 'Recruitment' },
-    { id: 'talent', label: 'Talent Discovery', icon: Search, group: 'Recruitment' },
-    { id: 'shortlists', label: 'Shortlists', icon: Bookmark, group: 'Recruitment' },
-    { id: 'team', label: 'Team & Affiliations', icon: UserPlus, badge: dashMetrics.pending_affiliations || undefined, group: 'Organization' },
-    { id: 'verification', label: 'Verification', icon: ShieldCheck, group: 'Organization' },
-    { id: 'settings', label: 'Settings', icon: Settings, group: 'Organization' },
+    { id: 'overview', label: tx('Overview'), icon: LayoutDashboard, group: tx('Company') },
+    { id: 'profile', label: tx('Company Profile'), icon: Building2, group: tx('Company') },
+    { id: 'opportunities', label: tx('Opportunities'), icon: Briefcase, badge: dashMetrics.active_vacancies || undefined, group: tx('Recruitment') },
+    { id: 'applicants', label: tx('Applicants'), icon: Users, badge: dashMetrics.applications_received || undefined, group: tx('Recruitment') },
+    { id: 'talent', label: tx('Talent Discovery'), icon: Search, group: tx('Recruitment') },
+    { id: 'shortlists', label: tx('Shortlists'), icon: Bookmark, group: tx('Recruitment') },
+    { id: 'contacts', label: tx('Contact Requests'), icon: MessageSquare, group: tx('Recruitment') },
+    { id: 'team', label: tx('Team & Affiliations'), icon: UserPlus, badge: dashMetrics.pending_affiliations || undefined, group: tx('Organization') },
+    { id: 'verification', label: tx('Verification'), icon: ShieldCheck, group: tx('Organization') },
+    { id: 'settings', label: tx('Settings'), icon: Settings, group: tx('Organization') },
   ];
 
   return (
     <DashboardShell
-      brandBadge="Employer Portal"
-      title={activeCompany?.name || 'Employer Dashboard'}
-      subtitle={
-        activeCompany
-          ? `${activeCompany.is_verified ? 'Verified Employer' : 'Verification: ' + activeCompany.verification_status} · Role: ${membership?.role || 'member'}`
-          : undefined
-      }
+      brandBadge={tx('Employer Portal')}
+      title={activeCompany?.name || tx('Employer Dashboard')}
+      subtitle={activeCompany
+          ? tx('{0} · Role: {1}', [activeCompany.is_verified ? tx('Verified Employer') : tx('Verification: {0}', [tx(activeCompany.verification_status)]), tx(membership?.role || 'member')])
+          : undefined}
       user={user}
       navItems={navItems}
       activeId={tab}
@@ -381,9 +428,9 @@ export default function EmployerDashboardPage() {
         router.push('/');
       }}
       footerLinks={[
-        { label: 'My Professional Dashboard', href: '/dashboard' },
-        { label: 'Blu Careers Directory', href: '/jobs' },
-        { label: 'Public Website', href: '/' },
+        { label: tx('My Professional Dashboard'), href: '/dashboard' },
+        { label: tx('Blu Careers Directory'), href: '/jobs' },
+        { label: tx('Public Website'), href: '/' },
       ]}
       topAction={
         activeCompany ? (
@@ -392,7 +439,7 @@ export default function EmployerDashboardPage() {
             target="_blank"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
           >
-            View Company Page <ExternalLink className="h-3.5 w-3.5" />
+            {tx('View Company Page')}{' '}<ExternalLink className="h-3.5 w-3.5" />
           </Link>
         ) : null
       }
@@ -407,6 +454,8 @@ export default function EmployerDashboardPage() {
           {err}
         </div>
       )}
+
+      {invitesBox && <div className="mb-5">{invitesBox}</div>}
 
       {/* 1. OVERVIEW */}
       {tab === 'overview' && activeCompany && (
@@ -423,9 +472,13 @@ export default function EmployerDashboardPage() {
               ['Company Followers', String(dashMetrics.followers_count ?? 0)],
             ].map(([label, val]) => (
               <div key={label} className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                <p className="text-xs font-medium text-[#6E6E73]">{label}</p>
-                <p className="mt-1.5 font-display text-2xl font-bold capitalize text-[#111318] tabular-nums">
-                  {val}
+                <p className="text-xs font-medium text-[#6E6E73]">{tx(label)}</p>
+                <p
+                  className={`mt-1.5 break-words font-display font-bold capitalize text-[#111318] tabular-nums ${
+                    /\d/.test(val) ? 'text-2xl' : 'text-base leading-8'
+                  }`}
+                >
+                  {tx(val)}
                 </p>
               </div>
             ))}
@@ -435,13 +488,13 @@ export default function EmployerDashboardPage() {
             <div>
               <h2 className="font-display text-base font-bold text-[#111318]">
                 {activeCompany.is_verified
-                  ? 'Verified Employer Ready to Hire'
-                  : 'Complete Company Verification'}
+                  ? tx('Verified Employer Ready to Hire')
+                  : tx('Complete Company Verification')}
               </h2>
               <p className="mt-1 text-xs text-[#525866]">
                 {activeCompany.is_verified
-                  ? 'Your company page displays the Blu Verified Employer badge across vacancies and team affiliations.'
-                  : 'Submit your Sri Lanka Business Registration (BR) to earn Verified Employer status.'}
+                  ? tx('Your company page displays the Blu Verified Employer badge across vacancies and team affiliations.')
+                  : tx('Submit your Sri Lanka Business Registration (BR) to earn Verified Employer status.')}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -451,7 +504,7 @@ export default function EmployerDashboardPage() {
                   onClick={() => setTab('verification')}
                   className="rounded-full border border-[#0055FF] px-4 py-2 text-xs font-semibold text-[#0055FF]"
                 >
-                  Submit Verification
+                  {tx('Submit Verification')}
                 </button>
               )}
               <button
@@ -459,7 +512,7 @@ export default function EmployerDashboardPage() {
                 onClick={() => setTab('opportunities')}
                 className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white"
               >
-                Post Opportunity
+                {tx('Post Opportunity')}
               </button>
             </div>
           </div>
@@ -469,48 +522,51 @@ export default function EmployerDashboardPage() {
       {/* 2. COMPANY PROFILE */}
       {tab === 'profile' && activeCompany && (
         <form onSubmit={saveCompanyProfile} className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-          <h2 className="font-display text-base font-bold text-[#111318]">Edit Company Profile</h2>
+          <h2 className="font-display text-base font-bold text-[#111318]">{tx('Edit Company Profile')}</h2>
+          {membership?.can_manage && (
+            <CompanyMediaUploader company={activeCompany} onUpdated={loadActiveCompanyData} />
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block sm:col-span-2">
-              <span className="text-xs font-semibold">Company Name</span>
+              <span className="text-xs font-semibold">{tx('Company Name')}</span>
               <input value={editName} onChange={(e) => setEditName(e.target.value)} className="blu-input mt-1 text-xs" />
             </label>
             <label className="block sm:col-span-2">
-              <span className="text-xs font-semibold">Tagline</span>
+              <span className="text-xs font-semibold">{tx('Tagline')}</span>
               <input value={editTagline} onChange={(e) => setEditTagline(e.target.value)} className="blu-input mt-1 text-xs" />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold">Industry</span>
+              <span className="text-xs font-semibold">{tx('Industry')}</span>
               <input value={editIndustry} onChange={(e) => setEditIndustry(e.target.value)} className="blu-input mt-1 text-xs" />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold">Primary District</span>
+              <span className="text-xs font-semibold">{tx('Primary District')}</span>
               <select value={editDistrict} onChange={(e) => setEditDistrict(e.target.value)} className="blu-input mt-1 text-xs">
                 {(taxonomies.districts.length ? taxonomies.districts : ['Colombo', 'Gampaha', 'Kandy', 'Galle']).map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d}>{tx(d)}</option>
                 ))}
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-semibold">Contact Email</span>
+              <span className="text-xs font-semibold">{tx('Contact Email')}</span>
               <input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className="blu-input mt-1 text-xs" />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold">Phone</span>
+              <span className="text-xs font-semibold">{tx('Phone')}</span>
               <input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} className="blu-input mt-1 text-xs" />
             </label>
             <label className="block sm:col-span-2">
-              <span className="text-xs font-semibold">Website</span>
+              <span className="text-xs font-semibold">{tx('Website')}</span>
               <input type="url" value={editWebsite} onChange={(e) => setEditWebsite(e.target.value)} className="blu-input mt-1 text-xs" />
             </label>
             <label className="block sm:col-span-2">
-              <span className="text-xs font-semibold">Company Description</span>
+              <span className="text-xs font-semibold">{tx('Company Description')}</span>
               <textarea rows={4} value={editDesc} onChange={(e) => setEditDesc(e.target.value)} className="blu-input mt-1 text-xs" />
             </label>
           </div>
           {membership?.can_manage && (
             <button type="submit" className="rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white">
-              Save Company Profile
+              {tx('Save Company Profile')}
             </button>
           )}
         </form>
@@ -539,6 +595,16 @@ export default function EmployerDashboardPage() {
         />
       )}
 
+      {tab === 'contacts' && activeCompanyId && membership && (
+        membership.can_recruit ? (
+          <EmployerContactRequestsTab key={activeCompanyId} companyId={activeCompanyId} />
+        ) : (
+          <p className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-xs text-[#6E6E73]">
+            {tx('Only owners, administrators and recruiters can see contact requests.')}
+          </p>
+        )
+      )}
+
       {/* 7. TEAM MEMBERS & EMPLOYEE AFFILIATIONS */}
       {tab === 'team' && (
         <div className="space-y-6">
@@ -546,43 +612,48 @@ export default function EmployerDashboardPage() {
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
             <div>
               <h2 className="font-display text-base font-bold text-[#111318]">
-                Employee Affiliation Verification ({affiliations.length})
+                {tx('Employee Affiliation Verification ({0})', [affiliations.length])}
               </h2>
               <p className="text-xs text-[#6E6E73]">
-                Confirm whether these professionals have worked with your company. Employers can
-                verify or decline affiliation claims without altering personal worker profiles.
+                {tx('Confirm whether these professionals have worked with your company. Employers can verify or decline affiliation claims without altering personal worker profiles.')}
               </p>
             </div>
+            {activeCompany && !activeCompany.is_verified && (
+              <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+                {tx('Your company must be verified by Blu before you can confirm employment. You can still decline requests.')}
+              </p>
+            )}
             {affiliations.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">No affiliation requests yet.</p>
+              <p className="text-xs text-[#6E6E73]">{tx('No affiliation requests yet.')}</p>
             ) : (
               <div className="divide-y divide-[#F0F0F2]">
                 {affiliations.map((aff) => (
                   <div key={aff.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
                       <p className="font-display text-sm font-bold text-[#111318]">
-                        {aff.professional?.name || 'Professional'} · {aff.job_title}
+                        {aff.professional?.name || tx('Professional')} · {aff.job_title}
                       </p>
                       <p className="text-xs text-[#525866]">
-                        Status: <strong className="capitalize">{aff.affiliation_status}</strong>{' '}
-                        {aff.is_current ? '· Current Employee' : ''}
+                        {tx('Status:')}{' '}<strong className="capitalize">{tx(aff.affiliation_status)}</strong>{' '}
+                        {aff.is_current ? tx('· Current Employee') : ''}
                       </p>
                     </div>
                     {membership?.can_manage && aff.affiliation_status === 'pending' && (
                       <div className="flex gap-2">
                         <button
                           type="button"
+                          disabled={!activeCompany?.is_verified}
                           onClick={() => reviewAffiliation(aff.id, 'verified')}
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white"
+                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                         >
-                          <Check className="h-3.5 w-3.5" /> Confirm Affiliation
+                          <Check className="h-3.5 w-3.5" />{' '}{tx('Confirm Affiliation')}
                         </button>
                         <button
                           type="button"
                           onClick={() => reviewAffiliation(aff.id, 'rejected')}
                           className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700"
                         >
-                          <X className="h-3.5 w-3.5" /> Decline
+                          <X className="h-3.5 w-3.5" />{' '}{tx('Decline')}
                         </button>
                       </div>
                     )}
@@ -592,49 +663,19 @@ export default function EmployerDashboardPage() {
             )}
           </div>
 
-          {/* Organization Team Members */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-            <h2 className="font-display text-base font-bold text-[#111318]">
-              Organization Team ({members.length})
-            </h2>
-            {membership?.can_manage && (
-              <form onSubmit={inviteTeamMember} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-12">
-                <input
-                  type="email"
-                  required
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="Colleague email address"
-                  className="blu-input text-xs sm:col-span-6"
-                />
-                <select aria-label="Team member role"
-                  value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value as 'admin' | 'recruiter' | 'member')}
-                  className="blu-input text-xs sm:col-span-3"
-                >
-                  <option value="recruiter">Recruiter</option>
-                  <option value="admin">Administrator</option>
-                  <option value="member">Member</option>
-                </select>
-                <button type="submit" className="rounded-xl bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] sm:col-span-3">
-                  Invite Member
-                </button>
-              </form>
-            )}
-            <div className="divide-y divide-[#F0F0F2]">
-              {members.map((m) => (
-                <div key={m.id} className="flex items-center justify-between py-3 text-xs">
-                  <div>
-                    <p className="font-bold text-[#111318]">{m.user?.name || `User #${m.user_id}`}</p>
-                    <p className="text-[#6E6E73]">{m.user?.email}</p>
-                  </div>
-                  <span className="rounded-full bg-[#F7F6F2] px-3 py-1 font-bold uppercase text-[#111318]">
-                    {m.role}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          {activeCompanyId && (
+            <EmployerTeamPanel
+              key={activeCompanyId}
+              companyId={activeCompanyId}
+              currentUserId={user.id}
+              members={members}
+              invitations={invitations}
+              canManage={Boolean(membership?.can_manage)}
+              isOwner={Boolean(membership?.is_owner)}
+              onChanged={loadActiveCompanyData}
+              onLeft={() => leftCompany(tx('You have left the company.'))}
+            />
+          )}
         </div>
       )}
 
@@ -645,10 +686,10 @@ export default function EmployerDashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-display text-base font-bold text-[#111318]">
-                  Employer Business Verification
+                  {tx('Employer Business Verification')}
                 </h2>
                 <p className="text-xs text-[#6E6E73]">
-                  Documents are stored in private non-public storage and reviewed by Blu moderators.
+                  {tx('Documents are stored in private non-public storage and reviewed by Blu moderators.')}
                 </p>
               </div>
               <span
@@ -657,35 +698,40 @@ export default function EmployerDashboardPage() {
                 }`}
               >
                 {activeCompany.is_verified && <BadgeCheck className="h-3.5 w-3.5" />}
-                {activeCompany.verification_status}
+                {tx(activeCompany.verification_status)}
               </span>
             </div>
 
+            {membership?.can_manage && activeCompany.is_verified && (
+              <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+                {tx('Your company is verified. If you send a different registration number, the badge is removed until we check it.')}
+              </p>
+            )}
             {membership?.can_manage && (
               <form onSubmit={submitVerification} className="grid gap-3.5 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-semibold">Document Type</span>
+                  <span className="text-xs font-semibold">{tx('Document Type')}</span>
                   <select value={verDocType} onChange={(e) => setVerDocType(e.target.value)} className="blu-input mt-1 text-xs">
-                    <option value="br_certificate">Sri Lanka Business Registration (BR / Form 1)</option>
-                    <option value="company_letterhead">Authorized Company Letterhead</option>
-                    <option value="trade_license">Engineering / Trade License (CIDA / CEB)</option>
-                    <option value="vocational_accreditation">TVEC / Vocational Institute Accreditation</option>
+                    <option value="br_certificate">{tx('Sri Lanka Business Registration (BR / Form 1)')}</option>
+                    <option value="company_letterhead">{tx('Authorized Company Letterhead')}</option>
+                    <option value="trade_license">{tx('Engineering / Trade License (CIDA / CEB)')}</option>
+                    <option value="vocational_accreditation">{tx('TVEC / Vocational Institute Accreditation')}</option>
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold">Registration / Reference Number *</span>
+                  <span className="text-xs font-semibold">{tx('Registration / Reference Number *')}</span>
                   <input
                     type="text"
                     required
                     minLength={3}
                     value={verBrRef}
                     onChange={(e) => setVerBrRef(e.target.value)}
-                    placeholder="e.g. PV-00123456"
+                    placeholder={tx('e.g. PV-00123456')}
                     className="blu-input mt-1 text-xs"
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold">Supporting Document (PDF/JPG/PNG, Optional)</span>
+                  <span className="text-xs font-semibold">{tx('Supporting Document (PDF/JPG/PNG, Optional)')}</span>
                   <input
                     type="file"
                     accept=".pdf,image/*"
@@ -694,12 +740,12 @@ export default function EmployerDashboardPage() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold">Reviewer Notes</span>
+                  <span className="text-xs font-semibold">{tx('Reviewer Notes')}</span>
                   <textarea
                     rows={2}
                     value={verNotes}
                     onChange={(e) => setVerNotes(e.target.value)}
-                    placeholder="Optional notes for Blu verification team..."
+                    placeholder={tx('Optional notes for Blu verification team...')}
                     className="blu-input mt-1 text-xs"
                   />
                 </label>
@@ -708,7 +754,7 @@ export default function EmployerDashboardPage() {
                     type="submit"
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white"
                   >
-                    <Upload className="h-3.5 w-3.5" /> Submit Company Verification
+                    <Upload className="h-3.5 w-3.5" />{' '}{tx('Submit Company Verification')}
                   </button>
                 </div>
               </form>
@@ -719,10 +765,10 @@ export default function EmployerDashboardPage() {
                 {verRecords.map((rec) => (
                   <div key={rec.id} className="flex items-center justify-between py-2.5 text-xs">
                     <span>
-                      <strong>{rec.document_type.replace('_', ' ')}</strong> · Ref: {rec.br_reference}
+                      <strong>{tx(rec.document_type.replace('_', ' '))}</strong>{' '}{tx('· Ref: {0}', [rec.br_reference])}
                     </span>
                     <span className="rounded-full bg-[#F7F6F2] px-2.5 py-0.5 font-bold uppercase">
-                      {rec.status}
+                      {tx(rec.status)}
                     </span>
                   </div>
                 ))}
@@ -734,22 +780,22 @@ export default function EmployerDashboardPage() {
 
       {/* 9. SETTINGS & COMPANY SWITCHER */}
       {tab === 'settings' && activeCompany && (
+        <div className="space-y-6">
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
           <h2 className="font-display text-base font-bold text-[#111318]">
-            Workspace Settings &amp; Pilot Entitlements
+            {tx('Workspace Settings & Pilot Entitlements')}
           </h2>
           <div className="rounded-xl bg-[#F7F6F2] p-4 text-xs space-y-1.5">
             <p>
-              <strong>Current Plan Tier:</strong> {activeCompany.pilot_tier || 'free_pilot'} (No
-              billing active during Sri Lanka employer pilot)
+              <strong>{tx('Current Plan Tier:')}</strong>{' '}{tx('Free pilot. No billing is active during the Sri Lanka employer pilot.')}
             </p>
             <p>
-              <strong>Active Domestic Vacancy Allowance:</strong> {activeCompany.active_job_limit || 10} concurrent roles
+              <strong>{tx('Active Domestic Vacancy Allowance:')}</strong>{' '}{tx('{0} concurrent roles', [activeCompany.active_job_limit || 10])}
             </p>
           </div>
           {myCompanies.length > 1 && (
             <div>
-              <p className="text-xs font-semibold text-[#111318]">Switch Active Organization</p>
+              <p className="text-xs font-semibold text-[#111318]">{tx('Switch Active Organization')}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {myCompanies.map((mc) => (
                   <button
@@ -762,7 +808,7 @@ export default function EmployerDashboardPage() {
                         : 'border border-[#E5E7EB] bg-white text-[#111318]'
                     }`}
                   >
-                    {mc.company.name} ({mc.role})
+                    {mc.company.name} ({tx(mc.role)})
                   </button>
                 ))}
               </div>
@@ -773,9 +819,18 @@ export default function EmployerDashboardPage() {
               href="/companies/register"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#111318] px-4 py-2 text-xs font-semibold text-[#111318] hover:bg-[#111318] hover:text-white"
             >
-              Register Another Organization
+              {tx('Register Another Organization')}
             </Link>
           </div>
+        </div>
+        {membership?.is_owner && (
+          <CloseCompanyForm
+            key={activeCompany.id}
+            companyId={activeCompany.id}
+            companyName={activeCompany.name}
+            onClosed={() => leftCompany(tx('The company has been closed.'))}
+          />
+        )}
         </div>
       )}
     </DashboardShell>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { CheckCircle2, ClipboardCheck, Copy, Plus, Printer, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { Button } from '@/components/ui/Button';
@@ -71,6 +72,7 @@ function makePresetItems(id: TradePresetId): CheckItem[] {
 }
 
 export default function SiteHandoverToolPage() {
+  const tx = useT();
   const [tradePreset, setTradePreset] = useState<TradePresetId>('electrical');
   const [projectTitle, setProjectTitle] = useState('Commercial Distribution Board & Earthing Upgrade');
   const [siteLocation, setSiteLocation] = useState('Colombo 03, Western Province');
@@ -113,12 +115,12 @@ export default function SiteHandoverToolPage() {
     const passCount = items.filter((i) => i.status === 'pass').length;
     const text = [
       `BLU SITE COMMISSIONING & HANDOVER SUMMARY`,
-      `Project: ${projectTitle}`,
-      `Location: ${siteLocation} | Date: ${handoverDate || 'Pending'}`,
-      `Technician: ${techName} | Client: ${clientName}`,
-      `Checks Passed: ${passCount}/${items.length}`,
+      tx('Project: {0}', [projectTitle]),
+      tx('Location: {0} | Date: {1}', [siteLocation, handoverDate || tx('Pending')]),
+      tx('Technician: {0} | Client: {1}', [techName, clientName]),
+      tx('Checks Passed: {0}/{1}', [passCount, items.length]),
       ...items.map(
-        (it) => `• [${it.status.toUpperCase()}] ${it.label}${it.reading ? ` (${it.reading})` : ''}`
+        (it) => `• [${it.status.toUpperCase()}] ${tx(it.label)}${it.reading ? ` (${it.reading})` : ''}`
       ),
       notes ? `Notes: ${notes}` : '',
       `Generated with Blu Trade Toolkit (blu.lk/tools/handover)`,
@@ -132,17 +134,17 @@ export default function SiteHandoverToolPage() {
 
   return (
     <ToolShell
-      title="Site Inspection & Handover Checklist"
-      subtitle="Pre-built Sri Lankan commissioning checklists for Electrical, HVAC, Solar PV, and Plumbing with print-ready A4 client sign-off."
+      title={tx('Site Inspection & Handover Checklist')}
+      subtitle={tx('Pre-built Sri Lankan commissioning checklists for Electrical, HVAC, Solar PV, and Plumbing with print-ready A4 client sign-off.')}
       actions={
         <>
           <Button variant="outline" size="sm" onClick={copyWhatsAppSummary}>
             <Copy className="h-4 w-4" />
-            {copied ? 'Copied Summary' : 'Copy WhatsApp Summary'}
+            {copied ? tx('Copied Summary') : tx('Copy WhatsApp Summary')}
           </Button>
           <Button variant="primary" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
-            Print / Save A4 PDF
+            {tx('Print / Save A4 PDF')}
           </Button>
         </>
       }
@@ -151,7 +153,7 @@ export default function SiteHandoverToolPage() {
         {/* Left Interactive Builder (hidden in print) */}
         <div className="space-y-5 rounded-panel border border-blu-border bg-blu-surface p-6 lg:col-span-5 print:hidden">
           <div>
-            <p className="mb-2 text-sm font-semibold text-blu-ink">Load Trade Checklist Preset</p>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('Load Trade Checklist Preset')}</p>
             <div className="grid grid-cols-2 gap-2">
               {(Object.entries(PRESET_CHECKLISTS) as [TradePresetId, { label: string }][]).map(
                 ([id, info]) => (
@@ -165,7 +167,7 @@ export default function SiteHandoverToolPage() {
                         : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
                     }`}
                   >
-                    {info.label}
+                    {tx(info.label)}
                   </button>
                 )
               )}
@@ -175,7 +177,7 @@ export default function SiteHandoverToolPage() {
           <div className="space-y-3">
             <div>
               <label htmlFor="ho-project-title" className="mb-1 block text-xs font-semibold text-blu-ink">
-                Project / Job Title
+                {tx('Project / Job Title')}
               </label>
               <input
                 id="ho-project-title"
@@ -188,7 +190,7 @@ export default function SiteHandoverToolPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="ho-site-location" className="mb-1 block text-xs font-semibold text-blu-ink">
-                  Site District / Area
+                  {tx('Site District / Area')}
                 </label>
                 <input
                   id="ho-site-location"
@@ -200,7 +202,7 @@ export default function SiteHandoverToolPage() {
               </div>
               <div>
                 <label htmlFor="ho-date" className="mb-1 block text-xs font-semibold text-blu-ink">
-                  Handover Date
+                  {tx('Handover Date')}
                 </label>
                 <input
                   id="ho-date"
@@ -214,7 +216,7 @@ export default function SiteHandoverToolPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="ho-tech-name" className="mb-1 block text-xs font-semibold text-blu-ink">
-                  Lead Technician
+                  {tx('Lead Technician')}
                 </label>
                 <input
                   id="ho-tech-name"
@@ -226,7 +228,7 @@ export default function SiteHandoverToolPage() {
               </div>
               <div>
                 <label htmlFor="ho-client-name" className="mb-1 block text-xs font-semibold text-blu-ink">
-                  Client / Representative
+                  {tx('Client / Representative')}
                 </label>
                 <input
                   id="ho-client-name"
@@ -242,9 +244,9 @@ export default function SiteHandoverToolPage() {
           <div className="space-y-2.5 border-t border-blu-border pt-4">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-wider text-blu-inkMuted">
-                Inspection &amp; Test Points
+                {tx('Inspection & Test Points')}
               </p>
-              <span className="text-[11px] text-blu-inkMuted">Record actual site readings</span>
+              <span className="text-[11px] text-blu-inkMuted">{tx('Record actual site readings')}</span>
             </div>
             {items.map((item) => (
               <div
@@ -252,10 +254,10 @@ export default function SiteHandoverToolPage() {
                 className="space-y-2 rounded-control border border-blu-border bg-blu-warm/60 p-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold text-blu-ink">{item.label}</p>
+                  <p className="text-xs font-semibold text-blu-ink">{tx(item.label)}</p>
                   <button
                     type="button"
-                    aria-label={`Remove check item: ${item.label}`}
+                    aria-label={tx('Remove check item: {0}', [tx(item.label)])}
                     onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
                     className="text-blu-inkMuted hover:text-blu-danger"
                   >
@@ -287,7 +289,7 @@ export default function SiteHandoverToolPage() {
                   ))}
                   <input
                     type="text"
-                    aria-label={`Test reading for ${item.label}`}
+                    aria-label={tx('Test reading for {0}', [tx(item.label)])}
                     value={item.reading}
                     onChange={(e) =>
                       setItems((prev) =>
@@ -304,18 +306,18 @@ export default function SiteHandoverToolPage() {
             <div className="flex gap-2 pt-1">
               <input
                 type="text"
-                aria-label="Add custom check item"
+                aria-label={tx('Add custom check item')}
                 value={newItemLabel}
                 onChange={(e) => setNewItemLabel(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addItem()}
-                placeholder="Add custom check item..."
+                placeholder={tx('Add custom check item...')}
                 className="blu-input flex-1"
               />
               <Button
                 variant="charcoal"
                 size="md"
                 onClick={addItem}
-                aria-label="Add custom check item"
+                aria-label={tx('Add custom check item')}
                 className="rounded-control px-4"
               >
                 <Plus className="h-4 w-4" />
@@ -325,7 +327,7 @@ export default function SiteHandoverToolPage() {
 
           <div>
             <label htmlFor="ho-notes" className="mb-1 block text-xs font-semibold text-blu-ink">
-              Commissioning Remarks &amp; Maintenance Guidance
+              {tx('Commissioning Remarks & Maintenance Guidance')}
             </label>
             <textarea
               id="ho-notes"
@@ -344,25 +346,25 @@ export default function SiteHandoverToolPage() {
               <div>
                 <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.16em] text-blu-electric">
                   <ClipboardCheck className="h-4 w-4" />
-                  Blu Site Commissioning &amp; Handover Record
+                  {tx('Blu Site Commissioning & Handover Record')}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-extrabold text-blu-ink">
-                  {projectTitle || 'Technical Installation Handover'}
+                  {projectTitle || tx('Technical Installation Handover')}
                 </h2>
               </div>
               <div className="text-right font-mono text-xs text-blu-inkSecondary">
-                <p className="font-bold text-blu-ink">{handoverDate || 'Date pending'}</p>
+                <p className="font-bold text-blu-ink">{handoverDate || tx('Date pending')}</p>
                 <p>{siteLocation}</p>
               </div>
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-4 rounded-control bg-blu-warm p-4 text-sm">
               <div>
-                <p className="font-mono text-[11px] uppercase text-blu-inkMuted">Lead Technician</p>
+                <p className="font-mono text-[11px] uppercase text-blu-inkMuted">{tx('Lead Technician')}</p>
                 <p className="mt-0.5 font-bold text-blu-ink">{techName}</p>
               </div>
               <div>
-                <p className="font-mono text-[11px] uppercase text-blu-inkMuted">Client / Site Rep</p>
+                <p className="font-mono text-[11px] uppercase text-blu-inkMuted">{tx('Client / Site Rep')}</p>
                 <p className="mt-0.5 font-bold text-blu-ink">{clientName}</p>
               </div>
             </div>
@@ -370,15 +372,15 @@ export default function SiteHandoverToolPage() {
             <table className="mt-6 w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-blu-border font-mono text-[11px] uppercase text-blu-inkMuted">
-                  <th className="py-2.5 pr-3">Inspection / Test Point</th>
-                  <th className="py-2.5 px-3">Reading / Value</th>
-                  <th className="py-2.5 pl-3 text-right">Status</th>
+                  <th className="py-2.5 pr-3">{tx('Inspection / Test Point')}</th>
+                  <th className="py-2.5 px-3">{tx('Reading / Value')}</th>
+                  <th className="py-2.5 pl-3 text-right">{tx('Status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-blu-border/70">
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td className="py-3 pr-3 font-medium text-blu-ink">{item.label}</td>
+                    <td className="py-3 pr-3 font-medium text-blu-ink">{tx(item.label)}</td>
                     <td className="py-3 px-3 font-mono text-xs text-blu-inkSecondary">
                       {item.reading || '-'}
                     </td>
@@ -393,7 +395,7 @@ export default function SiteHandoverToolPage() {
                         }`}
                       >
                         {item.status === 'pass' && <CheckCircle2 className="h-3 w-3" />}
-                        {item.status}
+                        {tx(item.status)}
                       </span>
                     </td>
                   </tr>
@@ -403,7 +405,7 @@ export default function SiteHandoverToolPage() {
 
             {notes && (
               <div className="mt-6 rounded-control border border-blu-border bg-blu-warm/50 p-4 text-xs leading-relaxed text-blu-inkSecondary">
-                <p className="font-bold uppercase tracking-wider text-blu-ink">Remarks</p>
+                <p className="font-bold uppercase tracking-wider text-blu-ink">{tx('Remarks')}</p>
                 <p className="mt-1">{notes}</p>
               </div>
             )}
@@ -412,12 +414,12 @@ export default function SiteHandoverToolPage() {
               <div>
                 <div className="h-12 border-b border-dashed border-blu-borderStrong" />
                 <p className="mt-2 font-bold text-blu-ink">{techName}</p>
-                <p>Lead Technician Signature &amp; Date</p>
+                <p>{tx('Lead Technician Signature & Date')}</p>
               </div>
               <div>
                 <div className="h-12 border-b border-dashed border-blu-borderStrong" />
                 <p className="mt-2 font-bold text-blu-ink">{clientName}</p>
-                <p>Client Acceptance Signature &amp; Date</p>
+                <p>{tx('Client Acceptance Signature & Date')}</p>
               </div>
             </div>
           </div>

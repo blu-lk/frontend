@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Award, Ban, Bell, Check, Clock, UserCheck, UserPlus } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -27,6 +28,7 @@ export function ProfileNetworkActions({
   profileId: number;
   profileName: string;
 }) {
+  const tx = useT();
   const { authenticated } = useAuth();
   const [rel, setRel] = useState<RelStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,10 +64,10 @@ export function ProfileNetworkActions({
         method: 'POST',
         body: JSON.stringify({ target_profile_id: profileId }),
       });
-      setNotice('Connection request sent.');
+      setNotice(tx('Connection request sent.'));
       await refreshStatus();
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Unable to send connection request.');
+      setNotice(e instanceof Error ? e.message : tx('Unable to send connection request.'));
     } finally {
       setBusy(false);
     }
@@ -76,7 +78,7 @@ export function ProfileNetworkActions({
     setBusy(true);
     try {
       await apiFetch(`/api/v1/network/connections/${rel.connection.id}/accept`, { method: 'POST' });
-      setNotice('Connection accepted.');
+      setNotice(tx('Connection accepted.'));
       await refreshStatus();
     } finally {
       setBusy(false);
@@ -88,7 +90,7 @@ export function ProfileNetworkActions({
     setBusy(true);
     try {
       await apiFetch(`/api/v1/network/connections/${rel.connection.id}`, { method: 'DELETE' });
-      setNotice('Connection removed.');
+      setNotice(tx('Connection removed.'));
       await refreshStatus();
     } finally {
       setBusy(false);
@@ -116,7 +118,7 @@ export function ProfileNetworkActions({
         method: 'POST',
         body: JSON.stringify({ blocked_user_id: rel.target_user_id }),
       });
-      setNotice('Account blocked.');
+      setNotice(tx('Account blocked.'));
       await refreshStatus();
     } finally {
       setBusy(false);
@@ -140,9 +142,9 @@ export function ProfileNetworkActions({
       setRecOpen(false);
       setRecBody('');
       setRelContext('');
-      setNotice(`Recommendation submitted for ${profileName}'s approval.`);
+      setNotice(tx("Recommendation submitted for {0}'s approval.", [profileName]));
     } catch (e2) {
-      setRecErr(e2 instanceof Error ? e2.message : 'Unable to submit recommendation.');
+      setRecErr(e2 instanceof Error ? e2.message : tx('Unable to submit recommendation.'));
     } finally {
       setBusy(false);
     }
@@ -151,7 +153,7 @@ export function ProfileNetworkActions({
   if (rel.is_blocked) {
     return (
       <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
-        Interaction restricted due to block settings.
+        {tx('Interaction restricted due to block settings.')}
       </div>
     );
   }
@@ -167,7 +169,7 @@ export function ProfileNetworkActions({
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
           >
             <UserCheck className="h-3.5 w-3.5" />
-            Connected
+            {tx('Connected')}
           </button>
         ) : rel.connection?.status === 'pending' && rel.connection.direction === 'incoming' ? (
           <button
@@ -177,12 +179,12 @@ export function ProfileNetworkActions({
             className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0044CC]"
           >
             <Check className="h-3.5 w-3.5" />
-            Accept Connection
+            {tx('Accept Connection')}
           </button>
         ) : rel.connection?.status === 'pending' ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F7F6F2] px-3.5 py-1.5 text-xs font-semibold text-[#525866]">
             <Clock className="h-3.5 w-3.5" />
-            Request Pending
+            {tx('Request Pending')}
           </span>
         ) : (
           <button
@@ -192,7 +194,7 @@ export function ProfileNetworkActions({
             className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0044CC]"
           >
             <UserPlus className="h-3.5 w-3.5" />
-            Connect
+            {tx('Connect')}
           </button>
         )}
 
@@ -207,7 +209,7 @@ export function ProfileNetworkActions({
           }`}
         >
           <Bell className="h-3.5 w-3.5" />
-          {rel.is_following ? 'Following' : 'Follow'}
+          {rel.is_following ? tx('Following') : tx('Follow')}
         </button>
 
         <button
@@ -216,7 +218,7 @@ export function ProfileNetworkActions({
           className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111318] hover:border-[#0055FF] hover:text-[#0055FF]"
         >
           <Award className="h-3.5 w-3.5" />
-          Recommend
+          {tx('Recommend')}
         </button>
 
         <button
@@ -226,7 +228,7 @@ export function ProfileNetworkActions({
           className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-[#6E6E73] hover:bg-rose-50 hover:text-rose-700"
         >
           <Ban className="h-3.5 w-3.5" />
-          Block
+          {tx('Block')}
         </button>
       </div>
 
@@ -237,11 +239,10 @@ export function ProfileNetworkActions({
           <form onSubmit={submitRec} className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div>
               <h3 className="font-display text-lg font-bold text-[#111318]">
-                Recommend {profileName}
+                {tx('Recommend {0}', [profileName])}
               </h3>
               <p className="mt-1 text-xs text-[#525866]">
-                Recommendations appear only after {profileName} approves them. Verified Employer
-                Affiliation labels apply automatically only when confirmed work history exists.
+                {tx('Recommendations appear only after {0} approves them. Verified Employer Affiliation labels apply automatically only when confirmed work history exists.', [profileName])}
               </p>
             </div>
 
@@ -252,37 +253,37 @@ export function ProfileNetworkActions({
             )}
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">Working Relationship *</span>
+              <span className="text-xs font-semibold text-[#111318]">{tx('Working Relationship *')}</span>
               <select value={relType} onChange={(e) => setRelType(e.target.value)} className="blu-input mt-1 text-xs">
-                <option value="current_employer">Current Employer</option>
-                <option value="former_employer">Former Employer</option>
-                <option value="supervisor">Site Supervisor / Engineer</option>
-                <option value="colleague">Trade Colleague</option>
-                <option value="client">Project Client</option>
-                <option value="training_instructor">Vocational Training Instructor</option>
+                <option value="current_employer">{tx('Current Employer')}</option>
+                <option value="former_employer">{tx('Former Employer')}</option>
+                <option value="supervisor">{tx('Site Supervisor / Engineer')}</option>
+                <option value="colleague">{tx('Trade Colleague')}</option>
+                <option value="client">{tx('Project Client')}</option>
+                <option value="training_instructor">{tx('Vocational Training Instructor')}</option>
               </select>
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">Project or Workplace Context (Optional)</span>
+              <span className="text-xs font-semibold text-[#111318]">{tx('Project or Workplace Context (Optional)')}</span>
               <input
                 type="text"
                 value={relContext}
                 onChange={(e) => setRelContext(e.target.value)}
-                placeholder="e.g. Colombo 03 Commercial Tower MEP Upgrade"
+                placeholder={tx('e.g. Colombo 03 Commercial Tower MEP Upgrade')}
                 className="blu-input mt-1 text-xs"
               />
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">Recommendation *</span>
+              <span className="text-xs font-semibold text-[#111318]">{tx('Recommendation *')}</span>
               <textarea
                 required
                 minLength={20}
                 rows={4}
                 value={recBody}
                 onChange={(e) => setRecBody(e.target.value)}
-                placeholder="Describe technical workmanship, safety standards, punctuality, and reliability..."
+                placeholder={tx('Describe technical workmanship, safety standards, punctuality, and reliability...')}
                 className="blu-input mt-1 text-xs"
               />
             </label>
@@ -293,14 +294,14 @@ export function ProfileNetworkActions({
                 onClick={() => setRecOpen(false)}
                 className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={busy}
                 className="rounded-full bg-[#0055FF] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0044CC]"
               >
-                Submit Recommendation
+                {tx('Submit Recommendation')}
               </button>
             </div>
           </form>

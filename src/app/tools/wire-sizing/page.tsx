@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Cable, CheckCircle2, Copy, Info, Printer, ShieldAlert, Zap } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { Button } from '@/components/ui/Button';
@@ -51,6 +52,7 @@ function getAmpacity(c: CableSpec, phase: '1p' | '3p', method: 'conduit' | 'clip
 }
 
 export default function WireSizingToolPage() {
+  const tx = useT();
   const [phase, setPhase] = useState<'1p' | '3p'>('1p');
   const [inputMode, setInputMode] = useState<'watts' | 'amps'>('watts');
   const [loadWatts, setLoadWatts] = useState(3500);
@@ -146,14 +148,14 @@ export default function WireSizingToolPage() {
 
   function copySpec() {
     const lines = [
-      `Blu Electrical Cable & Breaker Sizing (Sri Lanka ${calc.voltage}V ${phase === '1p' ? '1-Phase' : '3-Phase'})`,
-      `Design Current (Ib): ${calc.ib.toFixed(1)} A | Run Length: ${lengthM} m | Method: ${method}`,
+      tx('Blu Electrical Cable & Breaker Sizing (Sri Lanka {0}V {1})', [calc.voltage, phase === '1p' ? tx('1-Phase') : tx('3-Phase')]),
+      tx('Design Current (Ib): {0} A | Run Length: {1} m | Method: {2}', [calc.ib.toFixed(1), lengthM, method]),
       calc.ampacityOk
         ? `Recommended Breaker (In): ${calc.mcb}A ${calc.curve} ${phase === '1p' ? 'SP/DP' : 'TP/TPN'} ${calc.breakerType}`
         : `WARNING: Load ${calc.ib.toFixed(1)}A exceeds max table rating (parallel feed / busbar required)`,
-      `Copper PVC Cable: ${calc.chosen.mm2} mm² (Iz = ${calc.izChosen}A) | Earth CPC: ${calc.earthMm2} mm²`,
-      `Voltage Drop: ${calc.actualDropV.toFixed(2)}V (${calc.actualDropPct.toFixed(2)}% vs ${calc.dropLimitPct}% limit - ${calc.pass ? 'PASS' : 'FAIL'})`,
-      `Recommended Conduit: ${calc.chosen.conduitMm} mm PVC`,
+      tx('Copper PVC Cable: {0} mm² (Iz = {1}A) | Earth CPC: {2} mm²', [calc.chosen.mm2, calc.izChosen, calc.earthMm2]),
+      tx('Voltage Drop: {0}V ({1}% vs {2}% limit - {3})', [calc.actualDropV.toFixed(2), calc.actualDropPct.toFixed(2), calc.dropLimitPct, calc.pass ? 'PASS' : 'FAIL']),
+      tx('Recommended Conduit: {0} mm PVC', [calc.chosen.conduitMm]),
       `Generated with Blu Trade Toolkit (blu.lk/tools/wire-sizing)`,
     ].join('\n');
     navigator.clipboard?.writeText(lines).catch(() => {});
@@ -163,17 +165,17 @@ export default function WireSizingToolPage() {
 
   return (
     <ToolShell
-      title="Wire Gauge, MCB & Voltage Drop Sizer"
-      subtitle="IET BS 7671 copper cable, breaker, conduit, and voltage-drop reference for Sri Lanka 230V 1-Phase & 400V 3-Phase circuits."
+      title={tx('Wire Gauge, MCB & Voltage Drop Sizer')}
+      subtitle={tx('IET BS 7671 copper cable, breaker, conduit, and voltage-drop reference for Sri Lanka 230V 1-Phase & 400V 3-Phase circuits.')}
       actions={
         <>
           <Button variant="outline" size="sm" onClick={copySpec}>
             <Copy className="h-4 w-4" />
-            {copied ? 'Copied Spec' : 'Copy Spec'}
+            {copied ? tx('Copied Spec') : tx('Copy Spec')}
           </Button>
           <Button variant="charcoal" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
-            Print / PDF
+            {tx('Print / PDF')}
           </Button>
         </>
       }
@@ -182,7 +184,7 @@ export default function WireSizingToolPage() {
         {/* Left Controls */}
         <div className="space-y-5 rounded-panel border border-blu-border bg-blu-surface p-6 lg:col-span-5">
           <div>
-            <p className="mb-2 text-sm font-semibold text-blu-ink">Supply System (Sri Lanka CEB / LECO)</p>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('Supply System (Sri Lanka CEB / LECO)')}</p>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
@@ -200,7 +202,7 @@ export default function WireSizingToolPage() {
                       : 'border-blu-borderStrong bg-blu-warm text-blu-ink hover:border-blu-charcoal'
                   }`}
                 >
-                  {label}
+                  {tx(label)}
                 </button>
               ))}
             </div>
@@ -209,7 +211,7 @@ export default function WireSizingToolPage() {
           <div>
             <div className="mb-2 flex items-center justify-between">
               <label htmlFor="wire-load-input" className="text-sm font-semibold text-blu-ink">
-                Circuit Load
+                {tx('Circuit Load')}
               </label>
               <div className="inline-flex rounded-full border border-blu-border bg-blu-warm p-0.5 text-xs">
                 <button
@@ -219,7 +221,7 @@ export default function WireSizingToolPage() {
                     inputMode === 'watts' ? 'bg-blu-charcoal text-white' : 'text-blu-inkSecondary'
                   }`}
                 >
-                  Watts (W)
+                  {tx('Watts (W)')}
                 </button>
                 <button
                   type="button"
@@ -228,7 +230,7 @@ export default function WireSizingToolPage() {
                     inputMode === 'amps' ? 'bg-blu-charcoal text-white' : 'text-blu-inkSecondary'
                   }`}
                 >
-                  Amps (A)
+                  {tx('Amps (A)')}
                 </button>
               </div>
             </div>
@@ -257,10 +259,10 @@ export default function WireSizingToolPage() {
             )}
             <div className="mt-2 flex flex-wrap gap-1.5">
               {[
-                { label: '12,000 BTU AC (1.2kW)', w: 1200, p: '1p' as const },
-                { label: 'Water Heater (3.5kW)', w: 3500, p: '1p' as const },
-                { label: 'EV Charger (7.4kW)', w: 7400, p: '1p' as const },
-                { label: '3-Ph Sub-DB (22kW)', w: 22000, p: '3p' as const },
+                { label: tx('12,000 BTU AC (1.2kW)'), w: 1200, p: '1p' as const },
+                { label: tx('Water Heater (3.5kW)'), w: 3500, p: '1p' as const },
+                { label: tx('EV Charger (7.4kW)'), w: 7400, p: '1p' as const },
+                { label: tx('3-Ph Sub-DB (22kW)'), w: 22000, p: '3p' as const },
               ].map((preset) => (
                 <button
                   key={preset.label}
@@ -272,7 +274,7 @@ export default function WireSizingToolPage() {
                   }}
                   className="rounded-full bg-blu-warm px-3 py-1 text-xs font-medium text-blu-inkSecondary hover:bg-blu-charcoal hover:text-white"
                 >
-                  {preset.label}
+                  {tx(preset.label)}
                 </button>
               ))}
             </div>
@@ -281,7 +283,7 @@ export default function WireSizingToolPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="wire-length-input" className="mb-1.5 block text-sm font-semibold text-blu-ink">
-                Cable Run Length (m)
+                {tx('Cable Run Length (m)')}
               </label>
               <input
                 id="wire-length-input"
@@ -295,7 +297,7 @@ export default function WireSizingToolPage() {
             </div>
             <div>
               <label htmlFor="wire-pf-input" className="mb-1.5 block text-sm font-semibold text-blu-ink">
-                Power Factor
+                {tx('Power Factor')}
               </label>
               <input
                 id="wire-pf-input"
@@ -311,7 +313,7 @@ export default function WireSizingToolPage() {
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-semibold text-blu-ink">Installation Method</p>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('Installation Method')}</p>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
@@ -330,14 +332,14 @@ export default function WireSizingToolPage() {
                       : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
                   }`}
                 >
-                  {label}
+                  {tx(label)}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-semibold text-blu-ink">Circuit Classification</p>
+            <p className="mb-2 text-sm font-semibold text-blu-ink">{tx('Circuit Classification')}</p>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
@@ -355,7 +357,7 @@ export default function WireSizingToolPage() {
                       : 'border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
                   }`}
                 >
-                  {label}
+                  {tx(label)}
                 </button>
               ))}
             </div>
@@ -368,17 +370,17 @@ export default function WireSizingToolPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
                 <Cable className="h-4 w-4 text-blu-electric" />
-                Recommended Copper PVC Sizing ({phase === '1p' ? '2 Loaded Cores' : '3 Loaded Cores'})
+                {tx('Recommended Copper PVC Sizing ({0})', [phase === '1p' ? tx('2 Loaded Cores') : tx('3 Loaded Cores')])}
               </div>
               {calc.pass ? (
                 <Badge variant="qualification">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  BS 7671 PASS (Ib ≤ In ≤ Iz)
+                  {tx('BS 7671 PASS (Ib ≤ In ≤ Iz)')}
                 </Badge>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200">
                   <ShieldAlert className="h-3.5 w-3.5" />
-                  BS 7671 FAIL: Redesign Required
+                  {tx('BS 7671 FAIL: Redesign Required')}
                 </span>
               )}
             </div>
@@ -392,7 +394,7 @@ export default function WireSizingToolPage() {
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
-                  Copper Cable Size
+                  {tx('Copper Cable Size')}
                 </p>
                 <p
                   className={`mt-2 font-display text-4xl font-extrabold tabular-nums ${
@@ -400,16 +402,16 @@ export default function WireSizingToolPage() {
                   }`}
                 >
                   {calc.ampacityOk ? calc.chosen.mm2 : `>${calc.chosen.mm2}`}{' '}
-                  <span className="text-lg text-[#60A5FA]">mm²</span>
+                  <span className="text-lg text-[#60A5FA]">{tx('mm²')}</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary">
-                  Earth CPC: {calc.earthMm2} mm² · Iz {calc.izChosen}A
+                  {tx('Earth CPC: {0} mm² · Iz {1}A', [calc.earthMm2, calc.izChosen])}
                 </p>
               </div>
 
               <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
-                  Breaker ({calc.breakerType})
+                  {tx('Breaker ({0})', [calc.breakerType])}
                 </p>
                 <p
                   className={`mt-2 font-display text-4xl font-extrabold tabular-nums ${
@@ -420,13 +422,13 @@ export default function WireSizingToolPage() {
                   <span className="text-lg text-[#60A5FA]">A</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary">
-                  {calc.curve} · {phase === '1p' ? 'SP / DP' : 'TP / TPN'}
+                  {calc.curve} · {phase === '1p' ? tx('SP / DP') : tx('TP / TPN')}
                 </p>
               </div>
 
               <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
-                  Voltage Drop
+                  {tx('Voltage Drop')}
                 </p>
                 <p
                   className={`mt-2 font-display text-4xl font-extrabold tabular-nums ${
@@ -437,35 +439,34 @@ export default function WireSizingToolPage() {
                   <span className="text-lg">%</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary tabular-nums">
-                  {calc.actualDropV.toFixed(2)}V of {calc.voltage}V (max {calc.dropLimitPct}%)
+                  {tx('{0}V of {1}V (max {2}%)', [calc.actualDropV.toFixed(2), calc.voltage, calc.dropLimitPct])}
                 </p>
               </div>
             </div>
 
             <div className="mt-5 grid gap-3 rounded-card border border-white/10 bg-white/[0.03] p-4 text-sm sm:grid-cols-3">
               <div>
-                <span className="text-xs text-blu-darkMuted">Design Current (Ib)</span>
+                <span className="text-xs text-blu-darkMuted">{tx('Design Current (Ib)')}</span>
                 <p className="mt-0.5 font-mono font-bold text-white tabular-nums">
                   {calc.ib.toFixed(2)} A
                 </p>
               </div>
               <div>
-                <span className="text-xs text-blu-darkMuted">Suggested PVC Conduit</span>
+                <span className="text-xs text-blu-darkMuted">{tx('Suggested PVC Conduit')}</span>
                 <p className="mt-0.5 font-mono font-bold text-white tabular-nums">
-                  {calc.chosen.conduitMm} mm Heavy Gauge
+                  {tx('{0} mm Heavy Gauge', [calc.chosen.conduitMm])}
                 </p>
               </div>
               <div>
-                <span className="text-xs text-blu-darkMuted">RCD / RCCB Pairing</span>
-                <p className="mt-0.5 font-mono font-bold text-white">30mA Type A / AC</p>
+                <span className="text-xs text-blu-darkMuted">{tx('RCD / RCCB Pairing')}</span>
+                <p className="mt-0.5 font-mono font-bold text-white">{tx('30mA Type A / AC')}</p>
               </div>
             </div>
 
             {calc.upsizedForDrop && (
               <p className="mt-4 inline-flex items-center gap-2 rounded-control bg-blu-electric/15 px-3.5 py-2 text-xs font-semibold text-[#93B5FF]">
                 <Zap className="h-3.5 w-3.5 shrink-0" />
-                Cable automatically upsized to {calc.chosen.mm2} mm² to keep {lengthM}m voltage drop
-                under {calc.dropLimitPct}%.
+                {tx('Cable automatically upsized to {0} mm² to keep {1}m voltage drop under {2}%.', [calc.chosen.mm2, lengthM, calc.dropLimitPct])}
               </p>
             )}
           </div>
@@ -473,10 +474,7 @@ export default function WireSizingToolPage() {
           <div className="flex items-start gap-3 rounded-panel border border-blu-border bg-blu-surface p-5 text-xs leading-relaxed text-blu-inkSecondary">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-blu-electric" />
             <p>
-              Field reference based on 70°C thermoplastic copper PVC cables (IET BS 7671 Table 4D1A &amp;
-              4D1B / Sri Lanka SLS guidelines) at 30°C ambient. Always apply grouping (Cg), ambient
-              temperature (Ca, especially for roof spaces above 35°C in Sri Lanka), and thermal
-              insulation derating factors before final commissioning.
+              {tx('Field reference based on 70°C thermoplastic copper PVC cables (IET BS 7671 Table 4D1A & 4D1B / Sri Lanka SLS guidelines) at 30°C ambient. Always apply grouping (Cg), ambient temperature (Ca, especially for roof spaces above 35°C in Sri Lanka), and thermal insulation derating factors before final commissioning.')}
             </p>
           </div>
         </div>
