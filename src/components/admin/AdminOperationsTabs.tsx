@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { fitUploadLimit } from '@/lib/cv-pdf';
 
 export interface AdminBlogRow {
   id: number;
@@ -167,10 +168,14 @@ export function AdminBlogsPanel({
     formData.append('tags', tags.trim());
     formData.append('status', status);
     formData.append('is_featured', isFeatured ? '1' : '0');
-    if (coverFile) formData.append('cover_image', coverFile);
 
     const path = editingId ? `/api/v1/admin/blogs/${editingId}` : '/api/v1/admin/blogs';
     await runMutation('blog-save', async () => {
+      if (coverFile) {
+        const prepared = await fitUploadLimit(coverFile);
+        if (!prepared) throw new Error('This image is too large. Please use one smaller than 4 MB.');
+        formData.append('cover_image', prepared);
+      }
       await apiFetch(path, { method: 'POST', body: formData });
       setFlash(editingId ? `Journal article #${editingId} updated.` : 'New Journal article published.');
       setShowEditor(false);

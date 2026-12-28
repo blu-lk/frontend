@@ -1,4 +1,7 @@
 {
+ "Open the Blu app to finish signing in": "පිවිසීම සම්පූර්ණ කිරීමට Blu යෙදුම විවෘත කරන්න",
+ "This sign-in link works only in the Blu phone app. Open the email on the phone where the app is installed, then tap the link again.": "මෙම පිවිසුම් සබැඳිය ක්‍රියා කරන්නේ Blu දුරකථන යෙදුම තුළ පමණි. යෙදුම ස්ථාපනය කර ඇති දුරකථනයෙන් විද්‍යුත් තැපෑල විවෘත කර සබැඳිය නැවත තට්ටු කරන්න.",
+ "Links work once and expire after 15 minutes. You can ask for a new one in the app.": "සබැඳියක් එක් වරක් පමණක් ක්‍රියා කරන අතර මිනිත්තු 15කින් කල් ඉකුත් වේ. යෙදුම තුළින් නව සබැඳියක් ඉල්ලිය හැක.",
  " · Issued {0}": " · නිකුත් කළේ {0}",
  " · Min NVQ {0}": " · අවම NVQ {0}",
  "(Optional)": "(විකල්ප)",

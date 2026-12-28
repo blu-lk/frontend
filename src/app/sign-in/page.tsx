@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, Check, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
 import { useLocale, useT } from '@/lib/i18n';
+import { safeNextPath, withNext } from '@/lib/safe-next';
 
 function SignInInner() {
   const tx = useT();
@@ -13,11 +14,11 @@ function SignInInner() {
   const params = useSearchParams();
   const { user, authenticated, loading, login } = useAuth();
   const { dict } = useLocale();
-  const nextPath = params.get('next') || '';
+  const nextPath = safeNextPath(params.get('next'));
 
   useEffect(() => {
     if (!loading && authenticated && user) {
-      if (nextPath && /^\/(?![\/\\])/.test(nextPath)) {
+      if (nextPath) {
         router.replace(nextPath);
       } else {
         router.replace(getDashboardHomeForUser(user));
@@ -38,7 +39,7 @@ function SignInInner() {
     setError('');
     try {
       const signedInUser = await login(email, password, rememberMe);
-      if (nextPath && /^\/(?![\/\\])/.test(nextPath)) {
+      if (nextPath) {
         router.push(nextPath);
       } else if (signedInUser.legacy_opt_in_required && !signedInUser.is_privileged) {
         router.push('/onboarding');
@@ -139,7 +140,7 @@ function SignInInner() {
           <p className="mt-6 text-center text-sm text-[#525866]">
             {tx('New to Blu?')}{' '}
             <Link
-              href={nextPath ? `/sign-up?next=${encodeURIComponent(nextPath)}` : '/sign-up'}
+              href={withNext('/sign-up', nextPath)}
               className="font-semibold text-[#0055FF] hover:underline"
             >
               {tx('Create a free professional profile')}

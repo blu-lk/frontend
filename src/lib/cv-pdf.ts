@@ -341,3 +341,13 @@ export async function compressImageForUpload(file: File, maxEdge = 1600): Promis
     URL.revokeObjectURL(bitmapUrl);
   }
 }
+
+// The website's host refuses requests over about 4.5 MB.
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
+/** Shrinks a photo only when it is too big to upload. Returns null when it is still too big. */
+export async function fitUploadLimit(file: File): Promise<File | null> {
+  if (file.size <= MAX_UPLOAD_BYTES) return file;
+  const smaller = await compressImageForUpload(file, 2200);
+  return smaller.size <= MAX_UPLOAD_BYTES ? smaller : null;
+}

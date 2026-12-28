@@ -7,6 +7,7 @@ import { ArrowRight, Check, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useLocale, useT } from '@/lib/i18n';
 import { getSriLankanPhoneError } from '@/lib/phone';
+import { safeNextPath, withNext } from '@/lib/safe-next';
 
 function SignUpInner() {
   const tx = useT();
@@ -14,7 +15,7 @@ function SignUpInner() {
   const params = useSearchParams();
   const { register } = useAuth();
   const { locale, dict } = useLocale();
-  const nextPath = params.get('next') || '/onboarding';
+  const nextPath = safeNextPath(params.get('next')) || '/onboarding';
   const requestedHandle = (params.get('handle') || '')
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, '')
@@ -24,8 +25,8 @@ function SignUpInner() {
 
   const intent: 'professional' | 'employer' =
     params.get('intent') === 'employer' ||
-    (params.get('next') || '').startsWith('/companies/register') ||
-    (params.get('next') || '').startsWith('/employer')
+    nextPath.startsWith('/companies/register') ||
+    nextPath.startsWith('/employer')
       ? 'employer'
       : 'professional';
   const [firstName, setFirstName] = useState('');
@@ -70,11 +71,10 @@ function SignUpInner() {
         const keepsNext = nextPath.startsWith('/companies/register') || nextPath.startsWith('/employer/dashboard?invite=');
         router.push(keepsNext ? nextPath : '/companies/register');
       } else {
-        const safeNext = /^\/(?![\/\\])/.test(nextPath) ? nextPath : '/onboarding';
-        if (requestedHandle && safeNext === '/onboarding') {
+        if (requestedHandle && nextPath === '/onboarding') {
           router.push(`/onboarding?handle=${encodeURIComponent(requestedHandle)}`);
         } else {
-          router.push(safeNext);
+          router.push(nextPath);
         }
       }
     } catch (err) {
@@ -230,7 +230,7 @@ function SignUpInner() {
           <p className="mt-4 text-center text-sm text-[#525866]">
             {tx('Already have a Blu account?')}{' '}
             <Link
-              href={nextPath && nextPath !== '/onboarding' ? `/sign-in?next=${encodeURIComponent(nextPath)}` : '/sign-in'}
+              href={nextPath === '/onboarding' ? '/sign-in' : withNext('/sign-in', nextPath)}
               className="font-semibold text-[#0055FF] hover:underline"
             >
               {tx('Sign in')}

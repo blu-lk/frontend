@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBackendBaseUrl } from '@/lib/bff-session';
+import { clientIpHeaders } from '@/lib/client-ip';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,12 +22,8 @@ export async function POST(req: NextRequest) {
   }
   headers.set('Accept', 'text/plain, application/json');
 
-  const clientIp =
-    req.headers.get('cf-connecting-ip') ||
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip');
-  if (clientIp) {
-    headers.set('X-Forwarded-For', clientIp);
+  for (const [name, value] of Object.entries(clientIpHeaders(req))) {
+    headers.set(name, value);
   }
 
   let upstream: Response;

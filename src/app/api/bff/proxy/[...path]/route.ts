@@ -6,6 +6,7 @@ import {
   readCurrentSession,
   verifyOriginAndCsrf,
 } from '@/lib/bff-session';
+import { clientIpHeaders } from '@/lib/client-ip';
 
 async function handleProxy(
   request: Request,
@@ -45,12 +46,8 @@ async function handleProxy(
   if (acceptLang) {
     headers.set('Accept-Language', acceptLang);
   }
-  const clientIp =
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-forwarded-for') ||
-    request.headers.get('x-real-ip');
-  if (clientIp) {
-    headers.set('X-Forwarded-For', clientIp);
+  for (const [name, value] of Object.entries(clientIpHeaders(request))) {
+    headers.set(name, value);
   }
   if (session?.token) {
     headers.set('Authorization', `Bearer ${session.token}`);

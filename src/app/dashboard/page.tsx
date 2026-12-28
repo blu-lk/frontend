@@ -1049,7 +1049,7 @@ export default function ProfessionalDashboardPage() {
                               aria-label={tx('Delete saved document {0}', [item.title])}
                               onClick={async () => {
                                 try {
-                                  await apiFetch(`/api/tools/items/${item.id}`, { method: 'DELETE' });
+                                  await apiFetch(`/api/tools-workspace/items/${item.id}`, { method: 'DELETE' });
                                   setSavedTools((prev) => prev.filter((x) => x.id !== item.id));
                                   setBannerMsg(tx('Removed saved document "{0}".', [item.title]));
                                 } catch (err) {

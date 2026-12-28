@@ -4,6 +4,7 @@ import {
   getBackendBaseUrl,
   verifyOriginAndCsrf,
 } from '@/lib/bff-session';
+import { clientIpHeaders } from '@/lib/client-ip';
 
 export async function POST(request: Request) {
   const csrfErr = await verifyOriginAndCsrf(request, { requireCsrfToken: false });
@@ -20,11 +21,6 @@ export async function POST(request: Request) {
     body.account_intent ||
     (body.user_type === 'user' ? 'employer' : 'professional');
 
-  const clientIp =
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-forwarded-for') ||
-    request.headers.get('x-real-ip');
-
   const remember = body.remember !== false;
 
   const upstream = await fetch(`${getBackendBaseUrl()}/api/v1/auth/register`, {
@@ -32,7 +28,7 @@ export async function POST(request: Request) {
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      ...(clientIp ? { 'X-Forwarded-For': clientIp } : {}),
+      ...clientIpHeaders(request),
     },
     body: JSON.stringify({
       first_name: body.first_name,
