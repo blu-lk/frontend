@@ -1,10 +1,12 @@
+import { cache } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getT } from '@/lib/i18n-server';
 import { formatDate } from '@/lib/translate';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Calendar, Clock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Calendar, ChevronDown, Clock, Lightbulb, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { getBlogPhoto } from '@/lib/media';
+import { authorOf, journalPhoto, previewOf, readMinutes, splitQuickAnswer, topicInfo, topicOf } from '@/lib/journal';
 import type { BluBlog } from '@/types/blu';
 import { ShareBar } from '@/components/blog/ShareBar';
 import { ReadingProgress } from '@/components/blog/ReadingProgress';
@@ -12,9 +14,30 @@ import { JsonLd } from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 
-function readMinutes(html?: string | null): number {
-  const words = (html || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(3, Math.ceil(words / 180));
+const getBlog = cache(async (id: string): Promise<BluBlog | null> => {
+  if (!/^[1-9]\d{0,17}$/.test(id)) return null;
+  const response = await apiFetch<{ blog_detail?: BluBlog }>('/api/blog-detail', {
+    method: 'POST',
+    token: null,
+    cache: 'no-store',
+    body: JSON.stringify({ blog_id: Number(id) }),
+  }).catch(() => null);
+  return response?.blog_detail || null;
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const blog = await getBlog((await params).id);
+  if (!blog) return { title: 'Blu Journal' };
+  const preview = previewOf(blog);
+  const description = preview.length > 160 ? `${preview.slice(0, 157).trimEnd()}…` : preview;
+  const images = [journalPhoto(blog).src];
+  return {
+    title: blog.title,
+    description,
+    alternates: { canonical: `/blog/${blog.id}` },
+    openGraph: { type: 'article', title: blog.title, description, url: `/blog/${blog.id}`, images },
+    twitter: { card: 'summary_large_image', title: blog.title, description, images },
+  };
 }
 
 function buildHtmlWithToc(html: string): {
@@ -49,30 +72,36 @@ export default async function BlogDetailPage({
   const locale = await getLocale();
   const { id } = await params;
 
-  let blog: BluBlog | null = null;
-  let allBlogs: BluBlog[] = [];
-
-  try {
-    const [detailRes, listRes] = await Promise.all([
-      apiFetch<{ blog_detail?: BluBlog }>('/api/blog-detail', {
-        method: 'POST',
-        token: null,
-        cache: 'no-store',
-        body: JSON.stringify({ blog_id: Number(id) }),
-      }),
-      apiFetch<{ data?: BluBlog[] }>('/api/web/blogs', { token: null, cache: 'no-store' }),
-    ]);
-    blog = detailRes.blog_detail || null;
-    allBlogs = (listRes.data || []).filter((b) => String(b.id) !== String(id)).slice(0, 3);
-  } catch {
-    blog = null;
-  }
+  const topicId = topicOf((await getBlog(id))?.title || '');
+  const topic = topicInfo(topicId);
+  const [blog, list, workers] = await Promise.all([
+    getBlog(id),
+    apiFetch<{ data?: BluBlog[] }>('/api/web/blogs', { token: null, revalidate: 60 }).catch(() => null),
+    topic.trade
+      ? apiFetch<{ meta?: { total?: number } }>(`/api/v1/professionals?category=${topic.trade}`, {
+          token: null,
+          revalidate: 300,
+        }).catch(() => null)
+      : null,
+  ]);
 
   if (!blog) notFound();
 
-  const cover = getBlogPhoto(blog.id, blog.attchments);
-  const mins = readMinutes(blog.description);
-  const { processedHtml, toc } = buildHtmlWithToc(blog.description || '');
+  const others = (list?.data || []).filter((item) => String(item.id) !== String(id));
+  // Same topic first, then home care, then the newest.
+  const related = [
+    ...others.filter((item) => topicOf(item.title) === topicId),
+    ...others.filter((item) => topicOf(item.title) !== topicId && topicOf(item.title) === 'home'),
+    ...others.filter((item) => topicOf(item.title) !== topicId && topicOf(item.title) !== 'home'),
+  ].slice(0, 3);
+  // Never send a reader to an empty trade page.
+  const tradeHref = topic.trade && workers?.meta?.total ? `/professionals/${topic.trade}` : null;
+
+  const cover = journalPhoto(blog);
+  const mins = readMinutes(blog);
+  const author = authorOf(blog);
+  const { answer, body } = splitQuickAnswer(blog.description || '');
+  const { processedHtml, toc } = buildHtmlWithToc(body);
   const publishedDate = blog.created_at
     ? formatDate(blog.created_at, locale)
     : 'Blu Editorial';
@@ -81,7 +110,8 @@ export default async function BlogDetailPage({
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: blog.title,
-    author: { '@type': 'Organization', name: blog.author_name || 'Blu' },
+    image: new URL(cover.src, process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').href,
+    author: { '@type': 'Organization', name: author || 'Blu' },
     publisher: { '@type': 'Organization', name: 'Blu Innovations (Private) Limited' },
     datePublished: blog.created_at || new Date().toISOString(),
   };
@@ -92,18 +122,20 @@ export default async function BlogDetailPage({
       <JsonLd data={articleJsonLd} />
 
       {/* Editorial Story Header on Warm White */}
-      <div className="border-b border-[#E5E7EB] bg-[#F7F6F2] py-12 lg:py-16">
+      <div className="border-b border-[#E5E7EB] bg-[#F7F6F2] py-6 lg:py-12">
         <div className="blu-container">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#525866] transition hover:text-[#111318]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#525866] transition hover:text-[#111318]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />{' '}{tx('Blu Journal')}
           </Link>
 
-          <header className="mt-7 max-w-4xl">
-            <div className="flex flex-wrap items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
-              <span className="text-[#0055FF]">{tx('Blu Field & Career Guide')}</span>
+          <header className="mt-3 max-w-4xl">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#6B7280]">
+              <Link href={`/blog?topic=${topic.id}`} className="py-1 font-semibold text-[#0055FF] hover:underline">
+                {tx(topic.label)}
+              </Link>
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" />{' '}{tx('{0} min read', [mins])}
               </span>
@@ -112,11 +144,11 @@ export default async function BlogDetailPage({
               </span>
             </div>
 
-            <h1 className="mt-4 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-[#111318] sm:text-5xl lg:text-[54px]">
+            <h1 className="mt-2 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-[#111318] sm:text-5xl lg:text-[54px]">
               {blog.title}
             </h1>
 
-            <div className="mt-8 flex flex-col justify-between gap-4 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center">
+            <div className="mt-5 flex items-center justify-between gap-4 border-t border-[#E5E7EB] pt-4 sm:mt-8 sm:pt-5">
               <div className="flex items-center gap-3">
                 <img
                   src="/images/blu-logo.png"
@@ -125,7 +157,7 @@ export default async function BlogDetailPage({
                 />
                 <div>
                   <div className="text-sm font-semibold text-[#111318]">
-                    {blog.author_name || tx('Blu Editorial')}
+                    {author || tx('Blu Editorial')}
                   </div>
                   <div className="text-xs text-[#6B7280]">{tx('Colombo, Sri Lanka')}</div>
                 </div>
@@ -138,20 +170,48 @@ export default async function BlogDetailPage({
       </div>
 
       {/* Full-Bleed Architectural Cover Image */}
-      <div className="blu-container pt-10">
-        <div className="aspect-[21/9] max-h-[540px] w-full overflow-hidden rounded-2xl bg-[#F7F6F2]">
-          <img src={cover} alt={blog.title} className="h-full w-full object-cover" />
+      <div className="blu-container pt-6 lg:pt-10">
+        <div className="aspect-[16/9] max-h-[460px] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl bg-[#F7F6F2]">
+          <img src={cover.src} alt="" className="h-full w-full object-cover" />
         </div>
       </div>
 
       {/* 12-Column Reading Grid: Comfortable 68ch Measure + TOC & Related Sidebar */}
-      <div className="blu-container py-14 lg:py-18">
-        <div className="grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+      <div className="blu-container py-8 lg:py-14">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-8">
+            {answer && (
+              <div className="mb-8 max-w-[680px] rounded-2xl border border-[#BFD2FF] bg-[#EFF4FF] p-5 sm:p-6">
+                <p className="flex items-center gap-2 text-sm font-semibold text-[#0047D6]">
+                  <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                  {tx('Quick answer')}
+                </p>
+                <p className="mt-2 text-[17px] leading-[1.7] text-[#111318]">{answer}</p>
+              </div>
+            )}
+
+            {toc.length > 1 && (
+              <details className="group mb-8 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] lg:hidden">
+                <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-5 text-sm font-semibold text-[#111318] [&::-webkit-details-marker]:hidden">
+                  {tx('In This Story')}
+                  <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <ul className="px-5 pb-4 text-[15px]">
+                  {toc.map((heading) => (
+                    <li key={heading.id}>
+                      <a href={`#${heading.id}`} className="block py-2 text-[#3A3F4B] hover:text-[#0055FF]">
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+
             <div
-              className="max-w-[68ch] text-[17.5px] leading-[1.85] text-[#252830] space-y-6
-                [&_h2]:mt-12 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-[-0.025em] [&_h2]:text-[#111318]
-                [&_h3]:mt-8 [&_h3]:scroll-mt-28 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[#111318]
+              className="max-w-[680px] text-[17.5px] leading-[1.85] text-[#252830] space-y-6
+                [&_h2]:!mt-11 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-[-0.025em] [&_h2]:text-[#111318]
+                [&_h3]:!mt-8 [&_h3]:scroll-mt-28 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[#111318]
                 [&_p]:text-[#252830]
                 [&_ul]:list-disc [&_ul]:space-y-2.5 [&_ul]:pl-6
                 [&_ol]:list-decimal [&_ol]:space-y-2.5 [&_ol]:pl-6
@@ -160,8 +220,28 @@ export default async function BlogDetailPage({
               dangerouslySetInnerHTML={{ __html: processedHtml }}
             />
 
+            {/* The next step for this reader */}
+            <div className="mt-12 max-w-[680px] rounded-2xl bg-[#111318] p-6 text-white sm:p-8">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">
+                {tx(topicId === 'workers' ? 'Do you work in a skilled trade?' : 'Need someone for this job?')}
+              </h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#C9CED8]">
+                {tx(
+                  topicId === 'workers'
+                    ? 'Create a free Blu profile and show customers and employers your work.'
+                    : 'Compare skilled workers on Blu, see their work and contact them directly.'
+                )}
+              </p>
+              <Link
+                href={topicId === 'workers' ? '/sign-up' : tradeHref || '/professionals'}
+                className="blu-btn-primary mt-5 w-full sm:w-auto"
+              >
+                {tx(topicId === 'workers' ? 'Create Free Profile' : tradeHref ? topic.find : 'Browse Professionals')}
+              </Link>
+            </div>
+
             {/* Blu Standard Editorial Note */}
-            <div className="mt-12 max-w-[68ch] rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
+            <div className="mt-6 max-w-[680px] rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
               <div className="flex items-start gap-3">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0055FF]" />
                 <div>
@@ -176,7 +256,7 @@ export default async function BlogDetailPage({
             </div>
 
             {/* Bottom Share Strip */}
-            <div className="mt-10 max-w-[68ch] border-t border-[#E5E7EB] pt-7">
+            <div className="mt-10 max-w-[680px] border-t border-[#E5E7EB] pt-7">
               <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
                 {tx('Share this story')}
               </div>
@@ -189,8 +269,8 @@ export default async function BlogDetailPage({
           {/* Sticky Editorial Sidebar: Table of Contents + Book CTA + Related Stories */}
           <aside className="space-y-6 lg:col-span-4">
             <div className="sticky top-24 space-y-6">
-              {toc.length > 0 && (
-                <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
+              {toc.length > 1 && (
+                <div className="hidden rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6 lg:block">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B7280]">
                     {tx('In This Story')}
                   </div>
@@ -209,47 +289,26 @@ export default async function BlogDetailPage({
                 </div>
               )}
 
-              <div className="rounded-2xl border border-[#252830] bg-[#111318] p-6 text-white">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
-                  {tx('Blu Professional Network')}
-                </div>
-                <h2 className="mt-2 font-display text-lg font-semibold">
-                  {tx('Discover skilled professionals across Sri Lanka')}
-                </h2>
-                <p className="mt-2 text-xs leading-relaxed text-[#9CA3AF]">
-                  {tx('Explore verified trade portfolios, NVQ qualifications, and real project proof across electrical, HVAC, solar, plumbing, and automotive trades.')}
-                </p>
-                <div className="mt-5 flex flex-col gap-2">
-                  <Link href="/professionals" className="blu-btn-primary w-full !py-2.5 !text-xs">
-                    {tx('Browse Professionals')}
-                  </Link>
-                  <Link
-                    href="/tools"
-                    className="inline-flex w-full items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10"
-                  >
-                    {tx('Open Blu Trade Toolkit')}
-                  </Link>
-                </div>
-              </div>
-
-              {allBlogs.length > 0 && (
-                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B7280]">
-                    {tx('Related Stories')}
-                  </h2>
-                  <div className="mt-4 divide-y divide-[#E5E7EB]">
-                    {allBlogs.map((item) => (
-                      <Link
-                        key={item.id}
-                        href={`/blog/${item.id}`}
-                        className="group block py-4 first:pt-0 last:pb-0"
-                      >
-                        <div className="font-display text-sm font-semibold leading-snug text-[#111318] transition group-hover:text-[#0055FF]">
-                          {item.title}
-                        </div>
-                        <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#6B7280] group-hover:text-[#0055FF]">
-                          {tx('Read story')}{' '}<ArrowRight className="h-3 w-3" />
-                        </div>
+              {related.length > 0 && (
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-[#111318]">{tx('Related Stories')}</h2>
+                  <div className="mt-2 divide-y divide-[#E5E7EB]">
+                    {related.map((item) => (
+                      <Link key={item.id} href={`/blog/${item.id}`} className="group flex items-center gap-4 py-4">
+                        <img
+                          src={journalPhoto(item).small}
+                          alt=""
+                          loading="lazy"
+                          className="h-20 w-20 shrink-0 rounded-xl bg-[#F7F6F2] object-cover"
+                        />
+                        <span className="min-w-0">
+                          <span className="block font-display text-[15px] font-semibold leading-snug text-[#111318] transition group-hover:text-[#0055FF]">
+                            {item.title}
+                          </span>
+                          <span className="mt-1 block text-[13px] text-[#6B7280]">
+                            {tx('{0} min read', [readMinutes(item)])}
+                          </span>
+                        </span>
                       </Link>
                     ))}
                   </div>

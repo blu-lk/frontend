@@ -7,13 +7,6 @@ const STUDIO_FALLBACK_PHOTOS = [
   '/images/workforce/hero-technician.jpg',
 ];
 
-const EDITORIAL_BLOG_PHOTOS = [
-  '/images/workforce/electrical-craft.jpg',
-  '/images/workforce/solar-colombo.jpg',
-  '/images/workforce/hvac-plant.jpg',
-  '/images/workforce/hero-technician.jpg',
-];
-
 const CATEGORY_PHOTO_MAP: [RegExp, string][] = [
   [/appliance|ac|cool|hvac|refrig/i, '/images/workforce/hvac-plant.jpg'],
   [/solar|pv|renew|energy/i, '/images/workforce/solar-colombo.jpg'],
@@ -52,11 +45,4 @@ export function getServicePhoto(
     if (pattern.test(haystack)) return fallback;
   }
   return STUDIO_FALLBACK_PHOTOS[index % STUDIO_FALLBACK_PHOTOS.length];
-}
-
-export function getBlogPhoto(id: number, attachments?: string[] | null): string {
-  const first = attachments?.find((a) => !isPlaceholderAsset(a));
-  const resolved = resolveMediaUrl(first);
-  if (resolved) return resolved;
-  return EDITORIAL_BLOG_PHOTOS[Math.abs(id) % EDITORIAL_BLOG_PHOTOS.length];
 }

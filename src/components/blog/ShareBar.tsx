@@ -42,11 +42,25 @@ export function ShareBar({ title, path, compact = false }: ShareBarProps) {
     window.open(map[network], '_blank', 'noopener,noreferrer');
   }
 
+  // Phones have their own share menu, which already lists every app the reader uses.
+  function sharePhone() {
+    if (navigator.share) {
+      navigator.share({ title, url: getUrl() }).catch(() => {});
+    } else {
+      copyLink();
+    }
+  }
+
   const btnCls =
     'inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#0F1115] transition hover:border-[#3769E8] hover:text-[#3769E8]';
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
+    <button type="button" onClick={sharePhone} className={`${btnCls} min-h-[44px] shrink-0 px-4 !text-sm sm:!hidden`}>
+      {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Share2 className="h-4 w-4 text-[#3769E8]" />}
+      <span>{copied ? tx('Copied') : tx('Share')}</span>
+    </button>
+    <div className="hidden flex-wrap items-center gap-2 sm:flex">
       {!compact && (
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#6B7280] mr-1">
           <Share2 className="h-3.5 w-3.5 text-[#3769E8]" />{' '}{tx('Share')}
@@ -93,5 +107,6 @@ export function ShareBar({ title, path, compact = false }: ShareBarProps) {
         <span>{copied ? tx('Copied') : tx('Copy link')}</span>
       </button>
     </div>
+    </>
   );
 }
