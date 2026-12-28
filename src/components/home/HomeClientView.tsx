@@ -15,7 +15,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { resolveMediaUrl } from '@/lib/api';
-import { getBlogPhoto } from '@/lib/media';
+import { journalPhoto, previewOf, readMinutes } from '@/lib/journal';
 import { useLocale, useT } from '@/lib/i18n';
 import { BluSelect } from '@/components/ui/BluSelect';
 import { Badge } from '@/components/ui/Badge';
@@ -712,21 +712,21 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 >
                   <div className="aspect-[16/9] w-full overflow-hidden bg-blu-charcoal">
                     <img
-                      src={getBlogPhoto(leadBlog.id, leadBlog.attchments)}
+                      src={journalPhoto(leadBlog).src}
                       alt={leadBlog.title}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
                   </div>
                   <div className="p-7">
                     <p className="text-sm font-bold text-blu-electric">
-                      {tx('{0} min read', [leadBlog.reading_minutes || 4])}
+                      {tx('{0} min read', [readMinutes(leadBlog)])}
                     </p>
                     <h3 className="mt-2 font-display text-2xl font-extrabold text-blu-ink group-hover:text-blu-electric">
                       {leadBlog.title}
                     </h3>
-                    {leadBlog.excerpt && (
+                    {previewOf(leadBlog) && (
                       <p className="mt-3 line-clamp-2 text-base leading-relaxed text-blu-inkSecondary">
-                        {leadBlog.excerpt}
+                        {previewOf(leadBlog)}
                       </p>
                     )}
                   </div>
@@ -741,14 +741,14 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     >
                       <div className="h-24 w-28 shrink-0 overflow-hidden rounded-card bg-blu-charcoal">
                         <img
-                          src={getBlogPhoto(b.id, b.attchments)}
+                          src={journalPhoto(b).small}
                           alt={b.title}
                           className="h-full w-full object-cover"
                         />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-blu-inkMuted">
-                          {tx('{0} min read', [b.reading_minutes || 3])}
+                          {tx('{0} min read', [readMinutes(b)])}
                         </p>
                         <h3 className="mt-1.5 line-clamp-2 font-display text-base font-extrabold text-blu-ink group-hover:text-blu-electric">
                           {b.title}
