@@ -1,6 +1,8 @@
+import { cache } from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getT } from '@/lib/i18n-server';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, orMissing } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +15,32 @@ interface LegalPageData {
   locale?: string;
 }
 
+const loadPage = cache(
+  (slug: string): Promise<LegalPageData | null> =>
+    orMissing(apiFetch<LegalPageData>(`/api/web/pages/${slug}`, { token: null, revalidate: 60 }))
+);
+
+const TITLES: Record<string, string> = {
+  'privacy-policy': 'Privacy Policy',
+  terms: 'Terms and Conditions',
+  'refund-policy': 'Refund Policy',
+  'help-support': 'Help and Support',
+  'data-deletion': 'Delete Your Data',
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  if (!validSlugs.includes(slug)) return {};
+  const title = TITLES[slug];
+  const published = Boolean((await loadPage(slug))?.content?.trim());
+  return {
+    title,
+    description: `${title} for Blu Sri Lanka, operated by Blu Innovations (Private) Limited.`,
+    alternates: { canonical: `/legal/${slug}` },
+    ...(published ? {} : { robots: { index: false, follow: false } }),
+  };
+}
+
 export default async function LegalPage({
   params,
 }: {
@@ -23,20 +51,11 @@ export default async function LegalPage({
   const { slug } = await params;
   if (!validSlugs.includes(slug)) notFound();
 
-  let page: LegalPageData | null = null;
-  try {
-    page = await apiFetch<LegalPageData>(`/api/web/pages/${slug}`, {
-      token: null,
-      cache: 'no-store',
-    });
-  } catch {
-    page = null;
-  }
+  const page = await loadPage(slug);
 
   if (!page?.content?.trim()) {
     return (
       <main className="blu-container max-w-2xl py-16">
-        <meta name="robots" content="noindex, nofollow" />
         <h1 className="text-3xl font-bold">{page?.title || tx('Policy unavailable')}</h1>
         <p className="mt-4">{tx('This document is currently unavailable. Please contact us before sharing any personal information.')}{' '}
           <a className="text-[#0055FF] underline" href="mailto:support@blu.lk">support@blu.lk</a>

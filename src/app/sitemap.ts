@@ -1,11 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { apiFetch } from '@/lib/api';
+import { filledProfessionalPages, openJobCount } from '@/lib/directory';
 import { SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
 import { ALL_TRADE_SEO_PROFILES } from '@/lib/seo-trades';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
-
-const TOP_DISTRICTS = SRI_LANKA_DISTRICTS_GEO.slice(0, 12);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static public routes — strictly excludes dormant marketplace & private dashboard URLs.
@@ -53,7 +52,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const p of staticPaths) {
     pushUnique({
       url: `${SITE_URL}${p}`,
-      lastModified: new Date(),
       changeFrequency:
         p === '' ||
         p === '/professionals' ||
@@ -78,45 +76,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  // Programmatic SEO matrix: ALL 15 Sri Lankan Skilled Trades × Top 12 Districts + Trade Careers
-  for (const trade of ALL_TRADE_SEO_PROFILES) {
+  // Trade and district pages, only while they have something to show.
+  const [filled, tradeJobs, districtJobs] = await Promise.all([
+    filledProfessionalPages(),
+    openJobCount('trade', '').then((open) =>
+      open ? Promise.all(ALL_TRADE_SEO_PROFILES.map((trade) => openJobCount('trade', trade.slug))) : []
+    ),
+    openJobCount('district', '').then((open) =>
+      open ? Promise.all(SRI_LANKA_DISTRICTS_GEO.map((district) => openJobCount('district', district.name))) : []
+    ),
+  ]);
+  for (const path of filled || []) {
     pushUnique({
-      url: `${SITE_URL}/professionals/${trade.slug}`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/professionals/${path}`,
       changeFrequency: 'daily',
-      priority: 0.88,
-    });
-    pushUnique({
-      url: `${SITE_URL}/jobs/category/${trade.slug}`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.85,
-    });
-    for (const district of TOP_DISTRICTS) {
-      pushUnique({
-        url: `${SITE_URL}/professionals/${trade.slug}/${district.slug}`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: 0.82,
-      });
-    }
-  }
-
-  // All 25 Sri Lankan Districts: Local Trade Careers + Local Hardware Store Directories
-  for (const district of SRI_LANKA_DISTRICTS_GEO) {
-    pushUnique({
-      url: `${SITE_URL}/jobs/location/${district.slug}`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.85,
-    });
-    pushUnique({
-      url: `${SITE_URL}/hardware/${district.slug}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.82,
+      priority: path.includes('/') ? 0.82 : 0.88,
     });
   }
+  ALL_TRADE_SEO_PROFILES.forEach((trade, index) => {
+    if (tradeJobs[index]) pushUnique({ url: `${SITE_URL}/jobs/category/${trade.slug}`, changeFrequency: 'daily', priority: 0.85 });
+  });
+  SRI_LANKA_DISTRICTS_GEO.forEach((district, index) => {
+    if (districtJobs[index]) pushUnique({ url: `${SITE_URL}/jobs/location/${district.slug}`, changeFrequency: 'daily', priority: 0.85 });
+    pushUnique({ url: `${SITE_URL}/hardware/${district.slug}`, changeFrequency: 'weekly', priority: 0.82 });
+  });
 
   for (const slug of ['privacy-policy', 'terms']) {
     const page = await apiFetch<{ content?: string }>(`/api/web/pages/${slug}`, { cache: 'no-store' }).catch(() => null);
@@ -128,7 +111,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       apiFetch<{
         profiles?: { slug: string; updated_at?: string }[];
         projects?: { slug: string; updated_at?: string }[];
-        trades?: { slug: string; updated_at?: string }[];
         companies?: { slug: string; updated_at?: string }[];
         opportunities?: { slug: string; updated_at?: string }[];
         blogs?: { id: number; updated_at?: string }[];
@@ -140,26 +122,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]);
 
     if (sitemapRes.status === 'fulfilled') {
-      for (const t of sitemapRes.value.trades || []) {
-        pushUnique({
-          url: `${SITE_URL}/professionals/${t.slug}`,
-          lastModified: t.updated_at ? new Date(t.updated_at) : new Date(),
-          changeFrequency: 'weekly',
-          priority: 0.88,
-        });
-      }
       for (const p of sitemapRes.value.profiles || []) {
         pushUnique({
           url: `${SITE_URL}/in/${p.slug}`,
           lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
           changeFrequency: 'weekly',
           priority: 0.88,
-        });
-        pushUnique({
-          url: `${SITE_URL}/in/${p.slug}/card`,
-          lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
-          changeFrequency: 'monthly',
-          priority: 0.72,
         });
       }
       for (const proj of sitemapRes.value.projects || []) {

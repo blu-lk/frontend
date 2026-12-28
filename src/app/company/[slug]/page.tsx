@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import Link from 'next/link';
 import { WorkerDisclaimer } from '@/components/legal/WorkerDisclaimer';
 import { getT } from '@/lib/i18n-server';
@@ -16,7 +17,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, orMissing } from '@/lib/api';
 import { CompanyFollowButton } from '@/components/network/CompanyFollowButton';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { CompanySummary, JobOpportunityItem } from '@/types/pro';
@@ -45,17 +46,15 @@ interface CompanyDetailResponse {
   }[];
 }
 
-async function fetchCompany(slug: string): Promise<CompanyDetailResponse | null> {
-  try {
-    const res = await apiFetch<CompanyDetailResponse>(
-      `/api/v1/companies/${encodeURIComponent(slug)}`,
-      { token: null, cache: 'no-store' }
-    );
-    return res?.company ? res : null;
-  } catch {
-    return null;
-  }
-}
+const fetchCompany = cache(async (slug: string): Promise<CompanyDetailResponse | null> => {
+  const res = await orMissing(
+    apiFetch<CompanyDetailResponse>(`/api/v1/companies/${encodeURIComponent(slug)}`, {
+      token: null,
+      cache: 'no-store',
+    })
+  );
+  return res?.company ? res : null;
+});
 
 export async function generateMetadata({
   params,

@@ -13,17 +13,17 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(
 
 export const metadata: Metadata = {
   title: {
-    default: 'Blu Sri Lanka | Find Verified Skilled Workers, Technicians & Blue-Collar Pros',
+    default: 'Blu Sri Lanka | Find Skilled Workers, Technicians & Trade Jobs',
     template: '%s | Blu Sri Lanka',
   },
   description:
-    'Sri Lanka\'s professional network for verified blue-collar workers and skilled technicians. Find NVQ-qualified electricians, plumbers, AC & HVAC technicians, solar installers, mechanics, welders, and carpenters across all 25 districts, inspect work portfolios, or hire on Blu Careers.',
+    'Sri Lanka\'s professional network for skilled workers and technicians. Find electricians, plumbers, AC & HVAC technicians, solar installers, mechanics, welders, and carpenters across all 25 districts, see their work, and check which details Blu has verified.',
   keywords: [
     'skilled workers Sri Lanka',
     'blue collar workers Sri Lanka',
     'blue collar jobs Sri Lanka',
     'find technicians Sri Lanka',
-    'verified electricians Colombo',
+    'electricians Colombo',
     'plumbers in Sri Lanka',
     'AC technician near me Sri Lanka',
     'HVAC technician Sri Lanka',
@@ -66,15 +66,15 @@ export const metadata: Metadata = {
     locale: 'en_LK',
     url: SITE_URL,
     siteName: 'Blu Sri Lanka',
-    title: 'Blu Sri Lanka | Find Verified Skilled Workers, Technicians & Blue-Collar Pros',
+    title: 'Blu Sri Lanka | Find Skilled Workers, Technicians & Trade Jobs',
     description:
-      'Discover verified electricians, plumbers, AC technicians, solar installers, mechanics, welders, carpenters, and NVQ graduates across all 25 districts of Sri Lanka.',
+      'Discover electricians, plumbers, AC technicians, solar installers, mechanics, welders, carpenters, and NVQ graduates across Sri Lanka, with clear badges for verified details.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blu Sri Lanka | Verified Skilled Workers & Blue-Collar Network',
+    title: 'Blu Sri Lanka | Skilled Workers & Trade Jobs',
     description:
-      'Verified blue-collar profiles, work portfolios, digital Blu Cards, domestic skilled jobs, and free trade tools across all 25 districts of Sri Lanka.',
+      'Skilled worker profiles, work portfolios, digital Blu Cards, domestic skilled jobs, and free trade tools across all 25 districts of Sri Lanka.',
   },
   other: {
     'geo.region': 'LK',

@@ -1,25 +1,24 @@
+import { cache } from 'react';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n-server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft, BadgeCheck, Calendar, MapPin, Wrench } from 'lucide-react';
-import { apiFetch, resolveMediaUrl } from '@/lib/api';
+import { apiFetch, orMissing, resolveMediaUrl } from '@/lib/api';
 import { BeforeAfterSlider } from '@/components/pro/BeforeAfterSlider';
 import type { PortfolioProjectItem } from '@/types/pro';
 
 export const dynamic = 'force-dynamic';
 
-async function loadProject(slug: string): Promise<PortfolioProjectItem | null> {
-  try {
-    const res = await apiFetch<{ project?: PortfolioProjectItem }>(
-      `/api/v1/projects/${encodeURIComponent(slug)}`,
-      { token: null, cache: 'no-store' }
-    );
-    return res.project ?? null;
-  } catch {
-    return null;
-  }
-}
+const loadProject = cache(async (slug: string): Promise<PortfolioProjectItem | null> => {
+  const res = await orMissing(
+    apiFetch<{ project?: PortfolioProjectItem }>(`/api/v1/projects/${encodeURIComponent(slug)}`, {
+      token: null,
+      cache: 'no-store',
+    })
+  );
+  return res?.project ?? null;
+});
 
 export async function generateMetadata({
   params,

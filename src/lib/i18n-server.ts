@@ -1,9 +1,10 @@
 import 'server-only';
 import { cache } from 'react';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import si from '@/i18n/messages/si.json';
 import ta from '@/i18n/messages/ta.json';
-import { registerServerLocale } from '@/lib/api';
+import { registerServerLocale, registerVisitorHeaders } from '@/lib/api';
+import { clientIpHeaders } from '@/lib/client-ip';
 import {
   createTranslate,
   LOCALE_COOKIE,
@@ -26,3 +27,4 @@ export const getT = cache(
 
 // Lets server-rendered pages request trade and skill names in the visitor's language.
 registerServerLocale(getLocale);
+registerVisitorHeaders(async () => clientIpHeaders({ headers: await headers() }));

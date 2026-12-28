@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Star,
 } from 'lucide-react';
-import { apiFetch, formatLkr, resolveMediaUrl } from '@/lib/api';
+import { apiFetch, orMissing, formatLkr, resolveMediaUrl } from '@/lib/api';
 import { getServicePhoto, isPlaceholderAsset } from '@/lib/media';
 import type { BluServiceDetailResponse } from '@/types/blu';
 import { ServiceCard } from '@/components/marketplace/ServiceCard';
@@ -29,15 +29,9 @@ export default async function ServiceDetailPage({
 }) {
   const { id } = await params;
 
-  let data: BluServiceDetailResponse | null = null;
-  try {
-    data = await apiFetch<BluServiceDetailResponse>(`/api/web/services/${Number(id)}`, {
-      token: null,
-      revalidate: 60,
-    });
-  } catch {
-    data = null;
-  }
+  const data = await orMissing(
+    apiFetch<BluServiceDetailResponse>(`/api/web/services/${Number(id)}`, { token: null, revalidate: 60 })
+  );
 
   if (!data?.service_detail) notFound();
 
