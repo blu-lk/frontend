@@ -1,0 +1,26 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.blu.service",
+      "sha256_cert_fingerprints": [
+        "8F:8E:18:16:4F:13:F6:9D:5A:31:30:41:35:F1:CC:07:63:B4:4F:30:E9:39:92:79:1A:E0:DE:36:36:AD:EE:D6"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.blu.agent",
+      "sha256_cert_fingerprints": [
+        "8F:8E:18:16:4F:13:F6:9D:5A:31:30:41:35:F1:CC:07:63:B4:4F:30:E9:39:92:79:1A:E0:DE:36:36:AD:EE:D6"
+      ]
+    }
+  }
+]

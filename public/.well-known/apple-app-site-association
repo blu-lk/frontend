@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "JRM6JQGG49.com.blu.service",
+        "paths": [
+          "/auth/magic-login/customer*"
+        ]
+      },
+      {
+        "appID": "JRM6JQGG49.com.blu.agent",
+        "paths": [
+          "/auth/magic-login/worker*"
+        ]
+      }
+    ]
+  }
+}

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { fitUploadLimit } from '@/lib/cv-pdf';
 import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
 import { CompanyMediaUploader } from '@/components/employer/CompanyMediaUploader';
 import { EmployerJobsAndApplicantsTab } from '@/components/employer/EmployerJobsAndApplicantsTab';
@@ -297,7 +298,13 @@ export default function EmployerDashboardPage() {
       fd.append('document_type', verDocType);
       fd.append('br_reference', verBrRef.trim());
       if (verNotes.trim()) fd.append('notes', verNotes.trim());
-      if (verFile) fd.append('document', verFile);
+      if (verFile) {
+        const prepared = await fitUploadLimit(verFile);
+        if (!prepared) {
+          throw new Error(tx('This file is too large. Please use a photo or a PDF smaller than 4 MB.'));
+        }
+        fd.append('document', prepared);
+      }
 
       await apiFetch(`/api/v1/companies/${activeCompanyId}/verification`, {
         method: 'POST',

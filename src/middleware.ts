@@ -101,7 +101,8 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/admin') ||
     pathname.startsWith('/sign-in') ||
     pathname.startsWith('/sign-up') ||
-    pathname.startsWith('/verify-email')
+    pathname.startsWith('/verify-email') ||
+    pathname.startsWith('/auth/magic-login')
   ) {
     const res = NextResponse.next();
     res.headers.set('Cache-Control', 'private, no-store');
@@ -137,5 +138,6 @@ export const config = {
     '/sign-in',
     '/sign-up',
     '/verify-email',
+    '/auth/magic-login/:path*',
   ],
 };

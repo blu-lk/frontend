@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   ...(process.env.BLU_NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   // Next's middleware adapter normalizes loopback redirects to localhost, losing host-only cookies.
   skipMiddlewareUrlNormalize: process.env.NEXT_PUBLIC_SITE_URL?.startsWith('http://127.0.0.1:') ?? false,
+  // The file has no extension, but iPhones expect JSON.
+  async headers() {
+    return [
+      {
+        source: '/.well-known/apple-app-site-association',
+        headers: [{ key: 'Content-Type', value: 'application/json' }],
+      },
+    ];
+  },
   images: {
     unoptimized: true,
     remotePatterns: [

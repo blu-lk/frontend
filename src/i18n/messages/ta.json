@@ -1,4 +1,7 @@
 {
+ "Open the Blu app to finish signing in": "உள்நுழைவை முடிக்க Blu செயலியைத் திறக்கவும்",
+ "This sign-in link works only in the Blu phone app. Open the email on the phone where the app is installed, then tap the link again.": "இந்த உள்நுழைவு இணைப்பு Blu தொலைபேசி செயலியில் மட்டுமே வேலை செய்யும். செயலி நிறுவப்பட்ட தொலைபேசியில் மின்னஞ்சலைத் திறந்து, இணைப்பை மீண்டும் தட்டவும்.",
+ "Links work once and expire after 15 minutes. You can ask for a new one in the app.": "இணைப்பு ஒருமுறை மட்டுமே வேலை செய்யும், 15 நிமிடங்களில் காலாவதியாகும். செயலியில் புதிய இணைப்பைக் கோரலாம்.",
  " · Issued {0}": " · வழங்கியது {0}",
  " · Min NVQ {0}": " · குறைந்தபட்ச NVQ {0}",
  "(Optional)": "(விருப்பம்)",

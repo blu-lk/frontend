@@ -1,16 +1,35 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { useT } from '@/lib/i18n';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { MobileBottomNav } from './MobileBottomNav';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { withNext } from '@/lib/safe-next';
 
 const AUTH_ROUTES = ['/sign-in', '/sign-up', '/verify-email'];
 const STANDALONE_WORKSPACE_ROUTES = ['/account', '/dashboard', '/employer', '/admin', '/onboarding'];
+
+function AuthSwitchLink({ next }: { next: string | null }) {
+  const tx = useT();
+  const onSignIn = usePathname() === '/sign-in';
+  return (
+    <Link
+      href={withNext(onSignIn ? '/sign-up' : '/sign-in', next)}
+      className="text-sm font-semibold text-[#0055FF] transition hover:text-[#0044CC]"
+    >
+      {onSignIn ? tx('Join Blu') : tx('Sign in')}
+    </Link>
+  );
+}
+
+function AuthSwitchLinkWithNext() {
+  return <AuthSwitchLink next={useSearchParams().get('next')} />;
+}
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const tx = useT();
@@ -50,21 +69,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
             <div className="flex items-center gap-2.5 sm:gap-4">
               <LanguageSwitcher />
-              {pathname === '/sign-in' ? (
-                <Link
-                  href="/sign-up"
-                  className="text-sm font-semibold text-[#0055FF] transition hover:text-[#0044CC]"
-                >
-                  {tx('Join Blu')}
-                </Link>
-              ) : (
-                <Link
-                  href="/sign-in"
-                  className="text-sm font-semibold text-[#0055FF] transition hover:text-[#0044CC]"
-                >
-                  {tx('Sign in')}
-                </Link>
-              )}
+              <Suspense fallback={<AuthSwitchLink next={null} />}>
+                <AuthSwitchLinkWithNext />
+              </Suspense>
               <Link
                 href="/"
                 className="hidden items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111318] transition hover:border-[#111318] hover:bg-[#F7F6F2] sm:inline-flex"
