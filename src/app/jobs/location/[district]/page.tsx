@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Store } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { indexWhen, openJobCount } from '@/lib/directory';
 import {
   findDistrictBySlugOrName,
   SRI_LANKA_DISTRICTS_GEO,
@@ -32,10 +33,13 @@ export async function generateMetadata({
   const meta = findDistrictBySlugOrName(district);
   const label = meta?.name || toTitleCase(district);
   const title = `Blue-Collar & Skilled Trade Jobs in ${label}, Sri Lanka`;
-  const description = `Find verified technician, electrician, HVAC, solar, plumbing, mechanic, welding, and NVQ jobs in ${label} District, Sri Lanka on Blu Careers.`;
+  const description = `Find technician, electrician, HVAC, solar, plumbing, mechanic, welding, and NVQ jobs in ${label} District, Sri Lanka on Blu Careers.`;
+
+  const openJobs = await openJobCount('district', label);
 
   return {
     title,
+    ...indexWhen(openJobs === null ? null : openJobs > 0),
     description,
     keywords: [
       `technician jobs in ${label}`,
@@ -84,7 +88,7 @@ export default async function JobsByDistrictPage({
       ),
       apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', {
         token: null,
-        cache: 'no-store',
+        revalidate: 300,
       }),
     ]);
     jobs = jobsRes.data || [];

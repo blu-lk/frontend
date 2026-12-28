@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n-server';
 import { notFound } from 'next/navigation';
@@ -17,7 +18,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { apiFetch, resolveMediaUrl } from '@/lib/api';
+import { apiFetch, orMissing, resolveMediaUrl } from '@/lib/api';
 import { BeforeAfterSlider } from '@/components/pro/BeforeAfterSlider';
 import { ProfileInteractiveActions } from '@/components/pro/ProfileInteractiveActions';
 import { ProfileQuickQrCard } from '@/components/pro/ProfileQuickQrCard';
@@ -32,17 +33,15 @@ export const dynamic = 'force-dynamic';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
-async function loadPublicProfile(username: string): Promise<ProfessionalProfileDetail | null> {
-  try {
-    const res = await apiFetch<{ profile?: ProfessionalProfileDetail }>(
-      `/api/v1/professionals/${encodeURIComponent(username)}`,
-      { token: null, cache: 'no-store' }
-    );
-    return res.profile ?? null;
-  } catch {
-    return null;
-  }
-}
+const loadPublicProfile = cache(async (username: string): Promise<ProfessionalProfileDetail | null> => {
+  const res = await orMissing(
+    apiFetch<{ profile?: ProfessionalProfileDetail }>(`/api/v1/professionals/${encodeURIComponent(username)}`, {
+      token: null,
+      cache: 'no-store',
+    })
+  );
+  return res?.profile ?? null;
+});
 
 export async function generateMetadata({
   params,

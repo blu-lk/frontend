@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { indexWhen, openJobCount } from '@/lib/directory';
 import { ALL_TRADE_SEO_PROFILES, findTradeSeoProfile } from '@/lib/seo-trades';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
 
@@ -29,11 +30,14 @@ export async function generateMetadata({
   const label = seo ? seo.workerSingular : toTitleCase(trade);
   const title = `${label} Jobs & Vacancies in Sri Lanka`;
   const description = seo
-    ? `Apply for verified domestic ${seo.workerSingular.toLowerCase()} jobs, fixed-term contracts, and NVQ apprenticeships across Sri Lanka on Blu Careers. One-tap application with your Blu Profile.`
-    : `Browse verified domestic ${label.toLowerCase()} employment, fixed-term contracts, and apprenticeships across Sri Lanka on Blu Careers.`;
+    ? `Apply for domestic ${seo.workerSingular.toLowerCase()} jobs, fixed-term contracts, and NVQ apprenticeships across Sri Lanka on Blu Careers. One-tap application with your Blu Profile.`
+    : `Browse domestic ${label.toLowerCase()} employment, fixed-term contracts, and apprenticeships across Sri Lanka on Blu Careers.`;
+
+  const openJobs = await openJobCount('trade', trade);
 
   return {
     title,
+    ...indexWhen(openJobs === null ? null : openJobs > 0),
     description,
     keywords: [
       `${label.toLowerCase()} jobs Sri Lanka`,
@@ -80,7 +84,7 @@ export default async function JobsByCategoryPage({
       ),
       apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', {
         token: null,
-        cache: 'no-store',
+        revalidate: 300,
       }),
     ]);
     jobs = jobsRes.data || [];

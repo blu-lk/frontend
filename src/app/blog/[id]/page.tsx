@@ -5,7 +5,7 @@ import { getLocale, getT } from '@/lib/i18n-server';
 import { formatDate } from '@/lib/translate';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, ChevronDown, Clock, Lightbulb, ShieldCheck } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, orMissing } from '@/lib/api';
 import { authorOf, journalPhoto, previewOf, readMinutes, splitQuickAnswer, topicInfo, topicOf } from '@/lib/journal';
 import type { BluBlog } from '@/types/blu';
 import { ShareBar } from '@/components/blog/ShareBar';
@@ -16,13 +16,27 @@ export const dynamic = 'force-dynamic';
 
 const getBlog = cache(async (id: string): Promise<BluBlog | null> => {
   if (!/^[1-9]\d{0,17}$/.test(id)) return null;
-  const response = await apiFetch<{ blog_detail?: BluBlog }>('/api/blog-detail', {
-    method: 'POST',
-    token: null,
-    cache: 'no-store',
-    body: JSON.stringify({ blog_id: Number(id) }),
-  }).catch(() => null);
-  return response?.blog_detail || null;
+  try {
+    const response = await orMissing(
+      apiFetch<{ blog_detail?: BluBlog }>('/api/blog-detail', {
+        method: 'POST',
+        token: null,
+        cache: 'no-store',
+        body: JSON.stringify({ blog_id: Number(id) }),
+      })
+    );
+    return response?.blog_detail || null;
+  } catch (error) {
+    // The stored article list holds the full text, so a busy API need not hide the article.
+    const stored = (await getBlogs())?.find((blog) => String(blog.id) === id);
+    if (stored) return stored;
+    throw error;
+  }
+});
+
+const getBlogs = cache(async (): Promise<BluBlog[] | null> => {
+  const response = await apiFetch<{ data?: BluBlog[] }>('/api/web/blogs', { token: null, revalidate: 60 }).catch(() => null);
+  return response?.data || null;
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -76,7 +90,7 @@ export default async function BlogDetailPage({
   const topic = topicInfo(topicId);
   const [blog, list, workers] = await Promise.all([
     getBlog(id),
-    apiFetch<{ data?: BluBlog[] }>('/api/web/blogs', { token: null, revalidate: 60 }).catch(() => null),
+    getBlogs(),
     topic.trade
       ? apiFetch<{ meta?: { total?: number } }>(`/api/v1/professionals?category=${topic.trade}`, {
           token: null,
@@ -87,7 +101,7 @@ export default async function BlogDetailPage({
 
   if (!blog) notFound();
 
-  const others = (list?.data || []).filter((item) => String(item.id) !== String(id));
+  const others = (list || []).filter((item) => String(item.id) !== String(id));
   // Same topic first, then home care, then the newest.
   const related = [
     ...others.filter((item) => topicOf(item.title) === topicId),
@@ -106,11 +120,23 @@ export default async function BlogDetailPage({
     ? formatDate(blog.created_at, locale)
     : 'Blu Editorial';
 
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Blu Journal', item: `${siteUrl}/blog` },
+      { '@type': 'ListItem', position: 3, name: blog.title, item: `${siteUrl}/blog/${blog.id}` },
+    ],
+  };
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    mainEntityOfPage: `${siteUrl}/blog/${blog.id}`,
+    description: previewOf(blog),
     headline: blog.title,
-    image: new URL(cover.src, process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').href,
+    image: new URL(cover.src, siteUrl).href,
     author: { '@type': 'Organization', name: author || 'Blu' },
     publisher: { '@type': 'Organization', name: 'Blu Innovations (Private) Limited' },
     datePublished: blog.created_at || new Date().toISOString(),
@@ -120,6 +146,7 @@ export default async function BlogDetailPage({
     <article className="bg-white text-[#111318]">
       <ReadingProgress />
       <JsonLd data={articleJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
 
       {/* Editorial Story Header on Warm White */}
       <div className="border-b border-[#E5E7EB] bg-[#F7F6F2] py-6 lg:py-12">

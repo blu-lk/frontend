@@ -3,7 +3,7 @@ import { getT } from '@/lib/i18n-server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, orMissing } from '@/lib/api';
 import { BluCardView } from '@/components/pro/BluCardView';
 import type { BluCardPayload } from '@/types/pro';
 
@@ -30,16 +30,13 @@ export default async function IntegratedBluCardPage({
   const tx = await getT();
   const { username } = await params;
 
-  let card: BluCardPayload | null = null;
-  try {
-    const res = await apiFetch<{ card?: BluCardPayload }>(
-      `/api/v1/professionals/${encodeURIComponent(username)}/card`,
-      { token: null, cache: 'no-store' }
-    );
-    card = res.card ?? null;
-  } catch {
-    card = null;
-  }
+  const res = await orMissing(
+    apiFetch<{ card?: BluCardPayload }>(`/api/v1/professionals/${encodeURIComponent(username)}/card`, {
+      token: null,
+      cache: 'no-store',
+    })
+  );
+  const card = res?.card ?? null;
 
   if (!card) {
     notFound();

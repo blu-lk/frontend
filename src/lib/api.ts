@@ -16,6 +16,12 @@ export function registerServerLocale(resolver: () => Promise<string>) {
   resolveServerLocale = resolver;
 }
 
+// Signed visitor address, so visitors do not share the website server's request limit.
+let resolveVisitorHeaders: (() => Promise<Record<string, string>>) | null = null;
+export function registerVisitorHeaders(resolver: () => Promise<Record<string, string>>) {
+  resolveVisitorHeaders = resolver;
+}
+
 export const BFF_SESSION_SENTINEL = '__bff_cookie__';
 
 export function getApiUrl(path: string): string {
@@ -115,6 +121,10 @@ export async function apiFetch<T>(
     if (!mergedHeaders['Accept-Language'] && resolveServerLocale) {
       mergedHeaders['Accept-Language'] = await resolveServerLocale();
     }
+    // Stored responses are shared between visitors, so they must not depend on an address.
+    if (revalidate === undefined && resolveVisitorHeaders) {
+      Object.assign(mergedHeaders, await resolveVisitorHeaders());
+    }
     if (token && token !== BFF_SESSION_SENTINEL) {
       // Explicit server-to-server Bearer token (only on server components/route handlers).
       mergedHeaders.Authorization = `Bearer ${token}`;
@@ -154,6 +164,19 @@ export async function apiFetch<T>(
   }
 
   return (json ?? {}) as T;
+}
+
+/**
+ * Null only when the API says the item does not exist. A busy or failing API must not look like
+ * a missing page: search engines remove pages that answer "not found", but retry after an error.
+ */
+export async function orMissing<T>(request: Promise<T>): Promise<T | null> {
+  try {
+    return await request;
+  } catch (error) {
+    if (error instanceof ApiError && [400, 404, 410].includes(error.status)) return null;
+    throw error;
+  }
 }
 
 export function formatLkr(amount?: number | string | null): string {

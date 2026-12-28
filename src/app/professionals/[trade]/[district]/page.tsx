@@ -5,6 +5,7 @@ import { ArrowRight, ChevronRight, MapPin, Store, Wrench } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { ProfessionalsExplorer } from '@/components/pro/ProfessionalsExplorer';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { filledProfessionalPages, indexWhen } from '@/lib/directory';
 import {
   findDistrictBySlugOrName,
   SRI_LANKA_DISTRICTS_GEO,
@@ -38,13 +39,16 @@ export async function generateMetadata({
   const districtLabel = districtMeta?.name || toTitleCase(district);
   const workerTitle = seo ? seo.workerPlural : toTitleCase(trade);
 
-  const title = `Verified ${workerTitle} in ${districtLabel}, Sri Lanka`;
+  const title = `${workerTitle} in ${districtLabel}, Sri Lanka`;
   const description = seo
-    ? `Hire verified ${seo.workerPlural.toLowerCase()} in ${districtLabel} (${districtMeta?.hubHint || 'Sri Lanka'}). View real project portfolios, NVQ qualifications, and digital Blu Cards on Blu.`
-    : `Explore verified ${workerTitle.toLowerCase()} professionals, proof-of-work portfolios, and NVQ credentials in ${districtLabel}, Sri Lanka on Blu.`;
+    ? `Find ${seo.workerPlural.toLowerCase()} in ${districtLabel} (${districtMeta?.hubHint || 'Sri Lanka'}). View real project portfolios, NVQ qualifications, and digital Blu Cards on Blu.`
+    : `Explore ${workerTitle.toLowerCase()} professionals, proof-of-work portfolios, and NVQ credentials in ${districtLabel}, Sri Lanka on Blu.`;
+
+  const filled = await filledProfessionalPages();
 
   return {
     title,
+    ...indexWhen(filled && filled.has(`${trade}/${districtMeta?.slug || district.toLowerCase()}`)),
     description,
     keywords: [
       ...(seo?.searchAliases.map((a) => `${a} in ${districtLabel}`) || []),
@@ -87,7 +91,7 @@ export default async function TradeDistrictDirectoryPage({
 
   try {
     const [taxRes, proRes] = await Promise.all([
-      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null, cache: 'no-store' }),
+      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null, revalidate: 300 }),
       apiFetch<{
         data?: ProfessionalSummary[];
         meta?: { current_page: number; last_page: number; per_page: number; total: number };
@@ -116,7 +120,7 @@ export default async function TradeDistrictDirectoryPage({
         '@type': 'CollectionPage',
         name: `${title} in ${districtName}, Sri Lanka`,
         url: `${SITE_URL}/professionals/${trade}/${districtSlug}`,
-        description: `Verified ${title.toLowerCase()}, completed project portfolios, and NVQ credentials in ${districtName}, Sri Lanka.`,
+        description: `${title}, completed project portfolios, and NVQ credentials in ${districtName}, Sri Lanka.`,
         about: districtMeta
           ? {
               '@type': 'Place',

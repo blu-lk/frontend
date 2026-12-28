@@ -5,6 +5,7 @@ import { ArrowRight, ChevronRight, MapPin, Wrench } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { ProfessionalsExplorer } from '@/components/pro/ProfessionalsExplorer';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { filledProfessionalPages, indexWhen } from '@/lib/directory';
 import { SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
 import {
   ALL_TRADE_SEO_PROFILES,
@@ -32,13 +33,16 @@ export async function generateMetadata({
   const { trade } = await params;
   const seo = findTradeSeoProfile(trade);
   const workerTitle = seo ? seo.workerPlural : `${toTitleCase(trade)} Professionals`;
-  const title = `Verified ${workerTitle} in Sri Lanka`;
+  const title = `${workerTitle} in Sri Lanka`;
   const description = seo
-    ? `Find verified ${seo.workerPlural.toLowerCase()} across all 25 districts of Sri Lanka on Blu. Inspect completed work portfolios, ${seo.credentials}, and contact skilled pros directly.`
-    : `Browse verified ${toTitleCase(trade).toLowerCase()} specialists, project portfolios, and NVQ credentials across Sri Lanka on Blu.`;
+    ? `Find ${seo.workerPlural.toLowerCase()} across all 25 districts of Sri Lanka on Blu. Inspect completed work portfolios, ${seo.credentials}, and contact skilled pros directly.`
+    : `Browse ${toTitleCase(trade).toLowerCase()} specialists, project portfolios, and NVQ credentials across Sri Lanka on Blu.`;
+
+  const filled = await filledProfessionalPages();
 
   return {
     title,
+    ...indexWhen(filled && filled.has(trade)),
     description,
     keywords: [
       ...(seo?.searchAliases.map((a) => `${a} Sri Lanka`) || []),
@@ -79,7 +83,7 @@ export default async function TradeDirectoryLandingPage({
 
   try {
     const [taxRes, proRes] = await Promise.all([
-      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null, cache: 'no-store' }),
+      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null, revalidate: 300 }),
       apiFetch<{
         data?: ProfessionalSummary[];
         meta?: { current_page: number; last_page: number; per_page: number; total: number };
@@ -107,7 +111,7 @@ export default async function TradeDirectoryLandingPage({
         url: `${SITE_URL}/professionals/${trade}`,
         description:
           seo?.summary ||
-          `Verified ${title.toLowerCase()}, work portfolios, and NVQ credentials across Sri Lanka on Blu.`,
+          `${title}, work portfolios, and NVQ credentials across Sri Lanka on Blu.`,
         areaServed: { '@type': 'Country', name: 'Sri Lanka' },
         speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.blu-trade-faq'] },
       },

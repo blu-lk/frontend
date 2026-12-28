@@ -16,7 +16,7 @@ const professionalsJsonLd = {
       name: 'Discover Skilled Professionals in Sri Lanka',
       url: `${SITE_URL}/professionals`,
       description:
-        'Search verified electricians, HVAC technicians, solar specialists, plumbers, mechanics, welders, and NVQ vocational graduates across all 25 districts of Sri Lanka.',
+        'Search electricians, HVAC technicians, solar specialists, plumbers, mechanics, welders, and NVQ vocational graduates across all 25 districts of Sri Lanka.',
     },
     {
       '@type': 'BreadcrumbList',
@@ -54,7 +54,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Discover Skilled Professionals in Sri Lanka',
   description:
-    'Search verified electricians, HVAC technicians, solar specialists, plumbers, mechanics, welders, and NVQ vocational graduates across all 25 districts of Sri Lanka.',
+    'Search electricians, HVAC technicians, solar specialists, plumbers, mechanics, welders, and NVQ vocational graduates across all 25 districts of Sri Lanka.',
   alternates: { canonical: '/professionals' },
 };
 
@@ -91,7 +91,7 @@ export default async function ProfessionalsDirectoryPage({
 
   try {
     const [taxRes, proRes] = await Promise.all([
-      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null, cache: 'no-store' }),
+      apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', { token: null, revalidate: 300 }),
       apiFetch<{
         data?: ProfessionalSummary[];
         meta?: { current_page: number; last_page: number; per_page: number; total: number };

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import Link from 'next/link';
 import { getLocale, getT } from '@/lib/i18n-server';
 import { formatDate } from '@/lib/translate';
@@ -14,7 +15,7 @@ import {
   MapPin,
   Users,
 } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, orMissing } from '@/lib/api';
 import { OneTapApplyPanel } from '@/components/careers/OneTapApplyPanel';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { JobOpportunityItem } from '@/types/pro';
@@ -32,17 +33,15 @@ const EMP_MAP: Record<string, { label: string; schema: string }> = {
   internship: { label: 'Vocational Internship', schema: 'INTERN' },
 };
 
-async function fetchJob(slug: string): Promise<JobOpportunityItem | null> {
-  try {
-    const res = await apiFetch<{ opportunity?: JobOpportunityItem }>(
-      `/api/v1/jobs/${encodeURIComponent(slug)}`,
-      { token: null, cache: 'no-store' }
-    );
-    return res.opportunity ?? null;
-  } catch {
-    return null;
-  }
-}
+const fetchJob = cache(async (slug: string): Promise<JobOpportunityItem | null> => {
+  const res = await orMissing(
+    apiFetch<{ opportunity?: JobOpportunityItem }>(`/api/v1/jobs/${encodeURIComponent(slug)}`, {
+      token: null,
+      cache: 'no-store',
+    })
+  );
+  return res?.opportunity ?? null;
+});
 
 export async function generateMetadata({
   params,

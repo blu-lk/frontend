@@ -5,7 +5,7 @@ import { createHmac } from 'node:crypto';
  * The address comes from the hosting platform, never from a header the visitor can set,
  * and the API believes it only because it is signed with a secret both servers know.
  */
-export function clientIpHeaders(request: Request): Record<string, string> {
+export function clientIpHeaders(request: { headers: Pick<Headers, 'get'> }): Record<string, string> {
   const secret = process.env.BLU_CLIENT_IP_SECRET || '';
   const ip =
     request.headers.get('x-real-ip')?.trim() ||
