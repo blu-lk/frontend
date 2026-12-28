@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Only our own pages may show the site inside a frame (the PDF tools do).
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        ],
+      },
+      {
         source: '/.well-known/apple-app-site-association',
         headers: [{ key: 'Content-Type', value: 'application/json' }],
       },
