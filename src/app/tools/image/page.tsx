@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n';
-import { Download, FlipHorizontal, ImageIcon, Pipette, RotateCw } from 'lucide-react';
+import { Download, FlipHorizontal, ImageIcon, Pipette, RotateCcw, RotateCw } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 
 export default function ImageStudioPage() {
@@ -120,6 +120,29 @@ export default function ImageStudioPage() {
     );
   }
 
+  function applyMaxEdgePreset(maxEdge: number) {
+    if (!origDims.w || !origDims.h) return;
+    if (maxEdge <= 0) {
+      setWidth(origDims.w);
+      setHeight(origDims.h);
+      return;
+    }
+    const longest = Math.max(origDims.w, origDims.h);
+    const scale = Math.min(1, maxEdge / longest);
+    setWidth(Math.max(16, Math.round(origDims.w * scale)));
+    setHeight(Math.max(16, Math.round(origDims.h * scale)));
+  }
+
+  function resetTransforms() {
+    if (!origDims.w || !origDims.h) return;
+    setWidth(origDims.w);
+    setHeight(origDims.h);
+    setRotation(0);
+    setFlipH(false);
+    setWatermark('');
+    setQuality(0.84);
+  }
+
   const savingsPct = origSize > 0 && outSize > 0 ? Math.round(((origSize - outSize) / origSize) * 100) : 0;
 
   return (
@@ -198,7 +221,44 @@ export default function ImageStudioPage() {
 
         {/* Controls */}
         <div className="blu-card p-6 space-y-5 lg:col-span-4">
-          <h2 className="text-lg font-extrabold text-blu-ink">{tx('Transform & Export')}</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-extrabold text-blu-ink">{tx('Transform & Export')}</h2>
+            {imgEl && (
+              <button
+                type="button"
+                onClick={resetTransforms}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-blu-inkMuted hover:text-blu-ink"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                {tx('Reset')}
+              </button>
+            )}
+          </div>
+
+          {imgEl && (
+            <div>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Quick Resize Presets')}</span>
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    [1280, 'WhatsApp (1280px)'],
+                    [1600, 'Portfolio (1600px)'],
+                    [600, 'Avatar (600px)'],
+                    [0, 'Original Size'],
+                  ] as const
+                ).map(([edge, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => applyMaxEdgePreset(edge)}
+                    className="rounded-lg border border-blu-border bg-blu-warm/60 px-2.5 py-1.5 text-[11px] font-semibold text-blu-ink transition-colors hover:border-blu-electric hover:bg-blu-ice"
+                  >
+                    {tx(label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="text-xs font-semibold text-blu-graphite">{tx('Output Format')}</label>

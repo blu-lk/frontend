@@ -16,19 +16,23 @@ import {
   MessageCircle,
   Phone,
   Type,
+  UserCheck,
   UserSquare2,
   Wifi,
 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
+import { useAuth } from '@/lib/auth';
+import { apiFetch } from '@/lib/api';
+import type { ProfessionalProfileDetail } from '@/types/pro';
 
-type QrMode = 'wifi' | 'vcard' | 'phone' | 'text' | 'url' | 'whatsapp' | 'email';
+type QrMode = 'whatsapp' | 'vcard' | 'phone' | 'url' | 'wifi' | 'text' | 'email';
 type EcLevel = 'L' | 'M' | 'Q' | 'H';
 
 const presets = [
-  { name: 'Apple Graphite', fg: '#1D1D1F', bg: '#FFFFFF' },
+  { name: 'Deep Navy', fg: '#19345F', bg: '#FFFFFF' },
   { name: 'BLU Royal', fg: '#3268C6', bg: '#FFFFFF' },
-  { name: 'Deep Navy Card', fg: '#DAEAFE', bg: '#19345F' },
-  { name: 'Studio Gray', fg: '#1D1D1F', bg: '#F5F5F7' },
+  { name: 'Dark Navy Card', fg: '#DAEAFE', bg: '#19345F' },
+  { name: 'Blueprint Ice', fg: '#19345F', bg: '#EDF3FF' },
 ];
 
 function escapeWifiField(v: string): string {
@@ -37,7 +41,9 @@ function escapeWifiField(v: string): string {
 
 export default function QrStudioPage() {
   const tx = useT();
-  const [mode, setMode] = useState<QrMode>('wifi');
+  const { authenticated } = useAuth();
+  const [myProfile, setMyProfile] = useState<ProfessionalProfileDetail | null>(null);
+  const [mode, setMode] = useState<QrMode>('whatsapp');
 
   // Wi-Fi + Password + Security + Hidden
   const [wifiSsid, setWifiSsid] = useState('BluResidence_5G');
@@ -66,7 +72,7 @@ export default function QrStudioPage() {
   const [emailBody, setEmailBody] = useState('Hello,');
 
   // Style & Export Controls
-  const [fg, setFg] = useState('#1D1D1F');
+  const [fg, setFg] = useState('#19345F');
   const [bg, setBg] = useState('#FFFFFF');
   const [ecLevel, setEcLevel] = useState<EcLevel>('M');
   const [resolution, setResolution] = useState<number>(1024);
@@ -75,6 +81,35 @@ export default function QrStudioPage() {
   const [svgStr, setSvgStr] = useState('');
   const [qrError, setQrError] = useState('');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    apiFetch<{ has_profile?: boolean; profile?: ProfessionalProfileDetail | null }>('/api/v1/me/profile')
+      .then((res) => {
+        if (res.has_profile && res.profile) setMyProfile(res.profile);
+      })
+      .catch(() => {});
+  }, [authenticated]);
+
+  function fillFromProfile() {
+    if (!myProfile) return;
+    const rawNum = myProfile.whatsapp_number || myProfile.phone || '';
+    const digits = rawNum.replace(/[^\d]/g, '');
+    if (digits) setWaPhone(digits);
+    if (rawNum) {
+      setPhoneNum(rawNum);
+      setVPhone(rawNum);
+    }
+    if (myProfile.name) setVName(myProfile.name);
+    if (myProfile.headline) setVTitle(myProfile.headline);
+    if (myProfile.district) setVAddress(`${myProfile.district}, Sri Lanka`);
+    if (myProfile.slug) {
+      const profileUrl = `https://blu.lk/in/${myProfile.slug}`;
+      setUrlVal(profileUrl);
+      setVWebsite(profileUrl);
+      setWaMsg(`Hi ${myProfile.name}, I saw your BLU profile (${profileUrl}) and would like to discuss a job.`);
+    }
+  }
 
   const payload = (() => {
     switch (mode) {
@@ -169,7 +204,7 @@ export default function QrStudioPage() {
     const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
     page.drawRectangle({ x: 0, y: 0, width: 320, height: 380, color: rgb(1, 1, 1) });
-    page.drawRectangle({ x: 0, y: 374, width: 320, height: 6, color: rgb(0, 85 / 255, 1) });
+    page.drawRectangle({ x: 0, y: 374, width: 320, height: 6, color: rgb(50 / 255, 104 / 255, 198 / 255) });
 
     const base64 = dataUrl.split(',')[1];
     if (base64) {
@@ -192,7 +227,7 @@ export default function QrStudioPage() {
       y: 74,
       size: 13,
       font: fontBold,
-      color: rgb(29 / 255, 29 / 255, 31 / 255),
+      color: rgb(25 / 255, 52 / 255, 95 / 255),
     });
 
     const subText =
@@ -204,7 +239,7 @@ export default function QrStudioPage() {
       y: 54,
       size: 10,
       font: fontRegular,
-      color: rgb(110 / 255, 110 / 255, 115 / 255),
+      color: rgb(74 / 255, 93 / 255, 122 / 255),
     });
 
     const bytes = await pdfDoc.save();
@@ -227,19 +262,31 @@ export default function QrStudioPage() {
   }
 
   const tabs: { id: QrMode; label: string; icon: typeof Link2 }[] = [
-    { id: 'wifi', label: tx('Wi-Fi & Password'), icon: Wifi },
+    { id: 'whatsapp', label: tx('WhatsApp'), icon: MessageCircle },
     { id: 'vcard', label: tx('vCard Contact'), icon: UserSquare2 },
     { id: 'phone', label: tx('Phone Number'), icon: Phone },
+    { id: 'url', label: tx('BLU Profile / URL'), icon: Link2 },
+    { id: 'wifi', label: tx('Wi-Fi'), icon: Wifi },
     { id: 'text', label: tx('Plain Text'), icon: Type },
-    { id: 'url', label: tx('Website URL'), icon: Link2 },
-    { id: 'whatsapp', label: tx('WhatsApp'), icon: MessageCircle },
     { id: 'email', label: tx('Email'), icon: Mail },
   ];
 
   return (
     <ToolShell
-      title={tx('Blu QR Code Studio')}
-      subtitle={tx('Generate crisp QR codes for Wi-Fi networks & passwords, vCard contacts, phone numbers, plain text, URLs, and WhatsApp.')}
+      title={tx('BLU QR Code Studio')}
+      subtitle={tx('Generate scannable QR codes for WhatsApp booking chats, vCard phone contacts, BLU profile links, phone numbers, and Wi-Fi.')}
+      actions={
+        myProfile ? (
+          <button
+            type="button"
+            onClick={fillFromProfile}
+            className="blu-btn-outline !py-1.5 !px-3.5 !text-xs"
+          >
+            <UserCheck className="h-3.5 w-3.5 text-blu-electric" aria-hidden="true" />
+            {tx('Fill from my BLU Profile')}
+          </button>
+        ) : undefined
+      }
     >
       {/* Mode Pills */}
       <div className="flex flex-wrap gap-2">
@@ -254,7 +301,7 @@ export default function QrStudioPage() {
             }`}
           >
             <t.icon
-              className={`h-3.5 w-3.5 ${mode === t.id ? 'text-[#2997FF]' : 'text-blu-electric'}`}
+              className={`h-3.5 w-3.5 ${mode === t.id ? 'text-blu-sky' : 'text-blu-electric'}`}
             />
             {tx(t.label)}
           </button>

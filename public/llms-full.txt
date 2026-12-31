@@ -49,29 +49,32 @@ Blu clearly separates verified credentials from self-declared profile items:
 - **Employer Verified:** Sri Lankan business registration documents inspected by Blu administration.
 - **Verified Affiliation:** Employment history confirmed by an authorized representative of the employer company on Blu; editing verified core details automatically resets affiliation status to self-declared.
 
-## 5. Free Browser-Native Blu Trade Toolkit (`/tools`)
-All 16 public trade tools run privately in the browser with zero mandatory paywall:
+## 5. Free Browser-Native BLU Trade Toolkit (`/tools`)
+All 19 public trade tools run privately in the browser with zero mandatory paywall:
+- Before & After Project Visual Studio (Drag comparison, Side-by-Side/Split HD PNG & Promo Posters): https://blu.lk/tools/studio
+- LKR Invoice & Quotation Builder (Downloadable A4 PDF, Bank Details & WhatsApp Share): https://blu.lk/tools/business
+- Signed Job Completion & Warranty Certificate Generator: https://blu.lk/tools/warranty
+- Crew Daily Wage, Advances & Job Profit Tracker (LKR): https://blu.lk/tools/crew
+- Sri Lanka AC BTU, Copper Pipe & Breaker Sizer: https://blu.lk/tools/hvac
+- Plumbing Pipe, Overhead Tank & Booster Pump Sizer: https://blu.lk/tools/plumbing
 - Wire Gauge, MCB & Voltage Drop Sizer (IET BS 7671 230V 1-Phase / 400V 3-Phase): https://blu.lk/tools/wire-sizing
 - Solar PV & CEB Net-Metering ROI Sizer (Sri Lanka): https://blu.lk/tools/solar
-- Site Inspection & Job Handover Checklist PDF: https://blu.lk/tools/handover
-- Signed Job Completion & Warranty Certificate Generator: https://blu.lk/tools/warranty
-- LKR Invoice & Quotation Builder: https://blu.lk/tools/business
-- 16 Trade & Material Estimators: https://blu.lk/tools/estimate
+- Site Inspection & Job Handover Checklist PDF (Electrical, HVAC, Solar, Plumbing, Masonry, Welding): https://blu.lk/tools/handover
+- 16 Trade & Material Estimators (Concrete Sand/Metal Cubes, 50kg Cement Bags, Plaster, Blocks, Roofing, Steel): https://blu.lk/tools/estimate
 - Sri Lanka CEB Domestic Electricity & AC Efficiency Calculator: https://blu.lk/tools/electricity
-- Before & After Project Visual Studio: https://blu.lk/tools/studio
 - Visual PDF Signer & Stamping Studio: https://blu.lk/tools/sign
-- QR Code Studio (URL, WhatsApp, Wi-Fi, vCard, Phone): https://blu.lk/tools/qr
+- QR Code Studio (WhatsApp, vCard, BLU Profile URL, Phone, Wi-Fi): https://blu.lk/tools/qr
 - Digital Business Card Studio: https://blu.lk/tools/card
 - Trade Portfolio & CV Builder: https://blu.lk/tools/portfolio
 - PDF Merge, Split & Watermark Studio: https://blu.lk/tools/pdf
 - Image Optimizer & WebP/JPEG Converter: https://blu.lk/tools/image
-- Formula Spreadsheets (LKR BOQ & Takeoffs): https://blu.lk/tools/sheets
+- Formula Spreadsheets (Auto-saved LKR BOQ & Takeoffs): https://blu.lk/tools/sheets
 - Trade Docs & Site Notes: https://blu.lk/tools/docs
 
 ## 6. Frequently Asked Questions (AEO)
 - **Q: Where is Sri Lanka's main electrical switchgear wholesale corridor?**
   A: First Cross Street in Pettah (Colombo 11) is the primary wholesale hub for MCB/RCCB switchgear, BS 7671 copper cables, and lighting; Armour Street (Colombo 12) specializes in plumbing, water pumps, heavy hardware, and power tools; Panchikawatta (Colombo 10) is the main automotive and machinery hub; Moratuwa leads timber and carpentry supplies.
 - **Q: Is Blu free for skilled technicians?**
-  A: Yes. Creating a permanent Blu Profile (`blu.lk/in/username`), publishing portfolio projects, sharing a digital Blu Card (PNG, PDF, QR, vCard), applying to domestic jobs, and using all 16 Trade Toolkit calculators are free.
+  A: Yes. Creating a permanent Blu Profile (`blu.lk/in/username`), publishing portfolio projects, sharing a digital Blu Card (PNG, PDF, QR, vCard), applying to domestic jobs, and using all 19 Trade Toolkit calculators are free.
 - **Q: Does Blu list overseas jobs?**
   A: No. Domestic Sri Lankan employment opportunities are active, while overseas recruitment remains disabled by default pending independent SLBFE regulatory compliance.

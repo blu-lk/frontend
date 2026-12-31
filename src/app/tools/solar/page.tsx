@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useT } from '@/lib/i18n';
-import { BatteryCharging, Copy, Info, Printer, Sun } from 'lucide-react';
+import { BatteryCharging, Copy, Info, MessageCircle, Printer, Sun } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -60,19 +60,20 @@ export default function SolarSizerToolPage() {
     };
   }, [monthlyUnits, zoneId, panelWatts, systemType, batteryKwh, performanceRatio]);
 
+  const proposalText = [
+    `BLU Sri Lanka Solar PV Preliminary Sizing`,
+    tx('Target Usage: {0} kWh/month | Zone: {1}', [monthlyUnits, calc.zone.label]),
+    tx('Recommended Array: {0} kWp ({1} × {2}W panels)', [calc.actualKwp.toFixed(2), calc.panelCount, panelWatts]),
+    tx('Inverter: {0} kW {1} ({2})', [calc.inverterKw, systemType === 'hybrid' ? tx('Hybrid') : tx('Grid-Tied'), calc.needsThreePhase ? tx('3-Phase CEB/LECO') : tx('1-Phase CEB/LECO')]),
+    ...(systemType === 'hybrid' ? [tx('Battery Storage: {0} kWh LiFePO4', [batteryKwh])] : []),
+    tx('Estimated Generation: ~{0} kWh / month', [calc.estMonthlyKwh]),
+    tx('Minimum Roof Area: ~{0} sq ft ({1} m²)', [calc.roofSqft, calc.roofSqm]),
+    tx('Indicative Market Capex Band: LKR {0} - {1}', [calc.capexLow.toLocaleString(), calc.capexHigh.toLocaleString()]),
+    `Prepared via BLU Trade Toolkit (blu.lk/tools/solar)`,
+  ].join('\n');
+
   function copyProposal() {
-    const text = [
-      `Blu Sri Lanka Solar PV Preliminary Sizing`,
-      tx('Target Usage: {0} kWh/month | Zone: {1}', [monthlyUnits, calc.zone.label]),
-      tx('Recommended Array: {0} kWp ({1} × {2}W panels)', [calc.actualKwp.toFixed(2), calc.panelCount, panelWatts]),
-      tx('Inverter: {0} kW {1} ({2})', [calc.inverterKw, systemType === 'hybrid' ? tx('Hybrid') : tx('Grid-Tied'), calc.needsThreePhase ? tx('3-Phase CEB/LECO') : tx('1-Phase CEB/LECO')]),
-      ...(systemType === 'hybrid' ? [tx('Battery Storage: {0} kWh LiFePO4', [batteryKwh])] : []),
-      tx('Estimated Generation: ~{0} kWh / month', [calc.estMonthlyKwh]),
-      tx('Minimum Roof Area: ~{0} sq ft ({1} m²)', [calc.roofSqft, calc.roofSqm]),
-      tx('Indicative Market Capex Band: LKR {0} - {1}', [calc.capexLow.toLocaleString(), calc.capexHigh.toLocaleString()]),
-      `Prepared via Blu Trade Toolkit (blu.lk/tools/solar)`,
-    ].join('\n');
-    navigator.clipboard?.writeText(text).catch(() => {});
+    navigator.clipboard?.writeText(proposalText).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   }
@@ -87,6 +88,15 @@ export default function SolarSizerToolPage() {
             <Copy className="h-4 w-4" />
             {copied ? tx('Copied Summary') : tx('Copy Client Summary')}
           </Button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(proposalText)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            {tx('WhatsApp')}
+          </a>
           <Button variant="charcoal" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
             {tx('Print / PDF')}

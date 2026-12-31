@@ -1,12 +1,37 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useT } from '@/lib/i18n';
-import { Download, Eraser, Plus, Trash2, Upload } from 'lucide-react';
+import { Download, Eraser, MessageCircle, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 
 const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+const SHEETS_STORAGE_KEY = 'blu_boq_sheets_v2';
+
+function parseCsvRow(line: string): string[] {
+  const result: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      result.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur);
+  return result;
+}
 
 interface SheetTab {
   id: string;
@@ -190,10 +215,38 @@ const DEFAULT_SHEETS: SheetTab[] = [
 
 export default function FormulaSheetsPage() {
   const tx = useT();
-  const [title, setTitle] = useState('Blu Workbook');
+  const [title, setTitle] = useState('BLU Job BOQ Workbook');
   const [sheets, setSheets] = useState<SheetTab[]>(DEFAULT_SHEETS);
   const [activeSheetId, setActiveSheetId] = useState('budget');
   const [activeCell, setActiveCell] = useState('D6');
+  const [storageReady, setStorageReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SHEETS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { title?: string; sheets?: SheetTab[] };
+        if (parsed.title) setTitle(parsed.title);
+        if (Array.isArray(parsed.sheets) && parsed.sheets.length > 0) {
+          setSheets(parsed.sheets);
+          setActiveSheetId(parsed.sheets[0].id);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setStorageReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      window.localStorage.setItem(SHEETS_STORAGE_KEY, JSON.stringify({ title, sheets }));
+    } catch {
+      // ignore quota errors
+    }
+  }, [title, sheets, storageReady]);
 
   const sheet = sheets.find((s) => s.id === activeSheetId) || sheets[0];
 
@@ -281,11 +334,11 @@ export default function FormulaSheetsPage() {
     if (!file) return;
     file.text().then((text) => {
       const next: Record<string, string> = {};
-      const lines = text.split(/\r?\n/).filter(Boolean);
+      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
       lines.forEach((line, rIdx) => {
-        const cols = line.split(',');
+        const cols = parseCsvRow(line);
         cols.slice(0, COLS.length).forEach((val, cIdx) => {
-          next[`${COLS[cIdx]}${rIdx + 1}`] = val.replace(/^"|"$/g, '');
+          next[`${COLS[cIdx]}${rIdx + 1}`] = val.trim();
         });
       });
       updateActiveSheet((s) => ({
@@ -296,13 +349,38 @@ export default function FormulaSheetsPage() {
     });
   }
 
+  function resetWorkbook() {
+    setTitle('BLU Job BOQ Workbook');
+    setSheets(DEFAULT_SHEETS);
+    setActiveSheetId(DEFAULT_SHEETS[0].id);
+    setActiveCell('D6');
+  }
+
+  const whatsappSummary = (() => {
+    const rows: string[] = [`*${title} - ${sheet.name}*`];
+    for (let r = 1; r <= sheet.rows; r++) {
+      const vals = COLS.map((c) => (computed[`${c}${r}`] || '').trim()).filter(Boolean);
+      if (vals.length > 0) rows.push(vals.join(' | '));
+    }
+    return `https://wa.me/?text=${encodeURIComponent(rows.slice(0, 24).join('\n'))}`;
+  })();
+
   return (
     <ToolShell
-      title={tx('Blu Formula Sheets')}
-      subtitle={tx('Multi-sheet spreadsheet with =SUM, =AVG, =MIN, =MAX, =COUNT formulas, live column stats, and CSV import/export.')}
+      title={tx('BLU BOQ & Formula Sheets')}
+      subtitle={tx('Auto-saved multi-sheet BOQ spreadsheet with =SUM, =AVG, =MIN, =MAX, =COUNT formulas, WhatsApp summary, and CSV import/export.')}
       actions={
         <>
           <CloudSaveButton kind="sheets" title={title} payload={{ title, sheets }} />
+          <a
+            href={whatsappSummary}
+            target="_blank"
+            rel="noreferrer"
+            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            {tx('WhatsApp')}
+          </a>
           <label className="cursor-pointer blu-btn-outline !py-1.5 !px-3 !text-xs">
             <Upload className="h-3.5 w-3.5" />{' '}{tx('Import CSV')}
             <input
@@ -312,7 +390,10 @@ export default function FormulaSheetsPage() {
               onChange={(e) => importCsv(e.target.files?.[0])}
             />
           </label>
-          <button onClick={exportCsv} className="blu-btn-primary !py-1.5 !px-3.5 !text-xs">
+          <button type="button" onClick={resetWorkbook} aria-label={tx('Reset workbook')} className="blu-btn-outline !py-1.5 !px-2.5 !text-xs">
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <button type="button" onClick={exportCsv} className="blu-btn-primary !py-1.5 !px-3.5 !text-xs">
             <Download className="h-3.5 w-3.5" />{' '}{tx('Export CSV')}
           </button>
         </>
