@@ -20,12 +20,14 @@ export function SignaturePad({
   const tx = useT();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
+  const dprRef = useRef(2);
   const [hasStroke, setHasStroke] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const dpr = Math.max(2, window.devicePixelRatio || 2);
+    dprRef.current = dpr;
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(260, Math.round(rect.width || 360));
     canvas.width = w * dpr;
@@ -45,9 +47,11 @@ export function SignaturePad({
   function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
+    const logicalW = canvas.width / dprRef.current;
+    const logicalH = canvas.height / dprRef.current;
     return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * logicalW,
+      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * logicalH,
     };
   }
 
@@ -59,11 +63,16 @@ export function SignaturePad({
     const { x, y } = getPoint(e);
     drawingRef.current = true;
     ctx.strokeStyle = inkColor;
+    ctx.fillStyle = inkColor;
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
+    ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
     ctx.moveTo(x, y);
+    setHasStroke(true);
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {

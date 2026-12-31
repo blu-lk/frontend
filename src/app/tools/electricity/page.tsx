@@ -10,6 +10,7 @@ import {
   Download,
   Flame,
   Lightbulb,
+  MessageCircle,
   Plus,
   RotateCcw,
   Sliders,
@@ -403,17 +404,17 @@ export default function SriLankaElectricityCalculatorPage() {
       const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
       const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
-      const ink = rgb(0.07, 0.08, 0.1);
-      const muted = rgb(0.42, 0.44, 0.48);
-      const blue = rgb(0, 0.33, 1);
-      const hairline = rgb(0.88, 0.89, 0.91);
-      const lightBg = rgb(0.96, 0.96, 0.97);
+      const ink = rgb(25 / 255, 52 / 255, 95 / 255);
+      const muted = rgb(74 / 255, 93 / 255, 122 / 255);
+      const blue = rgb(50 / 255, 104 / 255, 198 / 255);
+      const hairline = rgb(212 / 255, 226 / 255, 247 / 255);
+      const lightBg = rgb(237 / 255, 243 / 255, 255 / 255);
 
       let y = 795;
 
       // Header bar
-      page.drawRectangle({ x: 44, y: y - 14, width: 507, height: 48, color: rgb(0.07, 0.08, 0.1) });
-      page.drawText('BLU SRI LANKA', { x: 60, y: y + 14, size: 9, font: fontBold, color: rgb(0.45, 0.67, 1) });
+      page.drawRectangle({ x: 44, y: y - 14, width: 507, height: 48, color: rgb(25 / 255, 52 / 255, 95 / 255) });
+      page.drawText('BLU SRI LANKA', { x: 60, y: y + 14, size: 9, font: fontBold, color: rgb(140 / 255, 183 / 255, 238 / 255) });
       page.drawText('Home Electricity & AC Energy Audit Report', {
         x: 60,
         y: y - 3,
@@ -564,6 +565,21 @@ export default function SriLankaElectricityCalculatorPage() {
     }
   };
 
+  const whatsappAuditUrl = `https://wa.me/?text=${encodeURIComponent(
+    [
+      `BLU Sri Lanka CEB Electricity Estimate`,
+      `Usage: ${bill.units.toFixed(1)} kWh (${billingDays} days)`,
+      `Estimated Monthly Bill: ${formatLkr(bill.total)}`,
+      `Daily Avg: ${formatLkr(bill.dailyCost)} | Top Slab: ${bill.highestBlock}`,
+      efficiencySummary.monthlySavings > 0
+        ? `AC Servicing Savings (${acEfficiencyGain}%): Save ~${formatLkr(efficiencySummary.monthlySavings)}/mo (${formatLkr(efficiencySummary.annualSavings)}/yr)`
+        : '',
+      'Calculated on blu.lk/tools/electricity',
+    ]
+      .filter(Boolean)
+      .join('\n')
+  )}`;
+
   return (
     <ToolShell
       title={tx('Sri Lanka Electricity & AC Cost Calculator')}
@@ -578,6 +594,15 @@ export default function SriLankaElectricityCalculatorPage() {
             <RotateCcw className="h-3.5 w-3.5" />
             {tx('Reset')}
           </button>
+          <a
+            href={whatsappAuditUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3.5 py-2 text-xs font-semibold text-blu-ink transition hover:border-blu-ink"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            {tx('WhatsApp Report')}
+          </a>
           <button
             type="button"
             onClick={handleDownloadReportPdf}
@@ -585,7 +610,7 @@ export default function SriLankaElectricityCalculatorPage() {
             className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white transition hover:bg-blu-electricHover disabled:opacity-60"
           >
             <Download className="h-3.5 w-3.5" />
-            {exporting ? tx('Generating PDF...') : tx('Download Energy Report PDF')}
+            {exporting ? tx('Generating PDF…') : tx('Download Energy Report PDF')}
           </button>
         </>
       }

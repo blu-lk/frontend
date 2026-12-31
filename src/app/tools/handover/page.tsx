@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n';
-import { CheckCircle2, ClipboardCheck, Copy, Plus, Printer, Trash2 } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, Copy, MessageCircle, Plus, Printer, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { Button } from '@/components/ui/Button';
 
-type TradePresetId = 'electrical' | 'hvac' | 'solar' | 'plumbing';
+type TradePresetId = 'electrical' | 'hvac' | 'solar' | 'plumbing' | 'masonry' | 'welding';
 
 interface CheckItem {
   id: string;
@@ -57,6 +57,24 @@ const PRESET_CHECKLISTS: Record<
       { label: 'Booster pump pressure switch cut-in / cut-out calibrated', placeholder: 'e.g. 1.8 - 3.0 Bar' },
       { label: 'All angle valves, mixers & trap seals checked for drips', placeholder: 'e.g. Zero leaks' },
       { label: 'Hot water solar/geyser safety relief valve tested', placeholder: 'e.g. Verified' },
+    ],
+  },
+  masonry: {
+    label: 'Masonry, Tiling & Waterproofing',
+    items: [
+      { label: 'Bathroom / terrace ponding waterproof test completed (48 hrs)', placeholder: 'e.g. Zero seepage' },
+      { label: 'Tile hollow-sound tap check & joint grout alignment verified', placeholder: 'e.g. Solid bond' },
+      { label: 'Floor slope to gully / floor trap verified with spirit level', placeholder: 'e.g. 1:80 fall' },
+      { label: 'Plaster plumb, corners & curing period confirmed with client', placeholder: 'e.g. 7 days curing' },
+    ],
+  },
+  welding: {
+    label: 'Welding, Gates & Steel Roof',
+    items: [
+      { label: 'All structural weld beads deslagged, ground smooth & inspected', placeholder: 'e.g. Full penetration' },
+      { label: 'Anti-corrosive red-oxide / zinc primer & topcoat applied', placeholder: 'e.g. 2 coats' },
+      { label: 'Sliding gate track level, stopper & motor limit switches tested', placeholder: 'e.g. Smooth travel' },
+      { label: 'Roof purlin spacing & anchor bolt torque checked', placeholder: 'e.g. Verified' },
     ],
   },
 };
@@ -111,23 +129,23 @@ export default function SiteHandoverToolPage() {
     setNewItemLabel('');
   }
 
+  const handoverSummaryText = [
+    `BLU SITE COMMISSIONING & HANDOVER SUMMARY`,
+    tx('Project: {0}', [projectTitle]),
+    tx('Location: {0} | Date: {1}', [siteLocation, handoverDate || tx('Pending')]),
+    tx('Technician: {0} | Client: {1}', [techName, clientName]),
+    tx('Checks Passed: {0}/{1}', [items.filter((i) => i.status === 'pass').length, items.length]),
+    ...items.map(
+      (it) => `• [${it.status.toUpperCase()}] ${tx(it.label)}${it.reading ? ` (${it.reading})` : ''}`
+    ),
+    notes ? `Notes: ${notes}` : '',
+    `Generated with BLU Trade Toolkit (blu.lk/tools/handover)`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
   function copyWhatsAppSummary() {
-    const passCount = items.filter((i) => i.status === 'pass').length;
-    const text = [
-      `BLU SITE COMMISSIONING & HANDOVER SUMMARY`,
-      tx('Project: {0}', [projectTitle]),
-      tx('Location: {0} | Date: {1}', [siteLocation, handoverDate || tx('Pending')]),
-      tx('Technician: {0} | Client: {1}', [techName, clientName]),
-      tx('Checks Passed: {0}/{1}', [passCount, items.length]),
-      ...items.map(
-        (it) => `• [${it.status.toUpperCase()}] ${tx(it.label)}${it.reading ? ` (${it.reading})` : ''}`
-      ),
-      notes ? `Notes: ${notes}` : '',
-      `Generated with Blu Trade Toolkit (blu.lk/tools/handover)`,
-    ]
-      .filter(Boolean)
-      .join('\n');
-    navigator.clipboard?.writeText(text).catch(() => {});
+    navigator.clipboard?.writeText(handoverSummaryText).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   }
@@ -135,13 +153,22 @@ export default function SiteHandoverToolPage() {
   return (
     <ToolShell
       title={tx('Site Inspection & Handover Checklist')}
-      subtitle={tx('Pre-built Sri Lankan commissioning checklists for Electrical, HVAC, Solar PV, and Plumbing with print-ready A4 client sign-off.')}
+      subtitle={tx('Pre-built Sri Lankan commissioning checklists for Electrical, HVAC, Solar PV, Plumbing, Masonry, and Welding with A4 sign-off.')}
       actions={
         <>
           <Button variant="outline" size="sm" onClick={copyWhatsAppSummary}>
             <Copy className="h-4 w-4" />
-            {copied ? tx('Copied Summary') : tx('Copy WhatsApp Summary')}
+            {copied ? tx('Copied Summary') : tx('Copy Summary')}
           </Button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(handoverSummaryText)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            {tx('Send on WhatsApp')}
+          </a>
           <Button variant="primary" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
             {tx('Print / Save A4 PDF')}

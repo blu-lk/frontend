@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import {
@@ -8,15 +8,20 @@ import {
   FileDown,
   ImageOff,
   MapPin,
+  MessageCircle,
   Phone,
   Plus,
   Trash2,
   Upload,
   User,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
+import { useAuth } from '@/lib/auth';
+import { apiFetch } from '@/lib/api';
+import type { ProfessionalProfileDetail } from '@/types/pro';
 
 interface ProjectItem {
   id: string;
@@ -54,6 +59,8 @@ async function imageUrlToPngBytes(src: string): Promise<Uint8Array | null> {
 
 export default function PortfolioBuilderPage() {
   const tx = useT();
+  const { authenticated } = useAuth();
+  const [myProfile, setMyProfile] = useState<ProfessionalProfileDetail | null>(null);
   const [name, setName] = useState('Nimal Silva & Team');
   const [headline, setHeadline] = useState('Residential Electrical & Solar Installations');
   const [city, setCity] = useState('Colombo & Gampaha');
@@ -84,6 +91,40 @@ export default function PortfolioBuilderPage() {
   ]);
 
   const [exportingPdf, setExportingPdf] = useState(false);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    apiFetch<{ has_profile?: boolean; profile?: ProfessionalProfileDetail | null }>('/api/v1/me/profile')
+      .then((res) => {
+        if (res.has_profile && res.profile) setMyProfile(res.profile);
+      })
+      .catch(() => {});
+  }, [authenticated]);
+
+  function fillFromProfile() {
+    if (!myProfile) return;
+    if (myProfile.name) setName(myProfile.name);
+    if (myProfile.headline) setHeadline(myProfile.headline);
+    if (myProfile.district) setCity(myProfile.district);
+    if (myProfile.whatsapp_number || myProfile.phone) {
+      setPhone(myProfile.whatsapp_number || myProfile.phone || '');
+    }
+    if (myProfile.bio) setBio(myProfile.bio);
+    if (myProfile.skills?.length) {
+      setServicesText(myProfile.skills.map((s) => s.name).join('\n'));
+    }
+    if (myProfile.projects?.length) {
+      setProjects(
+        myProfile.projects.slice(0, 6).map((p) => ({
+          id: String(p.id),
+          title: p.title,
+          location: p.district || myProfile.district || 'Sri Lanka',
+          summary: p.description || '',
+          image: p.after_media?.url || p.cover_url || '',
+        }))
+      );
+    }
+  }
 
   function uploadProfilePhoto(file?: File) {
     if (!file) return;
@@ -148,10 +189,10 @@ export default function PortfolioBuilderPage() {
       const M = 48;
       let y = H - 56;
 
-      const ink = rgb(29 / 255, 29 / 255, 31 / 255);
-      const muted = rgb(110 / 255, 110 / 255, 115 / 255);
-      const electric = rgb(0, 85 / 255, 1);
-      const silver = rgb(229 / 255, 229 / 255, 234 / 255);
+      const ink = rgb(25 / 255, 52 / 255, 95 / 255);
+      const muted = rgb(74 / 255, 93 / 255, 122 / 255);
+      const electric = rgb(50 / 255, 104 / 255, 198 / 255);
+      const silver = rgb(212 / 255, 226 / 255, 247 / 255);
 
       page.drawRectangle({ x: 0, y: H - 6, width: W, height: 6, color: electric });
 
@@ -255,7 +296,7 @@ export default function PortfolioBuilderPage() {
             height: boxHeight,
             borderColor: silver,
             borderWidth: 1,
-            color: rgb(245 / 255, 245 / 255, 247 / 255),
+            color: rgb(237 / 255, 243 / 255, 255 / 255),
           });
 
           let textOffsetX = M + 14;
@@ -368,6 +409,16 @@ export default function PortfolioBuilderPage() {
       subtitle={tx('Upload your optional profile & project photos and export a clean portfolio PDF with zero extra page chrome.')}
       actions={
         <>
+          {myProfile && (
+            <button
+              type="button"
+              onClick={fillFromProfile}
+              className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+            >
+              <UserCheck className="h-3.5 w-3.5 text-blu-electric" aria-hidden="true" />
+              {tx('Fill from Profile')}
+            </button>
+          )}
           <CloudSaveButton
             kind="business"
             title={tx('Portfolio: {0}', [name])}
@@ -383,6 +434,19 @@ export default function PortfolioBuilderPage() {
               projects,
             }}
           />
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(
+              `${name} · ${headline}\nArea: ${city}\nContact: ${phone}\n\nServices:\n${services.map((s) => `• ${s}`).join('\n')}${
+                myProfile?.slug ? `\n\nFull BLU Profile: https://blu.lk/in/${myProfile.slug}` : ''
+              }`
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            {tx('WhatsApp')}
+          </a>
           <button onClick={exportHtml} className="blu-btn-outline !py-1.5 !px-3 !text-xs">
             <Download className="h-3.5 w-3.5" />{' '}{tx('Export HTML')}
           </button>
@@ -392,7 +456,7 @@ export default function PortfolioBuilderPage() {
             className="blu-btn-primary !py-1.5 !px-3.5 !text-xs"
           >
             <FileDown className="h-3.5 w-3.5" />
-            {exportingPdf ? tx('Generating PDF...') : tx('Download Portfolio PDF')}
+            {exportingPdf ? tx('Generating PDF…') : tx('Download Portfolio PDF')}
           </button>
         </>
       }

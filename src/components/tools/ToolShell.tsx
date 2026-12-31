@@ -9,6 +9,7 @@ import {
   Calculator,
   ClipboardCheck,
   Code2,
+  Droplets,
   FileSignature,
   FileSpreadsheet,
   FileText,
@@ -21,22 +22,27 @@ import {
   QrCode,
   Receipt,
   ShieldCheck,
+  Snowflake,
   Sun,
+  Users,
   Zap,
 } from 'lucide-react';
 
 export const TOOL_SUITES = [
   // Priority Trade Toolkit (Shown prominently)
+  { id: 'studio', group: 'trade', secondary: false, href: '/tools/studio', name: 'Before & After Studio', short: 'Studio', icon: Layers, desc: 'Drag-and-compare before/after proof cards (PNG/JPG/WhatsApp) & trade promo posters.' },
+  { id: 'business', group: 'trade', secondary: false, href: '/tools/business', name: 'Invoices & Quotes', short: 'Invoices', icon: Receipt, desc: 'Downloadable A4 LKR quotations & invoices with bank details, WhatsApp share & margin math.' },
   { id: 'warranty', group: 'trade', secondary: false, href: '/tools/warranty', name: 'Job Completion & Warranty', short: 'Warranty', icon: ShieldCheck, desc: 'Signed job completion & warranty certificate PDF with dual touch signatures.' },
-  { id: 'business', group: 'trade', secondary: false, href: '/tools/business', name: 'Invoices & Quotes', short: 'Invoices', icon: Receipt, desc: 'Print-ready LKR invoices, quotations, margin, break-even & job quotes.' },
-  { id: 'estimate', group: 'trade', secondary: false, href: '/tools/estimate', name: '16 Trade Estimators', short: 'Estimate', icon: Calculator, desc: 'Paint, tile, concrete, solar, electricity, tank, renovation & trade math.' },
-  { id: 'studio', group: 'trade', secondary: false, href: '/tools/studio', name: 'Before & After Studio', short: 'Studio', icon: Layers, desc: 'Before/after job photo slider, service promo posters & job cards.' },
-  { id: 'sign', group: 'trade', secondary: false, href: '/tools/sign', name: 'Visual PDF Signer', short: 'Sign PDF', icon: FileSignature, desc: 'Draw or type your signature, place it visually on any PDF & download locally.' },
-  { id: 'electricity', group: 'trade', secondary: false, href: '/tools/electricity', name: 'Electricity & AC Calculator', short: 'Power', icon: Zap, desc: 'Sri Lanka CEB domestic tariff & appliance LKR cost calculator with AC savings.' },
+  { id: 'crew', group: 'trade', secondary: false, href: '/tools/crew', name: 'Crew Wages & Job Profit', short: 'Crew Pay', icon: Users, desc: 'Track Baas & helper daily rates, half-days, advances paid, site expenses & net profit.' },
+  { id: 'estimate', group: 'trade', secondary: false, href: '/tools/estimate', name: '16 Trade Estimators', short: 'Estimate', icon: Calculator, desc: 'Concrete sand/metal cubes, 50kg cement bags, plaster, blocks, tiles, paint, roofing & steel.' },
+  { id: 'hvac', group: 'trade', secondary: false, href: '/tools/hvac', name: 'AC BTU & Pipe Sizer', short: 'AC Sizer', icon: Snowflake, desc: 'Tropical BTU cooling load, Inverter AC capacity, copper pipe sizes, MCB & CEB cost.' },
+  { id: 'plumbing', group: 'trade', secondary: false, href: '/tools/plumbing', name: 'Plumbing & Pump Sizer', short: 'Plumbing', icon: Droplets, desc: 'Overhead PE tank size, booster pump HP, Total Dynamic Head & PPR/uPVC pipe diameters.' },
   { id: 'wire-sizing', group: 'trade', secondary: false, href: '/tools/wire-sizing', name: 'Wire Gauge & MCB Sizer', short: 'Wire Sizer', icon: Cable, desc: 'BS 7671 230V/400V copper cable size, MCB rating, voltage drop & conduit calculator.' },
   { id: 'solar', group: 'trade', secondary: false, href: '/tools/solar', name: 'Solar PV & CEB Sizer', short: 'Solar PV', icon: Sun, desc: 'Sri Lanka rooftop solar kWp, panel count, inverter phase & roof area estimator.' },
-  { id: 'handover', group: 'trade', secondary: false, href: '/tools/handover', name: 'Site Handover Checklist', short: 'Handover', icon: ClipboardCheck, desc: 'Trade commissioning checklists for Electrical, HVAC, Solar & Plumbing with A4 sign-off.' },
-  { id: 'qr', group: 'trade', secondary: false, href: '/tools/qr', name: 'QR Studio', short: 'QR', icon: QrCode, desc: 'Live URL, Wi-Fi, WhatsApp, vCard, phone & text QR generator (PNG/SVG/PDF).' },
+  { id: 'electricity', group: 'trade', secondary: false, href: '/tools/electricity', name: 'Electricity & AC Calculator', short: 'Power', icon: Zap, desc: 'Sri Lanka CEB domestic tariff & appliance LKR cost calculator with AC savings.' },
+  { id: 'handover', group: 'trade', secondary: false, href: '/tools/handover', name: 'Site Handover Checklist', short: 'Handover', icon: ClipboardCheck, desc: 'Commissioning checklists for Electrical, HVAC, Solar, Plumbing, Masonry & Welding.' },
+  { id: 'sign', group: 'trade', secondary: false, href: '/tools/sign', name: 'Visual PDF Signer', short: 'Sign PDF', icon: FileSignature, desc: 'Draw or type your signature, place it visually on any PDF & download locally.' },
+  { id: 'qr', group: 'trade', secondary: false, href: '/tools/qr', name: 'QR Studio', short: 'QR', icon: QrCode, desc: 'WhatsApp chat, vCard contact, BLU profile URL, phone & Wi-Fi QR generator (PNG/SVG/PDF).' },
   // Supporting Document & Profile Utilities
   { id: 'pdf', group: 'docs', secondary: false, href: '/tools/pdf', name: 'PDF Studio', short: 'PDF', icon: FileText, desc: 'Merge, split, rotate, watermark, page numbers & images to PDF.' },
   { id: 'image', group: 'docs', secondary: false, href: '/tools/image', name: 'Image Optimizer', short: 'Image', icon: ImageIcon, desc: 'Compress WebP/JPEG/PNG, resize, rotate, watermark & pixel color picker.' },
@@ -67,7 +73,7 @@ export function ToolShell({
 
   return (
     <div className="min-h-[calc(100vh-4.5rem)] bg-blu-warm pb-16">
-      <div className="sticky top-[84px] z-30 border-b border-black/[0.06] bg-white/95 backdrop-blur-2xl backdrop-saturate-[180%] print:hidden">
+      <div className="sticky top-[76px] z-30 border-b border-blu-border bg-white/95 backdrop-blur-2xl backdrop-saturate-[180%] print:hidden">
         <div className="blu-container flex h-12 items-center justify-between gap-4">
           <div className="blu-no-scrollbar flex items-center gap-1 overflow-x-auto">
             <Link

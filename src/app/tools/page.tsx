@@ -56,13 +56,13 @@ export default function TradeToolkitHubPage() {
         <div className="flex flex-col justify-between gap-6 border-b border-blu-border pb-8 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blu-electric">
-              {tx('Secondary Utility Suite · Browser-Native & Free')}
+              {tx('Free Field Utility Suite · Browser-Native & Mobile Ready')}
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-blu-ink sm:text-5xl">
-              {tx('Blu Trade Toolkit')}
+              {tx('BLU Trade Toolkit')}
             </h1>
             <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-blu-inkSecondary">
-              {tx('Practical daily utilities for Sri Lankan tradespeople and contractors: signed warranty certificates, LKR quotations and invoices, 16 material estimators, before/after visuals, PDF signing, and electricity bill calculations.')}
+              {tx('Daily utilities built for Sri Lankan skilled tradespeople and crews: Before & After photo cards, A4 LKR quotations, crew wage & advance sheets, AC BTU & plumbing pump sizers, concrete & masonry estimators, signed warranties, and CEB bill audits.')}
             </p>
           </div>
 
@@ -74,7 +74,7 @@ export default function TradeToolkitHubPage() {
                 aria-label={tx('Search Blu Trade Toolkit')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={tx('Search: warranty, invoice, estimator, pdf sign, qr...')}
+                placeholder={tx('Search: before/after, invoice, ac btu, plumbing, crew pay, concrete…')}
                 className="w-full rounded-full border border-blu-borderStrong bg-blu-warm py-2.5 pl-11 pr-4 text-sm text-blu-ink placeholder:text-blu-inkMuted transition focus:border-blu-electric focus:bg-white focus:outline-none"
               />
             </div>
@@ -155,7 +155,7 @@ export default function TradeToolkitHubPage() {
                 {tx('Field & Trade Essentials')}
               </h2>
               <span className="text-xs text-blu-inkMuted">
-                {tx('Warranty, Invoices, Estimators, Before/After, PDF Signer & CEB Power')}
+                {tx('Before & After, Quotes, Crew Wages, AC BTU, Plumbing, Concrete, Solar & Wire Sizing')}
               </span>
             </div>
             <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

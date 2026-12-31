@@ -64,7 +64,7 @@ export function CloudSaveButton({
         ) : (
           <Cloud className="h-3.5 w-3.5" />
         )}
-        {saving ? tx('Saving...') : saved ? tx('Saved to Cloud') : tx('Save to Cloud')}
+        {saving ? tx('Saving…') : saved ? tx('Saved to Cloud') : tx('Save to Cloud')}
       </button>
       {error && <span className="text-xs text-rose-600">{error}</span>}
     </div>

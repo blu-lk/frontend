@@ -60,7 +60,7 @@ function addDays(isoDate: string, days: number): string {
 
 export default function WarrantyCertificatePage() {
   const tx = useT();
-  const [certNo, setCertNo] = useState('BLU-WRT-2026-0001');
+  const [certNo, setCertNo] = useState('BLU-WRT-0001');
   const [techName, setTechName] = useState('Kasun Perera · Colombo CoolCare');
   const [techPhone, setTechPhone] = useState('+94 77 123 4567');
   const [trade, setTrade] = useState('AC Servicing & Repair');
@@ -151,11 +151,11 @@ export default function WarrantyCertificatePage() {
       const M = 46;
       let y = H - 52;
 
-      const ink = rgb(29 / 255, 29 / 255, 31 / 255);
-      const muted = rgb(110 / 255, 110 / 255, 115 / 255);
-      const electric = rgb(0, 85 / 255, 1);
-      const silver = rgb(229 / 255, 229 / 255, 234 / 255);
-      const softBg = rgb(245 / 255, 245 / 255, 247 / 255);
+      const ink = rgb(25 / 255, 52 / 255, 95 / 255);
+      const muted = rgb(74 / 255, 93 / 255, 122 / 255);
+      const electric = rgb(50 / 255, 104 / 255, 198 / 255);
+      const silver = rgb(212 / 255, 226 / 255, 247 / 255);
+      const softBg = rgb(237 / 255, 243 / 255, 255 / 255);
 
       // Top Brand Accent
       page.drawRectangle({ x: 0, y: H - 6, width: W, height: 6, color: electric });
@@ -407,7 +407,7 @@ export default function WarrantyCertificatePage() {
             className="blu-btn-primary !py-1.5 !px-3.5 !text-xs"
           >
             <FileDown className="h-3.5 w-3.5" />
-            {exporting ? tx('Generating PDF...') : tx('Download Warranty PDF')}
+            {exporting ? tx('Generating PDF…') : tx('Download Warranty PDF')}
           </button>
         </>
       }

@@ -58,6 +58,40 @@ function parsePageSpec(spec: string, total: number): number[] {
   return result;
 }
 
+async function normalizeImageToJpegOrPng(file: File): Promise<{ kind: 'png' | 'jpg'; bytes: ArrayBuffer }> {
+  if (file.type === 'image/png') {
+    return { kind: 'png', bytes: await file.arrayBuffer() };
+  }
+  if (file.type === 'image/jpeg' || file.type === 'image/jpg') {
+    return { kind: 'jpg', bytes: await file.arrayBuffer() };
+  }
+  // Convert WebP / GIF / BMP / other browser-decodable photos to clean JPEG via Canvas
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error(`Unsupported image format: ${file.name}`));
+      img.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || 1;
+    canvas.height = img.naturalHeight || 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.92)
+    );
+    if (!blob) throw new Error('Image conversion failed');
+    return { kind: 'jpg', bytes: await blob.arrayBuffer() };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export default function PdfStudioPage() {
   const tx = useT();
   const [mode, setMode] = useState<PdfMode>('merge');
@@ -66,6 +100,7 @@ export default function PdfStudioPage() {
   const [angle, setAngle] = useState(90);
   const [watermarkText, setWatermarkText] = useState('BLU CONFIDENTIAL');
   const [addPageNumbers, setAddPageNumbers] = useState(true);
+  const [fitImagesA4, setFitImagesA4] = useState(true);
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState('');
   const [error, setError] = useState('');
@@ -260,7 +295,7 @@ export default function PdfStudioPage() {
               y: height * 0.48,
               size: 42,
               font,
-              color: rgb(0, 85 / 255, 1),
+              color: rgb(50 / 255, 104 / 255, 198 / 255),
               opacity: 0.2,
               rotate: degrees(32),
             });
@@ -281,11 +316,32 @@ export default function PdfStudioPage() {
       } else {
         const doc = await PDFDocument.create();
         for (const file of files) {
-          const buf = await file.arrayBuffer();
+          const normalized = await normalizeImageToJpegOrPng(file);
           const img =
-            file.type === 'image/png' ? await doc.embedPng(buf) : await doc.embedJpg(buf);
-          const page = doc.addPage([img.width, img.height]);
-          page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+            normalized.kind === 'png'
+              ? await doc.embedPng(normalized.bytes)
+              : await doc.embedJpg(normalized.bytes);
+          if (fitImagesA4) {
+            const landscape = img.width > img.height;
+            const pageW = landscape ? 842 : 595;
+            const pageH = landscape ? 595 : 842;
+            const margin = 28;
+            const maxW = pageW - margin * 2;
+            const maxH = pageH - margin * 2;
+            const scale = Math.min(maxW / Math.max(1, img.width), maxH / Math.max(1, img.height));
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            const page = doc.addPage([pageW, pageH]);
+            page.drawImage(img, {
+              x: (pageW - drawW) / 2,
+              y: (pageH - drawH) / 2,
+              width: drawW,
+              height: drawH,
+            });
+          } else {
+            const page = doc.addPage([img.width, img.height]);
+            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          }
         }
         bytes = await doc.save();
         filename = 'blu-images.pdf';
@@ -342,7 +398,7 @@ export default function PdfStudioPage() {
                 : 'border border-blu-borderStrong bg-white text-blu-ink hover:border-blu-ink'
             }`}
           >
-            <t.icon className={`h-3.5 w-3.5 ${mode === t.id ? 'text-[#2997FF]' : 'text-blu-electric'}`} />
+            <t.icon className={`h-3.5 w-3.5 ${mode === t.id ? 'text-blu-sky' : 'text-blu-electric'}`} />
             {tx(t.label)}
           </button>
         ))}
@@ -363,7 +419,7 @@ export default function PdfStudioPage() {
               <FileText className="h-9 w-9 text-blu-electric" />
               <span className="mt-3 text-sm font-semibold text-blu-ink">
                 {mode === 'images'
-                  ? tx('Drop PNG or JPEG images, or click to select')
+                  ? tx('Drop PNG, JPEG, or WebP photos, or click to select')
                   : mode === 'merge'
                   ? tx('Drop multiple PDF files, or click to add')
                   : tx('Drop a PDF file here, or click to select')}
@@ -375,7 +431,7 @@ export default function PdfStudioPage() {
                 type="file"
                 className="hidden"
                 multiple={mode === 'merge' || mode === 'images'}
-                accept={mode === 'images' ? 'image/png,image/jpeg' : 'application/pdf'}
+                accept={mode === 'images' ? 'image/*' : 'application/pdf'}
                 onChange={(e) => onFilesSelected(e.target.files)}
               />
             </label>
@@ -441,7 +497,13 @@ export default function PdfStudioPage() {
                         )}
                         <button
                           type="button"
-                          onClick={() => setFiles((p) => p.filter((_, i) => i !== idx))}
+                          onClick={() => {
+                            setFiles((p) => {
+                              const next = p.filter((_, i) => i !== idx);
+                              setSelectedFileIdx((cur) => Math.max(0, Math.min(cur, next.length - 1)));
+                              return next;
+                            });
+                          }}
                           className="rounded-lg p-1 text-rose-500 hover:bg-rose-50"
                           aria-label={tx('Remove')}
                         >
@@ -525,9 +587,20 @@ export default function PdfStudioPage() {
             )}
 
             {mode === 'images' && (
-              <p className="text-xs leading-relaxed text-blu-inkMuted">
-                {tx('Each PNG or JPEG becomes a crisp full-resolution page in your exported PDF.')}
-              </p>
+              <div className="space-y-2.5">
+                <p className="text-xs leading-relaxed text-blu-inkMuted">
+                  {tx('Supports JPG, PNG, and WebP site photos. Auto-orients each page neatly for WhatsApp & printing.')}
+                </p>
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-blu-ink">
+                  <input
+                    type="checkbox"
+                    checked={fitImagesA4}
+                    onChange={(e) => setFitImagesA4(e.target.checked)}
+                    className="h-4 w-4 rounded accent-blu-electric"
+                  />
+                  {tx('Fit every photo cleanly onto standard A4 pages')}
+                </label>
+              </div>
             )}
 
             {info && (

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useT } from '@/lib/i18n';
-import { Cable, CheckCircle2, Copy, Info, Printer, ShieldAlert, Zap } from 'lucide-react';
+import { Cable, CheckCircle2, Copy, Info, MessageCircle, Printer, ShieldAlert, Zap } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -146,19 +146,20 @@ export default function WireSizingToolPage() {
     };
   }, [phase, inputMode, loadWatts, loadAmps, lengthM, method, circuitType, powerFactor]);
 
+  const specText = [
+    tx('BLU Electrical Cable & Breaker Sizing (Sri Lanka {0}V {1})', [calc.voltage, phase === '1p' ? tx('1-Phase') : tx('3-Phase')]),
+    tx('Design Current (Ib): {0} A | Run Length: {1} m | Method: {2}', [calc.ib.toFixed(1), lengthM, method]),
+    calc.ampacityOk
+      ? `Recommended Breaker (In): ${calc.mcb}A ${calc.curve} ${phase === '1p' ? 'SP/DP' : 'TP/TPN'} ${calc.breakerType}`
+      : `WARNING: Load ${calc.ib.toFixed(1)}A exceeds max table rating (parallel feed / busbar required)`,
+    tx('Copper PVC Cable: {0} mm² (Iz = {1}A) | Earth CPC: {2} mm²', [calc.chosen.mm2, calc.izChosen, calc.earthMm2]),
+    tx('Voltage Drop: {0}V ({1}% vs {2}% limit - {3})', [calc.actualDropV.toFixed(2), calc.actualDropPct.toFixed(2), calc.dropLimitPct, calc.pass ? 'PASS' : 'FAIL']),
+    tx('Recommended Conduit: {0} mm PVC', [calc.chosen.conduitMm]),
+    `Generated with BLU Trade Toolkit (blu.lk/tools/wire-sizing)`,
+  ].join('\n');
+
   function copySpec() {
-    const lines = [
-      tx('Blu Electrical Cable & Breaker Sizing (Sri Lanka {0}V {1})', [calc.voltage, phase === '1p' ? tx('1-Phase') : tx('3-Phase')]),
-      tx('Design Current (Ib): {0} A | Run Length: {1} m | Method: {2}', [calc.ib.toFixed(1), lengthM, method]),
-      calc.ampacityOk
-        ? `Recommended Breaker (In): ${calc.mcb}A ${calc.curve} ${phase === '1p' ? 'SP/DP' : 'TP/TPN'} ${calc.breakerType}`
-        : `WARNING: Load ${calc.ib.toFixed(1)}A exceeds max table rating (parallel feed / busbar required)`,
-      tx('Copper PVC Cable: {0} mm² (Iz = {1}A) | Earth CPC: {2} mm²', [calc.chosen.mm2, calc.izChosen, calc.earthMm2]),
-      tx('Voltage Drop: {0}V ({1}% vs {2}% limit - {3})', [calc.actualDropV.toFixed(2), calc.actualDropPct.toFixed(2), calc.dropLimitPct, calc.pass ? 'PASS' : 'FAIL']),
-      tx('Recommended Conduit: {0} mm PVC', [calc.chosen.conduitMm]),
-      `Generated with Blu Trade Toolkit (blu.lk/tools/wire-sizing)`,
-    ].join('\n');
-    navigator.clipboard?.writeText(lines).catch(() => {});
+    navigator.clipboard?.writeText(specText).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   }
@@ -173,6 +174,15 @@ export default function WireSizingToolPage() {
             <Copy className="h-4 w-4" />
             {copied ? tx('Copied Spec') : tx('Copy Spec')}
           </Button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(specText)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            {tx('WhatsApp')}
+          </a>
           <Button variant="charcoal" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
             {tx('Print / PDF')}

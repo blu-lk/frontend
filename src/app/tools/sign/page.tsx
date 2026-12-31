@@ -215,7 +215,7 @@ export default function VisualPdfSignerPage() {
           y: y + drawH + 6,
           width: boxW,
           height: 20,
-          borderColor: rgb(0, 85 / 255, 1),
+          borderColor: rgb(50 / 255, 104 / 255, 198 / 255),
           borderWidth: 1.2,
         });
         page.drawText(label, {
@@ -223,7 +223,7 @@ export default function VisualPdfSignerPage() {
           y: y + drawH + 12,
           size: 8.5,
           font: fontBold,
-          color: rgb(0, 85 / 255, 1),
+          color: rgb(50 / 255, 104 / 255, 198 / 255),
         });
       }
 
@@ -476,6 +476,28 @@ export default function VisualPdfSignerPage() {
                     className="w-full accent-blu-electric"
                   />
                 </div>
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {(
+                    [
+                      ['Bottom Right', 72, 84],
+                      ['Bottom Left', 24, 84],
+                      ['Center', 50, 80],
+                      ['Top Right', 72, 20],
+                    ] as const
+                  ).map(([label, px, py]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => {
+                        setPosX(px);
+                        setPosY(py);
+                      }}
+                      className="rounded-lg border border-blu-border bg-white px-2 py-1 text-[10px] font-semibold text-blu-inkSecondary hover:border-blu-electric hover:text-blu-electric"
+                    >
+                      {tx(label)}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -563,12 +585,25 @@ export default function VisualPdfSignerPage() {
 
           <div className="flex-1 bg-blu-iceSubtle/50 p-5">
             {activePreviewUrl ? (
-              <div className="overflow-hidden rounded-xl border border-blu-border bg-white shadow-sm">
-                <iframe
-                  title={tx('PDF Signer Live Visualizer')}
-                  src={activePreviewUrl}
-                  className="h-[640px] w-full"
-                />
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blu-border bg-blu-ice px-3.5 py-2 text-xs text-blu-ink sm:hidden">
+                  <span>{tx('On mobile phones, tap Open or Download to view the PDF cleanly.')}</span>
+                  <a
+                    href={activePreviewUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-bold text-blu-electric underline"
+                  >
+                    {tx('Open PDF')}
+                  </a>
+                </div>
+                <div className="overflow-hidden rounded-xl border border-blu-border bg-white shadow-sm">
+                  <iframe
+                    title={tx('PDF Signer Live Visualizer')}
+                    src={activePreviewUrl}
+                    className="h-[460px] w-full sm:h-[640px]"
+                  />
+                </div>
               </div>
             ) : (
               <div className="flex h-[560px] flex-col items-center justify-center rounded-xl border border-dashed border-blu-borderStrong bg-white p-8 text-center">

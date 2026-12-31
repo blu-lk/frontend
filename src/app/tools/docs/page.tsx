@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n';
-import { Download, FilePlus, Printer, Trash2 } from 'lucide-react';
+import { Download, FilePlus, MessageCircle, Printer, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 
@@ -110,7 +110,17 @@ export default function DocsStudioPage() {
             title={active.title}
             payload={{ title: active.title, body: active.body }}
           />
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`${active.title}\n\n${active.body}`)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            {tx('WhatsApp')}
+          </a>
           <button
+            type="button"
             onClick={() => exportFile('md')}
             className="blu-btn-outline !py-1.5 !px-3 !text-xs"
           >
@@ -136,24 +146,27 @@ export default function DocsStudioPage() {
             {notes.map((n) => (
               <div
                 key={n.id}
-                onClick={() => setActiveId(n.id)}
-                className={`group flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-sm transition ${
+                className={`group flex items-center justify-between gap-1 rounded-xl transition-colors ${
                   n.id === active.id
-                    ? 'bg-blu-electric/10 font-bold text-blu-action'
-                    : 'text-blu-graphite hover:bg-blu-cloud/60'
+                    ? 'bg-blu-electric/10 font-bold text-blu-electric'
+                    : 'text-blu-inkSecondary hover:bg-blu-iceSubtle'
                 }`}
               >
-                <span className="truncate">{n.title || tx('Untitled')}</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveId(n.id)}
+                  className="min-w-0 flex-1 truncate px-3 py-2.5 text-left text-sm"
+                >
+                  {n.title || tx('Untitled')}
+                </button>
                 {notes.length > 1 && (
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteDoc(n.id);
-                    }}
-                    className="text-rose-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                    type="button"
+                    onClick={() => deleteDoc(n.id)}
+                    className="mr-2 rounded-lg p-1.5 text-rose-500 opacity-100 hover:bg-rose-50 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                     aria-label={tx('Delete {0}', [n.title || tx('document')])}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
