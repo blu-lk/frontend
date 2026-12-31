@@ -14,6 +14,11 @@ const PRIORITY_TRADE_LINKS = [
   { href: '/professionals/automotive-heavy-machinery', label: 'Automotive & Machinery' },
 ];
 
+/** The server runs on UTC, so both sides use Sri Lanka's year to show the same text. */
+function sriLankaYear(): string {
+  return new Intl.DateTimeFormat('en', { timeZone: 'Asia/Colombo', year: 'numeric' }).format(new Date());
+}
+
 export function Footer() {
   const tx = useT();
   const [email, setEmail] = useState('');
@@ -272,8 +277,9 @@ export function Footer() {
             {tx('Blu is only a platform where workers present themselves. Blu does not recommend or endorse any worker, workers are not employed by or affiliated with Blu, and Blu takes no responsibility for their skills, the quality of their work, or anything they claim.')}
           </p>
           <div className="mt-8 flex flex-col justify-between gap-4 border-t border-white/[0.1] pt-7 text-sm text-[#9CA3AF] sm:flex-row sm:items-center">
-            <p>
-              {tx('© {0} Blu Innovations (Private) Limited. Colombo, Sri Lanka.', [new Date().getFullYear()])}
+            {/* A cached page can still hold last year's text just after New Year. */}
+            <p suppressHydrationWarning>
+              {tx('© {0} Blu Innovations (Private) Limited. Colombo, Sri Lanka.', [sriLankaYear()])}
             </p>
             <p className="font-medium tabular-nums text-[#D1D5DB]">
               {tx('support@blu.lk · +94 777 934 540 · Sri Lanka')}
