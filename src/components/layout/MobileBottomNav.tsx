@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Briefcase, Home, UserCircle2, Users } from 'lucide-react';
+import { Briefcase, Home, Layers, UserCircle2, Users } from 'lucide-react';
 import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
 import { useLocale, useT } from '@/lib/i18n';
 
@@ -39,6 +39,7 @@ export function MobileBottomNav() {
       icon: Users,
       match: (p: string) => p === '/professionals' || p.startsWith('/professionals/'),
     },
+    { href: '/match', label: 'Match', icon: Layers, match: (p: string) => p === '/match' || p.startsWith('/match/') },
     {
       href: '/jobs',
       label: dict.mobileNav?.careers || dict.nav.opportunities,
@@ -58,7 +59,7 @@ export function MobileBottomNav() {
       aria-label={tx('Mobile bottom navigation')}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-blu-border bg-white/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
-      <div className="mx-auto grid max-w-md grid-cols-4">
+      <div className="mx-auto grid max-w-md grid-cols-5">
         {items.map((item) => {
           const active = item.match(pathname);
           const Icon = item.icon;
@@ -67,12 +68,12 @@ export function MobileBottomNav() {
               key={item.label}
               href={item.href}
               aria-current={active ? 'page' : undefined}
-              className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blu-electric ${
+              className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blu-electric ${
                 active ? 'text-blu-electric' : 'text-blu-inkSecondary hover:text-blu-ink'
               }`}
             >
               <Icon className={`h-5 w-5 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
-              <span className="truncate">{tx(item.label)}</span>
+              <span className="max-w-full truncate">{tx(item.label)}</span>
             </Link>
           );
         })}

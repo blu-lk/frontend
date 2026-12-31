@@ -16,6 +16,7 @@ import {
   Flag,
   FolderKanban,
   LayoutDashboard,
+  Layers,
   Lock,
   Mail,
   MessageSquareQuote,
@@ -46,6 +47,7 @@ import { AdminPostsPanel } from '@/components/admin/AdminPostsPanel';
 import {
   AdminAudiencePanel,
   AdminBlogsPanel,
+  AdminMatchRequestsPanel,
   AdminProjectsPanel,
   AdminTaxonomyPanel,
   AdminToolsPanel,
@@ -73,6 +75,7 @@ type AdminTab =
   | 'employers'
   | 'blogs'
   | 'hardware'
+  | 'match'
   | 'tools'
   | 'taxonomy'
   | 'audience'
@@ -800,6 +803,7 @@ export default function AdminModerationConsolePage() {
       badge: metrics?.pending_hardware_stores || undefined,
       group: 'Content & Supply',
     },
+    { id: 'match', label: 'Blu Match Requests', icon: Layers, group: 'Content & Supply' },
     { id: 'tools', label: 'Trade Toolkit', icon: Wrench, group: 'Content & Supply' },
     { id: 'taxonomy', label: 'Trades & Skills', icon: Tags, group: 'Content & Supply' },
     {
@@ -919,6 +923,15 @@ export default function AdminModerationConsolePage() {
         {tab === 'projects' && (
           <AdminProjectsPanel
             projects={projectsList}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+          />
+        )}
+
+        {tab === 'match' && (
+          <AdminMatchRequestsPanel
             mutatingKey={mutatingKey}
             runMutation={runAdminMutation}
             setFlash={setFlash}

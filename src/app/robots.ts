@@ -13,6 +13,7 @@ const PRIVATE_DISALLOW = [
   '/account/',
   '/admin',
   '/admin/',
+  '/match/request/',
   '/sign-in',
   '/sign-up',
   '/api/bff/',

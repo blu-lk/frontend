@@ -87,12 +87,41 @@ export default function WarrantyCertificatePage() {
   const [techSig, setTechSig] = useState('');
   const [customerSig, setCustomerSig] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [matchId, setMatchId] = useState<number | null>(null);
+  const [fromMatch, setFromMatch] = useState(false);
 
   useEffect(() => {
     const now = new Date();
     setCompletedDate(now.toISOString().slice(0, 10));
     setCertNo(`BLU-WRT-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
+
+    // Opened from a Blu Match job: use its details and drop the sample technician, parts and prices.
+    const q = new URLSearchParams(window.location.search);
+    const client = q.get('client')?.trim().slice(0, 120) || '';
+    const job = q.get('job')?.trim().slice(0, 120) || '';
+    if (!client && !job) return;
+    const ref = q.get('ref')?.trim().slice(0, 24);
+    const days = Number(q.get('days'));
+    setFromMatch(true);
+    setMatchId(Number(q.get('match')) || null);
+    setCustomerName(client);
+    setCustomerAddress(q.get('district')?.trim().slice(0, 80) || '');
+    setWorkSummary(ref ? `${job} (Blu Match ${ref})` : job);
+    setWarrantyDays(WARRANTY_OPTIONS.some((w) => w.days === days) ? days : 90);
+    setTrade(job);
+    setTechName('');
+    setTechPhone('');
+    setLaborFee(0);
+    setParts([]);
   }, []);
+
+  useEffect(() => {
+    if (!fromMatch || !myProfile) return;
+    setIncludeProfileBranding(true);
+    setTechName(myProfile.name);
+    setTechPhone(myProfile.whatsapp_number || myProfile.phone || '');
+    if (myProfile.primary_category?.name) setTrade(myProfile.primary_category.name);
+  }, [fromMatch, myProfile]);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -297,6 +326,13 @@ export default function WarrantyCertificatePage() {
       a.download = `${certNo.toLowerCase()}-warranty.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (matchId && authenticated) {
+        // Only a record for My Matches. The certificate is already downloaded either way.
+        apiFetch(`/api/v1/match/swipes/${matchId}/quote`, {
+          method: 'PATCH',
+          body: JSON.stringify({ warranty_issued: true }),
+        }).catch(() => {});
+      }
     } finally {
       setExporting(false);
     }

@@ -16,3 +16,12 @@ export function getSriLankanPhoneError(raw: string): string | null {
     ? null
     : 'Enter a valid Sri Lankan phone or WhatsApp number (e.g. +94 77 123 4567 or 077 123 4567).';
 }
+
+/** WhatsApp needs a mobile number, so landlines are refused here. */
+export function getSriLankanMobileError(raw: string): string | null {
+  const invalid = getSriLankanPhoneError(raw);
+  if (invalid || !raw.trim()) return invalid;
+  return /^(?:\+?94|0)7/.test(raw.replace(/[\s\-()]/g, ''))
+    ? null
+    : 'Enter a mobile number that uses WhatsApp (e.g. 077 123 4567).';
+}

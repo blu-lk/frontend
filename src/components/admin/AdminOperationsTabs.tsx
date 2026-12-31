@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { fitUploadLimit } from '@/lib/cv-pdf';
+import { SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
+import type { ClientMatchJob } from '@/types/match';
 
 export interface AdminBlogRow {
   id: number;
@@ -1256,6 +1258,133 @@ export function AdminTaxonomyPanel({
             );
           })}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 7. BLU MATCH REQUESTS
+// ---------------------------------------------------------------------------
+
+type AdminMatchRow = ClientMatchJob & { id: number; is_guest: boolean };
+
+const MATCH_STATUSES = [
+  ['', 'All statuses'],
+  ['open', 'Open'],
+  ['matched_full', 'All places filled'],
+  ['completed', 'Completed'],
+  ['closed', 'Closed'],
+  ['moderated_hidden', 'Hidden'],
+];
+
+export function AdminMatchRequestsPanel({
+  mutatingKey,
+  runMutation,
+  setFlash,
+  reviewNote,
+}: {
+  mutatingKey: string | null;
+  runMutation: (key: string, fn: () => Promise<void>) => Promise<void>;
+  setFlash: (msg: string) => void;
+  reviewNote: string;
+}) {
+  const [rows, setRows] = useState<AdminMatchRow[] | null>(null);
+  const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
+  const [district, setDistrict] = useState('');
+
+  const load = useCallback(() => {
+    const query = new URLSearchParams(Object.entries({ status, district }).filter(([, v]) => v));
+    let current = true;
+    setError('');
+    apiFetch<{ data: AdminMatchRow[] }>(`/api/v1/admin/match-requests?${query}`).then(
+      (res) => {
+        if (current) setRows(res.data);
+      },
+      (e) => {
+        if (current) setError(e instanceof Error ? e.message : 'Unable to load match requests.');
+      }
+    );
+    return () => {
+      current = false;
+    };
+  }, [status, district]);
+  useEffect(load, [load]);
+
+  async function moderate(row: AdminMatchRow) {
+    const hide = row.status !== 'moderated_hidden';
+    await runMutation(`match-${row.id}`, async () => {
+      await apiFetch(`/api/v1/admin/match-requests/${row.id}/moderate`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: hide ? 'moderated_hidden' : 'open', reason: reviewNote.trim() || undefined }),
+      });
+      setFlash(`${row.reference_code} ${hide ? 'hidden' : 'restored'}.`);
+      load();
+    });
+  }
+
+  return (
+    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-base font-bold text-[#111318]">Blu Match Requests</h2>
+          <p className="mt-0.5 text-xs text-[#525866]">Newest 100 jobs. Hiding one also locks the client&apos;s number again for matched pros.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)} className="blu-pill-select">
+            {MATCH_STATUSES.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select aria-label="Filter by district" value={district} onChange={(e) => setDistrict(e.target.value)} className="blu-pill-select">
+            <option value="">All districts</option>
+            {SRI_LANKA_DISTRICTS_GEO.map((d) => (
+              <option key={d.name} value={d.name}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {error && <p className="mt-4 text-xs font-semibold text-rose-700">{error}</p>}
+      <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+        {rows?.length === 0 && <p className="py-8 text-center text-[#6E6E73]">No match requests found.</p>}
+        {rows?.map((row) => {
+          const hidden = row.status === 'moderated_hidden';
+          return (
+            <div key={row.id} className="flex flex-wrap items-center justify-between gap-4 py-3.5">
+              <div className="flex min-w-0 flex-1 basis-72 items-start gap-3">
+                {row.photo_url && (
+                  <img src={row.photo_url} alt="" className="h-14 w-20 shrink-0 rounded-xl border border-[#E5E7EB] object-cover" />
+                )}
+                <div className="min-w-0">
+                  <p className="break-words font-bold text-[#111318]">{row.title}</p>
+                  <p className="text-[#525866]">
+                    {row.reference_code} · {row.trade_category?.name || 'Skilled Trade'} · {row.district} ·{' '}
+                    {row.matches_count}/{row.max_matches} matched ·{' '}
+                    <strong>{MATCH_STATUSES.find(([value]) => value === row.status)?.[1]}</strong>
+                    {row.is_expired && ' · Expired'}
+                  </p>
+                  <p className="text-[#525866]">
+                    {row.client_name} · {row.client_whatsapp} · {row.is_guest ? 'Guest' : 'Member'}
+                  </p>
+                  {row.description && <p className="mt-0.5 line-clamp-2 break-words text-[#6E6E73]">{row.description}</p>}
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={mutatingKey === `match-${row.id}`}
+                onClick={() => moderate(row)}
+                className={`min-h-[44px] rounded-full px-5 font-semibold text-white disabled:opacity-60 ${hidden ? 'bg-emerald-700' : 'bg-rose-600'}`}
+              >
+                {hidden ? 'Restore' : 'Hide'}
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

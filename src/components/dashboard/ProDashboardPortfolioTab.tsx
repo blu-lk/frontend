@@ -24,17 +24,22 @@ import type {
 export function ProDashboardPortfolioTab({
   profile,
   taxonomies,
+  prefill,
   onProfileUpdated,
 }: {
   profile: ProfessionalProfileDetail;
   taxonomies: TaxonomiesBootstrap;
+  /** Starts a new project from a finished Blu Match job. */
+  prefill?: { title: string; district: string } | null;
   onProfileUpdated: () => Promise<void>;
 }) {
   const tx = useT();
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(prefill?.title || '');
   const [description, setDescription] = useState('');
   const [tradeId, setTradeId] = useState<number | ''>(profile.primary_category_id || '');
-  const [district, setDistrict] = useState(profile.district || 'Colombo');
+  const [district, setDistrict] = useState(
+    prefill && taxonomies.districts.includes(prefill.district) ? prefill.district : profile.district || 'Colombo'
+  );
   const [completedYear, setCompletedYear] = useState(new Date().getFullYear());
   const [toolsInput, setToolsInput] = useState('');
   const [skillsInput, setSkillsInput] = useState('');
