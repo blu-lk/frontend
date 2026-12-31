@@ -28,10 +28,13 @@ export function Navbar() {
 
   // Sinhala and Tamil labels are longer, so secondary links move into the menu until they fit.
   const utilityClass = { en: '', si: 'hidden xl:inline-block', ta: 'hidden' }[locale];
+  // Contact is also in the footer, so it gives way first when the bar gets tight.
+  const contactClass = locale === 'ta' ? 'hidden' : 'hidden 2xl:inline-block';
   const menuHiddenFrom = { en: 'lg:hidden', si: 'xl:hidden', ta: '' }[locale];
 
   const primaryNavLinks = [
     { href: '/professionals', label: dict.nav.professionals },
+    { href: '/match', label: tx('Blu Match') },
     { href: '/updates', label: tx('Updates') },
     ...(BLU_FEATURES.careers
       ? [
@@ -110,7 +113,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`${utilityClass} whitespace-nowrap text-[12.5px] font-medium tracking-[-0.01em] transition-colors xl:text-[14.5px] ${
+                className={`${link.href === '/contact' ? contactClass : utilityClass} whitespace-nowrap text-[12.5px] font-medium tracking-[-0.01em] transition-colors xl:text-[14.5px] ${
                   active
                     ? isDarkHero
                       ? 'text-[#60A5FA]'

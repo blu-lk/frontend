@@ -46,6 +46,11 @@ async function handleProxy(
   if (acceptLang) {
     headers.set('Accept-Language', acceptLang);
   }
+  // Guests manage a Blu Match job with the private token they got when posting it.
+  const matchToken = request.headers.get('x-match-manage-token');
+  if (matchToken) {
+    headers.set('X-Match-Manage-Token', matchToken);
+  }
   for (const [name, value] of Object.entries(clientIpHeaders(request))) {
     headers.set(name, value);
   }

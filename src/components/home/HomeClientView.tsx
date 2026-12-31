@@ -208,6 +208,26 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
         </div>
       </section>
 
+      {/* Blu Match banner */}
+      <section aria-label={tx('Blu Match')} className="border-b border-blu-border bg-blu-electricTint">
+        <div className="blu-container flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-lg font-extrabold tracking-[-0.02em] text-blu-ink">{tx('Need a job done? Try Blu Match')}</p>
+            <p className="mt-0.5 text-sm text-blu-inkSecondary">
+              {tx('Post it in 30 seconds. Up to 5 pros match and quote you on WhatsApp.')}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <LinkButton href="/match?mode=post" size="sm">
+              {tx('Post a Job')}
+            </LinkButton>
+            <LinkButton href="/match?mode=swipe" size="sm" variant="outline">
+              {tx('Swipe Open Jobs')}
+            </LinkButton>
+          </div>
+        </div>
+      </section>
+
       {/* BAND 2: WORK-FIRST TALENT & PROOF-OF-WORK SHOWCASE (Pure White #FFFFFF, Zero Empty Grid Voids) */}
       <section className="border-b border-blu-border bg-blu-surface py-16 sm:py-24 lg:py-28">
         <div className="blu-container">

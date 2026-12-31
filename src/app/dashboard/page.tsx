@@ -87,9 +87,16 @@ export default function ProfessionalDashboardPage() {
     (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '')
   );
 
+  const [portfolioPrefill, setPortfolioPrefill] = useState<{ title: string; district: string } | null>(null);
+
   useEffect(() => {
     setSiteUrl(window.location.origin);
-    const requested = new URLSearchParams(window.location.search).get('tab');
+    const query = new URLSearchParams(window.location.search);
+    const requested = query.get('tab');
+    const prefillTitle = query.get('prefill_title')?.trim();
+    if (prefillTitle) {
+      setPortfolioPrefill({ title: prefillTitle.slice(0, 120), district: query.get('prefill_district')?.trim() || '' });
+    }
     const validTabs: TabId[] = [
       'overview', 'profile', 'skills', 'qualifications', 'portfolio', 'posts',
       'card', 'cv', 'network', 'recommendations', 'careers',
@@ -871,7 +878,11 @@ export default function ProfessionalDashboardPage() {
             <ProDashboardPortfolioTab
               profile={profile}
               taxonomies={taxonomies}
-              onProfileUpdated={loadWorkspace}
+              prefill={portfolioPrefill}
+              onProfileUpdated={async () => {
+                setPortfolioPrefill(null);
+                await loadWorkspace();
+              }}
             />
           )}
 
