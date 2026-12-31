@@ -116,60 +116,60 @@ export default async function PublicCompanyProfilePage({
   };
 
   return (
-    <div className="bg-[#F7F6F2] pb-20">
+    <div className="bg-blu-warm pb-20">
       <JsonLd data={orgSchema} />
 
       {/* Cover Banner */}
-      <div className="relative h-48 w-full overflow-hidden bg-[#181C23] sm:h-64">
+      <div className="relative h-48 w-full overflow-hidden bg-blu-charcoal sm:h-64">
         {company.cover_url ? (
           <img src={company.cover_url} alt={company.name} className="h-full w-full object-cover opacity-85" />
         ) : (
-          <div className="h-full w-full bg-[linear-gradient(135deg,#181C23_0%,#252830_100%)]" />
+          <div className="h-full w-full bg-[linear-gradient(135deg,#19345F_0%,#224175_100%)]" />
         )}
       </div>
 
       <div className="blu-container -mt-14 relative z-10">
         {/* Identity Header Card */}
-        <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-9">
+        <section className="rounded-3xl border border-blu-border bg-white p-6 shadow-sm sm:p-9">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               {company.logo_url ? (
                 <img
                   src={company.logo_url}
                   alt={company.name}
-                  className="h-24 w-24 shrink-0 rounded-2xl border border-[#E5E7EB] bg-white object-cover"
+                  className="h-24 w-24 shrink-0 rounded-2xl border border-blu-border bg-white object-cover"
                 />
               ) : (
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-[#1D212A] font-display text-3xl font-bold text-white">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-blu-charcoal2 font-display text-3xl font-bold text-white">
                   {company.name.slice(0, 2).toUpperCase()}
                 </div>
               )}
 
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
+                  <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-blu-ink sm:text-4xl">
                     {company.name}
                   </h1>
                   {company.is_verified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-3 py-1 text-xs font-bold text-[#0055FF]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-blu-electric/10 px-3 py-1 text-xs font-bold text-blu-electric">
                       <BadgeCheck className="h-4 w-4" />
                       {tx('Verified Employer')}
                     </span>
                   ) : (
-                    <span className="rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#6E6E73]">
+                    <span className="rounded-full bg-blu-iceSubtle px-3 py-1 text-xs font-semibold text-blu-inkMuted">
                       {tx('Unverified Company')}
                     </span>
                   )}
                 </div>
 
                 {company.tagline && (
-                  <p className="mt-1.5 text-base text-[#525866]">{company.tagline}</p>
+                  <p className="mt-1.5 text-base text-blu-inkSecondary">{company.tagline}</p>
                 )}
 
-                <div className="mt-3 flex flex-wrap items-center gap-3.5 text-sm text-[#525866]">
+                <div className="mt-3 flex flex-wrap items-center gap-3.5 text-sm text-blu-inkSecondary">
                   {company.industry && (
-                    <span className="inline-flex items-center gap-1 font-medium text-[#111318]">
-                      <Building2 className="h-3.5 w-3.5 text-[#0055FF]" />
+                    <span className="inline-flex items-center gap-1 font-medium text-blu-ink">
+                      <Building2 className="h-3.5 w-3.5 text-blu-electric" />
                       {company.industry}
                     </span>
                   )}
@@ -206,7 +206,7 @@ export default async function PublicCompanyProfilePage({
                   href={company.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-4 py-2 text-xs font-semibold text-blu-ink hover:border-blu-ink"
                 >
                   <Globe className="h-3.5 w-3.5" />
                   {tx('Website')}
@@ -222,29 +222,29 @@ export default async function PublicCompanyProfilePage({
           <div className="space-y-7 lg:col-span-8">
             {/* About */}
             {company.description && (
-              <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-9">
-                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+              <section className="rounded-3xl border border-blu-border bg-white p-6 sm:p-9">
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-blu-inkMuted">
                   {tx('About {0}', [company.name])}
                 </h2>
-                <p className="mt-4 whitespace-pre-line text-base leading-[1.8] text-[#252830]">
+                <p className="mt-4 whitespace-pre-line text-base leading-[1.8] text-blu-charcoal3">
                   {company.description}
                 </p>
               </section>
             )}
 
             {/* Active Employment Opportunities */}
-            <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+            <section className="rounded-3xl border border-blu-border bg-white p-6 sm:p-8">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-blu-inkMuted">
                   {tx('Open Opportunities ({0})', [open_opportunities.length])}
                 </h2>
-                <Link href="/jobs" className="text-xs font-semibold text-[#0055FF] hover:underline">
+                <Link href="/jobs" className="text-xs font-semibold text-blu-electric hover:underline">
                   {tx('All Opportunities →')}
                 </Link>
               </div>
 
               {open_opportunities.length === 0 ? (
-                <p className="mt-4 text-sm text-[#525866]">
+                <p className="mt-4 text-sm text-blu-inkSecondary">
                   {tx('No active vacancies published right now. Follow this company to receive alerts when new domestic roles open.')}
                 </p>
               ) : (
@@ -253,17 +253,17 @@ export default async function PublicCompanyProfilePage({
                     <Link
                       key={job.id}
                       href={`/jobs/${job.slug}`}
-                      className="group flex flex-col justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/50 p-4 transition hover:border-[#111318] sm:flex-row sm:items-center"
+                      className="group flex flex-col justify-between gap-3 rounded-2xl border border-blu-border bg-blu-warm/50 p-4 transition hover:border-blu-ink sm:flex-row sm:items-center"
                     >
                       <div>
-                        <h3 className="font-display text-base font-bold text-[#111318] group-hover:text-[#0055FF]">
+                        <h3 className="font-display text-base font-bold text-blu-ink group-hover:text-blu-electric">
                           {job.title}
                         </h3>
-                        <p className="mt-1 text-xs text-[#525866]">
+                        <p className="mt-1 text-xs text-blu-inkSecondary">
                           <span className="capitalize">{tx(job.employment_type.replace('_', ' '))}</span>{' '}{tx('· {0}, Sri Lanka{1}', [tx(job.district), job.min_nvq_level ? tx(' · Min NVQ {0}', [job.min_nvq_level]) : ''])}
                         </p>
                       </div>
-                      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white group-hover:bg-[#0055FF]">
+                      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white group-hover:bg-blu-electric">
                         <Briefcase className="h-3.5 w-3.5" />
                         {tx('View & Apply')}
                       </span>
@@ -275,19 +275,19 @@ export default async function PublicCompanyProfilePage({
 
             {/* Company Projects Showcase */}
             {company.projects_showcase && company.projects_showcase.length > 0 && (
-              <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
-                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+              <section className="rounded-3xl border border-blu-border bg-white p-6 sm:p-8">
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-blu-inkMuted">
                   {tx('Company Projects & Installations')}
                 </h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   {company.projects_showcase.map((proj, idx) => (
-                    <div key={idx} className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/60 p-4">
-                      <h3 className="font-display text-sm font-bold text-[#111318]">{proj.title}</h3>
-                      <p className="mt-1 text-xs text-[#6E6E73]">
+                    <div key={idx} className="rounded-2xl border border-blu-border bg-blu-warm/60 p-4">
+                      <h3 className="font-display text-sm font-bold text-blu-ink">{proj.title}</h3>
+                      <p className="mt-1 text-xs text-blu-inkMuted">
                         {[tx(proj.district), proj.year].filter(Boolean).join(' · ')}
                       </p>
                       {proj.summary && (
-                        <p className="mt-2 text-xs leading-relaxed text-[#374151]">{proj.summary}</p>
+                        <p className="mt-2 text-xs leading-relaxed text-blu-inkSecondary">{proj.summary}</p>
                       )}
                     </div>
                   ))}
@@ -296,12 +296,12 @@ export default async function PublicCompanyProfilePage({
             )}
 
             {/* Verified Employee Affiliations */}
-            <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
-              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+            <section className="rounded-3xl border border-blu-border bg-white p-6 sm:p-8">
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-blu-inkMuted">
                 {tx('Verified Team & Affiliations ({0})', [verified_affiliations.length])}
               </h2>
               {verified_affiliations.length === 0 ? (
-                <p className="mt-3 text-sm text-[#525866]">
+                <p className="mt-3 text-sm text-blu-inkSecondary">
                   {tx('No publicly visible verified employee affiliations yet. Professionals retain independent ownership of their personal Blu profiles.')}
                 </p>
               ) : (
@@ -310,7 +310,7 @@ export default async function PublicCompanyProfilePage({
                     <Link
                       key={aff.experience_id}
                       href={`/in/${aff.profile.slug}`}
-                      className="group flex items-center gap-3 rounded-2xl border border-[#E5E7EB] p-3.5 transition hover:border-[#111318]"
+                      className="group flex items-center gap-3 rounded-2xl border border-blu-border p-3.5 transition hover:border-blu-ink"
                     >
                       {aff.profile.avatar_url ? (
                         <img
@@ -319,15 +319,15 @@ export default async function PublicCompanyProfilePage({
                           className="h-11 w-11 shrink-0 rounded-xl object-cover"
                         />
                       ) : (
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#111318] text-xs font-bold text-white">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blu-charcoal text-xs font-bold text-white">
                           {aff.profile.name.slice(0, 2).toUpperCase()}
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="truncate font-display text-sm font-bold text-[#111318] group-hover:text-[#0055FF]">
+                        <p className="truncate font-display text-sm font-bold text-blu-ink group-hover:text-blu-electric">
                           {aff.profile.name}
                         </p>
-                        <p className="truncate text-xs text-[#525866]">{aff.job_title}</p>
+                        <p className="truncate text-xs text-blu-inkSecondary">{aff.job_title}</p>
                         <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                           <ShieldCheck className="h-3 w-3" />
                           {tx('Verified Affiliation {0}', [aff.is_current ? tx('· Current') : ''])}
@@ -342,21 +342,21 @@ export default async function PublicCompanyProfilePage({
 
           {/* Right Sidebar */}
           <aside className="space-y-6 lg:col-span-4">
-            <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
+            <div className="rounded-3xl border border-blu-border bg-white p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-blu-inkMuted">
                 {tx('Verification & Contact')}
               </h2>
-              <div className="rounded-2xl bg-[#F7F6F2] p-4 text-xs leading-relaxed text-[#374151]">
+              <div className="rounded-2xl bg-blu-warm p-4 text-xs leading-relaxed text-blu-inkSecondary">
                 {company.is_verified ? (
                   <>
-                    <p className="font-bold text-[#0055FF]">{tx('Blu Verified Employer')}</p>
+                    <p className="font-bold text-blu-electric">{tx('Blu Verified Employer')}</p>
                     <p className="mt-1">
                       {tx('Business registration and organizational credentials were reviewed by Blu administrators.')}
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="font-bold text-[#111318]">{tx('Self-Declared Company Page')}</p>
+                    <p className="font-bold text-blu-ink">{tx('Self-Declared Company Page')}</p>
                     <p className="mt-1">
                       {tx('This organization has not yet completed Blu business registration review.')}
                     </p>
@@ -364,37 +364,37 @@ export default async function PublicCompanyProfilePage({
                 )}
               </div>
 
-              <div className="space-y-2.5 text-xs text-[#111318]">
+              <div className="space-y-2.5 text-xs text-blu-ink">
                 {company.contact?.email && (
                   <a
                     href={`mailto:${company.contact.email}`}
-                    className="flex items-center gap-2 font-medium hover:text-[#0055FF]"
+                    className="flex items-center gap-2 font-medium hover:text-blu-electric"
                   >
-                    <Mail className="h-4 w-4 text-[#0055FF]" />
+                    <Mail className="h-4 w-4 text-blu-electric" />
                     {company.contact.email}
                   </a>
                 )}
                 {company.contact?.phone && (
                   <a
                     href={`tel:${company.contact.phone}`}
-                    className="flex items-center gap-2 font-medium hover:text-[#0055FF]"
+                    className="flex items-center gap-2 font-medium hover:text-blu-electric"
                   >
-                    <Phone className="h-4 w-4 text-[#0055FF]" />
+                    <Phone className="h-4 w-4 text-blu-electric" />
                     {company.contact.phone}
                   </a>
                 )}
               </div>
 
               {company.coverage_districts && company.coverage_districts.length > 0 && (
-                <div className="border-t border-[#E5E7EB] pt-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73]">
+                <div className="border-t border-blu-border pt-4">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-blu-inkMuted">
                     {tx('Geographic Coverage')}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {company.coverage_districts.map((d) => (
                       <span
                         key={d}
-                        className="rounded-full bg-[#F7F6F2] px-2.5 py-1 text-[11px] font-medium text-[#111318]"
+                        className="rounded-full bg-blu-warm px-2.5 py-1 text-[11px] font-medium text-blu-ink"
                       >
                         {tx(d)}
                       </span>

@@ -54,10 +54,10 @@ export function LocalizedHeroCopy({
   if (theme === 'light') {
     return (
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blu-electric">
           {c.eyebrow}
         </p>
-        <h1 className="mt-4 font-display text-4xl font-bold leading-[1.04] tracking-[-0.04em] text-[#111318] sm:text-6xl">
+        <h1 className="mt-4 font-display text-4xl font-bold leading-[1.04] tracking-[-0.04em] text-blu-ink sm:text-6xl">
           {c.title}
         </h1>
       </div>
@@ -66,12 +66,12 @@ export function LocalizedHeroCopy({
 
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">{c.eyebrow}</p>
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-blu-sky">{c.eyebrow}</p>
       <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.035em] text-white sm:text-5xl lg:text-[54px]">
         {c.title}
       </h1>
       {c.subtitle && (
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-blu-darkSecondary sm:text-lg">
           {c.subtitle}
         </p>
       )}

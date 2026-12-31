@@ -368,7 +368,7 @@ export default function WireSizingToolPage() {
         <div className="space-y-5 lg:col-span-7">
           <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blu-sky">
                 <Cable className="h-4 w-4 text-blu-electric" />
                 {tx('Recommended Copper PVC Sizing ({0})', [phase === '1p' ? tx('2 Loaded Cores') : tx('3 Loaded Cores')])}
               </div>
@@ -402,7 +402,7 @@ export default function WireSizingToolPage() {
                   }`}
                 >
                   {calc.ampacityOk ? calc.chosen.mm2 : `>${calc.chosen.mm2}`}{' '}
-                  <span className="text-lg text-[#60A5FA]">{tx('mm²')}</span>
+                  <span className="text-lg text-blu-sky">{tx('mm²')}</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary">
                   {tx('Earth CPC: {0} mm² · Iz {1}A', [calc.earthMm2, calc.izChosen])}
@@ -419,7 +419,7 @@ export default function WireSizingToolPage() {
                   }`}
                 >
                   {calc.breakerExceedsRange ? `>250` : calc.mcb}{' '}
-                  <span className="text-lg text-[#60A5FA]">A</span>
+                  <span className="text-lg text-blu-sky">A</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary">
                   {calc.curve} · {phase === '1p' ? tx('SP / DP') : tx('TP / TPN')}
@@ -464,7 +464,7 @@ export default function WireSizingToolPage() {
             </div>
 
             {calc.upsizedForDrop && (
-              <p className="mt-4 inline-flex items-center gap-2 rounded-control bg-blu-electric/15 px-3.5 py-2 text-xs font-semibold text-[#93B5FF]">
+              <p className="mt-4 inline-flex items-center gap-2 rounded-control bg-blu-electric/15 px-3.5 py-2 text-xs font-semibold text-blu-sky">
                 <Zap className="h-3.5 w-3.5 shrink-0" />
                 {tx('Cable automatically upsized to {0} mm² to keep {1}m voltage drop under {2}%.', [calc.chosen.mm2, lengthM, calc.dropLimitPct])}
               </p>

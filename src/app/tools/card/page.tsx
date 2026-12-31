@@ -7,6 +7,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { Download, FileDown, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
 import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
+import { BluLogo } from '@/components/brand/BluLogo';
 
 type CardTheme = 'electric' | 'graphite' | 'white';
 
@@ -64,7 +65,7 @@ export default function BusinessCardToolPage() {
     QRCode.toDataURL(vcard, {
       width: 320,
       margin: 1,
-      color: { dark: '#111318', light: '#FFFFFF' },
+      color: { dark: '#19345F', light: '#FFFFFF' },
     })
       .then(setQrUrl)
       .catch(() => setQrUrl(''));
@@ -94,20 +95,20 @@ export default function BusinessCardToolPage() {
 
       const bgColor =
         theme === 'electric'
-          ? rgb(0, 85 / 255, 1)
+          ? rgb(50 / 255, 104 / 255, 198 / 255)
           : theme === 'graphite'
-          ? rgb(17 / 255, 19 / 255, 24 / 255)
+          ? rgb(25 / 255, 52 / 255, 95 / 255)
           : rgb(1, 1, 1);
 
-      const textPrimary = theme === 'white' ? rgb(17 / 255, 19 / 255, 24 / 255) : rgb(1, 1, 1);
+      const textPrimary = theme === 'white' ? rgb(26 / 255, 51 / 255, 93 / 255) : rgb(1, 1, 1);
       const textMuted =
         theme === 'white'
-          ? rgb(82 / 255, 88 / 255, 102 / 255)
-          : rgb(215 / 255, 222 / 255, 236 / 255);
+          ? rgb(74 / 255, 93 / 255, 122 / 255)
+          : rgb(183 / 255, 207 / 255, 240 / 255);
       const accentColor =
-        theme === 'electric' ? rgb(1, 1, 1) : rgb(0, 85 / 255, 1);
+        theme === 'electric' ? rgb(218 / 255, 234 / 255, 254 / 255) : rgb(50 / 255, 104 / 255, 198 / 255);
       const dividerColor =
-        theme === 'white' ? rgb(229 / 255, 231 / 255, 235 / 255) : rgb(1, 1, 1);
+        theme === 'white' ? rgb(212 / 255, 226 / 255, 247 / 255) : rgb(140 / 255, 183 / 255, 238 / 255);
 
       // Full card surface
       page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: bgColor });
@@ -242,12 +243,12 @@ export default function BusinessCardToolPage() {
 
   const themeClass =
     theme === 'electric'
-      ? 'bg-[#0055FF] text-white border-[#0044CC]'
+      ? 'bg-blu-electric text-white border-blu-electricHover'
       : theme === 'graphite'
-      ? 'bg-[#111318] text-white border-[#252830]'
-      : 'bg-white text-[#111318] border-[#E5E7EB]';
+      ? 'bg-blu-charcoal text-white border-blu-charcoal3'
+      : 'bg-white text-blu-ink border-blu-border';
 
-  const mutedClass = theme === 'white' ? 'text-[#525866]' : 'text-white/80';
+  const mutedClass = theme === 'white' ? 'text-blu-inkSecondary' : 'text-white/80';
 
   return (
     <ToolShell
@@ -278,7 +279,7 @@ export default function BusinessCardToolPage() {
         {/* Editor Form */}
         <div className="blu-card p-6 space-y-4 lg:col-span-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-[#111318]">{tx('Card Details')}</h2>
+            <h2 className="font-display text-base font-semibold text-blu-ink">{tx('Card Details')}</h2>
             <div className="flex gap-1.5">
               {(
                 [
@@ -293,8 +294,8 @@ export default function BusinessCardToolPage() {
                   onClick={() => setTheme(id)}
                   className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                     theme === id
-                      ? 'bg-[#111318] text-white'
-                      : 'border border-[#E5E7EB] bg-white text-[#525866] hover:border-[#111318]'
+                      ? 'bg-blu-charcoal text-white'
+                      : 'border border-blu-border bg-white text-blu-inkSecondary hover:border-blu-ink'
                   }`}
                 >
                   {tx(label)}
@@ -305,58 +306,58 @@ export default function BusinessCardToolPage() {
 
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold text-[#111318]">{tx('Full Name')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Full Name')}</label>
               <input value={name} onChange={(e) => setName(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">{tx('Role / Trade Title')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Role / Trade Title')}</label>
               <input value={title} onChange={(e) => setTitle(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">{tx('Business / Brand')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Business / Brand')}</label>
               <input value={company} onChange={(e) => setCompany(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">{tx('City / Area')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('City / Area')}</label>
               <input value={city} onChange={(e) => setCity(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">{tx('Phone')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Phone')}</label>
               <input value={phone} onChange={(e) => setPhone(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">{tx('WhatsApp Number')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('WhatsApp Number')}</label>
               <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">{tx('Email')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Email')}</label>
               <input value={email} onChange={(e) => setEmail(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111318]">{tx('Website')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Website')}</label>
               <input value={website} onChange={(e) => setWebsite(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#111318]">{tx('Short Specialty Tagline')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Short Specialty Tagline')}</label>
               <input value={tagline} onChange={(e) => setTagline(e.target.value)} className="blu-input mt-1" />
             </div>
           </div>
         </div>
 
         {/* Live Card Preview */}
-        <div className="lg:col-span-6 flex flex-col items-center justify-center rounded-2xl border border-[#E5E7EB] bg-white p-8">
+        <div className="lg:col-span-6 flex flex-col items-center justify-center rounded-2xl border border-blu-border bg-white p-8">
           <div className={`relative w-full max-w-md overflow-hidden rounded-2xl border p-7 shadow-blu-elevated ${themeClass}`}>
             <div
               className={`absolute inset-x-0 top-0 h-1 ${
-                theme === 'electric' ? 'bg-white' : 'bg-[#0055FF]'
+                theme === 'electric' ? 'bg-white' : 'bg-blu-electric'
               }`}
             />
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <img src="/images/blu-logo.png" alt={tx('Blu')} className="h-5 w-5 rounded-full" />
+                  <BluLogo variant="mark" theme={theme === 'white' ? 'light' : 'dark'} size="sm" />
                   <span className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${mutedClass}`}>
-                    {company || tx('Blu Verified Pro')}
+                    {company || tx('BLU Verified Pro')}
                   </span>
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-bold tracking-tight">{name}</h3>
@@ -371,7 +372,7 @@ export default function BusinessCardToolPage() {
 
             {tagline && <p className={`mt-4 text-xs leading-relaxed ${mutedClass}`}>{tagline}</p>}
 
-            <div className={`mt-6 space-y-2 border-t pt-4 text-xs ${theme === 'white' ? 'border-[#E5E7EB]' : 'border-white/15'}`}>
+            <div className={`mt-6 space-y-2 border-t pt-4 text-xs ${theme === 'white' ? 'border-blu-border' : 'border-white/15'}`}>
               {phone && (
                 <div className="flex items-center gap-2">
                   <Phone className="h-3.5 w-3.5 opacity-80" /> {phone}
@@ -399,8 +400,8 @@ export default function BusinessCardToolPage() {
                 onClick={downloadVcf}
                 className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition ${
                   theme === 'white'
-                    ? 'bg-[#111318] text-white hover:bg-[#252830]'
-                    : 'bg-white text-[#111318] hover:bg-white/90'
+                    ? 'bg-blu-charcoal text-white hover:bg-blu-charcoal3'
+                    : 'bg-white text-blu-ink hover:bg-white/90'
                 }`}
               >
                 {tx('Save Contact (.vcf)')}
@@ -412,7 +413,7 @@ export default function BusinessCardToolPage() {
                   rel="noreferrer"
                   className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold ${
                     theme === 'white'
-                      ? 'border border-[#E5E7EB] text-[#111318]'
+                      ? 'border border-blu-border text-blu-ink'
                       : 'border border-white/25 bg-white/10 text-white'
                   }`}
                 >
@@ -422,7 +423,7 @@ export default function BusinessCardToolPage() {
             </div>
           </div>
 
-          <p className="mt-5 text-center text-xs text-[#6B7280]">
+          <p className="mt-5 text-center text-xs text-blu-inkMuted">
             {tx('“Download Card PDF” creates a clean PDF of the card only, including your QR code.')}
           </p>
         </div>

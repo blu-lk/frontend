@@ -4,8 +4,8 @@ import type { ClientMatchJob, MatchedProfessional, MatchJob, MatchUrgency, ProMa
 
 export const URGENCY: Record<MatchUrgency, { label: string; pill: string }> = {
   urgent: { label: 'Urgent 24-48h', pill: 'border-rose-200 bg-rose-50 text-rose-700' },
-  this_week: { label: 'This Week', pill: 'border-[#DCE6FF] bg-[#EEF4FF] text-[#0044CC]' },
-  flexible: { label: 'Flexible', pill: 'border-[#E5E7EB] bg-[#F6F6F4] text-[#374151]' },
+  this_week: { label: 'This Week', pill: 'border-blu-border bg-blu-ice text-blu-electricHover' },
+  flexible: { label: 'Flexible', pill: 'border-blu-border bg-blu-warm text-blu-inkSecondary' },
 };
 
 export function lkrRange(min: number | null, max: number | null, tx: Translate): string | null {

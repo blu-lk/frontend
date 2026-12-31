@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BluLogo } from '@/components/brand/BluLogo';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -13,7 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { getDashboardHomeForUser, isAdminUser, useAuth } from '@/lib/auth';
 import { useLocale, type BluLocale, useT } from '@/lib/i18n';
 import { getSriLankanPhoneError } from '@/lib/phone';
 import type { ProfessionalProfileDetail, TaxonomiesBootstrap } from '@/types/pro';
@@ -53,7 +54,10 @@ export default function ProfessionalOnboardingPage() {
   const [loadingInit, setLoadingInit] = useState(true);
   const [profileHydrated, setProfileHydrated] = useState(false);
 
-  const DRAFT_KEY = 'blu_onboarding_draft_v1';
+  const [accountDetails, setAccountDetails] = useState<{ name: string; slug: string; whatsapp: string } | null>(null);
+
+  // One draft per account, so people sharing a phone or computer never see each other's details.
+  const DRAFT_KEY = `blu_onboarding_draft_v2_${user?.id}`;
 
   useEffect(() => {
     if (!loading && !authenticated) {
@@ -79,6 +83,12 @@ export default function ProfessionalOnboardingPage() {
     if (!authenticated || profileHydrated) return;
     let active = true;
     setLoadingInit(true);
+    try {
+      // The old draft was shared by every account on the device.
+      window.localStorage.removeItem('blu_onboarding_draft_v1');
+    } catch {
+      // ignore storage errors
+    }
     apiFetch<{
       has_profile: boolean;
       profile: ProfessionalProfileDetail | null;
@@ -143,11 +153,19 @@ export default function ProfessionalOnboardingPage() {
             // ignore storage errors
           }
 
-          setName(draft.name || me.legacy_prefill?.name || user?.display_name || '');
-          setSlug(urlHandle || draft.slug || me.legacy_prefill?.suggested_slug || '');
+          const own = {
+            name: me.legacy_prefill?.name || user?.display_name || '',
+            slug: me.legacy_prefill?.suggested_slug || '',
+            whatsapp: me.legacy_prefill?.whatsapp_number || '',
+          };
+          setAccountDetails(own);
+          // An admin account is named after the team, not the worker, so it starts empty.
+          const start = isAdminUser(user) ? { name: '', slug: '', whatsapp: '' } : own;
+          setName(draft.name ?? start.name);
+          setSlug(urlHandle || (draft.slug ?? start.slug));
           setHeadline(draft.headline || me.legacy_prefill?.headline || '');
           setBio(draft.bio || me.legacy_prefill?.bio || '');
-          setWhatsapp(draft.whatsapp || me.legacy_prefill?.whatsapp_number || '');
+          setWhatsapp(draft.whatsapp ?? start.whatsapp);
           if (draft.primaryCategoryId) setPrimaryCategoryId(draft.primaryCategoryId);
           if (draft.district) setDistrict(draft.district);
           if (typeof draft.yearsExperience === 'number') setYearsExperience(draft.yearsExperience);
@@ -162,7 +180,7 @@ export default function ProfessionalOnboardingPage() {
     return () => {
       active = false;
     };
-  }, [authenticated, profileHydrated, user?.display_name]);
+  }, [authenticated, profileHydrated, user, DRAFT_KEY]);
 
   // Persist unsaved onboarding fields locally across reloads
   useEffect(() => {
@@ -175,7 +193,7 @@ export default function ProfessionalOnboardingPage() {
     } catch {
       // ignore storage quota errors
     }
-  }, [profileHydrated, name, slug, headline, bio, primaryCategoryId, district, yearsExperience, whatsapp]);
+  }, [DRAFT_KEY, profileHydrated, name, slug, headline, bio, primaryCategoryId, district, yearsExperience, whatsapp]);
 
   const categories = taxonomies?.categories || [];
   const tier1 = categories.filter((c) => c.tier === 1);
@@ -256,34 +274,36 @@ export default function ProfessionalOnboardingPage() {
 
   if (loading || loadingInit) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-[#F7F6F2] p-8 text-sm text-[#525866]">
+      <div className="flex flex-1 items-center justify-center bg-blu-warm p-8 text-sm text-blu-inkSecondary">
         {tx('Preparing your Blu onboarding workspace...')}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] pb-16">
+    <div className="min-h-screen bg-blu-warm pb-16">
       {/* Minimal Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-blu-border bg-white/90 backdrop-blur-xl">
         <div className="blu-container flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <img src="/images/blu-logo.png" alt={tx('Blu')} className="h-8 w-8 rounded-full" />
-            <span className="font-display text-lg font-bold text-[#111318]">{tx('Blu')}</span>
+          <Link href="/" aria-label={tx('BLU Home')} className="inline-flex items-center">
+            <BluLogo variant="horizontal" theme="light" size="sm" />
           </Link>
 
           <div className="flex items-center gap-3">
             <Link
-              href="/dashboard"
-              className="text-xs font-semibold text-[#525866] hover:text-[#111318]"
+              href={getDashboardHomeForUser(user)}
+              className="inline-flex min-h-[44px] items-center rounded-full border border-blu-borderStrong px-5 text-sm font-semibold text-blu-ink hover:border-blu-ink"
             >
-              {tx('Skip to Dashboard')}
+              {tx('Skip for now')}
             </Link>
           </div>
         </div>
       </header>
 
       <main className="blu-container max-w-3xl pt-8 sm:pt-12">
+        <p className="mb-5 text-sm text-blu-inkSecondary">
+          {tx('This is optional. You can use Blu without a worker profile and create one later from your dashboard.')}
+        </p>
         {/* Progress Steps */}
         {taxonomyError && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
@@ -312,19 +332,19 @@ export default function ProfessionalOnboardingPage() {
                 onClick={() => setStep(num as 1 | 2 | 3)}
                 className={`flex flex-1 items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
                   active
-                    ? 'border-[#0055FF] bg-white text-[#111318]'
+                    ? 'border-blu-electric bg-white text-blu-ink'
                     : done
                     ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
-                    : 'border-[#E5E7EB] bg-white/60 text-[#6E6E73]'
+                    : 'border-blu-border bg-white/60 text-blu-inkMuted'
                 }`}
               >
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                     active
-                      ? 'bg-[#0055FF] text-white'
+                      ? 'bg-blu-electric text-white'
                       : done
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-[#F5F5F7] text-[#525866]'
+                      : 'bg-blu-iceSubtle text-blu-inkSecondary'
                   }`}
                 >
                   {done ? <Check className="h-3.5 w-3.5" /> : num}
@@ -337,7 +357,7 @@ export default function ProfessionalOnboardingPage() {
 
         {/* Legacy Worker Opt-In Notice */}
         {isLegacyWorker && (
-          <div className="mb-6 rounded-2xl border border-[#0055FF]/25 bg-[#F5F9FF] p-4 text-xs leading-relaxed text-[#1E3A8A]">
+          <div className="mb-6 rounded-2xl border border-blu-electric/25 bg-blu-ice p-4 text-xs leading-relaxed text-[#1E3A8A]">
             <p className="font-bold">{tx('Welcome back to the new Blu Professional Platform.')}</p>
             <p className="mt-1">
               {tx('Your existing Blu account, past verification status, and historical records are safely preserved. Nothing is published publicly until you review your details below and explicitly opt in.')}
@@ -351,20 +371,20 @@ export default function ProfessionalOnboardingPage() {
           </div>
         )}
 
-        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-9">
+        <div className="rounded-3xl border border-blu-border bg-white p-6 sm:p-9">
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h1 className="font-display text-2xl font-bold text-[#111318] sm:text-3xl">
+                <h1 className="font-display text-2xl font-bold text-blu-ink sm:text-3xl">
                   {dict.onboarding.title}
                 </h1>
-                <p className="mt-1.5 text-sm text-[#525866]">
+                <p className="mt-1.5 text-sm text-blu-inkSecondary">
                   {tx('Choose your primary profession and Sri Lankan district. You can add skills, NVQ certificates, and portfolio photos progressively later.')}
                 </p>
               </div>
 
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#0055FF]">
+                <span className="text-xs font-bold uppercase tracking-wider text-blu-electric">
                   {tx('Priority Technical Trades')}
                 </span>
                 <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
@@ -375,15 +395,15 @@ export default function ProfessionalOnboardingPage() {
                       onClick={() => setPrimaryCategoryId(cat.id)}
                       className={`rounded-2xl border p-4 text-left transition ${
                         Number(primaryCategoryId) === cat.id
-                          ? 'border-[#0055FF] bg-[#0055FF]/5 ring-1 ring-[#0055FF]'
-                          : 'border-[#E5E7EB] bg-[#F7F6F2]/50 hover:border-[#111318]'
+                          ? 'border-blu-electric bg-blu-electric/5 ring-1 ring-blu-electric'
+                          : 'border-blu-border bg-blu-warm/50 hover:border-blu-ink'
                       }`}
                     >
-                      <div className="font-display text-sm font-bold text-[#111318]">
+                      <div className="font-display text-sm font-bold text-blu-ink">
                         {cat.name}
                       </div>
                       {cat.description && (
-                        <p className="mt-1 text-xs text-[#525866] line-clamp-2">{tx(cat.description)}</p>
+                        <p className="mt-1 text-xs text-blu-inkSecondary line-clamp-2">{tx(cat.description)}</p>
                       )}
                     </button>
                   ))}
@@ -392,7 +412,7 @@ export default function ProfessionalOnboardingPage() {
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <label className="block sm:col-span-1">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Or Choose Any Trade')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Or Choose Any Trade')}</span>
                   <select
                     value={primaryCategoryId}
                     onChange={(e) => setPrimaryCategoryId(e.target.value ? Number(e.target.value) : '')}
@@ -408,7 +428,7 @@ export default function ProfessionalOnboardingPage() {
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Base District *')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Base District *')}</span>
                   <select
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
@@ -423,7 +443,7 @@ export default function ProfessionalOnboardingPage() {
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Years Experience')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Years Experience')}</span>
                   <input
                     type="number"
                     min={0}
@@ -449,7 +469,7 @@ export default function ProfessionalOnboardingPage() {
                     }
                     setStep(2);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#111318] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0055FF]"
+                  className="inline-flex items-center gap-2 rounded-full bg-blu-charcoal px-6 py-3 text-sm font-semibold text-white hover:bg-blu-electric"
                 >
                   {tx('Continue')}
                   <ArrowRight className="h-4 w-4" />
@@ -461,17 +481,47 @@ export default function ProfessionalOnboardingPage() {
           {step === 2 && (
             <div className="space-y-5">
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#111318]">
+                <h2 className="font-display text-2xl font-bold text-blu-ink">
                   {tx('Define your professional identity')}
                 </h2>
-                <p className="mt-1 text-sm text-[#525866]">
+                <p className="mt-1 text-sm text-blu-inkSecondary">
                   {tx('This powers your public profile, digital Blu Card, and downloadable PDF CV.')}
                 </p>
+                {accountDetails && (
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-blu-electric">
+                    <button
+                      type="button"
+                      className="min-h-[40px] hover:underline"
+                      onClick={() => {
+                        setName(accountDetails.name);
+                        setSlug(accountDetails.slug);
+                        setWhatsapp(accountDetails.whatsapp);
+                      }}
+                    >
+                      {tx('Use my account details')}
+                    </button>
+                    {(name || slug || headline || bio || whatsapp) && (
+                      <button
+                        type="button"
+                        className="min-h-[40px] hover:underline"
+                        onClick={() => {
+                          setName('');
+                          setSlug('');
+                          setHeadline('');
+                          setBio('');
+                          setWhatsapp('');
+                        }}
+                      >
+                        {tx('Clear these details')}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Display Name *')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Display Name *')}</span>
                   <input
                     type="text"
                     value={name}
@@ -481,7 +531,7 @@ export default function ProfessionalOnboardingPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">
+                  <span className="text-xs font-semibold text-blu-ink">
                     {tx('Public Handle (blu.lk/in/...)')}
                   </span>
                   <input
@@ -495,7 +545,7 @@ export default function ProfessionalOnboardingPage() {
               </div>
 
               <label className="block">
-                <span className="text-xs font-semibold text-[#111318]">
+                <span className="text-xs font-semibold text-blu-ink">
                   {tx('Professional Headline * (English, Sinhala, or Tamil supported)')}
                 </span>
                 <input
@@ -508,7 +558,7 @@ export default function ProfessionalOnboardingPage() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-semibold text-[#111318]">
+                <span className="text-xs font-semibold text-blu-ink">
                   {tx('Short Professional Bio (Optional)')}
                 </span>
                 <textarea
@@ -522,7 +572,7 @@ export default function ProfessionalOnboardingPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">
+                  <span className="text-xs font-semibold text-blu-ink">
                     {tx('WhatsApp / Contact Number (Optional)')}
                   </span>
                   <input
@@ -534,21 +584,21 @@ export default function ProfessionalOnboardingPage() {
                   />
                 </label>
                 <div className="flex flex-col justify-center gap-2 pt-3">
-                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#111318]">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-blu-ink">
                     <input
                       type="checkbox"
                       checked={openToWork}
                       onChange={(e) => setOpenToWork(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#0055FF]"
+                      className="h-4 w-4 rounded accent-blu-electric"
                     />
                     {tx('Open to full-time employment')}
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#111318]">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-blu-ink">
                     <input
                       type="checkbox"
                       checked={availableForContract}
                       onChange={(e) => setAvailableForContract(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#0055FF]"
+                      className="h-4 w-4 rounded accent-blu-electric"
                     />
                     {tx('Available for contract / project work')}
                   </label>
@@ -559,7 +609,7 @@ export default function ProfessionalOnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] px-5 py-2.5 text-xs font-semibold text-[#111318]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong px-5 py-2.5 text-xs font-semibold text-blu-ink"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   {tx('Back')}
@@ -574,7 +624,7 @@ export default function ProfessionalOnboardingPage() {
                     setError('');
                     setStep(3);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#111318] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0055FF]"
+                  className="inline-flex items-center gap-2 rounded-full bg-blu-charcoal px-6 py-3 text-sm font-semibold text-white hover:bg-blu-electric"
                 >
                   {tx('Preview & Privacy')}
                   <ArrowRight className="h-4 w-4" />
@@ -586,51 +636,51 @@ export default function ProfessionalOnboardingPage() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#111318]">
+                <h2 className="font-display text-2xl font-bold text-blu-ink">
                   {tx('Preview identity & confirm privacy')}
                 </h2>
-                <p className="mt-1 text-sm text-[#525866]">
+                <p className="mt-1 text-sm text-blu-inkSecondary">
                   {tx('Review your live Blu Card preview and decide how your profile appears online.')}
                 </p>
               </div>
 
               {/* Live Blu Card Preview */}
-              <div className="rounded-2xl bg-[#111318] p-6 text-white">
+              <div className="rounded-2xl bg-blu-charcoal p-6 text-white">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-sky">
                       {tx('Live Blu Identity Preview')}
                     </p>
                     <h3 className="mt-2 font-display text-2xl font-bold">{name || tx('Your Name')}</h3>
-                    <p className="mt-0.5 text-sm text-[#D1D5DB]">{headline}</p>
-                    <p className="mt-2 flex items-center gap-1.5 text-xs text-[#9CA3AF]">
+                    <p className="mt-0.5 text-sm text-blu-darkSecondary">{headline}</p>
+                    <p className="mt-2 flex items-center gap-1.5 text-xs text-blu-darkMuted">
                       <MapPin className="h-3.5 w-3.5" />
                       {tx('{0} · {1}, Sri Lanka · {2} yrs exp', [selectedCategory?.name, district, yearsExperience])}
                     </p>
                   </div>
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-[#111318]">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-blu-ink">
                     <QrCode className="h-9 w-9" />
                   </div>
                 </div>
-                <p className="mt-4 border-t border-white/10 pt-3 font-mono text-xs text-[#9CA3AF]">
+                <p className="mt-4 border-t border-white/10 pt-3 font-mono text-xs text-blu-darkMuted">
                   blu.lk/in/{slug || 'your-handle'}
                 </p>
               </div>
 
               {/* Privacy & Contact Controls */}
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/70 p-4 space-y-2.5">
-                  <p className="text-xs font-bold text-[#111318]">{tx('Visibility Mode')}</p>
+                <div className="rounded-2xl border border-blu-border bg-blu-warm/70 p-4 space-y-2.5">
+                  <p className="text-xs font-bold text-blu-ink">{tx('Visibility Mode')}</p>
                   <label className="flex cursor-pointer items-start gap-2 text-xs">
                     <input
                       type="radio"
                       name="visibility"
                       checked={visibility === 'public'}
                       onChange={() => setVisibility('public')}
-                      className="mt-0.5 accent-[#0055FF]"
+                      className="mt-0.5 accent-blu-electric"
                     />
                     <span>
-                      <strong className="text-[#111318]">{tx('Public Directory')}</strong>{' '}{tx('(discoverable in search & shareable link)')}
+                      <strong className="text-blu-ink">{tx('Public Directory')}</strong>{' '}{tx('(discoverable in search & shareable link)')}
                     </span>
                   </label>
                   <label className="flex cursor-pointer items-start gap-2 text-xs">
@@ -639,51 +689,51 @@ export default function ProfessionalOnboardingPage() {
                       name="visibility"
                       checked={visibility === 'unlisted'}
                       onChange={() => setVisibility('unlisted')}
-                      className="mt-0.5 accent-[#0055FF]"
+                      className="mt-0.5 accent-blu-electric"
                     />
                     <span>
-                      <strong className="text-[#111318]">{tx('Unlisted Link Only')}</strong>{' '}{tx('(accessible via your Blu Card QR, hidden from public directory)')}
+                      <strong className="text-blu-ink">{tx('Unlisted Link Only')}</strong>{' '}{tx('(accessible via your Blu Card QR, hidden from public directory)')}
                     </span>
                   </label>
                   {visibility === 'public' && (
-                    <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs text-[#525866]">
+                    <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs text-blu-inkSecondary">
                       <input
                         type="checkbox"
                         checked={indexable}
                         onChange={(e) => setIndexable(e.target.checked)}
-                        className="h-4 w-4 rounded accent-[#0055FF]"
+                        className="h-4 w-4 rounded accent-blu-electric"
                       />
                       {tx('Allow Google & search engine indexing')}
                     </label>
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/70 p-4 space-y-2.5">
-                  <p className="text-xs font-bold text-[#111318]">{tx('Contact Preferences')}</p>
-                  <label className="flex cursor-pointer items-center gap-2 text-xs text-[#111318]">
+                <div className="rounded-2xl border border-blu-border bg-blu-warm/70 p-4 space-y-2.5">
+                  <p className="text-xs font-bold text-blu-ink">{tx('Contact Preferences')}</p>
+                  <label className="flex cursor-pointer items-center gap-2 text-xs text-blu-ink">
                     <input
                       type="checkbox"
                       checked={showWhatsapp}
                       onChange={(e) => setShowWhatsapp(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#0055FF]"
+                      className="h-4 w-4 rounded accent-blu-electric"
                     />
                     {tx('Allow WhatsApp contact reveal')}
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-xs text-[#111318]">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs text-blu-ink">
                     <input
                       type="checkbox"
                       checked={showPhone}
                       onChange={(e) => setShowPhone(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#0055FF]"
+                      className="h-4 w-4 rounded accent-blu-electric"
                     />
                     {tx('Allow direct phone reveal')}
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-xs text-[#111318]">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs text-blu-ink">
                     <input
                       type="checkbox"
                       checked={showEmail}
                       onChange={(e) => setShowEmail(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#0055FF]"
+                      className="h-4 w-4 rounded accent-blu-electric"
                     />
                     {tx('Allow email address reveal')}
                   </label>
@@ -691,15 +741,15 @@ export default function ProfessionalOnboardingPage() {
               </div>
 
               {/* Explicit Publication Consent Checkbox */}
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#0055FF]/30 bg-[#F5F9FF] p-4 text-xs leading-relaxed text-[#111318]">
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-blu-electric/30 bg-blu-ice p-4 text-xs leading-relaxed text-blu-ink">
                 <input
                   type="checkbox"
                   checked={publicationConsent}
                   onChange={(e) => setPublicationConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#0055FF]"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded accent-blu-electric"
                 />
                 <span>
-                  <strong className="inline-flex items-center gap-1 text-[#0055FF]">
+                  <strong className="inline-flex items-center gap-1 text-blu-electric">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     {tx('Explicit Publication Consent:')}
                   </strong>{' '}{tx('I confirm the professional details above are accurate and consent to publishing my Blu Professional Profile under the visibility and contact settings selected above. I can change privacy settings or unpublish anytime.')}
@@ -710,7 +760,7 @@ export default function ProfessionalOnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] px-5 py-2.5 text-xs font-semibold text-[#111318]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-blu-borderStrong px-5 py-2.5 text-xs font-semibold text-blu-ink"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   {tx('Back')}
@@ -720,7 +770,7 @@ export default function ProfessionalOnboardingPage() {
                     type="button"
                     disabled={saving}
                     onClick={() => saveProfileAndProceed(false)}
-                    className="inline-flex items-center justify-center rounded-full border border-[#111318] bg-white px-5 py-2.5 text-xs font-semibold text-[#111318] hover:bg-[#F7F6F2] disabled:opacity-60"
+                    className="inline-flex items-center justify-center rounded-full border border-blu-ink bg-white px-5 py-2.5 text-xs font-semibold text-blu-ink hover:bg-blu-warm disabled:opacity-60"
                   >
                     {dict.onboarding.saveDraft}
                   </button>
@@ -728,7 +778,7 @@ export default function ProfessionalOnboardingPage() {
                     type="button"
                     disabled={saving}
                     onClick={() => saveProfileAndProceed(true)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0055FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-blu-electric px-6 py-2.5 text-xs font-semibold text-white hover:bg-blu-electricHover disabled:opacity-60"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     {saving ? tx('Publishing...') : dict.onboarding.publishCta}

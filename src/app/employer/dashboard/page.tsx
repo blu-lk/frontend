@@ -338,24 +338,24 @@ export default function EmployerDashboardPage() {
 
   if (loading || loadingInit || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] text-sm text-[#525866]">
+      <div className="flex min-h-screen items-center justify-center bg-blu-warm text-sm text-blu-inkSecondary">
         {tx('Loading Employer Workspace...')}
       </div>
     );
   }
 
   const invitesBox = pendingInvites.length > 0 && (
-    <div className="rounded-2xl border border-[#0055FF]/25 bg-[#F5F9FF] p-4 text-left space-y-2">
-      <p className="text-xs font-bold text-[#0055FF]">{tx('Pending Team Invitations')}</p>
+    <div className="rounded-2xl border border-blu-electric/25 bg-blu-ice p-4 text-left space-y-2">
+      <p className="text-xs font-bold text-blu-electric">{tx('Pending Team Invitations')}</p>
       {pendingInvites.map((inv) => (
         <div key={inv.id} className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-[#111318]">
+          <span className="font-semibold text-blu-ink">
             {inv.company_name} ({tx(inv.role)})
           </span>
           <button
             type="button"
             onClick={() => acceptInvite({ invitation_id: inv.id })}
-            className="rounded-full bg-[#0055FF] px-3 py-1 text-xs font-semibold text-white"
+            className="rounded-full bg-blu-electric px-3 py-1 text-xs font-semibold text-white"
           >
             {tx('Accept')}
           </button>
@@ -366,13 +366,13 @@ export default function EmployerDashboardPage() {
 
   if (myCompanies.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-4 py-12">
-        <div className="w-full max-w-lg rounded-3xl border border-[#E5E7EB] bg-white p-8 space-y-5 text-center">
-          <Building2 className="mx-auto h-10 w-10 text-[#0055FF]" />
-          <h1 className="font-display text-2xl font-bold text-[#111318]">
+      <div className="flex min-h-screen items-center justify-center bg-blu-warm px-4 py-12">
+        <div className="w-full max-w-lg rounded-3xl border border-blu-border bg-white p-8 space-y-5 text-center">
+          <Building2 className="mx-auto h-10 w-10 text-blu-electric" />
+          <h1 className="font-display text-2xl font-bold text-blu-ink">
             {tx('Set up your Blu Employer Workspace')}
           </h1>
-          <p className="text-sm text-[#525866]">
+          <p className="text-sm text-blu-inkSecondary">
             {tx('Register your company to publish domestic skilled vacancies, verify employee affiliations, and manage candidates in one place.')}
           </p>
 
@@ -386,13 +386,13 @@ export default function EmployerDashboardPage() {
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               href="/companies/register"
-              className="rounded-full bg-[#0055FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC]"
+              className="rounded-full bg-blu-electric px-6 py-2.5 text-xs font-semibold text-white hover:bg-blu-electricHover"
             >
               {tx('Register Company')}
             </Link>
             <Link
               href="/dashboard"
-              className="rounded-full border border-[#D2D2D7] px-6 py-2.5 text-xs font-semibold text-[#111318]"
+              className="rounded-full border border-blu-borderStrong px-6 py-2.5 text-xs font-semibold text-blu-ink"
             >
               {tx('Back to Professional Dashboard')}
             </Link>
@@ -444,7 +444,7 @@ export default function EmployerDashboardPage() {
           <Link
             href={`/company/${activeCompany.slug}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
           >
             {tx('View Company Page')}{' '}<ExternalLink className="h-3.5 w-3.5" />
           </Link>
@@ -478,10 +478,10 @@ export default function EmployerDashboardPage() {
               ['Pending Affiliations', String(dashMetrics.pending_affiliations ?? 0)],
               ['Company Followers', String(dashMetrics.followers_count ?? 0)],
             ].map(([label, val]) => (
-              <div key={label} className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                <p className="text-xs font-medium text-[#6E6E73]">{tx(label)}</p>
+              <div key={label} className="rounded-2xl border border-blu-border bg-white p-5">
+                <p className="text-xs font-medium text-blu-inkMuted">{tx(label)}</p>
                 <p
-                  className={`mt-1.5 break-words font-display font-bold capitalize text-[#111318] tabular-nums ${
+                  className={`mt-1.5 break-words font-display font-bold capitalize text-blu-ink tabular-nums ${
                     /\d/.test(val) ? 'text-2xl' : 'text-base leading-8'
                   }`}
                 >
@@ -491,14 +491,14 @@ export default function EmployerDashboardPage() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-display text-base font-bold text-[#111318]">
+              <h2 className="font-display text-base font-bold text-blu-ink">
                 {activeCompany.is_verified
                   ? tx('Verified Employer Ready to Hire')
                   : tx('Complete Company Verification')}
               </h2>
-              <p className="mt-1 text-xs text-[#525866]">
+              <p className="mt-1 text-xs text-blu-inkSecondary">
                 {activeCompany.is_verified
                   ? tx('Your company page displays the Blu Verified Employer badge across vacancies and team affiliations.')
                   : tx('Submit your Sri Lanka Business Registration (BR) to earn Verified Employer status.')}
@@ -509,7 +509,7 @@ export default function EmployerDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setTab('verification')}
-                  className="rounded-full border border-[#0055FF] px-4 py-2 text-xs font-semibold text-[#0055FF]"
+                  className="rounded-full border border-blu-electric px-4 py-2 text-xs font-semibold text-blu-electric"
                 >
                   {tx('Submit Verification')}
                 </button>
@@ -517,7 +517,7 @@ export default function EmployerDashboardPage() {
               <button
                 type="button"
                 onClick={() => setTab('opportunities')}
-                className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white"
+                className="rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white"
               >
                 {tx('Post Opportunity')}
               </button>
@@ -528,8 +528,8 @@ export default function EmployerDashboardPage() {
 
       {/* 2. COMPANY PROFILE */}
       {tab === 'profile' && activeCompany && (
-        <form onSubmit={saveCompanyProfile} className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-          <h2 className="font-display text-base font-bold text-[#111318]">{tx('Edit Company Profile')}</h2>
+        <form onSubmit={saveCompanyProfile} className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
+          <h2 className="font-display text-base font-bold text-blu-ink">{tx('Edit Company Profile')}</h2>
           {membership?.can_manage && (
             <CompanyMediaUploader company={activeCompany} onUpdated={loadActiveCompanyData} />
           )}
@@ -572,7 +572,7 @@ export default function EmployerDashboardPage() {
             </label>
           </div>
           {membership?.can_manage && (
-            <button type="submit" className="rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white">
+            <button type="submit" className="rounded-full bg-blu-electric px-5 py-2.5 text-xs font-semibold text-white">
               {tx('Save Company Profile')}
             </button>
           )}
@@ -606,7 +606,7 @@ export default function EmployerDashboardPage() {
         membership.can_recruit ? (
           <EmployerContactRequestsTab key={activeCompanyId} companyId={activeCompanyId} />
         ) : (
-          <p className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-xs text-[#6E6E73]">
+          <p className="rounded-2xl border border-blu-border bg-white p-6 text-xs text-blu-inkMuted">
             {tx('Only owners, administrators and recruiters can see contact requests.')}
           </p>
         )
@@ -616,12 +616,12 @@ export default function EmployerDashboardPage() {
       {tab === 'team' && (
         <div className="space-y-6">
           {/* Employee Affiliation Verification Requests */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
             <div>
-              <h2 className="font-display text-base font-bold text-[#111318]">
+              <h2 className="font-display text-base font-bold text-blu-ink">
                 {tx('Employee Affiliation Verification ({0})', [affiliations.length])}
               </h2>
-              <p className="text-xs text-[#6E6E73]">
+              <p className="text-xs text-blu-inkMuted">
                 {tx('Confirm whether these professionals have worked with your company. Employers can verify or decline affiliation claims without altering personal worker profiles.')}
               </p>
             </div>
@@ -631,16 +631,16 @@ export default function EmployerDashboardPage() {
               </p>
             )}
             {affiliations.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">{tx('No affiliation requests yet.')}</p>
+              <p className="text-xs text-blu-inkMuted">{tx('No affiliation requests yet.')}</p>
             ) : (
-              <div className="divide-y divide-[#F0F0F2]">
+              <div className="divide-y divide-blu-iceSubtle">
                 {affiliations.map((aff) => (
                   <div key={aff.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
-                      <p className="font-display text-sm font-bold text-[#111318]">
+                      <p className="font-display text-sm font-bold text-blu-ink">
                         {aff.professional?.name || tx('Professional')} · {aff.job_title}
                       </p>
-                      <p className="text-xs text-[#525866]">
+                      <p className="text-xs text-blu-inkSecondary">
                         {tx('Status:')}{' '}<strong className="capitalize">{tx(aff.affiliation_status)}</strong>{' '}
                         {aff.is_current ? tx('· Current Employee') : ''}
                       </p>
@@ -689,13 +689,13 @@ export default function EmployerDashboardPage() {
       {/* 8. COMPANY VERIFICATION */}
       {tab === 'verification' && activeCompany && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-base font-bold text-[#111318]">
+                <h2 className="font-display text-base font-bold text-blu-ink">
                   {tx('Employer Business Verification')}
                 </h2>
-                <p className="text-xs text-[#6E6E73]">
+                <p className="text-xs text-blu-inkMuted">
                   {tx('Documents are stored in private non-public storage and reviewed by Blu moderators.')}
                 </p>
               </div>
@@ -715,7 +715,7 @@ export default function EmployerDashboardPage() {
               </p>
             )}
             {membership?.can_manage && (
-              <form onSubmit={submitVerification} className="grid gap-3.5 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
+              <form onSubmit={submitVerification} className="grid gap-3.5 rounded-xl bg-blu-warm p-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="text-xs font-semibold">{tx('Document Type')}</span>
                   <select value={verDocType} onChange={(e) => setVerDocType(e.target.value)} className="blu-input mt-1 text-xs">
@@ -743,7 +743,7 @@ export default function EmployerDashboardPage() {
                     type="file"
                     accept=".pdf,image/*"
                     onChange={(e) => setVerFile(e.target.files?.[0] || null)}
-                    className="mt-1 block w-full text-xs text-[#525866]"
+                    className="mt-1 block w-full text-xs text-blu-inkSecondary"
                   />
                 </label>
                 <label className="block sm:col-span-2">
@@ -759,7 +759,7 @@ export default function EmployerDashboardPage() {
                 <div className="sm:col-span-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-5 py-2.5 text-xs font-semibold text-white"
                   >
                     <Upload className="h-3.5 w-3.5" />{' '}{tx('Submit Company Verification')}
                   </button>
@@ -768,13 +768,13 @@ export default function EmployerDashboardPage() {
             )}
 
             {verRecords.length > 0 && (
-              <div className="divide-y divide-[#F0F0F2] pt-2">
+              <div className="divide-y divide-blu-iceSubtle pt-2">
                 {verRecords.map((rec) => (
                   <div key={rec.id} className="flex items-center justify-between py-2.5 text-xs">
                     <span>
                       <strong>{tx(rec.document_type.replace('_', ' '))}</strong>{' '}{tx('· Ref: {0}', [rec.br_reference])}
                     </span>
-                    <span className="rounded-full bg-[#F7F6F2] px-2.5 py-0.5 font-bold uppercase">
+                    <span className="rounded-full bg-blu-warm px-2.5 py-0.5 font-bold uppercase">
                       {tx(rec.status)}
                     </span>
                   </div>
@@ -788,11 +788,11 @@ export default function EmployerDashboardPage() {
       {/* 9. SETTINGS & COMPANY SWITCHER */}
       {tab === 'settings' && activeCompany && (
         <div className="space-y-6">
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
-          <h2 className="font-display text-base font-bold text-[#111318]">
+        <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-5">
+          <h2 className="font-display text-base font-bold text-blu-ink">
             {tx('Workspace Settings & Pilot Entitlements')}
           </h2>
-          <div className="rounded-xl bg-[#F7F6F2] p-4 text-xs space-y-1.5">
+          <div className="rounded-xl bg-blu-warm p-4 text-xs space-y-1.5">
             <p>
               <strong>{tx('Current Plan Tier:')}</strong>{' '}{tx('Free pilot. No billing is active during the Sri Lanka employer pilot.')}
             </p>
@@ -802,7 +802,7 @@ export default function EmployerDashboardPage() {
           </div>
           {myCompanies.length > 1 && (
             <div>
-              <p className="text-xs font-semibold text-[#111318]">{tx('Switch Active Organization')}</p>
+              <p className="text-xs font-semibold text-blu-ink">{tx('Switch Active Organization')}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {myCompanies.map((mc) => (
                   <button
@@ -811,8 +811,8 @@ export default function EmployerDashboardPage() {
                     onClick={() => setActiveCompanyId(mc.company.id)}
                     className={`rounded-full px-4 py-2 text-xs font-semibold ${
                       mc.company.id === activeCompanyId
-                        ? 'bg-[#0055FF] text-white'
-                        : 'border border-[#E5E7EB] bg-white text-[#111318]'
+                        ? 'bg-blu-electric text-white'
+                        : 'border border-blu-border bg-white text-blu-ink'
                     }`}
                   >
                     {mc.company.name} ({tx(mc.role)})
@@ -821,10 +821,10 @@ export default function EmployerDashboardPage() {
               </div>
             </div>
           )}
-          <div className="border-t border-[#E5E7EB] pt-4">
+          <div className="border-t border-blu-border pt-4">
             <Link
               href="/companies/register"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#111318] px-4 py-2 text-xs font-semibold text-[#111318] hover:bg-[#111318] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-blu-ink px-4 py-2 text-xs font-semibold text-blu-ink hover:bg-blu-charcoal hover:text-white"
             >
               {tx('Register Another Organization')}
             </Link>

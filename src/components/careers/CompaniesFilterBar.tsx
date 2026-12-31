@@ -56,10 +56,10 @@ export function CompaniesFilterBar({
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-3.5 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm sm:grid-cols-12 sm:items-center"
+      className="grid gap-3.5 rounded-2xl border border-blu-border bg-white p-5 shadow-sm sm:grid-cols-12 sm:items-center"
     >
       <div className="relative sm:col-span-5">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
         <input
           type="text"
           aria-label={tx('Search companies and employers')}
@@ -81,19 +81,19 @@ export function CompaniesFilterBar({
         />
       </div>
 
-      <label className="flex min-h-[46px] cursor-pointer items-center gap-2.5 px-2 text-sm font-semibold text-[#111318] sm:col-span-2">
+      <label className="flex min-h-[46px] cursor-pointer items-center gap-2.5 px-2 text-sm font-semibold text-blu-ink sm:col-span-2">
         <input
           type="checkbox"
           checked={verifiedOnly}
           onChange={(e) => setVerifiedOnly(e.target.checked)}
-          className="h-4 w-4 rounded accent-[#0055FF]"
+          className="h-4 w-4 rounded accent-blu-electric"
         />
         <span>{tx('Verified only')}</span>
       </label>
 
       <button
         type="submit"
-        className="min-h-[48px] rounded-xl bg-[#1D212A] px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-[#0055FF] sm:col-span-2"
+        className="min-h-[48px] rounded-xl bg-blu-charcoal2 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-blu-electric sm:col-span-2"
       >
         {tx('Filter')}
       </button>

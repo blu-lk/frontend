@@ -176,13 +176,13 @@ export function ProfileNetworkActions({
             type="button"
             disabled={busy}
             onClick={acceptConnect}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0044CC]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blu-electricHover"
           >
             <Check className="h-3.5 w-3.5" />
             {tx('Accept Connection')}
           </button>
         ) : rel.connection?.status === 'pending' ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F7F6F2] px-3.5 py-1.5 text-xs font-semibold text-[#525866]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-blu-warm px-3.5 py-1.5 text-xs font-semibold text-blu-inkSecondary">
             <Clock className="h-3.5 w-3.5" />
             {tx('Request Pending')}
           </span>
@@ -191,7 +191,7 @@ export function ProfileNetworkActions({
             type="button"
             disabled={busy}
             onClick={sendConnect}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0044CC]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blu-electricHover"
           >
             <UserPlus className="h-3.5 w-3.5" />
             {tx('Connect')}
@@ -204,8 +204,8 @@ export function ProfileNetworkActions({
           onClick={toggleFollow}
           className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
             rel.is_following
-              ? 'border-[#111318] bg-[#111318] text-white'
-              : 'border-[#D2D2D7] bg-white text-[#111318] hover:border-[#111318]'
+              ? 'border-blu-ink bg-blu-charcoal text-white'
+              : 'border-blu-borderStrong bg-white text-blu-ink hover:border-blu-ink'
           }`}
         >
           <Bell className="h-3.5 w-3.5" />
@@ -215,7 +215,7 @@ export function ProfileNetworkActions({
         <button
           type="button"
           onClick={() => setRecOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111318] hover:border-[#0055FF] hover:text-[#0055FF]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 text-xs font-semibold text-blu-ink hover:border-blu-electric hover:text-blu-electric"
         >
           <Award className="h-3.5 w-3.5" />
           {tx('Recommend')}
@@ -225,23 +225,23 @@ export function ProfileNetworkActions({
           type="button"
           disabled={busy}
           onClick={blockPeer}
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-[#6E6E73] hover:bg-rose-50 hover:text-rose-700"
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-blu-inkMuted hover:bg-rose-50 hover:text-rose-700"
         >
           <Ban className="h-3.5 w-3.5" />
           {tx('Block')}
         </button>
       </div>
 
-      {notice && <p className="text-xs font-semibold text-[#0055FF]">{notice}</p>}
+      {notice && <p className="text-xs font-semibold text-blu-electric">{notice}</p>}
 
       {recOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form onSubmit={submitRec} className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div>
-              <h3 className="font-display text-lg font-bold text-[#111318]">
+              <h3 className="font-display text-lg font-bold text-blu-ink">
                 {tx('Recommend {0}', [profileName])}
               </h3>
-              <p className="mt-1 text-xs text-[#525866]">
+              <p className="mt-1 text-xs text-blu-inkSecondary">
                 {tx('Recommendations appear only after {0} approves them. Verified Employer Affiliation labels apply automatically only when confirmed work history exists.', [profileName])}
               </p>
             </div>
@@ -253,7 +253,7 @@ export function ProfileNetworkActions({
             )}
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">{tx('Working Relationship *')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Working Relationship *')}</span>
               <select value={relType} onChange={(e) => setRelType(e.target.value)} className="blu-input mt-1 text-xs">
                 <option value="current_employer">{tx('Current Employer')}</option>
                 <option value="former_employer">{tx('Former Employer')}</option>
@@ -265,7 +265,7 @@ export function ProfileNetworkActions({
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">{tx('Project or Workplace Context (Optional)')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Project or Workplace Context (Optional)')}</span>
               <input
                 type="text"
                 value={relContext}
@@ -276,7 +276,7 @@ export function ProfileNetworkActions({
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">{tx('Recommendation *')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Recommendation *')}</span>
               <textarea
                 required
                 minLength={20}
@@ -292,14 +292,14 @@ export function ProfileNetworkActions({
               <button
                 type="button"
                 onClick={() => setRecOpen(false)}
-                className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold"
+                className="rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold"
               >
                 {tx('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-full bg-[#0055FF] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0044CC]"
+                className="rounded-full bg-blu-electric px-5 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
               >
                 {tx('Submit Recommendation')}
               </button>

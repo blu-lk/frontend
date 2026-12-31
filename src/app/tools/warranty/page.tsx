@@ -351,7 +351,7 @@ export default function WarrantyCertificatePage() {
       actions={
         <>
           {myProfile && (
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 text-xs font-semibold text-[#111318]">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink">
               <input
                 type="checkbox"
                 checked={includeProfileBranding}
@@ -368,7 +368,7 @@ export default function WarrantyCertificatePage() {
                     }
                   }
                 }}
-                className="h-3.5 w-3.5 rounded accent-[#0055FF]"
+                className="h-3.5 w-3.5 rounded accent-blu-electric"
               />
               {tx('Add my blu.lk/in/{0} link', [myProfile.slug])}
             </label>
@@ -417,35 +417,35 @@ export default function WarrantyCertificatePage() {
         <div className="blu-card p-6 space-y-5 lg:col-span-6">
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <label htmlFor="war-cert-no" className="text-xs font-semibold text-[#1D1D1F]">{tx('Certificate Reference')}</label>
+              <label htmlFor="war-cert-no" className="text-xs font-semibold text-blu-ink">{tx('Certificate Reference')}</label>
               <input id="war-cert-no" value={certNo} onChange={(e) => setCertNo(e.target.value)} className="blu-input mt-1 !py-2 !text-xs font-mono" />
             </div>
             <div>
-              <label htmlFor="war-trade" className="text-xs font-semibold text-[#1D1D1F]">{tx('Service Trade')}</label>
+              <label htmlFor="war-trade" className="text-xs font-semibold text-blu-ink">{tx('Service Trade')}</label>
               <input id="war-trade" value={trade} onChange={(e) => setTrade(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label htmlFor="war-tech-name" className="text-xs font-semibold text-[#1D1D1F]">{tx('Technician / Company')}</label>
+              <label htmlFor="war-tech-name" className="text-xs font-semibold text-blu-ink">{tx('Technician / Company')}</label>
               <input id="war-tech-name" value={techName} onChange={(e) => setTechName(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label htmlFor="war-tech-phone" className="text-xs font-semibold text-[#1D1D1F]">{tx('Technician Phone')}</label>
+              <label htmlFor="war-tech-phone" className="text-xs font-semibold text-blu-ink">{tx('Technician Phone')}</label>
               <input id="war-tech-phone" value={techPhone} onChange={(e) => setTechPhone(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label htmlFor="war-cust-name" className="text-xs font-semibold text-[#1D1D1F]">{tx('Customer Name')}</label>
+              <label htmlFor="war-cust-name" className="text-xs font-semibold text-blu-ink">{tx('Customer Name')}</label>
               <input id="war-cust-name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label htmlFor="war-cust-addr" className="text-xs font-semibold text-[#1D1D1F]">{tx('Property Address')}</label>
+              <label htmlFor="war-cust-addr" className="text-xs font-semibold text-blu-ink">{tx('Property Address')}</label>
               <input id="war-cust-addr" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label htmlFor="war-date" className="text-xs font-semibold text-[#1D1D1F]">{tx('Completion Date')}</label>
+              <label htmlFor="war-date" className="text-xs font-semibold text-blu-ink">{tx('Completion Date')}</label>
               <input id="war-date" type="date" value={completedDate} onChange={(e) => setCompletedDate(e.target.value)} className="blu-input mt-1 !py-2 !text-xs" />
             </div>
             <div>
-              <label htmlFor="war-period" className="text-xs font-semibold text-[#1D1D1F]">{tx('Warranty Period')}</label>
+              <label htmlFor="war-period" className="text-xs font-semibold text-blu-ink">{tx('Warranty Period')}</label>
               <select
                 id="war-period"
                 value={warrantyDays}
@@ -462,14 +462,14 @@ export default function WarrantyCertificatePage() {
           </div>
 
           <div>
-            <label htmlFor="war-summary" className="text-xs font-semibold text-[#1D1D1F]">{tx('Work Performed Summary')}</label>
+            <label htmlFor="war-summary" className="text-xs font-semibold text-blu-ink">{tx('Work Performed Summary')}</label>
             <textarea id="war-summary" rows={3} value={workSummary} onChange={(e) => setWorkSummary(e.target.value)} className="blu-input mt-1 !text-xs" />
           </div>
 
           {/* Parts & Labor */}
-          <div className="border-t border-[#E5E5EA] pt-4 space-y-3">
+          <div className="border-t border-blu-border pt-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-blu-inkMuted">
                 {tx('Labor & Spare Parts (LKR)')}
               </span>
               <button
@@ -477,14 +477,14 @@ export default function WarrantyCertificatePage() {
                 onClick={() =>
                   setParts((prev) => [...prev, { id: `pt${Date.now()}`, name: 'Replacement Part', cost: 0 }])
                 }
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055FF]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-blu-electric"
               >
                 <Plus className="h-3.5 w-3.5" />{' '}{tx('Add Part')}
               </button>
             </div>
 
             <div className="flex items-center gap-2">
-              <label htmlFor="war-labor" className="flex-1 text-xs font-semibold text-[#1D1D1F]">{tx('Service / Labor Charge')}</label>
+              <label htmlFor="war-labor" className="flex-1 text-xs font-semibold text-blu-ink">{tx('Service / Labor Charge')}</label>
               <input
                 id="war-labor"
                 type="number"
@@ -534,12 +534,12 @@ export default function WarrantyCertificatePage() {
           </div>
 
           <div>
-            <label htmlFor="war-terms" className="text-xs font-semibold text-[#1D1D1F]">{tx('Warranty Terms')}</label>
+            <label htmlFor="war-terms" className="text-xs font-semibold text-blu-ink">{tx('Warranty Terms')}</label>
             <textarea id="war-terms" rows={2} value={terms} onChange={(e) => setTerms(e.target.value)} className="blu-input mt-1 !text-xs" />
           </div>
 
           {/* Dual Live Touch Signature Pads */}
-          <div className="grid gap-4 border-t border-[#E5E5EA] pt-4 sm:grid-cols-2">
+          <div className="grid gap-4 border-t border-blu-border pt-4 sm:grid-cols-2">
             <SignaturePad label={tx('Technician Signature')} height={116} onChange={setTechSig} />
             <SignaturePad label={tx('Customer Sign-Off')} height={116} onChange={setCustomerSig} />
           </div>
@@ -547,54 +547,54 @@ export default function WarrantyCertificatePage() {
 
         {/* RIGHT LIVE CERTIFICATE PREVIEW */}
         <div className="blu-card overflow-hidden bg-white lg:col-span-6">
-          <div className="h-1.5 w-full bg-[#0055FF]" />
+          <div className="h-1.5 w-full bg-blu-electric" />
           <div className="p-7 sm:p-9 space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5E5EA] pb-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-blu-border pb-5">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0055FF]">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-electric">
                   <ShieldCheck className="h-3.5 w-3.5" />{' '}{tx('Job Completion & Warranty')}
                 </div>
-                <h2 className="mt-2 font-display text-2xl font-semibold text-[#1D1D1F]">{techName}</h2>
-                <p className="text-xs text-[#6E6E73]">{trade} · {techPhone}</p>
+                <h2 className="mt-2 font-display text-2xl font-semibold text-blu-ink">{techName}</h2>
+                <p className="text-xs text-blu-inkMuted">{trade} · {techPhone}</p>
               </div>
-              <div className="text-right font-mono text-xs text-[#6E6E73]">{certNo}</div>
+              <div className="text-right font-mono text-xs text-blu-inkMuted">{certNo}</div>
             </div>
 
-            <div className="grid gap-4 rounded-2xl bg-[#F5F5F7] p-5 sm:grid-cols-2">
+            <div className="grid gap-4 rounded-2xl bg-blu-iceSubtle p-5 sm:grid-cols-2">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-blu-inkMuted">
                   {tx('Issued To')}
                 </div>
-                <div className="mt-1 font-display text-base font-semibold text-[#1D1D1F]">
+                <div className="mt-1 font-display text-base font-semibold text-blu-ink">
                   {customerName}
                 </div>
-                <div className="text-xs text-[#6E6E73]">{customerAddress}</div>
+                <div className="text-xs text-blu-inkMuted">{customerAddress}</div>
               </div>
               <div className="sm:text-right">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#0055FF]">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-blu-electric">
                   {tx('Warranty Valid Until')}
                 </div>
-                <div className="mt-1 font-display text-lg font-bold text-[#1D1D1F] tabular-nums">
+                <div className="mt-1 font-display text-lg font-bold text-blu-ink tabular-nums">
                   {expiryDate}
                 </div>
-                <div className="text-xs text-[#6E6E73] tabular-nums">
+                <div className="text-xs text-blu-inkMuted tabular-nums">
                   {tx('Completed {0} ({1} days)', [completedDate, warrantyDays])}
                 </div>
               </div>
             </div>
 
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-blu-inkMuted">
                 {tx('Work Completed')}
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#1D1D1F]">{workSummary}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-blu-ink">{workSummary}</p>
             </div>
 
-            <div className="border-t border-[#E5E5EA] pt-4">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+            <div className="border-t border-blu-border pt-4">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-blu-inkMuted">
                 {tx('Itemized Settlement')}
               </div>
-              <div className="mt-3 divide-y divide-[#E5E5EA] text-sm">
+              <div className="mt-3 divide-y divide-blu-border text-sm">
                 <div className="flex justify-between py-2">
                   <span>{tx('Service & Labor Charge')}</span>
                   <span className="font-semibold tabular-nums">
@@ -602,43 +602,43 @@ export default function WarrantyCertificatePage() {
                   </span>
                 </div>
                 {parts.map((pt) => (
-                  <div key={pt.id} className="flex justify-between py-2 text-[#525866]">
+                  <div key={pt.id} className="flex justify-between py-2 text-blu-inkSecondary">
                     <span>{pt.name}</span>
                     <span className="tabular-nums">{tx('LKR {0}', [Number(pt.cost || 0).toLocaleString('en-LK')])}</span>
                   </div>
                 ))}
-                <div className="flex justify-between pt-3 text-base font-bold text-[#1D1D1F] tabular-nums">
+                <div className="flex justify-between pt-3 text-base font-bold text-blu-ink tabular-nums">
                   <span>{tx('Total Settled')}</span>
-                  <span className="text-[#0055FF]">{tx('LKR {0}', [grandTotal.toLocaleString('en-LK')])}</span>
+                  <span className="text-blu-electric">{tx('LKR {0}', [grandTotal.toLocaleString('en-LK')])}</span>
                 </div>
               </div>
             </div>
 
-            <p className="rounded-xl bg-[#F5F5F7] p-3.5 text-[11px] leading-relaxed text-[#6E6E73]">
-              <strong className="text-[#1D1D1F]">{tx('Terms:')}</strong> {terms}
+            <p className="rounded-xl bg-blu-iceSubtle p-3.5 text-[11px] leading-relaxed text-blu-inkMuted">
+              <strong className="text-blu-ink">{tx('Terms:')}</strong> {terms}
             </p>
 
             {/* Dual Signatures Preview */}
             <div className="grid grid-cols-2 gap-6 pt-4">
               <div>
-                <div className="flex h-16 items-end border-b border-[#D2D2D7] pb-1">
+                <div className="flex h-16 items-end border-b border-blu-borderStrong pb-1">
                   {techSig ? (
                     <img src={techSig} alt={tx('Technician signature')} className="max-h-14 object-contain" />
                   ) : (
-                    <span className="text-[11px] italic text-[#86868B]">{tx('Awaiting signature')}</span>
+                    <span className="text-[11px] italic text-blu-inkMuted">{tx('Awaiting signature')}</span>
                   )}
                 </div>
-                <div className="mt-1.5 text-[11px] font-semibold text-[#1D1D1F]">{tx('Technician Sign-Off')}</div>
+                <div className="mt-1.5 text-[11px] font-semibold text-blu-ink">{tx('Technician Sign-Off')}</div>
               </div>
               <div>
-                <div className="flex h-16 items-end border-b border-[#D2D2D7] pb-1">
+                <div className="flex h-16 items-end border-b border-blu-borderStrong pb-1">
                   {customerSig ? (
                     <img src={customerSig} alt={tx('Customer signature')} className="max-h-14 object-contain" />
                   ) : (
-                    <span className="text-[11px] italic text-[#86868B]">{tx('Awaiting sign-off')}</span>
+                    <span className="text-[11px] italic text-blu-inkMuted">{tx('Awaiting sign-off')}</span>
                   )}
                 </div>
-                <div className="mt-1.5 text-[11px] font-semibold text-[#1D1D1F]">{tx('Customer Sign-Off')}</div>
+                <div className="mt-1.5 text-[11px] font-semibold text-blu-ink">{tx('Customer Sign-Off')}</div>
               </div>
             </div>
           </div>

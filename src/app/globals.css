@@ -3,52 +3,89 @@
 @tailwind utilities;
 
 :root {
-  /* Typography family tokens (loaded via Google Fonts stylesheet with display=swap) */
+  /* Direction 1 — Architectural Blueprint Typography */
   --font-inter: 'Inter';
-  --font-manrope: 'Manrope';
-  --font-mono: 'JetBrains Mono';
+  --font-display: 'Plus Jakarta Sans';
+  --font-mono: 'IBM Plex Mono';
   --font-sinhala: 'Noto Sans Sinhala';
   --font-tamil: 'Noto Sans Tamil';
 
-  /* Blu Hybrid Architectural Palette: Warm White + Deep Charcoal + Electric Blue */
+  /* Fixed BLU Brand Palette (RGB triplets for Tailwind alpha compositing) */
+  --blu-surface-rgb: 255 255 255;        /* #FFFFFF Pure White */
+  --blu-ice-rgb: 237 243 255;            /* #EDF3FF Light Ice Surface */
+  --blu-ice-subtle-rgb: 245 248 255;     /* #F5F8FF Elevated Ice Tint */
+  --blu-border-rgb: 212 226 247;         /* #D4E2F7 Navy-Tinted Structural Hairline */
+  --blu-border-strong-rgb: 184 205 237;  /* #B8CDED Crisp Rule / Control Border */
+
+  --blu-ink-rgb: 26 51 93;               /* #1A335D Deep Navy Primary Ink (12.53:1 on White) */
+  --blu-ink-secondary-rgb: 74 93 122;    /* #4A5D7A Slate Navy Secondary (6.69:1 on White) */
+  --blu-ink-muted-rgb: 90 109 138;       /* #5A6D8A Muted Navy Meta (5.20:1 on White, 4.67:1 on Ice) */
+
+  --blu-navy-rgb: 25 52 95;              /* #19345F Deep Navy Dark Canvas */
+  --blu-navy-2-rgb: 20 42 78;            /* #142A4E Recessed Navy Surface */
+  --blu-navy-3-rgb: 34 65 117;           /* #224175 Elevated Navy Surface / Dark Border */
+  --blu-dark-ink-rgb: 218 234 254;       /* #DAEAFE Ice Light High-Contrast Ink (10.12:1 on Navy) */
+  --blu-dark-secondary-rgb: 183 207 240; /* #B7CFF0 Soft Ice Secondary (7.77:1 on Navy) */
+  --blu-dark-muted-rgb: 150 182 224;     /* #96B6E0 Muted Ice Meta (5.75:1 on Navy) */
+
+  --blu-brand-rgb: 50 104 198;           /* #3268C6 Primary Brand Royal Blue (5.34:1 on White) */
+  --blu-brand-hover-rgb: 38 84 168;      /* #2654A8 Pressed/Hover Brand Blue (7.20:1 on White) */
+  --blu-sky-rgb: 140 183 238;            /* #8CB7EE Dark-Theme Sky Blue Accent (5.96:1 on Navy) */
+
+  --blu-verified-rgb: 4 120 87;          /* #047857 WCAG AA Emerald Verified (5.48:1 on White) */
+  --blu-verified-tint-rgb: 236 253 245;  /* #ECFDF5 */
+  --blu-warn-rgb: 180 83 9;              /* #B45309 WCAG AA Amber */
+  --blu-danger-rgb: 185 28 28;           /* #B91C1C WCAG AA Red */
+
+  /* Convenience Hex Aliases */
   --blu-white: #FFFFFF;
-  --blu-warm: #F7F6F2;
-  --blu-studio-gray: #F5F5F7;
-  --blu-ink: #111318;
-  --blu-ink-secondary: #475569;
-  --blu-ink-muted: #64748B;
-  --blu-charcoal: #181C23;
-  --blu-charcoal-2: #222630;
-  --blu-charcoal-3: #2C313E;
-  --blu-silver: #D2D2D7;
-  --blu-hairline: #E5E7EB;
-  --blu-electric: #0055FF;
-  --blu-electric-hover: #0044CC;
-  --blu-verified: #059669;
-  --blu-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --blu-ice: #EDF3FF;
+  --blu-navy: #19345F;
+  --blu-ink: #1A335D;
+  --blu-brand: #3268C6;
+  --blu-sky: #8CB7EE;
+  --blu-ice-light: #DAEAFE;
+
+  /* Emil Design Engineering Motion Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
   html {
-    background-color: #FFFFFF;
-    color: #111318;
+    background-color: rgb(var(--blu-surface-rgb));
+    color: rgb(var(--blu-ink-rgb));
     font-size: 16px;
     overflow-x: clip;
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: rgba(50, 104, 198, 0.16);
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
   }
 
   body {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #FFFFFF;
-    color: #111318;
+    background-color: rgb(var(--blu-surface-rgb));
+    color: rgb(var(--blu-ink-rgb));
     overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
     @apply font-display;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    scroll-margin-top: 6rem;
+  }
+
+  a, button, input, select, textarea {
+    touch-action: manipulation;
   }
 
   /* Sinhala and Tamil scripts need slightly looser tracking and generous line-height */
@@ -68,8 +105,8 @@
   }
 
   ::selection {
-    background-color: rgba(0, 85, 255, 0.16);
-    color: #111318;
+    background-color: rgba(50, 104, 198, 0.18);
+    color: rgb(var(--blu-ink-rgb));
   }
 }
 
@@ -78,17 +115,22 @@
     @apply mx-auto w-full max-w-[1340px] px-5 sm:px-8 lg:px-12;
   }
 
+  /* Skip Link for Keyboard Accessibility */
+  .blu-skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-blu-electric focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-blu-elevated focus:outline-none focus:ring-2 focus:ring-white;
+  }
+
   /* Disciplined 4-Step Typography Scale */
   .type-display {
-    @apply font-display text-[38px] font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-[64px];
+    @apply font-display text-[36px] font-extrabold leading-[1.04] tracking-[-0.038em] sm:text-5xl lg:text-[62px];
   }
 
   .type-h2 {
-    @apply font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-4xl lg:text-[42px];
+    @apply font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.032em] sm:text-4xl lg:text-[42px];
   }
 
   .type-title {
-    @apply font-display text-lg font-extrabold leading-[1.3] tracking-[-0.02em] sm:text-[20px];
+    @apply font-display text-lg font-extrabold leading-[1.28] tracking-[-0.022em] sm:text-[20px];
   }
 
   .type-body {
@@ -103,36 +145,109 @@
     @apply font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-blu-electric;
   }
 
+  /* Direction 1 Signature Element: Architectural Twin-Peak Chamfer & Credential Rule */
+  .blu-peak-rule {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .blu-peak-rule::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 13px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    clip-path: polygon(20% 0%, 40% 21%, 0% 59%, 19% 0%, 61% 0%, 100% 100%, 42% 21%, 61% 0%);
+  }
+
+  .blu-peak-card {
+    position: relative;
+    border-radius: 14px;
+    border: 1px solid rgb(var(--blu-border-rgb));
+    background-color: rgb(var(--blu-surface-rgb));
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .blu-peak-card::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    background: linear-gradient(225deg, rgb(var(--blu-brand-rgb)) 49%, transparent 51%);
+    border-top-right-radius: 13px;
+    opacity: 0.22;
+    transition: opacity 180ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .blu-peak-card:hover {
+      border-color: rgb(var(--blu-brand-rgb));
+    }
+    .blu-peak-card:hover::after {
+      opacity: 0.85;
+    }
+  }
+
+  .blu-aeo-answer {
+    position: relative;
+    border-left: 3px solid rgb(var(--blu-brand-rgb));
+    background-color: rgb(var(--blu-ice-rgb));
+    padding: 1rem 1.25rem;
+    border-radius: 0 12px 12px 0;
+  }
+
+  /* Buttons: Named Properties Only + 160ms Tactile Press Feedback */
   .blu-btn-primary {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-blu-electric px-7 py-3 text-[15px] font-semibold text-white transition-all duration-200 hover:bg-blu-electricHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-blu-electric px-7 py-3 text-[15px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45;
+    transition: background-color 160ms ease, transform 160ms var(--ease-out);
+  }
+  .blu-btn-primary:hover {
+    background-color: rgb(var(--blu-brand-hover-rgb));
   }
 
   .blu-btn-dark {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-blu-charcoal px-7 py-3 text-[15px] font-semibold text-white transition-all duration-200 hover:bg-blu-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-blu-charcoal px-7 py-3 text-[15px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45;
+    transition: background-color 160ms ease, transform 160ms var(--ease-out);
+  }
+  .blu-btn-dark:hover {
+    background-color: rgb(var(--blu-navy-2-rgb));
   }
 
   .blu-btn-outline {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-blu-borderStrong bg-blu-surface px-6 py-3 text-[15px] font-semibold text-blu-ink transition-all duration-200 hover:border-blu-charcoal hover:bg-blu-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-blu-borderStrong bg-blu-surface px-6 py-3 text-[15px] font-semibold text-blu-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms var(--ease-out);
+  }
+  .blu-btn-outline:hover {
+    border-color: rgb(var(--blu-ink-rgb));
+    background-color: rgb(var(--blu-ice-rgb));
   }
 
   .blu-card {
-    @apply rounded-card border border-blu-border bg-blu-surface transition-colors duration-200;
+    @apply rounded-card border border-blu-border bg-blu-surface;
+    transition: border-color 180ms ease, background-color 180ms ease;
   }
 
   .blu-input {
-    @apply min-h-[48px] w-full rounded-control border border-blu-borderStrong bg-blu-surface px-4 py-3 text-[15.5px] text-blu-ink placeholder:text-blu-inkMuted transition focus:border-blu-electric focus:outline-none focus:ring-4 focus:ring-blu-electric/15 disabled:cursor-not-allowed disabled:bg-blu-warm disabled:opacity-60;
+    @apply min-h-[48px] w-full rounded-control border border-blu-borderStrong bg-blu-surface px-4 py-3 text-[15.5px] text-blu-ink placeholder:text-blu-inkMuted focus:border-blu-electric focus:outline-none focus:ring-4 focus:ring-blu-electric/15 disabled:cursor-not-allowed disabled:bg-blu-warm disabled:opacity-60;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
 
   .blu-pill-select {
-    @apply min-h-[40px] max-w-[13rem] cursor-pointer appearance-none truncate rounded-full border border-blu-borderStrong bg-white bg-no-repeat py-2 pl-4 pr-9 text-xs font-semibold text-[#111318] hover:border-[#111318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0055FF];
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23525866' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    @apply min-h-[40px] max-w-[13rem] cursor-pointer appearance-none truncate rounded-full border border-blu-borderStrong bg-blu-surface bg-no-repeat py-2 pl-4 pr-9 text-xs font-semibold text-blu-ink hover:border-blu-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-blu-electric;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%234A5D7A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 12px center;
     background-size: 14px;
   }
 
   /* Article text, shared by the editor and the published page */
   .blu-article {
-    @apply break-words text-[17px] leading-[1.75] text-[#1F2430];
+    @apply break-words text-[17px] leading-[1.75] text-blu-ink;
   }
   .blu-article > * + * {
     @apply mt-5;
@@ -141,10 +256,10 @@
     margin-top: 0 !important;
   }
   .blu-article h2 {
-    @apply mt-9 font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-[#111318];
+    @apply mt-9 font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-blu-ink;
   }
   .blu-article h3 {
-    @apply mt-7 font-display text-xl font-bold leading-snug text-[#111318];
+    @apply mt-7 font-display text-xl font-bold leading-snug text-blu-ink;
   }
   .blu-article ul {
     @apply list-disc space-y-1.5 pl-6;
@@ -153,31 +268,33 @@
     @apply list-decimal space-y-1.5 pl-6;
   }
   .blu-article blockquote {
-    @apply border-l-4 border-[#0055FF] pl-4 text-[#525866];
+    @apply border-l-4 border-blu-electric pl-4 text-blu-inkSecondary;
   }
   .blu-article a {
-    @apply text-[#0055FF] underline underline-offset-2;
+    @apply text-blu-electric underline underline-offset-2;
   }
   .blu-article hr {
-    @apply mx-auto my-9 w-24 border-t-2 border-[#D2D2D7];
+    @apply mx-auto my-9 w-24 border-t-2 border-blu-borderStrong;
   }
   .blu-article img {
     @apply mx-auto h-auto max-h-[640px] w-auto max-w-full rounded-xl;
   }
   .blu-article img.ProseMirror-selectednode {
-    @apply ring-2 ring-[#0055FF] ring-offset-2;
+    @apply ring-2 ring-blu-electric ring-offset-2;
   }
   .blu-article p.is-editor-empty:first-child::before {
-    @apply pointer-events-none float-left h-0 text-[#6E6E73];
+    @apply pointer-events-none float-left h-0 text-blu-inkMuted;
     content: attr(data-placeholder);
   }
 
-  /* Consistent non-breaking styling for any native <select> elements */
+  /* Consistent styling for native <select> elements */
   select.blu-input {
     appearance: none;
     -webkit-appearance: none;
+    background-color: rgb(var(--blu-surface-rgb));
+    color: rgb(var(--blu-ink-rgb));
     padding-right: 2.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234A5D7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
     background-size: 16px 16px;
@@ -196,14 +313,44 @@
   display: none;
 }
 
-/* Subtle ambient depth on Charcoal surfaces (zero grid lines) */
+/* Subtle architectural ambient light on Deep Navy (#19345F) hero surfaces */
 .blu-hero-glow {
   background: radial-gradient(
-    55% 60% at 80% 22%,
-    rgba(0, 85, 255, 0.14) 0%,
-    rgba(0, 85, 255, 0.04) 45%,
-    rgba(24, 28, 35, 0) 78%
+    55% 65% at 82% 20%,
+    rgba(140, 183, 238, 0.18) 0%,
+    rgba(50, 104, 198, 0.08) 45%,
+    rgba(25, 52, 95, 0) 78%
   );
+}
+
+/* Hover lift strictly gated to true fine-pointer hover devices */
+@media (hover: hover) and (pointer: fine) {
+  .blu-hover-lift {
+    transition: transform 180ms var(--ease-out), border-color 180ms ease;
+  }
+  .blu-hover-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Reduced motion: keep gentle opacity/color cues, remove movement & smooth-scroll travel */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+  }
+  .blu-btn-primary:active,
+  .blu-btn-dark:active,
+  .blu-btn-outline:active,
+  .blu-hover-lift:hover {
+    transform: none !important;
+  }
 }
 
 /* Letter spacing splits Sinhala and Tamil letters from their vowel signs */
@@ -219,7 +366,7 @@ html:lang(ta) * {
   }
   body {
     background: #FFFFFF !important;
-    color: #111318 !important;
+    color: #1A335D !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }

@@ -175,8 +175,8 @@ export default function BookServicePage({
 
   if (loadingService || authLoading) {
     return (
-      <div className="blu-container py-20 text-center text-sm text-[#6B7280]">
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#3769E8]" />
+      <div className="blu-container py-20 text-center text-sm text-blu-inkMuted">
+        <Loader2 className="mx-auto h-6 w-6 animate-spin text-blu-electric" />
         <p className="mt-3">Preparing booking details...</p>
       </div>
     );
@@ -186,7 +186,7 @@ export default function BookServicePage({
     return (
       <div className="blu-container max-w-xl py-20 text-center">
         <div className="blu-card p-10">
-          <h1 className="text-xl font-bold text-[#0F1115]">Service not found</h1>
+          <h1 className="text-xl font-bold text-blu-charcoal">Service not found</h1>
           <Link href="/services" className="blu-btn-primary mt-5">
             Browse Services
           </Link>
@@ -199,12 +199,12 @@ export default function BookServicePage({
     return (
       <div className="blu-container max-w-xl py-16">
         <div className="blu-card p-8 text-center sm:p-10">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#3769E8]/10 text-blu-action">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blu-electric/10 text-blu-action">
             <Lock className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-extrabold text-[#0F1115]">Sign in to confirm your booking</h1>
-          <p className="mt-2 text-sm text-[#4B5563]">
-            You&apos;re booking <strong className="text-[#0F1115]">{service.name}</strong>. Sign in
+          <h1 className="mt-4 text-2xl font-extrabold text-blu-charcoal">Sign in to confirm your booking</h1>
+          <p className="mt-2 text-sm text-blu-inkSecondary">
+            You&apos;re booking <strong className="text-blu-charcoal">{service.name}</strong>. Sign in
             with your Blu account to schedule a live slot and track progress.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -233,12 +233,12 @@ export default function BookServicePage({
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
             <CheckCircle2 className="h-8 w-8" />
           </div>
-          <h1 className="mt-5 text-2xl font-extrabold text-[#0F1115]">Booking Request Sent!</h1>
-          <p className="mt-2 text-sm text-[#4B5563]">
-            Reference <strong className="text-[#0F1115]">#{createdBookingId}</strong> for{' '}
-            <strong className="text-[#0F1115]">{service.name}</strong> on {day} at {selectedTime}.
+          <h1 className="mt-5 text-2xl font-extrabold text-blu-charcoal">Booking Request Sent!</h1>
+          <p className="mt-2 text-sm text-blu-inkSecondary">
+            Reference <strong className="text-blu-charcoal">#{createdBookingId}</strong> for{' '}
+            <strong className="text-blu-charcoal">{service.name}</strong> on {day} at {selectedTime}.
           </p>
-          <p className="mt-2 text-xs text-[#6B7280]">
+          <p className="mt-2 text-xs text-blu-inkMuted">
             Once your professional accepts and completes the job, you can pay online via PayHere or
             in cash right from your workspace.
           </p>
@@ -265,7 +265,7 @@ export default function BookServicePage({
     <div className="blu-container py-10">
       <Link
         href={`/services/${service.id}`}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4B5563] hover:text-[#0F1115]"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-blu-inkSecondary hover:text-blu-charcoal"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Service
       </Link>
@@ -276,12 +276,12 @@ export default function BookServicePage({
             <span className="text-xs font-bold uppercase tracking-widest text-blu-action">
               Step 1 of 2
             </span>
-            <h1 className="mt-1 text-2xl font-extrabold text-[#0F1115]">Select Date & Time Slot</h1>
+            <h1 className="mt-1 text-2xl font-extrabold text-blu-charcoal">Select Date & Time Slot</h1>
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="flex items-center gap-1.5 text-sm font-bold text-[#0F1115]">
-                  <Calendar className="h-3.5 w-3.5 text-[#3769E8]" /> Preferred Date *
+                <label className="flex items-center gap-1.5 text-sm font-bold text-blu-charcoal">
+                  <Calendar className="h-3.5 w-3.5 text-blu-electric" /> Preferred Date *
                 </label>
                 <input
                   type="date"
@@ -295,8 +295,8 @@ export default function BookServicePage({
 
               {!scheduled && (
                 <div>
-                  <label className="flex items-center gap-1.5 text-sm font-bold text-[#0F1115]">
-                    <Clock className="h-3.5 w-3.5 text-[#3769E8]" /> Preferred Time *
+                  <label className="flex items-center gap-1.5 text-sm font-bold text-blu-charcoal">
+                    <Clock className="h-3.5 w-3.5 text-blu-electric" /> Preferred Time *
                   </label>
                   <input
                     type="time"
@@ -311,11 +311,11 @@ export default function BookServicePage({
 
             {scheduled && (
               <div className="mt-6">
-                <label className="text-sm font-bold text-[#0F1115]">
+                <label className="text-sm font-bold text-blu-charcoal">
                   Available Time Slots
                 </label>
                 {loadingSlots ? (
-                  <p className="mt-2 text-xs text-[#6B7280]">Checking live availability...</p>
+                  <p className="mt-2 text-xs text-blu-inkMuted">Checking live availability...</p>
                 ) : slots.length === 0 ? (
                   <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
                     No pre-configured slots on {day}. Choose another date.
@@ -332,10 +332,10 @@ export default function BookServicePage({
                           onClick={() => setSelectedTime(slot.time)}
                           className={`rounded-xl px-4 py-2.5 text-xs font-bold transition ${
                             !slot.available
-                              ? 'cursor-not-allowed bg-[#F3F4F6]/60 text-[#6B7280] line-through'
+                              ? 'cursor-not-allowed bg-blu-iceSubtle/60 text-blu-inkMuted line-through'
                               : active
-                              ? 'bg-[#3769E8] text-white shadow-blu-glow'
-                              : 'border border-[#E5E7EB] bg-white text-[#0F1115] hover:border-blu-electric'
+                              ? 'bg-blu-electric text-white shadow-blu-glow'
+                              : 'border border-blu-border bg-white text-blu-charcoal hover:border-blu-electric'
                           }`}
                         >
                           {slot.label}
@@ -352,12 +352,12 @@ export default function BookServicePage({
             <span className="text-xs font-bold uppercase tracking-widest text-blu-action">
               Step 2 of 2
             </span>
-            <h2 className="mt-1 text-2xl font-extrabold text-[#0F1115]">Location & Job Details</h2>
+            <h2 className="mt-1 text-2xl font-extrabold text-blu-charcoal">Location & Job Details</h2>
 
             <div className="mt-5 space-y-4">
               <div>
-                <label className="flex items-center gap-1.5 text-sm font-bold text-[#0F1115]">
-                  <MapPin className="h-3.5 w-3.5 text-[#3769E8]" /> Service Address *
+                <label className="flex items-center gap-1.5 text-sm font-bold text-blu-charcoal">
+                  <MapPin className="h-3.5 w-3.5 text-blu-electric" /> Service Address *
                 </label>
                 <input
                   required
@@ -370,7 +370,7 @@ export default function BookServicePage({
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="text-sm font-bold text-[#0F1115]">Quantity / Units</label>
+                  <label className="text-sm font-bold text-blu-charcoal">Quantity / Units</label>
                   <input
                     type="number"
                     min={1}
@@ -381,7 +381,7 @@ export default function BookServicePage({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-sm font-bold text-[#0F1115]">
+                  <label className="text-sm font-bold text-blu-charcoal">
                     Notes for the Professional (Optional)
                   </label>
                   <input
@@ -414,38 +414,38 @@ export default function BookServicePage({
         <aside className="lg:col-span-4">
           <div className="sticky top-24 blu-card overflow-hidden">
             {image && (
-              <div className="aspect-[16/9] bg-[#F3F4F6]">
+              <div className="aspect-[16/9] bg-blu-iceSubtle">
                 <img src={image} alt={service.name} className="h-full w-full object-cover" />
               </div>
             )}
             <div className="p-6">
               <span className="blu-badge">{service.category_name || 'Service'}</span>
-              <h3 className="mt-3 text-lg font-bold text-[#0F1115]">{service.name}</h3>
-              <p className="mt-1 text-xs text-[#6B7280]">
+              <h3 className="mt-3 text-lg font-bold text-blu-charcoal">{service.name}</h3>
+              <p className="mt-1 text-xs text-blu-inkMuted">
                 Pro: {service.worker_name || 'Verified Blu Professional'}
               </p>
 
-              <div className="mt-5 space-y-2.5 border-y border-[#E5E7EB] py-4 text-sm">
-                <div className="flex justify-between text-[#4B5563]">
+              <div className="mt-5 space-y-2.5 border-y border-blu-border py-4 text-sm">
+                <div className="flex justify-between text-blu-inkSecondary">
                   <span>Unit Price</span>
-                  <span className="font-semibold text-[#0F1115]">{formatLkr(service.price)}</span>
+                  <span className="font-semibold text-blu-charcoal">{formatLkr(service.price)}</span>
                 </div>
-                <div className="flex justify-between text-[#4B5563]">
+                <div className="flex justify-between text-blu-inkSecondary">
                   <span>Quantity</span>
-                  <span className="font-semibold text-[#0F1115]">× {quantity}</span>
+                  <span className="font-semibold text-blu-charcoal">× {quantity}</span>
                 </div>
-                <div className="flex justify-between text-[#4B5563]">
+                <div className="flex justify-between text-blu-inkSecondary">
                   <span>Taxes & Fees</span>
                   <span className="font-semibold text-emerald-700">LKR 0</span>
                 </div>
-                <div className="flex justify-between border-t border-[#E5E7EB] pt-3 text-base font-extrabold text-[#0F1115]">
+                <div className="flex justify-between border-t border-blu-border pt-3 text-base font-extrabold text-blu-charcoal">
                   <span>Estimated Total</span>
                   <span>{formatLkr(estimatedTotal)}</span>
                 </div>
               </div>
 
-              <div className="mt-4 flex items-start gap-2 text-xs text-[#6B7280]">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#3769E8]" />
+              <div className="mt-4 flex items-start gap-2 text-xs text-blu-inkMuted">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-blu-electric" />
                 <span>
                   No upfront card charge required to book. Settle securely via PayHere or cash once
                   your job is approved.

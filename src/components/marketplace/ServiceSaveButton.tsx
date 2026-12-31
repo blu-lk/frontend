@@ -63,7 +63,7 @@ export function ServiceSaveButton({
         className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
           saved
             ? 'border-rose-200 bg-rose-50 text-rose-600'
-            : 'border-[#E5E7EB] bg-white text-[#111318] hover:border-[#111318]'
+            : 'border-blu-border bg-white text-blu-ink hover:border-blu-ink'
         }`}
       >
         <Heart className={`h-3.5 w-3.5 ${saved ? 'fill-rose-500 text-rose-500' : ''}`} />
@@ -73,7 +73,7 @@ export function ServiceSaveButton({
       <button
         type="button"
         onClick={sharePage}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111318] transition hover:border-[#111318]"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-blu-border bg-white px-3.5 py-2 text-xs font-semibold text-blu-ink transition hover:border-blu-ink"
       >
         {copied ? (
           <>

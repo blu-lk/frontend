@@ -42,7 +42,7 @@ export function JobPhoto({ job, className = '' }: { job: MatchJob; className?: s
   const Icon = look?.icon || Wrench;
   const color = look?.color || '#93B5FF';
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden bg-[#181C23] ${className}`} style={{ color }} aria-hidden="true">
+    <div className={`relative flex items-center justify-center overflow-hidden bg-blu-charcoal ${className}`} style={{ color }} aria-hidden="true">
       <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-35" fill="none" stroke="currentColor">
         <path d="M0 60h110l24 24h52M400 60H290l-24 24h-52M0 180h110l24-24h52M400 180H290l-24-24h-52M200 0v62M200 240v-62" strokeWidth="1.5" />
         <circle cx="200" cy="120" r="58" strokeWidth="1.5" />

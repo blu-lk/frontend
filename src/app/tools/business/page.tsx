@@ -322,30 +322,30 @@ export default function BusinessStudioPage() {
             </div>
 
             {proProfile && (
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] p-3.5 space-y-2.5">
+              <div className="rounded-xl border border-blu-border bg-blu-warm p-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#111318]">
+                  <span className="text-xs font-semibold text-blu-ink">
                     {tx('Blu Professional Identity')}
                   </span>
                   <button
                     type="button"
                     onClick={applyProfileDetails}
-                    className="text-xs font-semibold text-[#0055FF] hover:underline"
+                    className="text-xs font-semibold text-blu-electric hover:underline"
                   >
                     {tx('Fill from my profile')}
                   </button>
                 </div>
                 {proProfile.slug && (
-                  <label className="flex items-start gap-2.5 text-xs text-[#525866] cursor-pointer">
+                  <label className="flex items-start gap-2.5 text-xs text-blu-inkSecondary cursor-pointer">
                     <input
                       type="checkbox"
                       checked={includeBluBranding}
                       onChange={(e) => setIncludeBluBranding(e.target.checked)}
-                      className="mt-0.5 rounded border-[#D1D5DB] text-[#0055FF]"
+                      className="mt-0.5 rounded border-blu-darkSecondary text-blu-electric"
                     />
                     <span>
                       {tx('Include my public Blu profile link (')}
-                      <strong className="text-[#111318]">blu.lk/in/{proProfile.slug}</strong>{tx(') in the printed document footer.')}
+                      <strong className="text-blu-ink">blu.lk/in/{proProfile.slug}</strong>{tx(') in the printed document footer.')}
                     </span>
                   </label>
                 )}
@@ -427,7 +427,7 @@ export default function BusinessStudioPage() {
               <p className="mt-8 border-t border-blu-border pt-4 text-xs text-blu-muted">{notes}</p>
             )}
             {includeBluBranding && proProfile?.slug && (
-              <p className="mt-3 text-[11px] font-medium text-[#0055FF]">
+              <p className="mt-3 text-[11px] font-medium text-blu-electric">
                 {tx('Verified Professional Profile: blu.lk/in/{0}', [proProfile.slug])}
               </p>
             )}

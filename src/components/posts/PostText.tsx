@@ -21,7 +21,7 @@ export function PostText({ text, full = false, className = '' }: { text: string;
               href={part}
               target="_blank"
               rel="nofollow ugc noopener noreferrer"
-              className="break-all text-[#0055FF] hover:underline"
+              className="break-all text-blu-electric hover:underline"
             >
               {part}
             </a>
@@ -35,7 +35,7 @@ export function PostText({ text, full = false, className = '' }: { text: string;
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="mt-1 text-sm font-semibold text-[#0055FF] hover:underline"
+          className="mt-1 text-sm font-semibold text-blu-electric hover:underline"
         >
           {open ? tx('Show less') : tx('Read more')}
         </button>

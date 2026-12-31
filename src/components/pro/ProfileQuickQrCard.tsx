@@ -23,7 +23,7 @@ export function ProfileQuickQrCard({
     QRCode.toDataURL(canonicalUrl, {
       width: 164,
       margin: 1,
-      color: { dark: '#111318', light: '#FFFFFF' },
+      color: { dark: '#19345F', light: '#FFFFFF' },
     })
       .then((dataUrl) => {
         if (active) setQrUrl(dataUrl);

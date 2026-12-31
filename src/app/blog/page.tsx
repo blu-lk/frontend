@@ -35,31 +35,31 @@ export default async function BlogListPage({ searchParams }: { searchParams: Pro
 
   // Written by members and approved by an administrator.
   const workerSection = (workerBlogs.length > 0 || before) && (
-    <section id="worker-blogs" className={`scroll-mt-28 ${blogs.length ? 'mt-16 border-t border-[#E5E7EB] pt-12' : ''}`}>
-      <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#111318]">{tx('Blogs by skilled workers')}</h2>
-      <p className="mt-2 text-sm text-[#525866]">{tx('Tips and stories from people who do the work.')}</p>
+    <section id="worker-blogs" className={`scroll-mt-28 ${blogs.length ? 'mt-16 border-t border-blu-border pt-12' : ''}`}>
+      <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-blu-ink">{tx('Blogs by skilled workers')}</h2>
+      <p className="mt-2 text-sm text-blu-inkSecondary">{tx('Tips and stories from people who do the work.')}</p>
       <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {workerBlogs.map((post) => {
           const cover = resolveMediaUrl(post.media.find((m) => m.url)?.url);
           return (
-            <Link key={post.id} href={`/updates/${post.id}`} className="group flex flex-col border-t border-[#E5E7EB] pt-6">
+            <Link key={post.id} href={`/updates/${post.id}`} className="group flex flex-col border-t border-blu-border pt-6">
               {cover && (
-                <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#F7F6F2]">
+                <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-blu-warm">
                   <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </div>
               )}
-              <p className="text-xs font-semibold text-[#6B7280]">
+              <p className="text-xs font-semibold text-blu-inkMuted">
                 {post.author.name} · {tx('{0} min read', [post.read_minutes || 1])}
               </p>
-              <h3 className="mt-2 break-words font-display text-xl font-semibold leading-snug text-[#111318] transition group-hover:text-[#0055FF]">
+              <h3 className="mt-2 break-words font-display text-xl font-semibold leading-snug text-blu-ink transition group-hover:text-blu-electric">
                 {post.title}
               </h3>
-              <p className="mt-2.5 line-clamp-3 break-words text-sm leading-relaxed text-[#525866]">{post.body}</p>
+              <p className="mt-2.5 line-clamp-3 break-words text-sm leading-relaxed text-blu-inkSecondary">{post.body}</p>
             </Link>
           );
         })}
       </div>
-      <div className="mt-8 flex flex-wrap gap-5 text-sm font-semibold text-[#0055FF]">
+      <div className="mt-8 flex flex-wrap gap-5 text-sm font-semibold text-blu-electric">
         {before && (
           <Link href="/blog#worker-blogs" className="hover:underline">
             {tx('Newest blogs')}
@@ -75,11 +75,11 @@ export default async function BlogListPage({ searchParams }: { searchParams: Pro
   );
 
   return (
-    <div className="bg-white text-[#111318]">
-      <header className="border-b border-[#E5E7EB] bg-[#F7F6F2] py-7 lg:py-12">
+    <div className="bg-white text-blu-ink">
+      <header className="border-b border-blu-border bg-blu-warm py-7 lg:py-12">
         <div className="blu-container">
-          <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] text-[#111318] sm:text-6xl">{tx('Blu Journal')}</h1>
-          <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#525866] sm:text-lg">
+          <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] text-blu-ink sm:text-6xl">{tx('Blu Journal')}</h1>
+          <p className="mt-2 max-w-2xl text-base leading-relaxed text-blu-inkSecondary sm:text-lg">
             {tx('Home care guides, repair advice and tips for skilled workers in Sri Lanka.')}
           </p>
         </div>
@@ -89,7 +89,7 @@ export default async function BlogListPage({ searchParams }: { searchParams: Pro
         {blogs.length > 0 && <JournalExplorer items={blogs.map(toJournalItem)} initialTopic={initialTopic} />}
         {workerSection}
         {!blogs.length && !workerSection && (
-          <div className="py-20 text-center text-sm text-[#6B7280]">{tx('No stories published yet.')}</div>
+          <div className="py-20 text-center text-sm text-blu-inkMuted">{tx('No stories published yet.')}</div>
         )}
       </div>
     </div>

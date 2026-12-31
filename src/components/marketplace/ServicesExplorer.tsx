@@ -116,17 +116,17 @@ export function ServicesExplorer({
   return (
     <div className="bg-white">
       {/* Architectural Catalogue Masthead on Warm White */}
-      <div className="border-b border-[#E5E7EB] bg-[#F7F6F2] py-12 lg:py-16">
+      <div className="border-b border-blu-border bg-blu-warm py-12 lg:py-16">
         <div className="blu-container">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0055FF]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-blu-electric">
                 Blu Catalogue
               </p>
-              <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#111318] sm:text-5xl">
+              <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-blu-ink sm:text-5xl">
                 Explore home services.
               </h1>
-              <p className="mt-2 text-sm font-medium text-[#525866] tabular-nums">
+              <p className="mt-2 text-sm font-medium text-blu-inkSecondary tabular-nums">
                 {loading
                   ? 'Updating catalogue...'
                   : `${totalItems} services available across ${initialCategories.length} trades in Sri Lanka`}
@@ -136,7 +136,7 @@ export function ServicesExplorer({
             {/* Clean Search + Sort Controls */}
             <div className="flex w-full max-w-2xl flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
                 <input
                   type="text"
                   value={search}
@@ -185,8 +185,8 @@ export function ServicesExplorer({
               }}
               className={`shrink-0 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                 selectedCats.length === 0
-                  ? 'bg-[#111318] text-white'
-                  : 'border border-[#E5E7EB] bg-white text-[#3A3F4B] hover:border-[#111318]'
+                  ? 'bg-blu-charcoal text-white'
+                  : 'border border-blu-border bg-white text-blu-inkSecondary hover:border-blu-ink'
               }`}
             >
               All Trades
@@ -200,8 +200,8 @@ export function ServicesExplorer({
                   onClick={() => toggleCategory(String(cat.id))}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                     active
-                      ? 'bg-[#0055FF] text-white'
-                      : 'border border-[#E5E7EB] bg-white text-[#3A3F4B] hover:border-[#111318]'
+                      ? 'bg-blu-electric text-white'
+                      : 'border border-blu-border bg-white text-blu-inkSecondary hover:border-blu-ink'
                   }`}
                 >
                   {active && <Check className="h-3.5 w-3.5" />}
@@ -217,16 +217,16 @@ export function ServicesExplorer({
       <div className="blu-container py-12 lg:py-16">
         <div className="grid gap-10 lg:grid-cols-12">
           <aside className={`lg:col-span-3 ${mobileFiltersOpen ? 'block' : 'hidden lg:block'}`}>
-            <div className="sticky top-24 space-y-6 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
-                <h2 className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-[#111318]">
+            <div className="sticky top-24 space-y-6 rounded-2xl border border-blu-border bg-blu-warm p-6">
+              <div className="flex items-center justify-between border-b border-blu-border pb-4">
+                <h2 className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-blu-ink">
                   Refine Catalogue
                 </h2>
                 {hasFilters && (
                   <button
                     type="button"
                     onClick={clearAll}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055FF] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-blu-electric hover:underline"
                   >
                     <X className="h-3.5 w-3.5" /> Reset
                   </button>
@@ -234,7 +234,7 @@ export function ServicesExplorer({
               </div>
 
               <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blu-inkMuted">
                   Trades (Multi-select)
                 </h3>
                 <div className="mt-3 space-y-1">
@@ -245,8 +245,8 @@ export function ServicesExplorer({
                         key={cat.id}
                         className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
                           checked
-                            ? 'bg-white font-semibold text-[#0055FF] shadow-sm'
-                            : 'text-[#3A3F4B] hover:bg-white/70'
+                            ? 'bg-white font-semibold text-blu-electric shadow-sm'
+                            : 'text-blu-inkSecondary hover:bg-white/70'
                         }`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
@@ -254,12 +254,12 @@ export function ServicesExplorer({
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleCategory(String(cat.id))}
-                            className="h-4 w-4 rounded accent-[#0055FF]"
+                            className="h-4 w-4 rounded accent-blu-electric"
                           />
                           <span className="truncate">{cat.name.replace(/^Blu\s+/i, '')}</span>
                         </span>
                         {typeof cat.services === 'number' && (
-                          <span className="text-xs text-[#6B7280] tabular-nums">{cat.services}</span>
+                          <span className="text-xs text-blu-inkMuted tabular-nums">{cat.services}</span>
                         )}
                       </label>
                     );
@@ -267,8 +267,8 @@ export function ServicesExplorer({
                 </div>
               </div>
 
-              <div className="border-t border-[#E5E7EB] pt-5">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+              <div className="border-t border-blu-border pt-5">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blu-inkMuted">
                   LKR Budget Range
                 </h3>
                 <div className="mt-3 grid gap-1.5">
@@ -285,8 +285,8 @@ export function ServicesExplorer({
                         }}
                         className={`rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
                           active
-                            ? 'bg-[#111318] text-white'
-                            : 'bg-white text-[#3A3F4B] hover:border-[#111318]'
+                            ? 'bg-blu-charcoal text-white'
+                            : 'bg-white text-blu-inkSecondary hover:border-blu-ink'
                         }`}
                       >
                         {b.label}
@@ -334,19 +334,19 @@ export function ServicesExplorer({
             {loading ? (
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, idx) => (
-                  <div key={idx} className="animate-pulse rounded-2xl border border-[#E5E7EB] p-4">
-                    <div className="aspect-[4/3] rounded-xl bg-[#F3F4F6]" />
-                    <div className="mt-4 h-5 w-3/4 rounded bg-[#F3F4F6]" />
-                    <div className="mt-2 h-4 w-1/2 rounded bg-[#F3F4F6]" />
+                  <div key={idx} className="animate-pulse rounded-2xl border border-blu-border p-4">
+                    <div className="aspect-[4/3] rounded-xl bg-blu-iceSubtle" />
+                    <div className="mt-4 h-5 w-3/4 rounded bg-blu-iceSubtle" />
+                    <div className="mt-2 h-4 w-1/2 rounded bg-blu-iceSubtle" />
                   </div>
                 ))}
               </div>
             ) : services.length === 0 ? (
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-14 text-center">
-                <p className="font-display text-lg font-semibold text-[#111318]">
+              <div className="rounded-2xl border border-blu-border bg-blu-warm p-14 text-center">
+                <p className="font-display text-lg font-semibold text-blu-ink">
                   No services match those filters
                 </p>
-                <p className="mt-2 text-sm text-[#525866]">
+                <p className="mt-2 text-sm text-blu-inkSecondary">
                   Try selecting additional trades or widening your LKR budget range.
                 </p>
                 <button onClick={clearAll} className="blu-btn-primary mt-6">
@@ -370,7 +370,7 @@ export function ServicesExplorer({
                     >
                       Previous
                     </button>
-                    <span className="px-3 text-xs font-semibold uppercase tracking-wider text-[#111318] tabular-nums">
+                    <span className="px-3 text-xs font-semibold uppercase tracking-wider text-blu-ink tabular-nums">
                       Page {page} of {totalPages}
                     </span>
                     <button

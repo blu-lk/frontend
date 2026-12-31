@@ -81,12 +81,12 @@ export function PostOptions({
 export function PhotoConsent({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
   const { tx } = useLocale();
   return (
-    <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#525866]">
+    <label className="flex cursor-pointer items-start gap-2.5 text-xs text-blu-inkSecondary">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[#0055FF]"
+        className="mt-0.5 h-4 w-4 shrink-0 accent-blu-electric"
       />
       <span>
         {tx('I took these photos or may use them, and any people or private property shown have agreed to be shared.')}

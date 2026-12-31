@@ -25,7 +25,7 @@ export function BluSelect({
   value,
   onChange,
   options,
-  placeholder = 'Select...',
+  placeholder = 'Select…',
   ariaLabel,
   name,
   theme = 'light',
@@ -71,23 +71,23 @@ export function BluSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border text-left font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0055FF] ${paddingClass} ${
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border text-left font-medium transition-[border-color,background-color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${paddingClass} ${
           isDark
             ? open
-              ? 'border-[#0055FF] bg-[#252830] text-white'
-              : 'border-white/[0.14] bg-[#1D212A] text-white hover:border-white/30'
+              ? 'border-blu-sky bg-blu-charcoal3 text-white'
+              : 'border-blu-sky/25 bg-blu-charcoal2 text-white hover:border-blu-sky/60'
             : open
-              ? 'border-[#0055FF] bg-white text-[#111318] ring-4 ring-[#0055FF]/15'
-              : 'border-[#D2D2D7] bg-white text-[#111318] hover:border-[#252830]'
+              ? 'border-blu-electric bg-blu-surface text-blu-ink ring-4 ring-blu-electric/15'
+              : 'border-blu-borderStrong bg-blu-surface text-blu-ink hover:border-blu-ink'
         }`}
       >
-        <span className={`truncate ${selected ? '' : isDark ? 'text-[#9CA3AF]' : 'text-[#6E6E73]'}`}>
+        <span className={`truncate ${selected ? '' : isDark ? 'text-blu-darkMuted' : 'text-blu-inkMuted'}`}>
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
             open ? 'rotate-180' : ''
-          } ${isDark ? 'text-[#9CA3AF]' : 'text-[#525866]'}`}
+          } ${isDark ? 'text-blu-darkMuted' : 'text-blu-inkSecondary'}`}
         />
       </button>
 
@@ -95,10 +95,10 @@ export function BluSelect({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className={`absolute left-0 right-0 z-[70] mt-2 max-h-72 overflow-y-auto rounded-2xl border p-1.5 shadow-[0_24px_60px_-15px_rgba(17,19,24,0.35)] ${
+          className={`absolute left-0 right-0 z-[70] mt-2 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border p-1.5 shadow-blu-elevated ${
             isDark
-              ? 'border-white/[0.14] bg-[#1D212A] text-white'
-              : 'border-[#D2D2D7] bg-white text-[#111318]'
+              ? 'border-blu-sky/25 bg-blu-charcoal2 text-white'
+              : 'border-blu-borderStrong bg-blu-surface text-blu-ink'
           }`}
         >
           {options.map((opt) => {
@@ -110,7 +110,7 @@ export function BluSelect({
                 {showGroup && (
                   <p
                     className={`px-3 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.14em] ${
-                      isDark ? 'text-[#8C94A3]' : 'text-[#6E6E73]'
+                      isDark ? 'text-blu-darkMuted' : 'text-blu-inkMuted'
                     }`}
                   >
                     {opt.group}
@@ -124,14 +124,14 @@ export function BluSelect({
                     onChange(opt.value);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[14.5px] font-medium transition ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[14.5px] font-medium transition-colors duration-150 ${
                     isSelected
                       ? isDark
-                        ? 'bg-[#0055FF] text-white'
-                        : 'bg-[#EEF4FF] font-semibold text-[#0055FF]'
+                        ? 'bg-blu-electric text-white'
+                        : 'bg-blu-ice font-semibold text-blu-electric'
                       : isDark
-                        ? 'text-[#E5E7EB] hover:bg-white/[0.08]'
-                        : 'text-[#1E222A] hover:bg-[#F7F6F2]'
+                        ? 'text-blu-iceInk hover:bg-white/[0.08]'
+                        : 'text-blu-ink hover:bg-blu-warm'
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>

@@ -66,18 +66,18 @@ export function ToolShell({
   const primarySuites = TOOL_SUITES.filter((s) => !s.secondary);
 
   return (
-    <div className="min-h-[calc(100vh-4.5rem)] bg-[#F7F6F2] pb-16">
+    <div className="min-h-[calc(100vh-4.5rem)] bg-blu-warm pb-16">
       <div className="sticky top-[84px] z-30 border-b border-black/[0.06] bg-white/95 backdrop-blur-2xl backdrop-saturate-[180%] print:hidden">
         <div className="blu-container flex h-12 items-center justify-between gap-4">
           <div className="blu-no-scrollbar flex items-center gap-1 overflow-x-auto">
             <Link
               href="/tools"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#525866] hover:bg-[#F7F6F2] hover:text-[#111318]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-blu-inkSecondary hover:bg-blu-warm hover:text-blu-ink"
             >
               <LayoutGrid className="h-3.5 w-3.5" />
               {tx('Toolkit ({0})', [primarySuites.length])}
             </Link>
-            <span className="mx-1 h-4 w-px shrink-0 bg-[#E5E5EA]" />
+            <span className="mx-1 h-4 w-px shrink-0 bg-blu-border" />
             {primarySuites.map((s) => {
               const active = pathname === s.href;
               return (
@@ -86,8 +86,8 @@ export function ToolShell({
                   href={s.href}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-[#0055FF] text-white'
-                      : 'text-[#525866] hover:bg-[#F7F6F2] hover:text-[#111318]'
+                      ? 'bg-blu-electric text-white'
+                      : 'text-blu-inkSecondary hover:bg-blu-warm hover:text-blu-ink'
                   }`}
                 >
                   <s.icon className="h-3.5 w-3.5" />
@@ -97,7 +97,7 @@ export function ToolShell({
             })}
           </div>
 
-          <span className="hidden shrink-0 items-center gap-1.5 text-[11px] font-medium text-[#6E6E73] xl:inline-flex">
+          <span className="hidden shrink-0 items-center gap-1.5 text-[11px] font-medium text-blu-inkMuted xl:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             {tx('Private · runs in browser')}
           </span>
@@ -107,10 +107,10 @@ export function ToolShell({
       <div className="blu-container pt-6">
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center print:hidden">
           <div>
-            <h1 className="font-display text-xl font-bold tracking-[-0.025em] text-[#111318] sm:text-2xl">
+            <h1 className="font-display text-xl font-bold tracking-[-0.025em] text-blu-ink sm:text-2xl">
               {title}
             </h1>
-            <p className="mt-0.5 text-xs text-[#6E6E73]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-blu-inkMuted">{subtitle}</p>
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>

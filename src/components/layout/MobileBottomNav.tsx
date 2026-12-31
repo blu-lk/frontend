@@ -69,11 +69,17 @@ export function MobileBottomNav() {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               // Tamil words are long, and five tabs leave about 75px each.
-              className={`${locale === 'ta' ? 'px-px text-[9.5px] tracking-tight' : 'px-1 text-[11px]'} flex min-h-[58px] flex-col items-center justify-center gap-1 py-2 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blu-electric ${
+              className={`${locale === 'ta' ? 'px-px text-[9.5px] tracking-tight' : 'px-1 text-[11px]'} relative flex min-h-[58px] flex-col items-center justify-center gap-1 py-2 font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blu-electric ${
                 active ? 'text-blu-electric' : 'text-blu-inkSecondary hover:text-blu-ink'
               }`}
             >
-              <Icon className={`h-5 w-5 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-blu-electric"
+                />
+              )}
+              <Icon aria-hidden="true" className={`h-5 w-5 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
               <span className="max-w-full truncate">{tx(item.label)}</span>
             </Link>
           );

@@ -62,22 +62,22 @@ export function AdminPostsPanel({ note, onDone }: { note: string; onDone: () => 
   return (
     <div className="space-y-6">
       <PostComposer asTeam onPosted={load} />
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-        <h2 className="font-display text-base font-bold text-[#111318]">Work Posts ({posts?.length ?? 0})</h2>
-        <p className="mt-1 text-xs text-[#6E6E73]">
+      <div className="rounded-2xl border border-blu-border bg-white p-6">
+        <h2 className="font-display text-base font-bold text-blu-ink">Work Posts ({posts?.length ?? 0})</h2>
+        <p className="mt-1 text-xs text-blu-inkMuted">
           Latest 100 posts. Reports with the type &ldquo;post&rdquo; refer to the post number shown here.
         </p>
         {error && <p role="alert" className="mt-3 text-xs font-semibold text-rose-700">{error}</p>}
-        <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
-          {posts === null && !error && <p className="py-6 text-[#6E6E73]">Loading...</p>}
-          {posts?.length === 0 && <p className="py-6 text-[#6E6E73]">No posts yet.</p>}
+        <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
+          {posts === null && !error && <p className="py-6 text-blu-inkMuted">Loading...</p>}
+          {posts?.length === 0 && <p className="py-6 text-blu-inkMuted">No posts yet.</p>}
           {posts?.map((post) => (
             <div key={post.id} className="flex items-start justify-between gap-4 py-4">
               <div className="min-w-0">
-                <p className="font-bold text-[#111318]">
+                <p className="font-bold text-blu-ink">
                   #{post.id} ·{' '}
                   {post.author.slug ? (
-                    <Link href={`/in/${post.author.slug}`} target="_blank" className="hover:text-[#0055FF]">
+                    <Link href={`/in/${post.author.slug}`} target="_blank" className="hover:text-blu-electric">
                       {post.author.name}
                     </Link>
                   ) : (
@@ -90,9 +90,9 @@ export function AdminPostsPanel({ note, onDone }: { note: string; onDone: () => 
                       ? 'changes requested'
                       : post.moderation_status}
                 </p>
-                {post.title && <p className="mt-1 font-semibold text-[#111318]">{post.title}</p>}
-                {post.body && <p className="mt-1 line-clamp-6 whitespace-pre-line break-words text-[#374151]">{post.body}</p>}
-                <Link href={`/updates/${post.id}`} target="_blank" className="mt-1 inline-block font-semibold text-[#0055FF] hover:underline">
+                {post.title && <p className="mt-1 font-semibold text-blu-ink">{post.title}</p>}
+                {post.body && <p className="mt-1 line-clamp-6 whitespace-pre-line break-words text-blu-inkSecondary">{post.body}</p>}
+                <Link href={`/updates/${post.id}`} target="_blank" className="mt-1 inline-block font-semibold text-blu-electric hover:underline">
                   Open post
                 </Link>
                 {post.moderation_note && <p className="mt-1 text-rose-700">{post.moderation_note}</p>}

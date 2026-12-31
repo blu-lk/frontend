@@ -10,7 +10,7 @@ export function TradeSelect({ trades, filters, className = '' }: { trades: Trade
   const tx = useT();
   const router = useRouter();
   return (
-    <label className={`flex items-center gap-3 text-sm font-semibold text-[#525866] ${className}`}>
+    <label className={`flex items-center gap-3 text-sm font-semibold text-blu-inkSecondary ${className}`}>
       <span className="shrink-0">{tx('Show posts from')}</span>
       <select
         value={filters.category}

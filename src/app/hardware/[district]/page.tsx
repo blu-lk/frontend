@@ -23,10 +23,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { district } = await params;
   const meta = findDistrictBySlugOrName(district);
-  if (!meta) return { title: 'Hardware Stores Near Me | Blu Sri Lanka' };
+  if (!meta) return { title: 'Hardware Stores Near Me' };
 
-  const title = `Hardware Stores Near Me in ${meta.name} | Electrical, Plumbing & Solar Suppliers`;
-  const description = `Find live hardware stores, electrical switchgear shops, plumbing & PPR depots, HVAC spare parts, and solar PV suppliers across ${meta.name} District (${meta.hubHint}), Sri Lanka.`;
+  const title = `Hardware Stores in ${meta.name} | Electrical, Plumbing & Solar Suppliers`;
+  const description = `Browse approved hardware stores, electrical switchgear shops, plumbing & PPR depots, HVAC spare parts, and solar PV suppliers across ${meta.name} District (${meta.hubHint}), Sri Lanka.`;
 
   return {
     title,
@@ -44,7 +44,7 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       url: `${SITE_URL}/hardware/${meta.slug}`,
-      title: `${title} | Blu`,
+      title: `${title} | BLU Sri Lanka`,
       description,
     },
   };
@@ -67,7 +67,7 @@ export default async function DistrictHardwarePage({
         '@type': 'CollectionPage',
         name: `Hardware Stores & Trade Suppliers in ${meta.name}, Sri Lanka`,
         url: `${SITE_URL}/hardware/${meta.slug}`,
-        description: `Live hardware store, electrical switchgear, plumbing, HVAC, and solar supply finder for ${meta.name} District (${meta.province} Province), Sri Lanka.`,
+        description: `Approved hardware store, electrical switchgear, plumbing, HVAC, and solar supply directory for ${meta.name} District (${meta.province} Province), Sri Lanka.`,
         about: {
           '@type': 'Place',
           name: `${meta.name} District, Sri Lanka`,
@@ -123,7 +123,7 @@ export default async function DistrictHardwarePage({
         <div className="blu-container relative">
           <Link
             href="/hardware"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#93B5FF] hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-sky hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {tx('All 25 Sri Lankan Districts')}
@@ -131,7 +131,7 @@ export default async function DistrictHardwarePage({
 
           <div className="mt-4 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-blu-sky">
                 {tx('{0} Province · Live Hardware Directory', [meta.province])}
               </p>
               <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl">

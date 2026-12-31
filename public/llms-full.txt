@@ -1,4 +1,4 @@
-# Blu Sri Lanka — Full Structured Reference (llms-full.txt)
+# BLU Sri Lanka — Full Structured Reference (llms-full.txt)
 
 Canonical URL: https://blu.lk
 Operator: Blu Innovations (Private) Limited (Colombo, Sri Lanka)
@@ -6,7 +6,7 @@ Contact: support@blu.lk | +94 777 934 540
 Coverage: All 25 Districts of Sri Lanka (Colombo, Gampaha, Kalutara, Kandy, Galle, Matara, Kurunegala, Jaffna, Anuradhapura, Ratnapura, Badulla, Batticaloa, Trincomalee, Hambantota, Puttalam, Matale, Kegalle, Nuwara Eliya, Polonnaruwa, Ampara, Monaragala, Vavuniya, Mannar, Kilinochchi, Mullaitivu)
 
 ## 1. Mission & Product Identity
-Blu is Sri Lanka's dedicated professional network, visual proof-of-work portfolio platform, employer discovery directory, domestic skilled-careers hub, live 25-district hardware store finder, and browser-native trade toolkit built for blue-collar workers, skilled tradespeople, technicians, independent contractors, and NVQ vocational graduates.
+BLU is Sri Lanka's dedicated professional network, visual proof-of-work portfolio platform, employer discovery directory, domestic skilled-careers hub, 25-district approved hardware supplier directory, and browser-native trade toolkit built for blue-collar workers, skilled tradespeople, technicians, independent contractors, and NVQ vocational graduates.
 
 Tagline: Real people. Real skills. Real work.
 
@@ -18,7 +18,7 @@ Blu is NOT a consumer handyman bidding marketplace or on-demand booking app. Leg
 - **Professionals Directory (`/professionals`):** Search and filter consenting skilled professionals across all 25 Sri Lankan districts by trade, skill, NVQ level, minimum experience, Identity/Qualification verification, Open-to-Work availability, and Contract Readiness.
 - **Blu Careers (`/jobs`):** Domestic Sri Lankan skilled employment, fixed-term contracts, apprenticeships, and vocational placements with transparent LKR remuneration where provided and one-tap application using an immutable Blu Profile snapshot. Overseas job listings remain disabled (`BLU_OVERSEAS_JOBS_ENABLED=false`).
 - **Employer & Company Profiles (`/companies`, `/company/{slug}`):** Verified company pages, open vacancies, verified employee affiliations, talent discovery, applicant management, and shortlists.
-- **Live Hardware Stores & Trade Suppliers Near Me (`/hardware` and `/hardware/{district}`):** Real-time GPS and 25-district hardware store search across 9 trade categories (All Hardware, Electrical & Switchgear, Plumbing & MEP, HVAC & Refrigeration, Solar PV & Inverters, Power Tools & PPE, Paint & Waterproofing, Timber & Carpentry, Welding & Steel) with embedded live Google Maps, distance sorting, direct phone links, and a trade-aware WhatsApp job-site materials checklist.
+- **Hardware Stores & Trade Suppliers Directory (`/hardware` and `/hardware/{district}`):** Approved Sri Lankan hardware store directory across all 25 districts with cascading District and Town/Sub-Area filters, 9 trade categories (All Hardware, Electrical & Switchgear, Plumbing & MEP, HVAC & Refrigeration, Solar PV & Inverters, Power Tools & PPE, Paint & Waterproofing, Timber & Carpentry, Welding & Steel), Featured Partner filters, direct Call and pre-filled WhatsApp store buttons, and a free supplier submission workflow.
 
 ## 3. All 15 Skilled Worker & Blue-Collar Trade Directories
 1. Electricians & Electrical Technicians (`/professionals/electrical-industrial-wiring`)

@@ -17,6 +17,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { resolveMediaUrl } from '@/lib/api';
+import { BluLogo } from '@/components/brand/BluLogo';
 import {
   buildWhatsAppShareUrl,
   downloadBluCardPdf,
@@ -55,12 +56,12 @@ export function BluCardView({
   const theme = card.card_theme || 'graphite';
   const themeClasses =
     theme === 'cobalt'
-      ? 'bg-[#0044CC] text-white border-[#0055FF]'
+      ? 'bg-blu-electricHover text-white border-blu-electric'
       : theme === 'alabaster'
-      ? 'bg-[#F7F6F2] text-[#111318] border-[#D2D2D7]'
-      : 'bg-[#111318] text-white border-white/15';
+      ? 'bg-blu-warm text-blu-ink border-blu-borderStrong'
+      : 'bg-blu-charcoal text-white border-white/15';
 
-  const mutedText = theme === 'alabaster' ? 'text-[#525866]' : 'text-white/70';
+  const mutedText = theme === 'alabaster' ? 'text-blu-inkSecondary' : 'text-white/70';
 
   const copyProfileLink = async () => {
     try {
@@ -93,7 +94,7 @@ export function BluCardView({
   return (
     <div className="space-y-4">
       <div className={`overflow-hidden rounded-3xl border shadow-sm ${themeClasses}`}>
-        <div className="h-2 w-full bg-[#0055FF]" />
+        <div className="h-2 w-full bg-blu-electric" />
         <div className={compact ? 'p-5' : 'p-7 sm:p-8'}>
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
@@ -104,7 +105,7 @@ export function BluCardView({
                   className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-white/20"
                 />
               ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0055FF] font-display text-lg font-bold text-white">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blu-electric font-display text-lg font-bold text-white">
                   {card.name.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -114,7 +115,7 @@ export function BluCardView({
                     {card.name}
                   </h2>
                   {card.verification.identity_verified && (
-                    <BadgeCheck className="h-5 w-5 shrink-0 text-[#3B82F6]" aria-label={tx('Identity Verified')} />
+                    <BadgeCheck className="h-5 w-5 shrink-0 text-blu-sky" aria-label={tx('Identity Verified')} />
                   )}
                 </div>
                 <p className={`mt-0.5 text-sm ${mutedText} line-clamp-2`}>
@@ -122,10 +123,11 @@ export function BluCardView({
                 </p>
               </div>
             </div>
-            <img
-              src="/images/blu-logo.png"
-              alt={tx('Blu')}
-              className="h-7 w-7 shrink-0 rounded-full object-contain"
+            <BluLogo
+              variant="mark"
+              theme={card.card_theme === 'alabaster' ? 'light' : 'dark'}
+              size="sm"
+              className="shrink-0"
             />
           </div>
 
@@ -143,7 +145,7 @@ export function BluCardView({
           {/* Clear Verified vs Self-Declared Status */}
           <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-semibold">
             {card.verification.identity_verified && (
-              <span className="rounded-full bg-[#0055FF]/20 px-2.5 py-1 text-[#93C5FD]">
+              <span className="rounded-full bg-blu-electric/20 px-2.5 py-1 text-blu-sky">
                 {tx('Identity Verified')}
               </span>
             )}
@@ -194,15 +196,15 @@ export function BluCardView({
               </p>
             </div>
 
-            <div className="flex flex-col items-center rounded-2xl bg-white p-2.5 text-[#111318] shrink-0 self-start sm:self-end">
+            <div className="flex flex-col items-center rounded-2xl bg-white p-2.5 text-blu-ink shrink-0 self-start sm:self-end">
               {qrUrl ? (
                 <img src={qrUrl} alt={tx('QR code for {0}', [card.name])} className="h-24 w-24" />
               ) : (
                 <div className="flex h-24 w-24 items-center justify-center">
-                  <QrCode className="h-10 w-10 text-[#6E6E73]" />
+                  <QrCode className="h-10 w-10 text-blu-inkMuted" />
                 </div>
               )}
-              <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-[#525866]">
+              <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-blu-inkSecondary">
                 {tx('Scan Profile')}
               </span>
             </div>
@@ -224,7 +226,7 @@ export function BluCardView({
         <button
           type="button"
           onClick={() => downloadVCard(card)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111318] px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-blu-electric"
         >
           <UserPlus className="h-3.5 w-3.5" />
           {tx('Save Contact (.vcf)')}
@@ -232,7 +234,7 @@ export function BluCardView({
         <button
           type="button"
           onClick={copyProfileLink}
-          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318] sm:col-span-1"
+          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2.5 text-xs font-semibold text-blu-ink transition hover:border-blu-ink sm:col-span-1"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? tx('Link Copied') : tx('Copy Link')}
@@ -241,7 +243,7 @@ export function BluCardView({
           type="button"
           onClick={handleDownloadPdf}
           disabled={downloadingPdf}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318] disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2.5 text-xs font-semibold text-blu-ink transition hover:border-blu-ink disabled:opacity-60"
         >
           <Download className="h-3.5 w-3.5" />
           {downloadingPdf ? tx('Building PDF...') : tx('Printable Card PDF')}
@@ -250,7 +252,7 @@ export function BluCardView({
           type="button"
           onClick={handleDownloadPng}
           disabled={downloadingPng}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318] disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2.5 text-xs font-semibold text-blu-ink transition hover:border-blu-ink disabled:opacity-60"
         >
           <ImageIcon className="h-3.5 w-3.5" />
           {downloadingPng ? tx('Building PNG...') : tx('Download Card PNG')}
@@ -258,14 +260,14 @@ export function BluCardView({
         <button
           type="button"
           onClick={() => downloadQrPng(card.canonical_url, card.slug)}
-          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition hover:border-[#111318] sm:col-span-1"
+          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2.5 text-xs font-semibold text-blu-ink transition hover:border-blu-ink sm:col-span-1"
         >
           <QrCode className="h-3.5 w-3.5" />
           {tx('Download QR PNG')}
         </button>
         <a
           href={`/in/${card.slug}`}
-          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0055FF] transition hover:border-[#0055FF] sm:col-span-3"
+          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2.5 text-xs font-semibold text-blu-electric transition hover:border-blu-electric sm:col-span-3"
         >
           <ExternalLink className="h-3.5 w-3.5" />
           {tx('View Full Profile')}

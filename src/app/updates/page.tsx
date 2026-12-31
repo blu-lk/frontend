@@ -7,7 +7,31 @@ import { FeedSearch } from '@/components/posts/FeedSearch';
 import { TradeSelect } from '@/components/posts/TradeSelect';
 import { UpdatesFeed } from '@/components/posts/UpdatesFeed';
 import { UpdatesRail } from '@/components/posts/UpdatesRail';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { TaxonomiesBootstrap, WorkPostPage } from '@/types/pro';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+const updatesJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Work Updates from Skilled Workers in Sri Lanka',
+      url: `${SITE_URL}/updates`,
+      description:
+        'Recent field work, before-and-after documentation, and trade articles shared by skilled technicians across Sri Lanka.',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Work Updates', item: `${SITE_URL}/updates` },
+      ],
+    },
+  ],
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -50,13 +74,14 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Sear
   ];
 
   return (
-    <div className="bg-[#F7F6F2]">
-      <header className="border-b border-[#E5E7EB] bg-white">
+    <div className="bg-blu-warm">
+      <JsonLd data={updatesJsonLd} />
+      <header className="border-b border-blu-border bg-white">
         <div className="blu-container pt-8 sm:pt-10">
           <div className="grid items-end gap-x-12 gap-y-5 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
             <div>
-              <h1 className="font-display text-3xl font-extrabold tracking-[-0.035em] text-[#111318] sm:text-4xl">{tx('Work updates')}</h1>
-              <p className="mt-1.5 text-base text-[#525866]">{tx('Recent work shared by skilled workers across Sri Lanka.')}</p>
+              <h1 className="font-display text-3xl font-extrabold tracking-[-0.035em] text-blu-ink sm:text-4xl">{tx('Work updates')}</h1>
+              <p className="mt-1.5 text-base text-blu-inkSecondary">{tx('Recent work shared by skilled workers across Sri Lanka.')}</p>
             </div>
             {initial?.searchable && <FeedSearch filters={filters} />}
           </div>
@@ -70,8 +95,8 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Sear
                   aria-current={filters.kind === kind ? 'page' : undefined}
                   className={`whitespace-nowrap border-b-2 px-3 pb-3 pt-2 text-sm font-semibold ${
                     filters.kind === kind
-                      ? 'border-[#0055FF] text-[#111318]'
-                      : 'border-transparent text-[#525866] hover:border-[#D2D2D7] hover:text-[#111318]'
+                      ? 'border-blu-electric text-blu-ink'
+                      : 'border-transparent text-blu-inkSecondary hover:border-blu-borderStrong hover:text-blu-ink'
                   }`}
                 >
                   {label}
@@ -84,7 +109,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Sear
 
       <div className="blu-container grid gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:py-8 xl:grid-cols-[230px_minmax(0,1fr)_300px]">
         <nav aria-label={tx('Trades')} className="hidden self-start xl:sticky xl:top-24 xl:block">
-          <h2 className="px-3 font-display text-base font-bold text-[#111318]">{tx('Trades')}</h2>
+          <h2 className="px-3 font-display text-base font-bold text-blu-ink">{tx('Trades')}</h2>
           <ul className="mt-2 space-y-0.5">
             {[{ slug: '', name: tx('All trades') }, ...trades].map((trade) => (
               <li key={trade.slug || 'all'}>
@@ -94,8 +119,8 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Sear
                   aria-current={filters.category === trade.slug ? 'page' : undefined}
                   className={`block rounded-lg px-3 py-2 text-sm leading-snug ${
                     filters.category === trade.slug
-                      ? 'bg-white font-bold text-[#0055FF] shadow-[inset_0_0_0_1px_#E5E7EB]'
-                      : 'text-[#374151] hover:bg-white hover:text-[#111318]'
+                      ? 'bg-white font-bold text-blu-electric shadow-[inset_0_0_0_1px_#E5E7EB]'
+                      : 'text-blu-inkSecondary hover:bg-white hover:text-blu-ink'
                   }`}
                 >
                   {trade.name}

@@ -20,7 +20,7 @@ interface DiagramEdge {
   to: string;
 }
 
-const NODE_COLORS = ['#16191E', '#3769E8', '#0F766E', '#7C3AED', '#B45309'];
+const NODE_COLORS = ['#19345F', '#3268C6', '#047857', '#4A5D7A', '#B45309'];
 
 export default function DiagramCanvasPage() {
   const tx = useT();
@@ -28,7 +28,7 @@ export default function DiagramCanvasPage() {
   const [title, setTitle] = useState('Electrical Commissioning Workflow');
   const [nodes, setNodes] = useState<DiagramNode[]>([
     { id: 'n1', label: 'Site Inspection', x: 70, y: 120, color: '#16191E' },
-    { id: 'n2', label: 'DB Wiring & Test', x: 310, y: 120, color: '#3769E8' },
+    { id: 'n2', label: 'DB Wiring & Test', x: 310, y: 120, color: '#3268C6' },
     { id: 'n3', label: 'Signed Handover', x: 550, y: 120, color: '#0F766E' },
   ]);
   const [edges, setEdges] = useState<DiagramEdge[]>([
@@ -46,7 +46,7 @@ export default function DiagramCanvasPage() {
     const id = `n${Date.now()}`;
     setNodes((p) => [
       ...p,
-      { id, label: tx('New Step'), x: 140 + ((p.length * 40) % 420), y: 240, color: '#3769E8' },
+      { id, label: tx('New Step'), x: 140 + ((p.length * 40) % 420), y: 240, color: '#3268C6' },
     ]);
     setSelectedId(id);
   }

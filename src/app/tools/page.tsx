@@ -53,29 +53,29 @@ export default function TradeToolkitHubPage() {
   return (
     <div className="bg-white py-12 lg:py-16">
       <div className="blu-container">
-        <div className="flex flex-col justify-between gap-6 border-b border-[#E5E7EB] pb-8 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-blu-border pb-8 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blu-electric">
               {tx('Secondary Utility Suite · Browser-Native & Free')}
             </p>
-            <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-[#111318] sm:text-5xl">
+            <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-blu-ink sm:text-5xl">
               {tx('Blu Trade Toolkit')}
             </h1>
-            <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-[#525866]">
+            <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-blu-inkSecondary">
               {tx('Practical daily utilities for Sri Lankan tradespeople and contractors: signed warranty certificates, LKR quotations and invoices, 16 material estimators, before/after visuals, PDF signing, and electricity bill calculations.')}
             </p>
           </div>
 
           <div className="w-full max-w-md space-y-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
               <input
                 type="text"
                 aria-label={tx('Search Blu Trade Toolkit')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={tx('Search: warranty, invoice, estimator, pdf sign, qr...')}
-                className="w-full rounded-full border border-[#D2D2D7] bg-[#F7F6F2] py-2.5 pl-11 pr-4 text-sm text-[#111318] placeholder:text-[#86868B] transition focus:border-[#0055FF] focus:bg-white focus:outline-none"
+                className="w-full rounded-full border border-blu-borderStrong bg-blu-warm py-2.5 pl-11 pr-4 text-sm text-blu-ink placeholder:text-blu-inkMuted transition focus:border-blu-electric focus:bg-white focus:outline-none"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -92,8 +92,8 @@ export default function TradeToolkitHubPage() {
                   onClick={() => setFilter(id)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     filter === id
-                      ? 'bg-[#111318] text-white'
-                      : 'bg-[#F7F6F2] text-[#525866] hover:text-[#111318]'
+                      ? 'bg-blu-charcoal text-white'
+                      : 'bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
                   }`}
                 >
                   {label}
@@ -104,21 +104,21 @@ export default function TradeToolkitHubPage() {
         </div>
 
         {/* Profile Integration Callout */}
-        <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-[#0055FF]/20 bg-[#F5F9FF] p-5 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-blu-electric/20 bg-blu-ice p-5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <IdCard className="mt-0.5 h-5 w-5 shrink-0 text-[#0055FF]" />
+            <IdCard className="mt-0.5 h-5 w-5 shrink-0 text-blu-electric" />
             <div>
-              <p className="font-display text-sm font-bold text-[#111318]">
+              <p className="font-display text-sm font-bold text-blu-ink">
                 {tx('Looking for your permanent Blu Card, Portfolio, or PDF CV?')}
               </p>
-              <p className="text-xs text-[#525866]">
+              <p className="text-xs text-blu-inkSecondary">
                 {tx('Every Blu Professional Profile includes an automatically synced Blu Card, project portfolio, and downloadable multilingual PDF CV.')}
               </p>
             </div>
           </div>
           <Link
             href="/dashboard"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
           >
             {tx('Open Professional Dashboard')}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -127,11 +127,11 @@ export default function TradeToolkitHubPage() {
 
         {/* Empty Search State */}
         {tradeTools.length === 0 && docTools.length === 0 && (
-          <div className="mt-10 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-10 text-center">
-            <p className="font-display text-lg font-bold text-[#111318]">
+          <div className="mt-10 rounded-2xl border border-blu-border bg-blu-warm p-10 text-center">
+            <p className="font-display text-lg font-bold text-blu-ink">
               {tx('No trade tools match “{0}”', [query])}
             </p>
-            <p className="mt-1 text-sm text-[#525866]">
+            <p className="mt-1 text-sm text-blu-inkSecondary">
               {tx('Try searching for wire sizing, solar, handover, warranty, invoice, PDF, or QR.')}
             </p>
             <button
@@ -140,7 +140,7 @@ export default function TradeToolkitHubPage() {
                 setQuery('');
                 setFilter('all');
               }}
-              className="mt-4 inline-flex items-center rounded-full bg-[#111318] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+              className="mt-4 inline-flex items-center rounded-full bg-blu-charcoal px-5 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
             >
               {tx('Show All Trade Tools')}
             </button>
@@ -151,10 +151,10 @@ export default function TradeToolkitHubPage() {
         {tradeTools.length > 0 && (
           <section className="mt-10">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#0055FF]">
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-blu-electric">
                 {tx('Field & Trade Essentials')}
               </h2>
-              <span className="text-xs text-[#6E6E73]">
+              <span className="text-xs text-blu-inkMuted">
                 {tx('Warranty, Invoices, Estimators, Before/After, PDF Signer & CEB Power')}
               </span>
             </div>
@@ -163,19 +163,19 @@ export default function TradeToolkitHubPage() {
                 <Link
                   key={suite.id}
                   href={suite.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/60 p-6 transition hover:border-[#111318] hover:bg-white"
+                  className="group flex flex-col justify-between rounded-2xl border border-blu-border bg-blu-warm/60 p-6 transition hover:border-blu-ink hover:bg-white"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#111318] text-white transition group-hover:bg-[#0055FF]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blu-charcoal text-white transition group-hover:bg-blu-electric">
                         <suite.icon className="h-5 w-5" />
                       </div>
-                      <ArrowRight className="h-4 w-4 text-[#86868B] transition-transform group-hover:translate-x-0.5 group-hover:text-[#111318]" />
+                      <ArrowRight className="h-4 w-4 text-blu-inkMuted transition-transform group-hover:translate-x-0.5 group-hover:text-blu-ink" />
                     </div>
-                    <h3 className="mt-5 font-display text-base font-bold text-[#111318] group-hover:text-[#0055FF]">
+                    <h3 className="mt-5 font-display text-base font-bold text-blu-ink group-hover:text-blu-electric">
                       {tx(suite.name)}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">{tx(suite.desc)}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">{tx(suite.desc)}</p>
                   </div>
                 </Link>
               ))}
@@ -187,28 +187,28 @@ export default function TradeToolkitHubPage() {
         {docTools.length > 0 && (
           <section className="mt-12">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#111318]">
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-blu-ink">
                 {tx('Document, Image & Quick Builders')}
               </h2>
-              <span className="text-xs text-[#6E6E73]">{tx('PDF Studio, Image Optimizer, Sheets & Docs')}</span>
+              <span className="text-xs text-blu-inkMuted">{tx('PDF Studio, Image Optimizer, Sheets & Docs')}</span>
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {docTools.map((suite) => (
                 <Link
                   key={suite.id}
                   href={suite.href}
-                  className="group rounded-2xl border border-[#E5E7EB] bg-white p-5 transition hover:border-[#111318]"
+                  className="group rounded-2xl border border-blu-border bg-white p-5 transition hover:border-blu-ink"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F7F6F2] text-[#111318] transition group-hover:bg-[#111318] group-hover:text-white">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blu-warm text-blu-ink transition group-hover:bg-blu-charcoal group-hover:text-white">
                       <suite.icon className="h-5 w-5" />
                     </div>
-                    <ArrowRight className="h-4 w-4 text-[#86868B] group-hover:text-[#111318]" />
+                    <ArrowRight className="h-4 w-4 text-blu-inkMuted group-hover:text-blu-ink" />
                   </div>
-                  <h3 className="mt-4 font-display text-[15px] font-bold text-[#111318] group-hover:text-[#0055FF]">
+                  <h3 className="mt-4 font-display text-[15px] font-bold text-blu-ink group-hover:text-blu-electric">
                     {tx(suite.name)}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#525866]">{tx(suite.desc)}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-blu-inkSecondary">{tx(suite.desc)}</p>
                 </Link>
               ))}
             </div>

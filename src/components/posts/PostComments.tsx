@@ -84,12 +84,12 @@ export function PostComments({ postId, onCount }: { postId: number; onCount: (ch
   }
 
   return (
-    <section aria-label={tx('Comments')} className="mt-2 space-y-4 border-t border-[#F0F0F2] pt-4">
+    <section aria-label={tx('Comments')} className="mt-2 space-y-4 border-t border-blu-iceSubtle pt-4">
       {comments.map((comment) => (
         <div key={comment.id}>
           <CommentRow comment={comment} canReply={Boolean(me)} onReply={() => setReplyTo(comment)} onRemoved={removed} onChanged={changed} />
           {(comment.replies || []).length > 0 && (
-            <div className="ml-10 mt-3 space-y-3 border-l-2 border-[#F0F0F2] pl-3">
+            <div className="ml-10 mt-3 space-y-3 border-l-2 border-blu-iceSubtle pl-3">
               {comment.replies!.map((reply) => (
                 <CommentRow key={reply.id} comment={reply} canReply={Boolean(me)} onReply={() => setReplyTo(reply)} onRemoved={removed} onChanged={changed} />
               ))}
@@ -103,7 +103,7 @@ export function PostComments({ postId, onCount }: { postId: number; onCount: (ch
         </div>
       ))}
 
-      {loading && <p className="text-sm text-[#6E6E73]">{tx('Loading...')}</p>}
+      {loading && <p className="text-sm text-blu-inkMuted">{tx('Loading...')}</p>}
       {failed && (
         <p role="alert" className="text-sm text-rose-700">
           {tx('Comments could not be loaded.')}{' '}
@@ -113,10 +113,10 @@ export function PostComments({ postId, onCount }: { postId: number; onCount: (ch
         </p>
       )}
       {!loading && !failed && comments.length === 0 && (
-        <p className="text-sm text-[#6E6E73]">{tx('No comments yet. Be the first to say something.')}</p>
+        <p className="text-sm text-blu-inkMuted">{tx('No comments yet. Be the first to say something.')}</p>
       )}
       {next && !loading && !failed && (
-        <button type="button" onClick={() => load(next)} className="text-sm font-semibold text-[#0055FF] hover:underline">
+        <button type="button" onClick={() => load(next)} className="text-sm font-semibold text-blu-electric hover:underline">
           {tx('Show more comments')}
         </button>
       )}
@@ -128,7 +128,7 @@ export function PostComments({ postId, onCount }: { postId: number; onCount: (ch
         !authenticated && (
           <Link
             href={`/sign-in?next=/updates/${postId}`}
-            className="inline-flex rounded-full border border-[#D2D2D7] px-4 py-2 text-sm font-semibold text-[#111318] hover:border-[#111318]"
+            className="inline-flex rounded-full border border-blu-borderStrong px-4 py-2 text-sm font-semibold text-blu-ink hover:border-blu-ink"
           >
             {tx('Sign in to comment')}
           </Link>
@@ -195,16 +195,16 @@ function CommentForm({
             <button
               type="submit"
               disabled={busy || !body.trim()}
-              className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-50"
+              className="rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover disabled:opacity-50"
             >
               {busy ? tx('Posting...') : replyTo ? tx('Reply') : tx('Comment')}
             </button>
             {onCancel && (
-              <button type="button" onClick={onCancel} className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold">
+              <button type="button" onClick={onCancel} className="rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold">
                 {tx('Cancel')}
               </button>
             )}
-            <span className="text-xs text-[#6E6E73]">{tx('Everyone will see your name: {0}', [me.name])}</span>
+            <span className="text-xs text-blu-inkMuted">{tx('Everyone will see your name: {0}', [me.name])}</span>
           </div>
         )}
         {error && (
@@ -235,7 +235,7 @@ function CommentRow({
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
-  const link = 'min-h-[32px] font-semibold text-[#525866] hover:text-[#111318] hover:underline disabled:opacity-50';
+  const link = 'min-h-[32px] font-semibold text-blu-inkSecondary hover:text-blu-ink hover:underline disabled:opacity-50';
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -275,25 +275,25 @@ function CommentRow({
     });
 
   return (
-    <article id={`comment-${comment.id}`} className="flex scroll-mt-24 items-start gap-2.5 rounded-xl target:bg-[#EEF4FF]">
+    <article id={`comment-${comment.id}`} className="flex scroll-mt-24 items-start gap-2.5 rounded-xl target:bg-blu-ice">
       <PostAvatar name={comment.author.name} url={comment.author.avatar_url} team={comment.author.is_team} size="sm" />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-[#6E6E73]">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-blu-inkMuted">
           {comment.author.slug ? (
-            <Link href={`/in/${comment.author.slug}`} className="text-sm font-bold text-[#111318] hover:text-[#0055FF]">
+            <Link href={`/in/${comment.author.slug}`} className="text-sm font-bold text-blu-ink hover:text-blu-electric">
               {comment.author.name}
             </Link>
           ) : (
-            <span className="text-sm font-bold text-[#111318]">{comment.author.name}</span>
+            <span className="text-sm font-bold text-blu-ink">{comment.author.name}</span>
           )}
           {comment.by_post_author && (
-            <span className="rounded-full bg-[#EEF4FF] px-2 py-0.5 font-semibold text-[#0044CC]">{tx('Author')}</span>
+            <span className="rounded-full bg-blu-ice px-2 py-0.5 font-semibold text-blu-electricHover">{tx('Author')}</span>
           )}
           <time dateTime={comment.created_at}>{formatDate(comment.created_at, locale)}</time>
           {comment.edited_at && <span>· {tx('Edited')}</span>}
         </p>
         {draft === null ? (
-          <PostText text={comment.body} className="mt-0.5 leading-relaxed text-[#1F2430]" />
+          <PostText text={comment.body} className="mt-0.5 leading-relaxed text-blu-ink" />
         ) : (
           <textarea
             rows={3}
@@ -308,7 +308,7 @@ function CommentRow({
         <div className="mt-0.5 flex flex-wrap items-center gap-x-4 text-xs">
           {draft !== null ? (
             <>
-              <button type="button" disabled={busy || !draft.trim()} onClick={save} className={`${link} !text-[#0055FF]`}>
+              <button type="button" disabled={busy || !draft.trim()} onClick={save} className={`${link} !text-blu-electric`}>
                 {busy ? tx('Saving...') : tx('Save')}
               </button>
               <button type="button" onClick={() => setDraft(null)} className={link}>
@@ -353,7 +353,7 @@ function CommentRow({
           )}
         </div>
         {note && (
-          <p role="status" className="text-xs font-medium text-[#525866]">
+          <p role="status" className="text-xs font-medium text-blu-inkSecondary">
             {note}
           </p>
         )}

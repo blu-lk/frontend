@@ -105,10 +105,10 @@ export default async function ProfessionalsDirectoryPage({
   }
 
   return (
-    <div className="bg-[#F7F6F2] pb-20">
+    <div className="bg-blu-warm pb-20">
       <JsonLd data={professionalsJsonLd} />
       {/* Charcoal Architectural Header */}
-      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-blu-charcoal py-14 text-white lg:py-20">
         <div className="blu-container relative">
           <LocalizedHeroCopy variant="pros" />
         </div>

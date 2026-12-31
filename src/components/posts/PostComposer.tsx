@@ -64,10 +64,10 @@ export function PostComposer({
     <PostAvatar name={user.display_name || 'Blu'} url={user.professional_profile?.avatar_url} team={asTeam} />
   );
   const shortcut =
-    'flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-xs font-semibold text-[#374151] hover:bg-[#F5F5F7] sm:flex-row sm:gap-2 sm:text-sm';
+    'flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-xs font-semibold text-blu-inkSecondary hover:bg-blu-iceSubtle sm:flex-row sm:gap-2 sm:text-sm';
 
   return (
-    <section aria-label={tx('New post')} className="rounded-2xl border border-[#E5E7EB] bg-white">
+    <section aria-label={tx('New post')} className="rounded-2xl border border-blu-border bg-white">
       {!open && (
         <div className="p-4 sm:p-5">
           <div className="flex items-center gap-3">
@@ -75,14 +75,14 @@ export function PostComposer({
             <button
               type="button"
               onClick={() => start('update')}
-              className="min-h-[48px] min-w-0 flex-1 rounded-full border border-[#D2D2D7] bg-[#F7F6F2] px-5 py-2 text-left text-base leading-snug text-[#525866] hover:border-[#9CA3AF] hover:bg-white"
+              className="min-h-[48px] min-w-0 flex-1 rounded-full border border-blu-borderStrong bg-blu-warm px-5 py-2 text-left text-base leading-snug text-blu-inkSecondary hover:border-blu-darkMuted hover:bg-white"
             >
               {asTeam ? tx('Post as Blu') : tx('What did you work on today?')}
             </button>
           </div>
           <div className="mt-2 grid grid-cols-3 gap-1">
             <button type="button" onClick={() => start('update')} className={shortcut}>
-              <ImagePlus className="h-5 w-5 text-[#0055FF]" aria-hidden="true" />
+              <ImagePlus className="h-5 w-5 text-blu-electric" aria-hidden="true" />
               {tx('Photos')}
             </button>
             <button type="button" onClick={() => start('before_after')} className={shortcut}>
@@ -102,7 +102,7 @@ export function PostComposer({
       <div className="mb-5 flex items-center gap-3">
         {avatar}
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-base font-bold text-[#111318]">{asTeam ? tx('Post as Blu') : tx('Share your work')}</h2>
+          <h2 className="font-display text-base font-bold text-blu-ink">{asTeam ? tx('Post as Blu') : tx('Share your work')}</h2>
           <div className="mt-1 flex flex-wrap gap-1">
             {kinds.map(([id, label]) => (
               <button
@@ -111,7 +111,7 @@ export function PostComposer({
                 aria-pressed={kind === id}
                 onClick={() => choose(id)}
                 className={`min-h-[32px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  kind === id ? 'bg-[#111318] text-white' : 'bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]'
+                  kind === id ? 'bg-blu-charcoal text-white' : 'bg-blu-iceSubtle text-blu-inkSecondary hover:bg-blu-border'
                 }`}
               >
                 {label}
@@ -120,7 +120,7 @@ export function PostComposer({
           </div>
         </div>
         {startClosed && (
-          <button type="button" onClick={() => setOpen(false)} aria-label={tx('Close')} className="self-start rounded-full p-2.5 text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#111318]">
+          <button type="button" onClick={() => setOpen(false)} aria-label={tx('Close')} className="self-start rounded-full p-2.5 text-blu-inkMuted hover:bg-blu-iceSubtle hover:text-blu-ink">
             <X className="h-5 w-5" />
           </button>
         )}

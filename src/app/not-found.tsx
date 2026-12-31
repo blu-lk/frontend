@@ -5,15 +5,15 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 export default async function NotFound() {
   const tx = await getT();
   return (
-    <div className="flex min-h-[72vh] items-center justify-center bg-[#F7F6F2] px-6 py-24">
+    <div className="flex min-h-[72vh] items-center justify-center bg-blu-warm px-6 py-24">
       <div className="mx-auto max-w-xl text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0055FF]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-blu-electric">
           {tx('404 Error')}
         </p>
-        <h1 className="mt-4 font-display text-4xl font-semibold tracking-[-0.035em] text-[#111318] sm:text-5xl">
+        <h1 className="mt-4 font-display text-4xl font-semibold tracking-[-0.035em] text-blu-ink sm:text-5xl">
           {tx('This page could not be found.')}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#525866]">
+        <p className="mt-4 text-base leading-relaxed text-blu-inkSecondary">
           {tx('This profile, project, or page may have been unpublished, moved, or removed. Return to Blu or browse published skilled professionals across Sri Lanka.')}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

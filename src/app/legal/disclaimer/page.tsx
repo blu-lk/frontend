@@ -55,7 +55,7 @@ export default async function DisclaimerPage() {
         ))}
         <p className="border-t border-blu-border pt-6 text-sm">
           {tx('If you see a profile or post that looks false or harmful, please report it or contact us.')}{' '}
-          <Link href="/contact" className="font-semibold text-[#0055FF] hover:underline">
+          <Link href="/contact" className="font-semibold text-blu-electric hover:underline">
             {tx('Contact Us')}
           </Link>
         </p>

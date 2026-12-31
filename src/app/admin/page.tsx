@@ -37,6 +37,7 @@ import {
 import { apiFetch } from '@/lib/api';
 import { isAdminUser, useAuth } from '@/lib/auth';
 import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
+import { BluLogo } from '@/components/brand/BluLogo';
 import { HARDWARE_CATEGORIES, SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
 import {
   AdminOverviewPanel,
@@ -662,7 +663,7 @@ export default function AdminModerationConsolePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] text-sm text-[#525866]">
+      <div className="flex min-h-screen items-center justify-center bg-blu-warm text-sm text-blu-inkSecondary">
         Checking administrator session...
       </div>
     );
@@ -670,13 +671,13 @@ export default function AdminModerationConsolePage() {
 
   if (!authenticated || !isAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#111318] px-4 py-12 text-white">
-        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#1B1F28] p-8">
-          <div className="flex items-center gap-2.5">
-            <img src="/images/blu-logo.png" alt="Blu" className="h-9 w-9 rounded-full" />
+      <div className="flex min-h-screen items-center justify-center bg-blu-charcoal px-4 py-12 text-white">
+        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-blu-charcoal2 p-8">
+          <div className="flex items-center gap-3">
+            <BluLogo variant="mark" theme="dark" size="md" />
             <div>
-              <p className="font-display text-lg font-bold text-white">Blu Admin Moderation</p>
-              <p className="text-[11px] text-[#9CA3AF]">8-hour privileged session protection</p>
+              <p className="font-display text-lg font-bold text-white">BLU Admin Operations</p>
+              <p className="text-[11px] text-blu-darkMuted">8-hour privileged session protection</p>
             </div>
           </div>
 
@@ -688,17 +689,17 @@ export default function AdminModerationConsolePage() {
 
           <form onSubmit={handleAdminSignIn} className="mt-6 space-y-4">
             <label className="block">
-              <span className="text-xs font-semibold text-[#D1D5DB]">Admin Email</span>
+              <span className="text-xs font-semibold text-blu-darkSecondary">Admin Email</span>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#111318] px-4 py-2.5 text-sm text-white focus:border-[#0055FF] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-blu-charcoal px-4 py-2.5 text-sm text-white focus:border-blu-electric focus:outline-none"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold text-[#D1D5DB]">Password</span>
+              <span className="text-xs font-semibold text-blu-darkSecondary">Password</span>
               <div className="relative mt-1.5">
                 <input
                   type={showAdminPw ? 'text' : 'password'}
@@ -706,33 +707,33 @@ export default function AdminModerationConsolePage() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-[#111318] py-2.5 pl-4 pr-20 text-sm text-white focus:border-[#0055FF] focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-blu-charcoal py-2.5 pl-4 pr-20 text-sm text-white focus:border-blu-electric focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowAdminPw((v) => !v)}
                   aria-label={showAdminPw ? 'Hide password' : 'Show password'}
                   aria-pressed={showAdminPw}
-                  className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#9CA3AF] transition hover:bg-white/10 hover:text-white"
+                  className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-blu-darkMuted transition hover:bg-white/10 hover:text-white"
                 >
                   {showAdminPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   <span>{showAdminPw ? 'Hide' : 'Show'}</span>
                 </button>
               </div>
             </label>
-            <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#D1D5DB]">
+            <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-blu-darkSecondary">
               <input
                 type="checkbox"
                 checked={rememberAdmin}
                 onChange={(e) => setRememberAdmin(e.target.checked)}
-                className="h-4 w-4 rounded border-white/25 accent-[#0055FF]"
+                className="h-4 w-4 rounded border-white/25 accent-blu-electric"
               />
               <span>Keep me signed in for 7 days</span>
             </label>
             <button
               type="submit"
               disabled={signingIn}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0055FF] py-3 text-sm font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-blu-electric py-3 text-sm font-semibold text-white hover:bg-blu-electricHover disabled:opacity-60"
             >
               <Lock className="h-4 w-4" />
               {signingIn ? 'Verifying...' : 'Sign In to Admin Console'}
@@ -740,7 +741,7 @@ export default function AdminModerationConsolePage() {
           </form>
 
           <div className="mt-6 text-center">
-            <Link href="/" className="text-xs text-[#9CA3AF] hover:text-white">
+            <Link href="/" className="text-xs text-blu-darkMuted hover:text-white">
               Return to Blu public site
             </Link>
           </div>
@@ -856,7 +857,7 @@ export default function AdminModerationConsolePage() {
           type="button"
           onClick={() => loadAdminData()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-4 py-2 text-xs font-semibold text-blu-ink hover:border-blu-ink"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />
           Refresh
@@ -876,8 +877,8 @@ export default function AdminModerationConsolePage() {
         )}
 
         {showReviewNoteBar && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white px-5 py-3.5">
-            <label htmlFor="admin-review-note" className="block text-[11px] font-bold uppercase tracking-wider text-[#525866]">
+          <div className="rounded-2xl border border-blu-border bg-white px-5 py-3.5">
+            <label htmlFor="admin-review-note" className="block text-[11px] font-bold uppercase tracking-wider text-blu-inkSecondary">
               Optional Review / Rejection / Moderation Note (applies to your next action)
             </label>
             <input
@@ -886,7 +887,7 @@ export default function AdminModerationConsolePage() {
               value={reviewNote}
               onChange={(e) => setReviewNote(e.target.value)}
               placeholder="Enter custom compliance reason (min 10 chars for KYC rejection)..."
-              className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] px-3.5 py-2 text-xs text-[#111318] focus:border-[#0055FF] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-blu-border bg-blu-warm px-3.5 py-2 text-xs text-blu-ink focus:border-blu-electric focus:bg-white focus:outline-none"
             />
           </div>
         )}
@@ -971,29 +972,29 @@ export default function AdminModerationConsolePage() {
         {tab === 'posts' && <AdminPostsPanel note={reviewNote} onDone={() => setReviewNote('')} />}
 
         {tab === 'kyc' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Identity &amp; Tiered Verification Documents ({kycDocs.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {kycDocs.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No KYC documents in queue.</p>
+                <p className="py-6 text-blu-inkMuted">No KYC documents in queue.</p>
               ) : (
                 kycDocs.map((d) => (
                   <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
-                      <p className="font-bold text-[#111318]">
+                      <p className="font-bold text-blu-ink">
                         {[d.user?.first_name, d.user?.last_name].filter(Boolean).join(' ') ||
                           d.user?.display_name ||
                           d.user?.email ||
                           `User #${d.user_id}`}{' '}
                         · {d.document_type}
                       </p>
-                      <p className="text-[#525866]">
+                      <p className="text-blu-inkSecondary">
                         {d.verification_type} · Status: <strong>{d.status}</strong>
                       </p>
                       {d.user?.blu_profile?.name && (
-                        <p className="text-[#525866]">
+                        <p className="text-blu-inkSecondary">
                           Name shown on public profile: <strong>{d.user.blu_profile.name}</strong>
                         </p>
                       )}
@@ -1002,7 +1003,7 @@ export default function AdminModerationConsolePage() {
                           href={d.file_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-1 inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                          className="mt-1 inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
                         >
                           <ExternalLink className="h-3 w-3" />
                           Inspect Private KYC Document (5-min signed link)
@@ -1037,21 +1038,21 @@ export default function AdminModerationConsolePage() {
         )}
 
         {tab === 'qualifications' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               NVQ &amp; Trade Qualification Reviews ({qualifications.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {qualifications.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No qualifications submitted yet.</p>
+                <p className="py-6 text-blu-inkMuted">No qualifications submitted yet.</p>
               ) : (
                 qualifications.map((q) => (
                   <div key={q.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
-                      <p className="font-bold text-[#111318]">
+                      <p className="font-bold text-blu-ink">
                         {q.title} {q.nvq_level ? `(NVQ ${q.nvq_level})` : ''}
                       </p>
-                      <p className="text-[#525866]">
+                      <p className="text-blu-inkSecondary">
                         {q.profile?.name} · {q.issuer} · Status: <strong>{q.verification_status}</strong>
                       </p>
                       {q.verification_document?.file_url ? (
@@ -1059,13 +1060,13 @@ export default function AdminModerationConsolePage() {
                           href={q.verification_document.file_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-1 inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                          className="mt-1 inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
                         >
                           <ExternalLink className="h-3 w-3" />
                           Inspect Certificate ({q.verification_document.original_filename || 'Signed link'})
                         </a>
                       ) : (
-                        <p className="mt-0.5 text-[11px] text-[#6E6E73]">No uploaded certificate attached (self-declared)</p>
+                        <p className="mt-0.5 text-[11px] text-blu-inkMuted">No uploaded certificate attached (self-declared)</p>
                       )}
                     </div>
                     {q.verification_status === 'pending' && (
@@ -1096,21 +1097,21 @@ export default function AdminModerationConsolePage() {
         )}
 
         {tab === 'profiles' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Professional Profile Governance ({profiles.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {profiles.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No profiles created yet.</p>
+                <p className="py-6 text-blu-inkMuted">No profiles created yet.</p>
               ) : (
                 profiles.map((p) => (
                   <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
-                      <p className="font-bold text-[#111318]">
-                        {p.name} <span className="font-mono font-normal text-[#6E6E73]">/in/{p.slug}</span>
+                      <p className="font-bold text-blu-ink">
+                        {p.name} <span className="font-mono font-normal text-blu-inkMuted">/in/{p.slug}</span>
                       </p>
-                      <p className="text-[#525866]">
+                      <p className="text-blu-inkSecondary">
                         {p.trade || 'Unassigned'} · {p.district || 'No district'} ·{' '}
                         {p.published ? 'Published' : 'Private'} · Moderation:{' '}
                         <strong>{p.moderation_status}</strong>
@@ -1147,7 +1148,7 @@ export default function AdminModerationConsolePage() {
                         <button
                           type="button"
                           onClick={() => suspendUser(p.user_id, 'reinstate')}
-                          className="rounded-full bg-[#111318] px-3 py-1 font-semibold text-white"
+                          className="rounded-full bg-blu-charcoal px-3 py-1 font-semibold text-white"
                         >
                           Reinstate Account
                         </button>
@@ -1161,22 +1162,22 @@ export default function AdminModerationConsolePage() {
         )}
 
         {tab === 'reports' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Reported Profiles &amp; Projects ({reports.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {reports.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No content reports submitted.</p>
+                <p className="py-6 text-blu-inkMuted">No content reports submitted.</p>
               ) : (
                 reports.map((r) => (
                   <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
-                      <p className="font-bold text-[#111318]">
+                      <p className="font-bold text-blu-ink">
                         Report #{r.id} · {r.reportable_type} #{r.reportable_id} · {r.reason}
                       </p>
-                      {r.details && <p className="mt-0.5 text-[#525866]">{r.details}</p>}
-                      <p className="mt-0.5 text-[11px] text-[#6E6E73]">Status: {r.status}</p>
+                      {r.details && <p className="mt-0.5 text-blu-inkSecondary">{r.details}</p>}
+                      <p className="mt-0.5 text-[11px] text-blu-inkMuted">Status: {r.status}</p>
                     </div>
                     {r.status !== 'resolved' && r.status !== 'dismissed' && (
                       <div className="flex gap-2">
@@ -1190,7 +1191,7 @@ export default function AdminModerationConsolePage() {
                         <button
                           type="button"
                           onClick={() => resolveReport(r.id, 'dismissed')}
-                          className="rounded-full border border-[#D2D2D7] px-3 py-1.5 font-semibold text-[#111318]"
+                          className="rounded-full border border-blu-borderStrong px-3 py-1.5 font-semibold text-blu-ink"
                         >
                           Dismiss
                         </button>
@@ -1204,28 +1205,28 @@ export default function AdminModerationConsolePage() {
         )}
 
         {tab === 'companies' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Companies &amp; Employer Verification ({companies.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {companies.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No registered companies yet.</p>
+                <p className="py-6 text-blu-inkMuted">No registered companies yet.</p>
               ) : (
                 companies.map((c) => (
                   <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                     <div>
-                      <p className="font-bold text-[#111318]">
+                      <p className="font-bold text-blu-ink">
                         {c.name}{' '}
-                        <span className="font-mono font-normal text-[#6E6E73]">/company/{c.slug}</span>
+                        <span className="font-mono font-normal text-blu-inkMuted">/company/{c.slug}</span>
                       </p>
-                      <p className="text-[#525866]">
+                      <p className="text-blu-inkSecondary">
                         {c.industry || 'Skilled Trades'} · {c.district || 'Sri Lanka'} · Verification:{' '}
                         <strong>{c.verification_status}</strong> · Moderation:{' '}
                         <strong>{c.moderation_status}</strong> · {c.opportunities_count ?? 0} jobs
                       </p>
                       {c.verification_records && c.verification_records.length > 0 && (
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#6E6E73]">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-blu-inkMuted">
                           <span>
                             BR / Registration Ref:{' '}
                             {c.verification_records
@@ -1241,7 +1242,7 @@ export default function AdminModerationConsolePage() {
                                 href={r.file_url!}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                                className="inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
                               >
                                 <ExternalLink className="h-3 w-3" />
                                 Inspect BR File ({r.original_name || r.document_type || `#${r.id}`})
@@ -1282,7 +1283,7 @@ export default function AdminModerationConsolePage() {
                         <button
                           type="button"
                           onClick={() => moderateCompany(c.id, 'active')}
-                          className="rounded-full bg-[#111318] px-3 py-1.5 font-semibold text-white"
+                          className="rounded-full bg-blu-charcoal px-3 py-1.5 font-semibold text-white"
                         >
                           Restore Active
                         </button>
@@ -1296,24 +1297,24 @@ export default function AdminModerationConsolePage() {
         )}
 
         {tab === 'opportunities' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Career Opportunities Moderation ({opportunities.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {opportunities.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No job opportunities created yet.</p>
+                <p className="py-6 text-blu-inkMuted">No job opportunities created yet.</p>
               ) : (
                 opportunities.map((o) => (
                   <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                     <div>
-                      <p className="font-bold text-[#111318]">
+                      <p className="font-bold text-blu-ink">
                         {o.title}{' '}
-                        <span className="font-normal text-[#525866]">
+                        <span className="font-normal text-blu-inkSecondary">
                           · {o.company?.name || 'Company'}
                         </span>
                       </p>
-                      <p className="text-[#525866]">
+                      <p className="text-blu-inkSecondary">
                         {o.district} · {o.employment_type} · Lifecycle: <strong>{o.status}</strong> ·
                         Moderation: <strong>{o.moderation_status}</strong>
                       </p>
@@ -1345,27 +1346,27 @@ export default function AdminModerationConsolePage() {
         )}
 
         {tab === 'recommendations' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Professional Recommendations Moderation ({recommendations.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {recommendations.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No recommendations submitted yet.</p>
+                <p className="py-6 text-blu-inkMuted">No recommendations submitted yet.</p>
               ) : (
                 recommendations.map((rec) => (
                   <div key={rec.id} className="flex flex-wrap items-start justify-between gap-3 py-3.5">
                     <div className="max-w-2xl">
-                      <p className="font-bold text-[#111318]">
+                      <p className="font-bold text-blu-ink">
                         For {rec.recipient_profile?.name || 'Professional'} · by{' '}
                         {rec.author?.display_name || rec.author?.email || 'Member'}
                       </p>
-                      <p className="mt-0.5 text-[#525866]">
+                      <p className="mt-0.5 text-blu-inkSecondary">
                         {rec.relationship_type} · Evidence: {rec.evidence_level} · Status:{' '}
                         <strong>{rec.status}</strong> · Moderation:{' '}
                         <strong>{rec.moderation_status}</strong>
                       </p>
-                      <p className="mt-1 text-[#252830]">&ldquo;{rec.body}&rdquo;</p>
+                      <p className="mt-1 text-blu-charcoal3">&ldquo;{rec.body}&rdquo;</p>
                     </div>
                     <div className="flex gap-2">
                       {rec.moderation_status !== 'removed' ? (
@@ -1380,7 +1381,7 @@ export default function AdminModerationConsolePage() {
                         <button
                           type="button"
                           onClick={() => moderateRecommendation(rec.id, 'active')}
-                          className="rounded-full bg-[#111318] px-3 py-1.5 font-semibold text-white"
+                          className="rounded-full bg-blu-charcoal px-3 py-1.5 font-semibold text-white"
                         >
                           Restore
                         </button>
@@ -1394,27 +1395,27 @@ export default function AdminModerationConsolePage() {
         )}
 
         {tab === 'employers' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Employer &amp; Vocational Institute Inquiries ({inquiries.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {inquiries.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No employer inquiries yet.</p>
+                <p className="py-6 text-blu-inkMuted">No employer inquiries yet.</p>
               ) : (
                 inquiries.map((inq) => (
                   <div key={inq.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                     <div>
-                      <p className="font-bold text-[#111318]">
+                      <p className="font-bold text-blu-ink">
                         {inq.organization_name}{' '}
-                        <span className="font-normal text-[#525866]">({inq.organization_type})</span>
+                        <span className="font-normal text-blu-inkSecondary">({inq.organization_type})</span>
                       </p>
-                      <p className="text-[#525866]">
+                      <p className="text-blu-inkSecondary">
                         {inq.contact_name} · {inq.email} · {inq.district} · {inq.hiring_volume} ·{' '}
                         <strong>{inq.status}</strong>
                       </p>
                       {issuedInvites[inq.id] && (
-                        <p className="mt-1 font-mono text-[11px] text-[#0055FF]">
+                        <p className="mt-1 font-mono text-[11px] text-blu-electric">
                           Onboarding Link: {issuedInvites[inq.id]}
                         </p>
                       )}
@@ -1422,7 +1423,7 @@ export default function AdminModerationConsolePage() {
                     <button
                       type="button"
                       onClick={() => convertInquiryToInvite(inq.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-3.5 py-1.5 font-semibold text-white hover:bg-[#0055FF]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-1.5 font-semibold text-white hover:bg-blu-electric"
                     >
                       <Send className="h-3 w-3" />
                       Issue Onboarding Invite
@@ -1436,13 +1437,13 @@ export default function AdminModerationConsolePage() {
 
         {tab === 'hardware' && (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+            <div className="rounded-2xl border border-blu-border bg-white p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-base font-bold text-[#111318]">
+                  <h2 className="font-display text-base font-bold text-blu-ink">
                     Hardware Stores &amp; Trade Suppliers ({hardwareStores.length})
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#525866]">
+                  <p className="mt-0.5 text-xs text-blu-inkSecondary">
                     Review stores submitted from /hardware. Approved stores appear live at the top
                     of the directory with a Blu Verified Partner badge.
                   </p>
@@ -1450,7 +1451,7 @@ export default function AdminModerationConsolePage() {
                 <button
                   type="button"
                   onClick={() => setShowAddHardware((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {showAddHardware ? 'Close Form' : 'Add Verified Store'}
@@ -1460,57 +1461,57 @@ export default function AdminModerationConsolePage() {
               {showAddHardware && (
                 <form
                   onSubmit={createAdminHardwareStore}
-                  className="mt-5 grid gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5 text-xs sm:grid-cols-2"
+                  className="mt-5 grid gap-3 rounded-2xl border border-blu-border bg-blu-warm p-5 text-xs sm:grid-cols-2"
                 >
                   <label className="block">
-                    <span className="font-semibold text-[#111318]">Store Name *</span>
+                    <span className="font-semibold text-blu-ink">Store Name *</span>
                     <input
                       type="text"
                       required
                       value={newHw.name}
                       onChange={(e) => setNewHw((p) => ({ ...p, name: e.target.value }))}
                       placeholder="e.g. Pettah Switchgear Depot"
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     />
                   </label>
                   <label className="block">
-                    <span className="font-semibold text-[#111318]">Contact Person *</span>
+                    <span className="font-semibold text-blu-ink">Contact Person *</span>
                     <input
                       type="text"
                       required
                       value={newHw.contact_name}
                       onChange={(e) => setNewHw((p) => ({ ...p, contact_name: e.target.value }))}
                       placeholder="Owner / Manager name"
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     />
                   </label>
                   <label className="block">
-                    <span className="font-semibold text-[#111318]">Phone / WhatsApp *</span>
+                    <span className="font-semibold text-blu-ink">Phone / WhatsApp *</span>
                     <input
                       type="text"
                       required
                       value={newHw.phone}
                       onChange={(e) => setNewHw((p) => ({ ...p, phone: e.target.value }))}
                       placeholder="077 123 4567"
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     />
                   </label>
                   <label className="block">
-                    <span className="font-semibold text-[#111318]">Email (optional)</span>
+                    <span className="font-semibold text-blu-ink">Email (optional)</span>
                     <input
                       type="email"
                       value={newHw.email}
                       onChange={(e) => setNewHw((p) => ({ ...p, email: e.target.value }))}
                       placeholder="sales@store.lk"
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     />
                   </label>
                   <label className="block">
-                    <span className="font-semibold text-[#111318]">District *</span>
+                    <span className="font-semibold text-blu-ink">District *</span>
                     <select
                       value={newHw.district}
                       onChange={(e) => setNewHw((p) => ({ ...p, district: e.target.value }))}
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     >
                       {SRI_LANKA_DISTRICTS_GEO.map((d) => (
                         <option key={d.slug} value={d.name}>
@@ -1520,48 +1521,48 @@ export default function AdminModerationConsolePage() {
                     </select>
                   </label>
                   <label className="block">
-                    <span className="font-semibold text-[#111318]">Town / Sub-Area</span>
+                    <span className="font-semibold text-blu-ink">Town / Sub-Area</span>
                     <input
                       type="text"
                       value={newHw.area}
                       onChange={(e) => setNewHw((p) => ({ ...p, area: e.target.value }))}
                       placeholder="e.g. Pettah, Maharagama, Peradeniya"
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     />
                   </label>
                   <label className="block sm:col-span-2">
-                    <span className="font-semibold text-[#111318]">Street Address *</span>
+                    <span className="font-semibold text-blu-ink">Street Address *</span>
                     <input
                       type="text"
                       required
                       value={newHw.address}
                       onChange={(e) => setNewHw((p) => ({ ...p, address: e.target.value }))}
                       placeholder="42 1st Cross Street, Colombo 11"
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     />
                   </label>
                   <label className="block">
-                    <span className="font-semibold text-[#111318]">Google Maps URL</span>
+                    <span className="font-semibold text-blu-ink">Google Maps URL</span>
                     <input
                       type="url"
                       value={newHw.maps_url}
                       onChange={(e) => setNewHw((p) => ({ ...p, maps_url: e.target.value }))}
                       placeholder="https://maps.google.com/..."
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     />
                   </label>
                   <label className="block">
-                    <span className="font-semibold text-[#111318]">Brands / Notes</span>
+                    <span className="font-semibold text-blu-ink">Brands / Notes</span>
                     <input
                       type="text"
                       value={newHw.notes}
                       onChange={(e) => setNewHw((p) => ({ ...p, notes: e.target.value }))}
                       placeholder="Kelani, ACL, S-Lon, Open Mon-Sat"
-                      className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
                     />
                   </label>
                   <div className="sm:col-span-2">
-                    <span className="block font-semibold text-[#111318]">Categories</span>
+                    <span className="block font-semibold text-blu-ink">Categories</span>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {HARDWARE_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => {
                         const active = newHw.categories.includes(cat.id);
@@ -1579,8 +1580,8 @@ export default function AdminModerationConsolePage() {
                             }
                             className={`rounded-full px-3 py-1 font-semibold ${
                               active
-                                ? 'bg-[#0055FF] text-white'
-                                : 'border border-[#D2D2D7] bg-white text-[#525866]'
+                                ? 'bg-blu-electric text-white'
+                                : 'border border-blu-borderStrong bg-white text-blu-inkSecondary'
                             }`}
                           >
                             {cat.shortLabel}
@@ -1590,7 +1591,7 @@ export default function AdminModerationConsolePage() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
-                    <label className="inline-flex items-center gap-2 font-semibold text-[#111318]">
+                    <label className="inline-flex items-center gap-2 font-semibold text-blu-ink">
                       <input
                         type="checkbox"
                         checked={newHw.is_featured}
@@ -1601,7 +1602,7 @@ export default function AdminModerationConsolePage() {
                     <button
                       type="submit"
                       disabled={mutatingKey === 'hw-create'}
-                      className="rounded-full bg-[#111318] px-5 py-2 font-semibold text-white hover:bg-[#0055FF] disabled:opacity-60"
+                      className="rounded-full bg-blu-charcoal px-5 py-2 font-semibold text-white hover:bg-blu-electric disabled:opacity-60"
                     >
                       {mutatingKey === 'hw-create' ? 'Publishing...' : 'Publish Verified Store'}
                     </button>
@@ -1624,8 +1625,8 @@ export default function AdminModerationConsolePage() {
                         onClick={() => setHardwareFilter(st)}
                         className={`rounded-full px-3.5 py-1.5 capitalize transition ${
                           hardwareFilter === st
-                            ? 'bg-[#111318] text-white'
-                            : 'border border-[#E5E7EB] bg-[#F7F6F2] text-[#525866] hover:text-[#111318]'
+                            ? 'bg-blu-charcoal text-white'
+                            : 'border border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
                         }`}
                       >
                         {st} ({count})
@@ -1648,8 +1649,8 @@ export default function AdminModerationConsolePage() {
                       onClick={() => setHardwareSourceFilter(src)}
                       className={`rounded-full px-3 py-1 transition ${
                         hardwareSourceFilter === src
-                          ? 'bg-[#0055FF] text-white'
-                          : 'border border-[#E5E7EB] bg-white text-[#525866] hover:text-[#111318]'
+                          ? 'bg-blu-electric text-white'
+                          : 'border border-blu-border bg-white text-blu-inkSecondary hover:text-blu-ink'
                       }`}
                     >
                       {label}
@@ -1659,13 +1660,13 @@ export default function AdminModerationConsolePage() {
               </div>
 
               {/* Hardware Store Submissions List */}
-              <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+              <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
                 {hardwareStores.filter(
                   (h) =>
                     (hardwareFilter === 'all' || h.status === hardwareFilter) &&
                     (hardwareSourceFilter === 'all' || (h.source || 'submitted') === hardwareSourceFilter)
                 ).length === 0 ? (
-                  <p className="py-8 text-center text-[#6E6E73]">
+                  <p className="py-8 text-center text-blu-inkMuted">
                     No hardware store submissions in this view yet.
                   </p>
                 ) : (
@@ -1682,7 +1683,7 @@ export default function AdminModerationConsolePage() {
                       >
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-bold text-[#111318]">{hw.name}</p>
+                            <p className="text-sm font-bold text-blu-ink">{hw.name}</p>
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                                 hw.status === 'approved'
@@ -1695,25 +1696,25 @@ export default function AdminModerationConsolePage() {
                               {hw.status}
                             </span>
                             {hw.source && (
-                              <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[10px] font-bold uppercase text-[#525866]">
+                              <span className="rounded-full bg-blu-warm px-2 py-0.5 text-[10px] font-bold uppercase text-blu-inkSecondary">
                                 {hw.source}
                               </span>
                             )}
                             {hw.is_featured && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#0055FF]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0055FF]">
-                                <Star className="h-3 w-3 fill-[#0055FF]" />
+                              <span className="inline-flex items-center gap-1 rounded-full bg-blu-electric/10 px-2.5 py-0.5 text-[11px] font-bold text-blu-electric">
+                                <Star className="h-3 w-3 fill-blu-electric" />
                                 Featured
                               </span>
                             )}
                           </div>
-                          <p className="text-[#252830]">
+                          <p className="text-blu-charcoal3">
                             <strong>
                               {hw.district}
                               {hw.area ? ` · ${hw.area}` : ''}
                             </strong>{' '}
                             · {hw.address}
                           </p>
-                          <p className="text-[#525866]">
+                          <p className="text-blu-inkSecondary">
                             Contact: <strong>{hw.contact_name}</strong> · Phone: {hw.phone}
                             {hw.email ? ` · ${hw.email}` : ''}
                           </p>
@@ -1722,20 +1723,20 @@ export default function AdminModerationConsolePage() {
                               {hw.categories.map((cat) => (
                                 <span
                                   key={cat}
-                                  className="rounded-full bg-[#F7F6F2] px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[#525866]"
+                                  className="rounded-full bg-blu-warm px-2.5 py-0.5 text-[11px] font-semibold capitalize text-blu-inkSecondary"
                                 >
                                   {cat}
                                 </span>
                               ))}
                             </div>
                           )}
-                          {hw.notes && <p className="text-[#525866]">Notes: {hw.notes}</p>}
+                          {hw.notes && <p className="text-blu-inkSecondary">Notes: {hw.notes}</p>}
                           {hw.maps_url && (
                             <a
                               href={hw.maps_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                              className="inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
                             >
                               Open submitted Google Maps link
                               <ExternalLink className="h-3 w-3" />
@@ -1773,7 +1774,7 @@ export default function AdminModerationConsolePage() {
                               onClick={() =>
                                 updateHardwareStore(hw.id, { is_featured: !hw.is_featured })
                               }
-                              className="rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#111318] hover:border-[#111318]"
+                              className="rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
                             >
                               {hw.is_featured ? 'Unfeature' : 'Feature'}
                             </button>
@@ -1797,20 +1798,20 @@ export default function AdminModerationConsolePage() {
         )}
 
         {tab === 'audit' && (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Immutable Moderation Audit Log ({auditLogs.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
               {auditLogs.length === 0 ? (
-                <p className="py-6 text-[#6E6E73]">No moderation actions recorded yet.</p>
+                <p className="py-6 text-blu-inkMuted">No moderation actions recorded yet.</p>
               ) : (
                 auditLogs.map((a) => (
                   <div key={a.id} className="py-3">
-                    <p className="font-bold text-[#111318]">
+                    <p className="font-bold text-blu-ink">
                       {a.action} → {a.target_type} #{a.target_id}
                     </p>
-                    <p className="text-[#525866]">
+                    <p className="text-blu-inkSecondary">
                       By {a.admin?.email || 'Admin'} · {a.reason || 'No note'}
                     </p>
                   </div>

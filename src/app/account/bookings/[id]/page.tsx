@@ -83,17 +83,17 @@ export default function BookingDetailPage({
 
   if (authLoading || loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#0055FF]" />
+      <div className="flex min-h-screen items-center justify-center bg-blu-warm">
+        <Loader2 className="h-6 w-6 animate-spin text-blu-electric" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] p-6">
-        <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-8 text-center">
-          <h1 className="font-display text-xl font-semibold text-[#111318]">Sign in required</h1>
+      <div className="flex min-h-screen items-center justify-center bg-blu-warm p-6">
+        <div className="w-full max-w-md rounded-2xl border border-blu-border bg-white p-8 text-center">
+          <h1 className="font-display text-xl font-semibold text-blu-ink">Sign in required</h1>
           <Link href={`/sign-in?next=/account/bookings/${id}`} className="blu-btn-primary mt-5">
             Sign in
           </Link>
@@ -132,43 +132,43 @@ export default function BookingDetailPage({
       }
     >
       {!booking ? (
-        <div className="max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center">
-          <h2 className="font-display text-xl font-semibold text-[#111318]">Booking not found</h2>
+        <div className="max-w-lg rounded-2xl border border-blu-border bg-white p-10 text-center">
+          <h2 className="font-display text-xl font-semibold text-blu-ink">Booking not found</h2>
           <Link href="/account" className="blu-btn-primary mt-5">
             Return to Dashboard
           </Link>
         </div>
       ) : (
-        <div className="max-w-4xl rounded-2xl border border-[#E5E7EB] bg-white p-7 sm:p-9">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5E7EB] pb-6">
+        <div className="max-w-4xl rounded-2xl border border-blu-border bg-white p-7 sm:p-9">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-blu-border pb-6">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-inkMuted">
                 Booking #{booking.id}
               </span>
-              <h2 className="mt-1 font-display text-2xl font-semibold text-[#111318] sm:text-3xl">
+              <h2 className="mt-1 font-display text-2xl font-semibold text-blu-ink sm:text-3xl">
                 {booking.service_name || `Service #${booking.service_id}`}
               </h2>
-              <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#525866]">
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-blu-inkSecondary">
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4 text-[#0055FF]" /> {booking.date}
+                  <Calendar className="h-4 w-4 text-blu-electric" /> {booking.date}
                 </span>
                 {booking.address && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-[#0055FF]" /> {booking.address}
+                    <MapPin className="h-4 w-4 text-blu-electric" /> {booking.address}
                   </span>
                 )}
               </div>
             </div>
 
             <div className="text-right">
-              <span className="inline-block rounded-lg bg-[#111318] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white">
+              <span className="inline-block rounded-lg bg-blu-charcoal px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white">
                 {(booking.status_label || booking.status).replace(/_/g, ' ')}
               </span>
-              <div className="mt-2 font-display text-2xl font-bold text-[#111318] tabular-nums">
+              <div className="mt-2 font-display text-2xl font-bold text-blu-ink tabular-nums">
                 {formatLkr(booking.total_amount ?? booking.price)}
               </div>
               {booking.payment_status && (
-                <div className="text-xs capitalize text-[#6B7280]">
+                <div className="text-xs capitalize text-blu-inkMuted">
                   Payment: {booking.payment_status}
                 </div>
               )}
@@ -177,19 +177,19 @@ export default function BookingDetailPage({
 
           {booking.description && (
             <div className="mt-6">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blu-inkMuted">
                 Job Notes
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#252830]">{booking.description}</p>
+              <p className="mt-2 text-sm leading-relaxed text-blu-charcoal3">{booking.description}</p>
             </div>
           )}
 
           {canPayOnline && (
-            <div className="mt-8 rounded-2xl border border-[#0055FF]/25 bg-[#0055FF]/5 p-6">
-              <h3 className="font-display text-base font-semibold text-[#111318]">
+            <div className="mt-8 rounded-2xl border border-blu-electric/25 bg-blu-electric/5 p-6">
+              <h3 className="font-display text-base font-semibold text-blu-ink">
                 Ready for Online Settlement
               </h3>
-              <p className="mt-1 text-xs text-[#525866]">
+              <p className="mt-1 text-xs text-blu-inkSecondary">
                 Pay securely via PayHere using Sri Lankan cards or LankaQR.
               </p>
               <div className="mt-4">
@@ -199,8 +199,8 @@ export default function BookingDetailPage({
           )}
 
           {booking.status === 'completed' && user.user_type === 'user' && (
-            <form onSubmit={submitReview} className="mt-8 border-t border-[#E5E7EB] pt-6 space-y-4">
-              <h3 className="font-display text-base font-semibold text-[#111318]">
+            <form onSubmit={submitReview} className="mt-8 border-t border-blu-border pt-6 space-y-4">
+              <h3 className="font-display text-base font-semibold text-blu-ink">
                 Rate Your Professional
               </h3>
               {reviewMsg && (

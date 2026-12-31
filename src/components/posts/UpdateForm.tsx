@@ -160,7 +160,7 @@ export function UpdateForm({
   const complete = compare ? used.length === 2 : body.trim() !== '' || used.length > 0;
   const canSubmit = complete && (added.length === 0 || consent);
   const left = MAX_TEXT - body.length;
-  const photoButton = 'rounded-full bg-[#111318]/80 p-2 text-white hover:bg-[#111318] disabled:opacity-30';
+  const photoButton = 'rounded-full bg-blu-charcoal/80 p-2 text-white hover:bg-blu-charcoal disabled:opacity-30';
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -177,7 +177,7 @@ export function UpdateForm({
               ? tx('What did you change? For example: a repainted wall or a cleaned kitchen.')
               : tx('What did you work on? For example: a place you cleaned or something you repaired.')
         }
-        className="w-full resize-y border-0 bg-transparent p-0 text-lg leading-relaxed text-[#111318] placeholder:text-[#6E6E73] focus:outline-none focus:ring-0"
+        className="w-full resize-y border-0 bg-transparent p-0 text-lg leading-relaxed text-blu-ink placeholder:text-blu-inkMuted focus:outline-none focus:ring-0"
       />
 
       {(used.length > 0 || compare) && (
@@ -193,7 +193,7 @@ export function UpdateForm({
                 if (dragged.current !== null) movePhoto(dragged.current, index);
                 dragged.current = null;
               }}
-              className="relative cursor-grab overflow-hidden rounded-xl bg-[#F5F5F7]"
+              className="relative cursor-grab overflow-hidden rounded-xl bg-blu-iceSubtle"
             >
               <img src={photo.url} alt={tx('Selected photo {0}', [index + 1])} className="aspect-[4/3] w-full object-cover" />
               {compare && (
@@ -221,12 +221,12 @@ export function UpdateForm({
             [tx('Add the before photo'), tx('Add the after photo')].slice(used.length).map((label, i) => (
               <li key={label}>
                 {i === 0 ? (
-                  <PhotoInput onPick={addPhotos} multiple className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#D2D2D7] p-3 text-center text-sm font-semibold text-[#111318] hover:border-[#0055FF]">
-                    <ImagePlus className="h-6 w-6 text-[#0055FF]" aria-hidden="true" />
+                  <PhotoInput onPick={addPhotos} multiple className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blu-borderStrong p-3 text-center text-sm font-semibold text-blu-ink hover:border-blu-electric">
+                    <ImagePlus className="h-6 w-6 text-blu-electric" aria-hidden="true" />
                     {label}
                   </PhotoInput>
                 ) : (
-                  <span className="flex aspect-[4/3] items-center justify-center rounded-xl border-2 border-dashed border-[#E5E7EB] p-3 text-center text-sm text-[#6E6E73]">
+                  <span className="flex aspect-[4/3] items-center justify-center rounded-xl border-2 border-dashed border-blu-border p-3 text-center text-sm text-blu-inkMuted">
                     {tx('Then the after photo')}
                   </span>
                 )}
@@ -235,36 +235,36 @@ export function UpdateForm({
         </ul>
       )}
       {compare && used.length === 2 && (
-        <button type="button" onClick={() => movePhoto(0, 1)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0055FF] hover:underline">
+        <button type="button" onClick={() => movePhoto(0, 1)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-electric hover:underline">
           <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
           {tx('Swap before and after')}
         </button>
       )}
       {added.length > 0 && <PhotoConsent checked={consent} onChange={setConsent} />}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-[#F0F0F2] pt-4">
+      <div className="flex flex-wrap items-center gap-2 border-t border-blu-iceSubtle pt-4">
         {!compare && used.length < MAX_PHOTOS && (
-          <PhotoInput onPick={addPhotos} multiple className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]">
-            <ImagePlus className="h-4 w-4 text-[#0055FF]" aria-hidden="true" />
+          <PhotoInput onPick={addPhotos} multiple className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold text-blu-ink hover:border-blu-ink">
+            <ImagePlus className="h-4 w-4 text-blu-electric" aria-hidden="true" />
             {tx('Add photos')}
           </PhotoInput>
         )}
         <PostOptions categoryId={categoryId} onCategory={setCategoryId} visibility={visibility} onVisibility={asTeam ? undefined : setVisibility} />
         <span className="ml-auto flex items-center gap-3">
           {left <= 300 && (
-            <span className={`text-xs tabular-nums ${left <= 50 ? 'font-bold text-rose-700' : 'text-[#6E6E73]'}`}>
+            <span className={`text-xs tabular-nums ${left <= 50 ? 'font-bold text-rose-700' : 'text-blu-inkMuted'}`}>
               {tx('{0} left', [left])}
             </span>
           )}
           {onCancel && (
-            <button type="button" onClick={onCancel} className="min-h-[44px] rounded-full border border-[#D2D2D7] px-5 text-sm font-semibold">
+            <button type="button" onClick={onCancel} className="min-h-[44px] rounded-full border border-blu-borderStrong px-5 text-sm font-semibold">
               {tx('Cancel')}
             </button>
           )}
           <button
             type="submit"
             disabled={busy || !canSubmit}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0055FF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0044CC] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white hover:bg-blu-electricHover disabled:opacity-50"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             {editing ? (busy ? tx('Saving...') : tx('Save')) : busy ? tx('Posting...') : tx('Post')}
@@ -298,7 +298,7 @@ function PhotoInput({
   children: React.ReactNode;
 }) {
   return (
-    <label className={`${className} focus-within:ring-2 focus-within:ring-[#0055FF]`}>
+    <label className={`${className} focus-within:ring-2 focus-within:ring-blu-electric`}>
       {children}
       <input
         type="file"

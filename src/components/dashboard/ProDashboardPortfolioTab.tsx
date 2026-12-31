@@ -212,14 +212,14 @@ export function ProDashboardPortfolioTab({
       {/* Create / Edit Project Form */}
       <form
         onSubmit={handleSaveProject}
-        className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4"
+        className="rounded-2xl border border-blu-border bg-white p-6 space-y-4"
       >
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-display text-base font-bold text-[#111318]">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               {editingId ? tx('Edit Portfolio Project') : tx('Add Completed Work Project')}
             </h2>
-            <p className="text-xs text-[#6E6E73]">
+            <p className="text-xs text-blu-inkMuted">
               {tx('Use district-level location only (never private street addresses). All uploaded photos are stripped of GPS metadata automatically.')}
             </p>
           </div>
@@ -227,7 +227,7 @@ export function ProDashboardPortfolioTab({
             <button
               type="button"
               onClick={resetForm}
-              className="text-xs font-semibold text-[#525866] hover:text-[#111318]"
+              className="text-xs font-semibold text-blu-inkSecondary hover:text-blu-ink"
             >
               {tx('Cancel Edit')}
             </button>
@@ -236,7 +236,7 @@ export function ProDashboardPortfolioTab({
 
         <div className="grid gap-3.5 sm:grid-cols-2">
           <label className="block sm:col-span-2">
-            <span className="text-xs font-semibold text-[#111318]">{tx('Project Title *')}</span>
+            <span className="text-xs font-semibold text-blu-ink">{tx('Project Title *')}</span>
             <input
               type="text"
               required
@@ -249,7 +249,7 @@ export function ProDashboardPortfolioTab({
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#111318]">{tx('Trade Category')}</span>
+            <span className="text-xs font-semibold text-blu-ink">{tx('Trade Category')}</span>
             <select
               value={tradeId}
               onChange={(e) => setTradeId(e.target.value ? Number(e.target.value) : '')}
@@ -266,7 +266,7 @@ export function ProDashboardPortfolioTab({
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">{tx('District (No Street)')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('District (No Street)')}</span>
               <select
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
@@ -280,7 +280,7 @@ export function ProDashboardPortfolioTab({
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">{tx('Year')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Year')}</span>
               <input
                 type="number"
                 min={1990}
@@ -294,7 +294,7 @@ export function ProDashboardPortfolioTab({
         </div>
 
         <label className="block">
-          <span className="text-xs font-semibold text-[#111318]">{tx('Work Performed & Outcome')}</span>
+          <span className="text-xs font-semibold text-blu-ink">{tx('Work Performed & Outcome')}</span>
           <textarea
             rows={3}
             value={description}
@@ -306,7 +306,7 @@ export function ProDashboardPortfolioTab({
 
         <div className="grid gap-3.5 sm:grid-cols-2">
           <label className="block">
-            <span className="text-xs font-semibold text-[#111318]">
+            <span className="text-xs font-semibold text-blu-ink">
               {tx('Materials & Tools (comma separated)')}
             </span>
             <input
@@ -318,7 +318,7 @@ export function ProDashboardPortfolioTab({
             />
           </label>
           <label className="block">
-            <span className="text-xs font-semibold text-[#111318]">
+            <span className="text-xs font-semibold text-blu-ink">
               {tx('Skills Demonstrated (comma separated)')}
             </span>
             <input
@@ -331,22 +331,22 @@ export function ProDashboardPortfolioTab({
           </label>
         </div>
 
-        <div className="space-y-2.5 rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] p-4 text-xs">
-          <label className="flex cursor-pointer items-center gap-2 font-semibold text-[#111318]">
+        <div className="space-y-2.5 rounded-xl border border-blu-border bg-blu-warm p-4 text-xs">
+          <label className="flex cursor-pointer items-center gap-2 font-semibold text-blu-ink">
             <input
               type="checkbox"
               checked={isPublished}
               onChange={(e) => setIsPublished(e.target.checked)}
-              className="h-4 w-4 rounded accent-[#0055FF]"
+              className="h-4 w-4 rounded accent-blu-electric"
             />
             {tx('Publish this project on my public profile')}
           </label>
-          <label className="flex cursor-pointer items-start gap-2 text-[#374151]">
+          <label className="flex cursor-pointer items-start gap-2 text-blu-inkSecondary">
             <input
               type="checkbox"
               checked={consentConfirmed}
               onChange={(e) => setConsentConfirmed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#0055FF]"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded accent-blu-electric"
             />
             <span>
               <strong>{tx('Property & Privacy Consent:')}</strong>{' '}{tx('I confirm I have permission to share these work photos and they do not reveal private client street addresses, vehicle number plates, or identifiable residents without consent.')}
@@ -357,7 +357,7 @@ export function ProDashboardPortfolioTab({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-5 py-2.5 text-xs font-semibold text-white hover:bg-blu-electricHover disabled:opacity-60"
         >
           <Plus className="h-3.5 w-3.5" />
           {saving ? tx('Saving...') : editingId ? tx('Update Project') : tx('Create Project')}
@@ -367,35 +367,35 @@ export function ProDashboardPortfolioTab({
       {/* Existing Projects List */}
       <div className="space-y-4">
         {profile.projects.length === 0 ? (
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center text-sm text-[#525866]">
+          <div className="rounded-2xl border border-blu-border bg-white p-10 text-center text-sm text-blu-inkSecondary">
             {tx('No portfolio projects yet. Add your first completed project above to build proof of work.')}
           </div>
         ) : (
           profile.projects.map((proj, idx) => (
             <div
               key={proj.id}
-              className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-4"
+              className="rounded-2xl border border-blu-border bg-white p-5 space-y-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-base font-bold text-[#111318]">{proj.title}</h3>
+                    <h3 className="font-display text-base font-bold text-blu-ink">{proj.title}</h3>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         proj.is_published
                           ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-[#F5F5F7] text-[#6E6E73]'
+                          : 'bg-blu-iceSubtle text-blu-inkMuted'
                       }`}
                     >
                       {proj.is_published ? tx('Published') : tx('Draft')}
                     </span>
                     {proj.has_before_after && (
-                      <span className="rounded-full bg-[#0055FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#0055FF]">
+                      <span className="rounded-full bg-blu-electric/10 px-2 py-0.5 text-[10px] font-bold text-blu-electric">
                         {tx('Before & After')}
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-[#525866]">
+                  <p className="mt-0.5 text-xs text-blu-inkSecondary">
                     {[proj.trade_category?.name, tx(proj.district), proj.completed_year]
                       .filter(Boolean)
                       .join(' · ')}
@@ -407,7 +407,7 @@ export function ProDashboardPortfolioTab({
                     type="button"
                     disabled={idx === 0}
                     onClick={() => handleReorder(idx, -1)}
-                    className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#525866] hover:text-[#111318] disabled:opacity-30"
+                    className="rounded-lg border border-blu-border p-1.5 text-blu-inkSecondary hover:text-blu-ink disabled:opacity-30"
                     title={tx('Move up')}
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
@@ -416,7 +416,7 @@ export function ProDashboardPortfolioTab({
                     type="button"
                     disabled={idx === profile.projects.length - 1}
                     onClick={() => handleReorder(idx, 1)}
-                    className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#525866] hover:text-[#111318] disabled:opacity-30"
+                    className="rounded-lg border border-blu-border p-1.5 text-blu-inkSecondary hover:text-blu-ink disabled:opacity-30"
                     title={tx('Move down')}
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
@@ -424,7 +424,7 @@ export function ProDashboardPortfolioTab({
                   <button
                     type="button"
                     onClick={() => startEdit(proj)}
-                    className="rounded-lg border border-[#E5E7EB] px-2.5 py-1 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+                    className="rounded-lg border border-blu-border px-2.5 py-1 text-xs font-semibold text-blu-ink hover:border-blu-ink"
                   >
                     {tx('Edit')}
                   </button>
@@ -432,7 +432,7 @@ export function ProDashboardPortfolioTab({
                     <Link
                       href={`/projects/${proj.slug}`}
                       target="_blank"
-                      className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#0055FF]"
+                      className="rounded-lg border border-blu-border p-1.5 text-blu-electric"
                       title={tx('Open public project link')}
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -464,7 +464,7 @@ export function ProDashboardPortfolioTab({
                   {proj.media.map((m) => (
                     <div
                       key={m.id}
-                      className="group relative overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F7F6F2]"
+                      className="group relative overflow-hidden rounded-xl border border-blu-border bg-blu-warm"
                     >
                       {m.url && (
                         <img
@@ -490,7 +490,7 @@ export function ProDashboardPortfolioTab({
               )}
 
               {/* Photo Upload Controls */}
-              <div className="flex flex-wrap gap-2 border-t border-[#F0F0F2] pt-3">
+              <div className="flex flex-wrap gap-2 border-t border-blu-iceSubtle pt-3">
                 {(
                   [
                     ['gallery', 'Add Photo'],
@@ -502,7 +502,7 @@ export function ProDashboardPortfolioTab({
                   return (
                     <label
                       key={role}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-[#F7F6F2] px-3.5 py-1.5 text-xs font-semibold text-[#111318] transition hover:border-[#0055FF] hover:text-[#0055FF]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-blu-borderStrong bg-blu-warm px-3.5 py-1.5 text-xs font-semibold text-blu-ink transition hover:border-blu-electric hover:text-blu-electric"
                     >
                       {role === 'gallery' ? (
                         <ImagePlus className="h-3.5 w-3.5" />

@@ -110,7 +110,7 @@ export default function HomeTrackerToolPage() {
         {/* Assets & Warranties */}
         <div className="space-y-6 lg:col-span-7">
           <form onSubmit={addAsset} className="blu-card p-6 grid gap-3 sm:grid-cols-2 print:hidden">
-            <h2 className="sm:col-span-2 text-base font-bold text-[#0F1115]">Log Home Asset or Appliance</h2>
+            <h2 className="sm:col-span-2 text-base font-bold text-blu-charcoal">Log Home Asset or Appliance</h2>
             <input
               required
               value={name}
@@ -134,20 +134,20 @@ export default function HomeTrackerToolPage() {
           </form>
 
           <div className="blu-card overflow-hidden">
-            <div className="border-b border-[#E5E7EB] px-6 py-4 text-base font-bold text-[#0F1115]">
+            <div className="border-b border-blu-border px-6 py-4 text-base font-bold text-blu-charcoal">
               Tracked Assets ({assets.length})
             </div>
-            <div className="divide-y divide-[#E5E7EB]">
+            <div className="divide-y divide-blu-border">
               {assets.map((a) => (
                 <div key={a.id} className="flex items-start justify-between gap-4 px-6 py-4">
                   <div>
-                    <span className="rounded bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-semibold text-[#4B5563]">
+                    <span className="rounded bg-blu-iceSubtle px-2 py-0.5 text-[11px] font-semibold text-blu-inkSecondary">
                       {a.category}
                     </span>
-                    <div className="mt-1.5 text-sm font-bold text-[#0F1115]">{a.name}</div>
-                    <div className="mt-1 flex flex-wrap gap-3 text-xs text-[#6B7280] tabular-nums">
+                    <div className="mt-1.5 text-sm font-bold text-blu-charcoal">{a.name}</div>
+                    <div className="mt-1 flex flex-wrap gap-3 text-xs text-blu-inkMuted tabular-nums">
                       {a.lastServiced && <span>Last: {a.lastServiced}</span>}
-                      {a.nextDue && <span className="font-semibold text-[#3769E8]">Next due: {a.nextDue}</span>}
+                      {a.nextDue && <span className="font-semibold text-blu-electric">Next due: {a.nextDue}</span>}
                       {a.warrantyUntil && <span>Warranty: {a.warrantyUntil}</span>}
                     </div>
                   </div>
@@ -165,7 +165,7 @@ export default function HomeTrackerToolPage() {
 
         {/* Inspection Checklist */}
         <div className="blu-card p-6 lg:col-span-5 h-fit">
-          <h2 className="text-base font-bold text-[#0F1115]">Seasonal Inspection Checklist</h2>
+          <h2 className="text-base font-bold text-blu-charcoal">Seasonal Inspection Checklist</h2>
           <form onSubmit={addCheck} className="mt-4 flex gap-2 print:hidden">
             <input
               value={newTask}
@@ -178,7 +178,7 @@ export default function HomeTrackerToolPage() {
             </button>
           </form>
 
-          <div className="mt-4 divide-y divide-[#E5E7EB]">
+          <div className="mt-4 divide-y divide-blu-border">
             {checklist.map((item) => (
               <div key={item.id} className="flex items-center justify-between gap-3 py-3">
                 <button
@@ -191,17 +191,17 @@ export default function HomeTrackerToolPage() {
                   className="flex items-center gap-2.5 text-left text-sm"
                 >
                   {item.done ? (
-                    <CheckSquare className="h-4 w-4 shrink-0 text-[#3769E8]" />
+                    <CheckSquare className="h-4 w-4 shrink-0 text-blu-electric" />
                   ) : (
-                    <Square className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                    <Square className="h-4 w-4 shrink-0 text-blu-darkMuted" />
                   )}
-                  <span className={item.done ? 'line-through text-[#9CA3AF]' : 'text-[#0F1115] font-medium'}>
+                  <span className={item.done ? 'line-through text-blu-darkMuted' : 'text-blu-charcoal font-medium'}>
                     {item.label}
                   </span>
                 </button>
                 <button
                   onClick={() => setChecklist((p) => p.filter((x) => x.id !== item.id))}
-                  className="text-[#9CA3AF] hover:text-rose-600 print:hidden"
+                  className="text-blu-darkMuted hover:text-rose-600 print:hidden"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

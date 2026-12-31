@@ -226,13 +226,13 @@ export function ProDashboardCredentialsTab({
       {mode === 'skills_experience' ? (
         <>
           {/* Skills Picker */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-base font-bold text-[#111318]">
+                <h2 className="font-display text-base font-bold text-blu-ink">
                   {tx('Trade Skills ({0} selected)', [selectedSkillIds.length])}
                 </h2>
-                <p className="text-xs text-[#6E6E73]">
+                <p className="text-xs text-blu-inkMuted">
                   {tx('Select at least 3 skills matching your primary trade to improve directory discovery.')}
                 </p>
               </div>
@@ -240,7 +240,7 @@ export function ProDashboardCredentialsTab({
                 type="button"
                 disabled={savingSkills}
                 onClick={saveSkills}
-                className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+                className="rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover disabled:opacity-60"
               >
                 {savingSkills ? tx('Saving...') : tx('Save Skills')}
               </button>
@@ -256,8 +256,8 @@ export function ProDashboardCredentialsTab({
                     onClick={() => toggleSkill(skill.id)}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? 'border-[#0055FF] bg-[#0055FF] text-white'
-                        : 'border-[#E5E7EB] bg-[#F7F6F2] text-[#111318] hover:border-[#111318]'
+                        ? 'border-blu-electric bg-blu-electric text-white'
+                        : 'border-blu-border bg-blu-warm text-blu-ink hover:border-blu-ink'
                     }`}
                   >
                     {active && <Check className="h-3 w-3" />}
@@ -269,13 +269,13 @@ export function ProDashboardCredentialsTab({
           </div>
 
           {/* Work Experience */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-5">
             <div className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-[#0055FF]" />
-              <h2 className="font-display text-base font-bold text-[#111318]">{tx('Work Experience')}</h2>
+              <Briefcase className="h-4 w-4 text-blu-electric" />
+              <h2 className="font-display text-base font-bold text-blu-ink">{tx('Work Experience')}</h2>
             </div>
 
-            <form onSubmit={addExperience} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
+            <form onSubmit={addExperience} className="grid gap-3 rounded-xl bg-blu-warm p-4 sm:grid-cols-2">
               <input
                 type="text"
                 required
@@ -315,7 +315,7 @@ export function ProDashboardCredentialsTab({
                 ))}
               </select>
               <label className="block">
-                <span className="text-[11px] font-semibold text-[#525866]">{tx('Start Date')}</span>
+                <span className="text-[11px] font-semibold text-blu-inkSecondary">{tx('Start Date')}</span>
                 <input
                   type="date"
                   value={startDate}
@@ -324,7 +324,7 @@ export function ProDashboardCredentialsTab({
                 />
               </label>
               <label className="block">
-                <span className="text-[11px] font-semibold text-[#525866]">{tx('End Date')}</span>
+                <span className="text-[11px] font-semibold text-blu-inkSecondary">{tx('End Date')}</span>
                 <input
                   type="date"
                   disabled={isCurrent}
@@ -333,12 +333,12 @@ export function ProDashboardCredentialsTab({
                   className="blu-input mt-1 text-xs disabled:opacity-50"
                 />
               </label>
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#111318] sm:col-span-2">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-blu-ink sm:col-span-2">
                 <input
                   type="checkbox"
                   checked={isCurrent}
                   onChange={(e) => setIsCurrent(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#0055FF]"
+                  className="h-4 w-4 rounded accent-blu-electric"
                 />
                 {tx('I currently work here')}
               </label>
@@ -351,27 +351,27 @@ export function ProDashboardCredentialsTab({
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] sm:w-fit"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric sm:w-fit"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {tx('Add Experience')}
               </button>
             </form>
 
-            <div className="divide-y divide-[#F0F0F2]">
+            <div className="divide-y divide-blu-iceSubtle">
               {profile.experiences.map((exp) => (
                 <div key={exp.id} className="flex items-start justify-between gap-3 py-3">
                   <div>
-                    <p className="font-display text-sm font-bold text-[#111318]">{exp.job_title}</p>
-                    <p className="text-xs text-[#525866]">
+                    <p className="font-display text-sm font-bold text-blu-ink">{exp.job_title}</p>
+                    <p className="text-xs text-blu-inkSecondary">
                       {exp.company_name} · {tx(exp.district)}
                     </p>
-                    {exp.summary && <p className="mt-1 text-xs text-[#374151]">{exp.summary}</p>}
+                    {exp.summary && <p className="mt-1 text-xs text-blu-inkSecondary">{exp.summary}</p>}
                   </div>
                   <button
                     type="button"
                     onClick={() => deleteExperience(exp.id)}
-                    className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded-lg p-1.5 text-blu-inkMuted hover:bg-rose-50 hover:text-rose-600"
                     aria-label={tx('Delete experience')}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -384,15 +384,15 @@ export function ProDashboardCredentialsTab({
       ) : (
         <>
           {/* Qualifications & NVQ */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-5">
             <div className="flex items-center gap-2">
-              <Award className="h-4 w-4 text-[#0055FF]" />
-              <h2 className="font-display text-base font-bold text-[#111318]">
+              <Award className="h-4 w-4 text-blu-electric" />
+              <h2 className="font-display text-base font-bold text-blu-ink">
                 {tx('NVQ Qualifications, Trade Licenses & Certifications')}
               </h2>
             </div>
 
-            <form onSubmit={addQualification} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
+            <form onSubmit={addQualification} className="grid gap-3 rounded-xl bg-blu-warm p-4 sm:grid-cols-2">
               <select
                 value={qualType}
                 onChange={(e) => setQualType(e.target.value as typeof qualType)}
@@ -442,7 +442,7 @@ export function ProDashboardCredentialsTab({
                 className="blu-input text-xs"
               />
               <label className="block">
-                <span className="text-[11px] font-semibold text-[#525866]">{tx('Issue Date')}</span>
+                <span className="text-[11px] font-semibold text-blu-inkSecondary">{tx('Issue Date')}</span>
                 <input
                   type="date"
                   value={issuedAt}
@@ -451,7 +451,7 @@ export function ProDashboardCredentialsTab({
                 />
               </label>
               <label className="block sm:col-span-2">
-                <span className="text-[11px] font-semibold text-[#525866]">{tx('Certificate photo or PDF (optional, kept private)')}</span>
+                <span className="text-[11px] font-semibold text-blu-inkSecondary">{tx('Certificate photo or PDF (optional, kept private)')}</span>
                 <input
                   key={certFile ? 'chosen' : 'empty'}
                   type="file"
@@ -460,9 +460,9 @@ export function ProDashboardCredentialsTab({
                   className={certFile ? 'hidden' : 'blu-input mt-1 text-xs'}
                 />
                 {certFile && (
-                  <span className="mt-1 flex items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs">
+                  <span className="mt-1 flex items-center justify-between gap-2 rounded-xl border border-blu-border bg-white px-3 py-2 text-xs">
                     <span className="truncate">{certFile.name}</span>
-                    <button type="button" onClick={() => setCertFile(null)} className="font-semibold text-[#0055FF]">
+                    <button type="button" onClick={() => setCertFile(null)} className="font-semibold text-blu-electric">
                       {tx('Remove')}
                     </button>
                   </span>
@@ -471,7 +471,7 @@ export function ProDashboardCredentialsTab({
               <div className="flex items-end">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0055FF]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-5 py-2.5 text-xs font-semibold text-white hover:bg-blu-electric"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {tx('Add Qualification')}
@@ -483,14 +483,14 @@ export function ProDashboardCredentialsTab({
               {profile.qualifications.map((q) => (
                 <div
                   key={q.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] p-3.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blu-border p-3.5"
                 >
                   <div>
-                    <p className="font-display text-sm font-bold text-[#111318]">
+                    <p className="font-display text-sm font-bold text-blu-ink">
                       {q.title}
                       {q.nvq_level ? tx(' (NVQ {0})', [q.nvq_level]) : ''}
                     </p>
-                    <p className="text-xs text-[#525866]">{q.issuer}</p>
+                    <p className="text-xs text-blu-inkSecondary">{q.issuer}</p>
                     {q.verification_status === 'rejected' && q.review_note && (
                       <p className="mt-0.5 text-xs text-rose-700">{q.review_note}</p>
                     )}
@@ -502,7 +502,7 @@ export function ProDashboardCredentialsTab({
                           ? 'bg-emerald-50 text-emerald-700'
                           : q.verification_status === 'pending'
                           ? 'bg-amber-50 text-amber-700'
-                          : 'bg-[#F5F5F7] text-[#6E6E73]'
+                          : 'bg-blu-iceSubtle text-blu-inkMuted'
                       }`}
                     >
                       {q.verification_status === 'verified'
@@ -516,7 +516,7 @@ export function ProDashboardCredentialsTab({
                         : tx('Self-Declared')}
                     </span>
                     {q.verification_status !== 'verified' && (
-                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#D2D2D7] px-3 py-1 text-[11px] font-semibold text-[#111318] focus-within:ring-2 focus-within:ring-[#0055FF] hover:border-[#111318]">
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-blu-borderStrong px-3 py-1 text-[11px] font-semibold text-blu-ink focus-within:ring-2 focus-within:ring-blu-electric hover:border-blu-ink">
                         <Upload className="h-3 w-3" />
                         {uploadingCert === q.id ? tx('Uploading...') : tx('Upload certificate')}
                         <input
@@ -535,7 +535,7 @@ export function ProDashboardCredentialsTab({
                       type="button"
                       onClick={() => deleteQualification(q.id)}
                       aria-label={tx('Delete qualification')}
-                      className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-lg p-1.5 text-blu-inkMuted hover:bg-rose-50 hover:text-rose-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -546,15 +546,15 @@ export function ProDashboardCredentialsTab({
           </div>
 
           {/* Vocational Education */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-5">
             <div className="flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-[#0055FF]" />
-              <h2 className="font-display text-base font-bold text-[#111318]">
+              <GraduationCap className="h-4 w-4 text-blu-electric" />
+              <h2 className="font-display text-base font-bold text-blu-ink">
                 {tx('Vocational Training & Education')}
               </h2>
             </div>
 
-            <form onSubmit={addEducation} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-2">
+            <form onSubmit={addEducation} className="grid gap-3 rounded-xl bg-blu-warm p-4 sm:grid-cols-2">
               <input
                 type="text"
                 required
@@ -587,21 +587,21 @@ export function ProDashboardCredentialsTab({
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] sm:w-fit"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric sm:w-fit"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {tx('Add Education')}
               </button>
             </form>
 
-            <div className="divide-y divide-[#F0F0F2]">
+            <div className="divide-y divide-blu-iceSubtle">
               {profile.educations.map((edu) => (
                 <div key={edu.id} className="flex items-center justify-between gap-3 py-3">
                   <div>
-                    <p className="font-display text-sm font-bold text-[#111318]">
+                    <p className="font-display text-sm font-bold text-blu-ink">
                       {edu.program_title}
                     </p>
-                    <p className="text-xs text-[#525866]">
+                    <p className="text-xs text-blu-inkSecondary">
                       {edu.institution}
                       {edu.start_year ? ` · ${edu.start_year}-${edu.end_year || tx('Present')}` : ''}
                     </p>
@@ -610,7 +610,7 @@ export function ProDashboardCredentialsTab({
                     type="button"
                     onClick={() => deleteEducation(edu.id)}
                     aria-label={tx('Delete education')}
-                    className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded-lg p-1.5 text-blu-inkMuted hover:bg-rose-50 hover:text-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

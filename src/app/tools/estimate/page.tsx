@@ -293,8 +293,8 @@ export default function EstimateCalculatorsPage() {
                 onClick={() => setSelectedId(c.id)}
                 className={`rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
                   c.id === selectedId
-                    ? 'bg-[#3769E8] text-white'
-                    : 'bg-[#F8F9FB] text-[#1F242D] hover:bg-[#EFF1F5]'
+                    ? 'bg-blu-electric text-white'
+                    : 'bg-blu-iceSubtle text-[#1F242D] hover:bg-[#EFF1F5]'
                 }`}
               >
                 {tx(c.name)}
@@ -306,8 +306,8 @@ export default function EstimateCalculatorsPage() {
         {/* Active Calculator */}
         <div className="blu-card p-7 lg:col-span-8 flex flex-col justify-between">
           <div>
-            <h2 className="text-2xl font-extrabold text-[#0F1115]">{tx(active.name)}</h2>
-            <p className="mt-1 text-sm text-[#4B5563]">{tx(active.desc)}</p>
+            <h2 className="text-2xl font-extrabold text-blu-charcoal">{tx(active.name)}</h2>
+            <p className="mt-1 text-sm text-blu-inkSecondary">{tx(active.desc)}</p>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {active.fields.map((f) => {
@@ -316,7 +316,7 @@ export default function EstimateCalculatorsPage() {
                   f.key === 'eff' ? 100 : f.key === 'hrs' || f.key === 'sun' ? 24 : undefined;
                 return (
                   <div key={f.key}>
-                    <label htmlFor={inputId} className="text-xs font-bold text-[#0F1115]">
+                    <label htmlFor={inputId} className="text-xs font-bold text-blu-charcoal">
                       {tx(f.label)}
                     </label>
                     <input
@@ -344,14 +344,14 @@ export default function EstimateCalculatorsPage() {
             </div>
           </div>
 
-          <div className="mt-8 rounded-2xl bg-[#0F1115] p-6 text-white">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#93B5FF]">
+          <div className="mt-8 rounded-2xl bg-blu-charcoal p-6 text-white">
+            <div className="text-xs font-semibold uppercase tracking-wider text-blu-sky">
               {tx('Estimated Requirement')}
             </div>
             <div className="mt-2 text-3xl font-extrabold tabular-nums sm:text-4xl">
               {tx(...output.primary)}
             </div>
-            <div className="mt-1 text-sm text-[#D1D5DB]">{tx(...output.detail)}</div>
+            <div className="mt-1 text-sm text-blu-darkSecondary">{tx(...output.detail)}</div>
           </div>
         </div>
       </div>

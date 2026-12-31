@@ -35,7 +35,7 @@ export function PostPhotos({ post }: { post: WorkPost }) {
               type="button"
               onClick={() => setOpen(index)}
               aria-label={tx('Open photo {0}', [index + 1])}
-              className={`block bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0055FF] ${
+              className={`block bg-blu-iceSubtle focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blu-electric ${
                 photos.length === 3 && index === 0 ? 'row-span-2' : ''
               }`}
             >
@@ -70,7 +70,7 @@ function BeforeAfter({ before, after, onOpen }: { before: string; after: string;
   const tag = 'pointer-events-none absolute top-3 rounded-full bg-black/65 px-3 py-1 text-xs font-bold text-white';
 
   return (
-    <div className="relative aspect-[4/3] select-none overflow-hidden bg-[#F5F5F7] focus-within:ring-2 focus-within:ring-inset focus-within:ring-[#0055FF]">
+    <div className="relative aspect-[4/3] select-none overflow-hidden bg-blu-iceSubtle focus-within:ring-2 focus-within:ring-inset focus-within:ring-blu-electric">
       <img src={after} alt={tx('After')} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
       <img
         src={before}
@@ -82,7 +82,7 @@ function BeforeAfter({ before, after, onOpen }: { before: string; after: string;
       <span className={`${tag} left-3`}>{tx('Before')}</span>
       <span className={`${tag} right-3`}>{tx('After')}</span>
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${split}%` }}>
-        <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-sm font-bold text-[#111318] shadow-md">
+        <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-sm font-bold text-blu-ink shadow-md">
           ↔
         </span>
       </span>

@@ -119,22 +119,24 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
       <section className="relative flex min-h-[590px] items-center overflow-x-clip border-b border-white/10 bg-blu-charcoal text-white lg:min-h-[690px]">
         <div className="blu-hero-glow pointer-events-none absolute inset-0" />
 
-        {/* Authentic Sri Lankan skilled-workforce editorial photography blended cleanly into Charcoal */}
+        {/* Authentic Sri Lankan skilled-workforce editorial photography blended into Deep Navy */}
         <div className="pointer-events-none absolute inset-0">
           <img
             src="/images/workforce/hero-technician.jpg"
             alt=""
             aria-hidden="true"
-            className="h-full w-full object-cover object-[72%_25%] opacity-55 sm:opacity-75 lg:opacity-90"
+            width={1600}
+            height={1000}
+            fetchPriority="high"
+            className="h-full w-full object-cover object-[72%_25%] opacity-50 sm:opacity-70 lg:opacity-85"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-blu-charcoal via-blu-charcoal/85 via-45% to-blu-charcoal/15" />
-          <div className="absolute inset-0 bg-gradient-to-t from-blu-charcoal via-transparent to-blu-charcoal/35" />
+          <div className="absolute inset-0 bg-gradient-to-r from-blu-charcoal via-blu-charcoal/88 via-48% to-blu-charcoal/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-blu-charcoal via-transparent to-blu-charcoal/40" />
         </div>
 
         <div className="blu-container relative z-10 py-16 sm:py-24 lg:py-28">
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#60A5FA]">
-              <span className="h-2 w-2 rounded-full bg-blu-electric" />
+            <p className="blu-peak-rule font-mono text-xs font-bold uppercase tracking-[0.2em] text-blu-sky">
               {dict.home.kicker}
             </p>
 
@@ -246,14 +248,14 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
           </div>
 
           {/* Architectural Underline Trade Tabs */}
-          <div className="mt-8 flex items-center gap-6 overflow-x-auto border-b border-[#E5E7EB] blu-no-scrollbar">
+          <div className="mt-8 flex items-center gap-6 overflow-x-auto border-b border-blu-border blu-no-scrollbar">
             <button
               type="button"
               onClick={() => setActiveTradeFilter('')}
               className={`shrink-0 whitespace-nowrap border-b-2 pb-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 activeTradeFilter === ''
-                  ? 'border-[#111318] text-[#111318]'
-                  : 'border-transparent text-[#6B7280] hover:text-[#111318]'
+                  ? 'border-blu-ink text-blu-ink'
+                  : 'border-transparent text-blu-inkMuted hover:text-blu-ink'
               }`}
             >
               {tx('All Trades')}
@@ -267,8 +269,8 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   onClick={() => setActiveTradeFilter(active ? '' : t.slug)}
                   className={`shrink-0 whitespace-nowrap border-b-2 pb-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                     active
-                      ? 'border-[#111318] text-[#111318]'
-                      : 'border-transparent text-[#6B7280] hover:text-[#111318]'
+                      ? 'border-blu-ink text-blu-ink'
+                      : 'border-transparent text-blu-inkMuted hover:text-blu-ink'
                   }`}
                 >
                   {t.name}
@@ -291,7 +293,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 <Link
                   key={pro.slug}
                   href={`/in/${pro.slug}`}
-                  className="group flex flex-col justify-between overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-blu-charcoal hover:shadow-blu-soft"
+                  className="blu-hover-lift group flex flex-col justify-between overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-[transform,border-color,box-shadow] duration-200 hover:border-blu-electric hover:shadow-blu-soft"
                 >
                   <div>
                     <div className="h-28 w-full overflow-hidden bg-blu-charcoal sm:h-32">
@@ -645,7 +647,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
       <section className="border-b border-white/10 bg-blu-charcoal py-14 text-white sm:py-16">
         <div className="blu-container flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#60A5FA]">
+            <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-blu-sky">
               <Building2 className="h-4 w-4 text-blu-electric" />
               {dict.home.employersEyebrow}
             </p>
@@ -783,49 +785,49 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
         </div>
       </section>
 
-      {/* BAND 8: AEO / EDITORIAL FAQ (Direct Answers for Professionals, Employers & Search) */}
+      {/* BAND 8: AEO / EDITORIAL FAQ (Direct 40-55 Word Answers Synced 1:1 with FAQPage Schema) */}
       <section className="blu-home-faq border-t border-blu-border bg-blu-warm py-16 sm:py-20">
         <div className="blu-container">
           <div className="max-w-2xl">
-            <p className="blu-eyebrow">{tx('Quick Answers')}</p>
+            <p className="blu-eyebrow blu-peak-rule">{tx('Quick Answers')}</p>
             <h2 className="type-h2 mt-2 text-blu-ink">
-              {tx('Common Questions About Blu Sri Lanka')}
+              {tx('Common Questions About BLU Sri Lanka')}
             </h2>
           </div>
 
           <dl className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[
               {
-                q: tx('What is Blu Sri Lanka?'),
-                a: tx("Blu is Sri Lanka's professional network, visual proof-of-work portfolio platform, domestic career hub, and free trade toolkit built for skilled technicians, contractors, and NVQ graduates."),
+                q: tx('What is BLU Sri Lanka?'),
+                a: tx('BLU (blu.lk), operated by Blu Innovations (Private) Limited in Colombo, is Sri Lanka\'s professional network, visual portfolio platform, domestic career hub, approved hardware supplier directory, and free 16-tool trade suite built for electricians, HVAC technicians, solar installers, plumbers, mechanics, contractors, and NVQ graduates.'),
               },
               {
-                q: tx('How are identity & NVQ credentials verified?'),
-                a: tx('Blu separates verified items from self-declared details. Identity Verified confirms private NIC & selfie review; Qualification Verified confirms review of NVQ (Levels 1-7), TVEC, NAITA, VTA, or CGTTI certificates.'),
+                q: tx('How does BLU verify technician identity and NVQ qualifications?'),
+                a: tx('BLU clearly separates verified credentials from self-declared profile details. Identity Verified confirms private review of a government NIC and live selfie, while Qualification Verified confirms administrative review of NVQ (Levels 1-7), TVEC, NAITA, VTA, CGTTI, or trade certificates.'),
               },
               {
-                q: tx('What is included in a digital Blu Card?'),
-                a: tx('Every published profile gets a shareable blu.lk/in/ card with your portrait, QR code, WhatsApp link, one-tap .vcf contact file, downloadable PNG card, and printable 300-DPI PDF business card.'),
+                q: tx('What is a digital BLU Card and how do tradespeople share it?'),
+                a: tx('Every published BLU Profile includes a free digital BLU Card at blu.lk/in/username/card featuring your portrait, verified status, scannable QR code, WhatsApp share link, one-tap .vcf contact download, high-resolution PNG card export, and a 300-DPI printable PDF business card.'),
               },
               {
-                q: tx('Are the Trade Toolkit & Hardware Finder free?'),
-                a: tx('Yes. All 16 browser-native tools, including the BS 7671 Wire Sizer, CEB Solar PV Sizer, LKR Invoice Builder, Warranty Certificate, and live 25-district Hardware Near Me finder, are free.'),
+                q: tx('Are BLU\'s trade calculators and hardware directory free to use?'),
+                a: tx('Yes. All 16 browser-native utilities in the BLU Trade Toolkit (including the BS 7671 Wire Gauge & MCB Sizer, Sri Lanka Solar PV & CEB Net-Metering Sizer, LKR Invoice Builder, and Signed Warranty Certificate) plus the 25-district Hardware Directory are free with no worker fees.'),
               },
               {
-                q: tx('How do Sri Lankan employers hire on Blu?'),
-                a: tx('Companies and MEP contractors register a free Company Page, verify their business registration, publish domestic roles or apprenticeships, and filter consenting NVQ talent by trade and district.'),
+                q: tx('How can Sri Lankan employers and MEP contractors hire on BLU?'),
+                a: tx('Engineering companies, solar EPCs, workshops, and contractors register a Company Page on BLU, complete business registration verification, publish domestic full-time, contract, or apprenticeship vacancies, verify employee affiliations, and filter consenting NVQ-qualified technicians across all 25 districts.'),
               },
               {
-                q: tx('Does Blu cover all 25 districts of Sri Lanka?'),
-                a: tx('Yes. Technicians, employers, vacancies, and live hardware store discovery cover all 25 Sri Lankan districts from Colombo, Gampaha, and Kandy to Galle, Kurunegala, Jaffna, and Batticaloa.'),
+                q: tx('Does BLU cover all 25 districts of Sri Lanka?'),
+                a: tx('Yes. Skilled worker profiles, domestic job vacancies, company directories, and approved hardware store listings on BLU cover all 25 Sri Lankan districts from Colombo, Gampaha, and Kalutara to Kandy, Galle, Kurunegala, Matara, Jaffna, and Batticaloa.'),
               },
             ].map((item) => (
               <div
                 key={item.q}
-                className="rounded-panel border border-blu-border bg-blu-surface p-6"
+                className="blu-peak-card p-6"
               >
-                <dt className="font-display text-base font-extrabold text-blu-ink">{tx(item.q)}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">{tx(item.a)}</dd>
+                <dt className="font-display text-base font-extrabold text-blu-ink">{item.q}</dt>
+                <dd className="mt-2.5 text-sm leading-relaxed text-blu-inkSecondary">{item.a}</dd>
               </div>
             ))}
           </dl>

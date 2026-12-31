@@ -55,17 +55,17 @@ export function middleware(request: NextRequest) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>410 Gone | Blu Professional Network</title>
+  <title>410 Gone | BLU Professional Network</title>
   <style>
-    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F7F6F2;color:#111318;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;}
-    .card{max-width:520px;background:#fff;border:1px solid #E5E7EB;border-radius:24px;padding:40px;text-align:center;}
-    .tag{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#0055FF;}
-    h1{margin:12px 0 10px;font-size:28px;line-height:1.15;letter-spacing:-.03em;}
-    p{margin:0 0 24px;font-size:14px;line-height:1.6;color:#525866;}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#EDF3FF;color:#1A335D;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;}
+    .card{max-width:520px;background:#fff;border:1px solid #D4E2F7;border-radius:18px;padding:40px;text-align:center;}
+    .tag{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#3268C6;}
+    h1{margin:12px 0 10px;font-size:28px;line-height:1.15;letter-spacing:-.03em;color:#1A335D;}
+    p{margin:0 0 24px;font-size:14px;line-height:1.6;color:#4A5D7A;}
     .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
     a{text-decoration:none;font-size:13px;font-weight:600;padding:11px 22px;border-radius:999px;}
-    .primary{background:#111318;color:#fff;}
-    .secondary{border:1px solid #E5E7EB;color:#111318;background:#fff;}
+    .primary{background:#19345F;color:#DAEAFE;}
+    .secondary{border:1px solid #B8CDED;color:#1A335D;background:#fff;}
   </style>
 </head>
 <body>

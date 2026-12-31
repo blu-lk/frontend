@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { BluLogo } from '@/components/brand/BluLogo';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
@@ -116,8 +117,8 @@ interface WorkerBalancePayload {
 const STATUS_DOT: Record<string, string> = {
   pending: 'bg-amber-500',
   accept: 'bg-sky-500',
-  on_going: 'bg-[#0055FF]',
-  in_progress: 'bg-[#0055FF]',
+  on_going: 'bg-blu-electric',
+  in_progress: 'bg-blu-electric',
   pending_approval: 'bg-violet-500',
   completed: 'bg-emerald-500',
   cancelled: 'bg-rose-500',
@@ -457,25 +458,23 @@ export default function AccountWorkspacePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#0055FF]" />
+      <div className="flex min-h-screen items-center justify-center bg-blu-warm">
+        <Loader2 className="h-6 w-6 animate-spin text-blu-electric" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-6 py-16">
-        <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-9 text-center shadow-blu-soft">
-          <img
-            src="/images/blu-logo.png"
-            alt="Blu"
-            className="mx-auto h-12 w-12 rounded-full object-contain"
-          />
-          <h1 className="mt-5 font-display text-2xl font-semibold text-[#111318]">
+      <div className="flex min-h-screen items-center justify-center bg-blu-warm px-6 py-16">
+        <div className="w-full max-w-md rounded-2xl border border-blu-border bg-white p-9 text-center shadow-blu-soft">
+          <div className="flex justify-center">
+            <BluLogo variant="stacked" theme="light" className="h-16" />
+          </div>
+          <h1 className="mt-5 font-display text-2xl font-semibold text-blu-ink">
             Sign in to Blu Dashboard
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#525866]">
+          <p className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">
             Access your bookings, PayHere receipts, saved services, KYC verification, and cloud
             Digital Tools in one dedicated workspace.
           </p>
@@ -614,7 +613,7 @@ export default function AccountWorkspacePage() {
               onClick={() =>
                 togglePortalMode(showWorkerWorkspace ? 'customer' : 'worker')
               }
-              className="hidden rounded-lg border border-[#E5E7EB] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#111318] transition hover:border-[#111318] sm:inline-flex"
+              className="hidden rounded-lg border border-blu-border bg-blu-warm px-3 py-2 text-xs font-semibold text-blu-ink transition hover:border-blu-ink sm:inline-flex"
             >
               {showWorkerWorkspace ? 'Switch to Customer View' : 'Switch to Worker View'}
             </button>
@@ -622,7 +621,7 @@ export default function AccountWorkspacePage() {
           {isAdmin && (
             <Link
               href="/admin"
-              className="hidden rounded-lg border border-[#E5E7EB] bg-[#F7F6F2] px-3.5 py-2 text-xs font-semibold text-[#111318] transition hover:border-[#111318] sm:inline-flex"
+              className="hidden rounded-lg border border-blu-border bg-blu-warm px-3.5 py-2 text-xs font-semibold text-blu-ink transition hover:border-blu-ink sm:inline-flex"
             >
               Admin Portal
             </Link>
@@ -668,42 +667,42 @@ export default function AccountWorkspacePage() {
                 key={kpi.label}
                 type="button"
                 onClick={kpi.action}
-                className="group rounded-2xl border border-[#E5E7EB] bg-white p-6 text-left transition hover:border-[#111318]"
+                className="group rounded-2xl border border-blu-border bg-white p-6 text-left transition hover:border-blu-ink"
               >
-                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-blu-inkMuted">
                   <span>{kpi.label}</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#9CA3AF] transition group-hover:text-[#0055FF]" />
+                  <ArrowUpRight className="h-4 w-4 text-blu-darkMuted transition group-hover:text-blu-electric" />
                 </div>
-                <div className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-[#111318] tabular-nums">
+                <div className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-blu-ink tabular-nums">
                   {loadingData ? '...' : kpi.value}
                 </div>
-                <div className="mt-1.5 text-xs text-[#6B7280]">{kpi.meta}</div>
+                <div className="mt-1.5 text-xs text-blu-inkMuted">{kpi.meta}</div>
               </button>
             ))}
           </div>
 
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Recent Bookings Panel */}
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white lg:col-span-8">
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] px-6 py-4">
-                <h2 className="font-display text-base font-semibold text-[#111318]">
+            <div className="rounded-2xl border border-blu-border bg-white lg:col-span-8">
+              <div className="flex items-center justify-between border-b border-blu-border px-6 py-4">
+                <h2 className="font-display text-base font-semibold text-blu-ink">
                   Recent Bookings
                 </h2>
                 <button
                   type="button"
                   onClick={() => setTab('bookings')}
-                  className="text-xs font-semibold text-[#0055FF] hover:underline"
+                  className="text-xs font-semibold text-blu-electric hover:underline"
                 >
                   View all ({bookings.length})
                 </button>
               </div>
               {loadingData ? (
-                <div className="p-10 text-center text-sm text-[#6B7280]">Loading bookings...</div>
+                <div className="p-10 text-center text-sm text-blu-inkMuted">Loading bookings...</div>
               ) : bookings.length === 0 ? (
                 <div className="p-12 text-center">
-                  <Calendar className="mx-auto h-7 w-7 text-[#9CA3AF]" />
-                  <p className="mt-3 text-sm font-semibold text-[#111318]">No service bookings yet</p>
-                  <p className="mt-1 text-xs text-[#6B7280]">
+                  <Calendar className="mx-auto h-7 w-7 text-blu-darkMuted" />
+                  <p className="mt-3 text-sm font-semibold text-blu-ink">No service bookings yet</p>
+                  <p className="mt-1 text-xs text-blu-inkMuted">
                     Browse verified home services across Colombo, Gampaha, Kandy, and Galle.
                   </p>
                   <Link href="/services" className="blu-btn-dark mt-5 !py-2.5 !text-xs">
@@ -711,20 +710,20 @@ export default function AccountWorkspacePage() {
                   </Link>
                 </div>
               ) : (
-                <div className="divide-y divide-[#E5E7EB]">
+                <div className="divide-y divide-blu-border">
                   {bookings.slice(0, 5).map((b) => (
                     <Link
                       key={b.id}
                       href={`/account/bookings/${b.id}`}
-                      className="flex items-center justify-between gap-4 px-6 py-4 transition hover:bg-[#F7F6F2]"
+                      className="flex items-center justify-between gap-4 px-6 py-4 transition hover:bg-blu-warm"
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 text-xs text-[#6B7280]">
+                        <div className="flex items-center gap-2 text-xs text-blu-inkMuted">
                           <span className="font-mono">#{b.id}</span>
-                          <span className="inline-flex items-center gap-1.5 font-medium capitalize text-[#111318]">
+                          <span className="inline-flex items-center gap-1.5 font-medium capitalize text-blu-ink">
                             <span
                               className={`h-2 w-2 rounded-full ${
-                                STATUS_DOT[b.status] || 'bg-[#6B7280]'
+                                STATUS_DOT[b.status] || 'bg-blu-inkMuted'
                               }`}
                             />
                             {(b.status_label || b.status).replace(/_/g, ' ')}
@@ -732,15 +731,15 @@ export default function AccountWorkspacePage() {
                           <span>·</span>
                           <span>{b.date}</span>
                         </div>
-                        <div className="mt-1 truncate text-sm font-semibold text-[#111318]">
+                        <div className="mt-1 truncate text-sm font-semibold text-blu-ink">
                           {b.service_name || `Service #${b.service_id}`}
                         </div>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="text-sm font-semibold text-[#111318] tabular-nums">
+                        <span className="text-sm font-semibold text-blu-ink tabular-nums">
                           {formatLkr(b.total_amount ?? b.price)}
                         </span>
-                        <ChevronRight className="h-4 w-4 text-[#9CA3AF]" />
+                        <ChevronRight className="h-4 w-4 text-blu-darkMuted" />
                       </div>
                     </Link>
                   ))}
@@ -751,42 +750,42 @@ export default function AccountWorkspacePage() {
             {/* Right Rail: Role-Appropriate Account Card & Quick Support */}
             <div className="space-y-5 lg:col-span-4">
               {showWorkerWorkspace ? (
-                <div className="rounded-2xl border border-[#252830] bg-[#111318] p-6 text-white">
+                <div className="rounded-2xl border border-blu-charcoal3 bg-blu-charcoal p-6 text-white">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-sky">
                       Worker Verification
                     </span>
-                    <ShieldCheck className="h-5 w-5 text-[#0055FF]" />
+                    <ShieldCheck className="h-5 w-5 text-blu-electric" />
                   </div>
                   <h3 className="mt-3 font-display text-lg font-semibold">
                     {verification?.is_verified || verification?.is_worker_tier1_id_verified
                       ? 'Verified Blu Professional'
                       : 'Complete Worker Verification'}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-blu-darkMuted">
                     Complete Tier-1 NIC and live selfie checks in the Blu Worker App to appear in
                     verified search listings.
                   </p>
                   <button
                     type="button"
                     onClick={() => setTab('verification')}
-                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#93B5FF] hover:text-white"
+                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-blu-sky hover:text-white"
                   >
                     Inspect verification status <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-[#252830] bg-[#111318] p-6 text-white">
+                <div className="rounded-2xl border border-blu-charcoal3 bg-blu-charcoal p-6 text-white">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B5FF]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-sky">
                       Customer Account
                     </span>
-                    <CheckCircle2 className="h-5 w-5 text-[#0055FF]" />
+                    <CheckCircle2 className="h-5 w-5 text-blu-electric" />
                   </div>
                   <h3 className="mt-3 font-display text-lg font-semibold">
                     {user.display_name || user.first_name || 'Blu Customer'}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-blu-darkMuted">
                     {user.address
                       ? `Default address: ${user.address}`
                       : 'Add your primary Sri Lankan service address in Profile for faster one-tap booking.'}
@@ -794,14 +793,14 @@ export default function AccountWorkspacePage() {
                   <div className="mt-5 flex flex-wrap gap-3">
                     <Link
                       href="/services"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#93B5FF] hover:text-white"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-sky hover:text-white"
                     >
                       Book a service <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                     <button
                       type="button"
                       onClick={() => setTab('profile')}
-                      className="text-xs font-medium text-[#9CA3AF] hover:text-white"
+                      className="text-xs font-medium text-blu-darkMuted hover:text-white"
                     >
                       Edit address
                     </button>
@@ -809,14 +808,14 @@ export default function AccountWorkspacePage() {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+              <div className="rounded-2xl border border-blu-border bg-white p-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display text-sm font-semibold text-[#111318]">
+                  <h3 className="font-display text-sm font-semibold text-blu-ink">
                     Quick Support
                   </h3>
-                  <HelpCircle className="h-4 w-4 text-[#6B7280]" />
+                  <HelpCircle className="h-4 w-4 text-blu-inkMuted" />
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
+                <p className="mt-2 text-xs leading-relaxed text-blu-inkMuted">
                   Need help with a booking, reschedule, or payment receipt? Open a support ticket
                   directly from your dashboard.
                 </p>
@@ -832,17 +831,17 @@ export default function AccountWorkspacePage() {
           </div>
 
           {/* Quick Digital Tools Strip */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6">
+            <div className="flex items-center justify-between border-b border-blu-border pb-4">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#111318]">
+                <h2 className="font-display text-base font-semibold text-blu-ink">
                   Blu Digital Tools
                 </h2>
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-blu-inkMuted">
                   Launch any browser utility and sync documents to your account.
                 </p>
               </div>
-              <Link href="/tools" className="text-xs font-semibold text-[#0055FF] hover:underline">
+              <Link href="/tools" className="text-xs font-semibold text-blu-electric hover:underline">
                 All 17 tools
               </Link>
             </div>
@@ -851,14 +850,14 @@ export default function AccountWorkspacePage() {
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  className="group flex items-center gap-3.5 rounded-xl border border-[#E5E7EB] p-3.5 transition hover:border-[#111318] hover:bg-[#F7F6F2]"
+                  className="group flex items-center gap-3.5 rounded-xl border border-blu-border p-3.5 transition hover:border-blu-ink hover:bg-blu-warm"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F7F6F2] text-[#111318] transition group-hover:bg-[#111318] group-hover:text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blu-warm text-blu-ink transition group-hover:bg-blu-charcoal group-hover:text-white">
                     <tool.icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-[#111318]">{tool.name}</div>
-                    <div className="truncate text-xs text-[#6B7280]">{tool.desc}</div>
+                    <div className="truncate text-sm font-semibold text-blu-ink">{tool.name}</div>
+                    <div className="truncate text-xs text-blu-inkMuted">{tool.desc}</div>
                   </div>
                 </Link>
               ))}
@@ -870,7 +869,7 @@ export default function AccountWorkspacePage() {
       {/* BOOKINGS */}
       {tab === 'bookings' && (
         <div className="space-y-5">
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-blu-border bg-white p-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap gap-1.5">
               {[
                 { id: 'all', label: 'All' },
@@ -885,8 +884,8 @@ export default function AccountWorkspacePage() {
                   onClick={() => setBookingFilter(f.id)}
                   className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                     bookingFilter === f.id
-                      ? 'bg-[#111318] text-white'
-                      : 'bg-[#F7F6F2] text-[#525866] hover:text-[#111318]'
+                      ? 'bg-blu-charcoal text-white'
+                      : 'bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
                   }`}
                 >
                   {f.label}
@@ -895,7 +894,7 @@ export default function AccountWorkspacePage() {
             </div>
 
             <div className="relative sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-darkMuted" />
               <input
                 type="text"
                 value={bookingSearch}
@@ -906,13 +905,13 @@ export default function AccountWorkspacePage() {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+          <div className="overflow-hidden rounded-2xl border border-blu-border bg-white">
             {loadingData ? (
-              <div className="p-12 text-center text-sm text-[#6B7280]">Loading bookings...</div>
+              <div className="p-12 text-center text-sm text-blu-inkMuted">Loading bookings...</div>
             ) : filteredBookings.length === 0 ? (
               <div className="p-14 text-center">
-                <p className="text-sm font-semibold text-[#111318]">No matching bookings found</p>
-                <p className="mt-1 text-xs text-[#6B7280]">
+                <p className="text-sm font-semibold text-blu-ink">No matching bookings found</p>
+                <p className="mt-1 text-xs text-blu-inkMuted">
                   Adjust your filter or book a new verified home service.
                 </p>
                 <Link href="/services" className="blu-btn-primary mt-5 !py-2.5 !text-xs">
@@ -920,20 +919,20 @@ export default function AccountWorkspacePage() {
                 </Link>
               </div>
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-blu-border">
                 {filteredBookings.map((b) => (
                   <Link
                     key={b.id}
                     href={`/account/bookings/${b.id}`}
-                    className="flex flex-col justify-between gap-4 px-6 py-4 transition hover:bg-[#F7F6F2] sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-4 px-6 py-4 transition hover:bg-blu-warm sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#6B7280]">
-                        <span className="font-mono font-semibold text-[#111318]">#{b.id}</span>
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F7F6F2] px-2 py-0.5 font-semibold capitalize text-[#111318]">
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs text-blu-inkMuted">
+                        <span className="font-mono font-semibold text-blu-ink">#{b.id}</span>
+                        <span className="inline-flex items-center gap-1.5 rounded-md bg-blu-warm px-2 py-0.5 font-semibold capitalize text-blu-ink">
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              STATUS_DOT[b.status] || 'bg-[#6B7280]'
+                              STATUS_DOT[b.status] || 'bg-blu-inkMuted'
                             }`}
                           />
                           {(b.status_label || b.status).replace(/_/g, ' ')}
@@ -941,24 +940,24 @@ export default function AccountWorkspacePage() {
                         <span>{b.date}</span>
                         {b.booking_slot && <span>· {b.booking_slot}</span>}
                       </div>
-                      <div className="mt-1.5 truncate text-sm font-semibold text-[#111318]">
+                      <div className="mt-1.5 truncate text-sm font-semibold text-blu-ink">
                         {b.service_name || `Service #${b.service_id}`}
                       </div>
                       {b.address && (
-                        <div className="mt-0.5 truncate text-xs text-[#6B7280]">{b.address}</div>
+                        <div className="mt-0.5 truncate text-xs text-blu-inkMuted">{b.address}</div>
                       )}
                     </div>
 
                     <div className="flex items-center gap-4 shrink-0 tabular-nums">
                       <div className="text-right">
-                        <div className="text-sm font-bold text-[#111318]">
+                        <div className="text-sm font-bold text-blu-ink">
                           {formatLkr(b.total_amount ?? b.price)}
                         </div>
-                        <div className="text-[11px] capitalize text-[#6B7280]">
+                        <div className="text-[11px] capitalize text-blu-inkMuted">
                           {b.payment_status || 'Unpaid'}
                         </div>
                       </div>
-                      <ChevronRight className="h-4 w-4 text-[#9CA3AF]" />
+                      <ChevronRight className="h-4 w-4 text-blu-darkMuted" />
                     </div>
                   </Link>
                 ))}
@@ -970,12 +969,12 @@ export default function AccountWorkspacePage() {
 
       {/* FAVOURITES */}
       {tab === 'favourites' && (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+        <div className="rounded-2xl border border-blu-border bg-white p-6">
           {favourites.length === 0 ? (
             <div className="py-14 text-center">
-              <Heart className="mx-auto h-7 w-7 text-[#9CA3AF]" />
-              <p className="mt-3 text-sm font-semibold text-[#111318]">No saved services yet</p>
-              <p className="mt-1 text-xs text-[#6B7280]">
+              <Heart className="mx-auto h-7 w-7 text-blu-darkMuted" />
+              <p className="mt-3 text-sm font-semibold text-blu-ink">No saved services yet</p>
+              <p className="mt-1 text-xs text-blu-inkMuted">
                 Save services you book often to access them quickly from your dashboard.
               </p>
               <Link href="/services" className="blu-btn-dark mt-5 !py-2.5 !text-xs">
@@ -987,9 +986,9 @@ export default function AccountWorkspacePage() {
               {favourites.map((svc, idx) => (
                 <div
                   key={svc.id}
-                  className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white"
+                  className="overflow-hidden rounded-xl border border-blu-border bg-white"
                 >
-                  <div className="aspect-[16/10] bg-[#F7F6F2] overflow-hidden">
+                  <div className="aspect-[16/10] bg-blu-warm overflow-hidden">
                     <img
                       src={getServicePhoto(svc.name, svc.category_name, svc.attchments, idx)}
                       alt={svc.name}
@@ -997,8 +996,8 @@ export default function AccountWorkspacePage() {
                     />
                   </div>
                   <div className="p-4">
-                    <h3 className="truncate text-sm font-semibold text-[#111318]">{svc.name}</h3>
-                    <div className="mt-1 text-sm font-bold text-[#0055FF] tabular-nums">
+                    <h3 className="truncate text-sm font-semibold text-blu-ink">{svc.name}</h3>
+                    <div className="mt-1 text-sm font-bold text-blu-electric tabular-nums">
                       {svc.price_format || formatLkr(svc.price)}
                     </div>
                     <div className="mt-4 flex items-center gap-2">
@@ -1011,7 +1010,7 @@ export default function AccountWorkspacePage() {
                       <button
                         type="button"
                         onClick={() => removeFavourite(svc.id)}
-                        className="rounded-lg border border-[#E5E7EB] p-2 text-[#6B7280] hover:border-rose-200 hover:text-rose-600"
+                        className="rounded-lg border border-blu-border p-2 text-blu-inkMuted hover:border-rose-200 hover:text-rose-600"
                         title="Remove from saved"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -1027,23 +1026,23 @@ export default function AccountWorkspacePage() {
 
       {/* PAYMENTS */}
       {tab === 'payments' && (
-        <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-6 py-4">
-            <h2 className="font-display text-base font-semibold text-[#111318]">
+        <div className="overflow-hidden rounded-2xl border border-blu-border bg-white">
+          <div className="flex items-center justify-between border-b border-blu-border px-6 py-4">
+            <h2 className="font-display text-base font-semibold text-blu-ink">
               Transaction Ledger
             </h2>
-            <span className="text-xs font-semibold text-[#111318] tabular-nums">
+            <span className="text-xs font-semibold text-blu-ink tabular-nums">
               Total: {formatLkr(totalPaidLkr)}
             </span>
           </div>
           {payments.length === 0 ? (
-            <div className="p-14 text-center text-sm text-[#6B7280]">
+            <div className="p-14 text-center text-sm text-blu-inkMuted">
               No payment receipts recorded yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#E5E7EB] bg-[#F7F6F2] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                <thead className="border-b border-blu-border bg-blu-warm text-[11px] font-semibold uppercase tracking-wider text-blu-inkMuted">
                   <tr>
                     <th className="px-6 py-3">Payment ID</th>
                     <th className="px-6 py-3">Booking</th>
@@ -1052,15 +1051,15 @@ export default function AccountWorkspacePage() {
                     <th className="px-6 py-3 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-blu-border">
                   {payments.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#F7F6F2]/60">
-                      <td className="px-6 py-3.5 font-mono text-xs text-[#111318]">#{p.id}</td>
-                      <td className="px-6 py-3.5 text-xs text-[#525866]">
+                    <tr key={p.id} className="hover:bg-blu-warm/60">
+                      <td className="px-6 py-3.5 font-mono text-xs text-blu-ink">#{p.id}</td>
+                      <td className="px-6 py-3.5 text-xs text-blu-inkSecondary">
                         {p.booking_id ? (
                           <Link
                             href={`/account/bookings/${p.booking_id}`}
-                            className="font-semibold text-[#0055FF] hover:underline"
+                            className="font-semibold text-blu-electric hover:underline"
                           >
                             Booking #{p.booking_id}
                           </Link>
@@ -1068,15 +1067,15 @@ export default function AccountWorkspacePage() {
                           'Direct'
                         )}
                       </td>
-                      <td className="px-6 py-3.5 text-xs capitalize text-[#111318]">
+                      <td className="px-6 py-3.5 text-xs capitalize text-blu-ink">
                         {(p.payment_method || 'Standard').replace(/_/g, ' ')}
                       </td>
                       <td className="px-6 py-3.5">
-                        <span className="rounded-md bg-[#F7F6F2] px-2 py-0.5 text-[11px] font-semibold capitalize text-[#111318]">
+                        <span className="rounded-md bg-blu-warm px-2 py-0.5 text-[11px] font-semibold capitalize text-blu-ink">
                           {p.payment_status || 'recorded'}
                         </span>
                       </td>
-                      <td className="px-6 py-3.5 text-right font-semibold text-[#111318] tabular-nums">
+                      <td className="px-6 py-3.5 text-right font-semibold text-blu-ink tabular-nums">
                         {formatLkr(p.total_amount ?? p.amount)}
                       </td>
                     </tr>
@@ -1091,46 +1090,46 @@ export default function AccountWorkspacePage() {
       {/* SAVED TOOLS */}
       {tab === 'tools' && (
         <div className="space-y-6">
-          <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-6 py-4">
-              <h2 className="font-display text-base font-semibold text-[#111318]">
+          <div className="overflow-hidden rounded-2xl border border-blu-border bg-white">
+            <div className="flex items-center justify-between border-b border-blu-border px-6 py-4">
+              <h2 className="font-display text-base font-semibold text-blu-ink">
                 Cloud-Saved Projects ({toolItems.length})
               </h2>
-              <Link href="/tools" className="text-xs font-semibold text-[#0055FF] hover:underline">
+              <Link href="/tools" className="text-xs font-semibold text-blu-electric hover:underline">
                 Open 17 Digital Tools
               </Link>
             </div>
             {toolItems.length === 0 ? (
-              <div className="p-12 text-center text-sm text-[#6B7280]">
+              <div className="p-12 text-center text-sm text-blu-inkMuted">
                 No cloud saves yet. Open Docs, Sheets, Business Invoices, or Diagrams and click Save
                 to Cloud.
               </div>
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-blu-border">
                 {toolItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-4 px-6 py-4 hover:bg-[#F7F6F2]"
+                    className="flex items-center justify-between gap-4 px-6 py-4 hover:bg-blu-warm"
                   >
                     <Link
                       href={`/tools/${item.kind}?item=${item.id}`}
                       className="flex min-w-0 flex-1 items-center gap-3"
                     >
-                      <span className="rounded-md bg-[#111318] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                      <span className="rounded-md bg-blu-charcoal px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
                         {item.kind}
                       </span>
-                      <span className="truncate text-sm font-semibold text-[#111318]">
+                      <span className="truncate text-sm font-semibold text-blu-ink">
                         {item.title}
                       </span>
                     </Link>
                     <div className="flex items-center gap-4 shrink-0">
-                      <span className="text-xs text-[#6B7280] tabular-nums">
+                      <span className="text-xs text-blu-inkMuted tabular-nums">
                         v{item.version} · {new Date(item.updated_at).toLocaleDateString()}
                       </span>
                       <button
                         type="button"
                         onClick={() => deleteToolItem(item.id)}
-                        className="rounded-lg p-1.5 text-[#9CA3AF] hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-lg p-1.5 text-blu-darkMuted hover:bg-rose-50 hover:text-rose-600"
                         title="Delete saved item"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -1147,16 +1146,16 @@ export default function AccountWorkspacePage() {
               <Link
                 key={tool.href}
                 href={tool.href}
-                className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 transition hover:border-[#111318]"
+                className="flex items-center justify-between rounded-xl border border-blu-border bg-white p-4 transition hover:border-blu-ink"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <tool.icon className="h-5 w-5 shrink-0 text-[#0055FF]" />
+                  <tool.icon className="h-5 w-5 shrink-0 text-blu-electric" />
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-[#111318]">{tool.name}</div>
-                    <div className="truncate text-xs text-[#6B7280]">{tool.desc}</div>
+                    <div className="truncate text-sm font-semibold text-blu-ink">{tool.name}</div>
+                    <div className="truncate text-xs text-blu-inkMuted">{tool.desc}</div>
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-blu-darkMuted" />
               </Link>
             ))}
           </div>
@@ -1165,9 +1164,9 @@ export default function AccountWorkspacePage() {
 
       {/* WORKER: MY SERVICES */}
       {tab === 'worker_services' && showWorkerWorkspace && (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+        <div className="rounded-2xl border border-blu-border bg-white p-6">
           {workerServices.length === 0 ? (
-            <div className="py-12 text-center text-sm text-[#6B7280]">
+            <div className="py-12 text-center text-sm text-blu-inkMuted">
               No active service listings linked to your worker profile yet. Publish services in the
               Blu Worker App.
             </div>
@@ -1177,13 +1176,13 @@ export default function AccountWorkspacePage() {
                 <Link
                   key={svc.id}
                   href={`/services/${svc.id}`}
-                  className="rounded-xl border border-[#E5E7EB] p-4 transition hover:border-[#111318]"
+                  className="rounded-xl border border-blu-border p-4 transition hover:border-blu-ink"
                 >
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#0055FF]">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-blu-electric">
                     {svc.category_name || 'Service'}
                   </div>
-                  <div className="mt-1 text-sm font-semibold text-[#111318]">{svc.name}</div>
-                  <div className="mt-3 text-base font-bold text-[#111318] tabular-nums">
+                  <div className="mt-1 text-sm font-semibold text-blu-ink">{svc.name}</div>
+                  <div className="mt-3 text-base font-bold text-blu-ink tabular-nums">
                     {svc.price_format || formatLkr(svc.price)}
                   </div>
                 </Link>
@@ -1201,11 +1200,11 @@ export default function AccountWorkspacePage() {
             { label: 'Total Earnings', val: formatLkr(workerBalance?.total_earnings ?? 0) },
             { label: 'Total Paid Out', val: formatLkr(workerBalance?.paid_out ?? 0) },
           ].map((c) => (
-            <div key={c.label} className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+            <div key={c.label} className="rounded-2xl border border-blu-border bg-white p-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-blu-inkMuted">
                 {c.label}
               </div>
-              <div className="mt-2 font-display text-3xl font-semibold text-[#111318] tabular-nums">
+              <div className="mt-2 font-display text-3xl font-semibold text-blu-ink tabular-nums">
                 {c.val}
               </div>
             </div>
@@ -1215,18 +1214,18 @@ export default function AccountWorkspacePage() {
 
       {/* VERIFICATION (Worker Only) */}
       {tab === 'verification' && showWorkerWorkspace && (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-7 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5">
+        <div className="rounded-2xl border border-blu-border bg-white p-7 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-blu-border pb-5">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#111318]">
+              <h2 className="font-display text-lg font-semibold text-blu-ink">
                 Blu Verification Status
               </h2>
-              <p className="mt-1 text-xs text-[#6B7280]">
+              <p className="mt-1 text-xs text-blu-inkMuted">
                 Identity checks build trust between Sri Lankan households and professionals.
               </p>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-lg bg-[#111318] px-3.5 py-1.5 text-xs font-semibold text-white">
-              <ShieldCheck className="h-4 w-4 text-[#0055FF]" />
+            <span className="inline-flex items-center gap-2 rounded-lg bg-blu-charcoal px-3.5 py-1.5 text-xs font-semibold text-white">
+              <ShieldCheck className="h-4 w-4 text-blu-electric" />
               {verification?.is_verified ||
               verification?.is_customer_id_verified ||
               verification?.is_worker_tier1_id_verified
@@ -1236,33 +1235,33 @@ export default function AccountWorkspacePage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] p-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+            <div className="rounded-xl border border-blu-border bg-blu-warm p-5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-blu-inkMuted">
                 Account Role
               </div>
-              <div className="mt-2 text-base font-semibold capitalize text-[#111318]">
+              <div className="mt-2 text-base font-semibold capitalize text-blu-ink">
                 {user.user_type}
               </div>
             </div>
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] p-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+            <div className="rounded-xl border border-blu-border bg-blu-warm p-5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-blu-inkMuted">
                 Verification Tier
               </div>
-              <div className="mt-2 text-base font-semibold text-[#111318]">
+              <div className="mt-2 text-base font-semibold text-blu-ink">
                 {verification?.tier ? `Tier ${verification.tier}` : 'Tier 0 (Standard)'}
               </div>
             </div>
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] p-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+            <div className="rounded-xl border border-blu-border bg-blu-warm p-5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-blu-inkMuted">
                 Trust Score
               </div>
-              <div className="mt-2 text-base font-semibold text-[#111318] tabular-nums">
+              <div className="mt-2 text-base font-semibold text-blu-ink tabular-nums">
                 {typeof verification?.trust_score === 'number' ? `${verification.trust_score} / 100` : 'Active'}
               </div>
             </div>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#525866]">
+          <p className="text-xs leading-relaxed text-blu-inkSecondary">
             To upload Sri Lankan NIC documents, live selfies, or NVQ trade certificates, sign into
             the Blu mobile application with this same email address. Uploaded documents are reviewed
             by the Blu Compliance Team.
@@ -1272,30 +1271,30 @@ export default function AccountWorkspacePage() {
 
       {/* NOTIFICATIONS */}
       {tab === 'notifications' && (
-        <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
-          <div className="border-b border-[#E5E7EB] px-6 py-4">
-            <h2 className="font-display text-base font-semibold text-[#111318]">
+        <div className="overflow-hidden rounded-2xl border border-blu-border bg-white">
+          <div className="border-b border-blu-border px-6 py-4">
+            <h2 className="font-display text-base font-semibold text-blu-ink">
               Recent Notifications ({notifications.length})
             </h2>
           </div>
           {notifications.length === 0 ? (
-            <div className="p-14 text-center text-sm text-[#6B7280]">
+            <div className="p-14 text-center text-sm text-blu-inkMuted">
               You are all caught up. No notifications yet.
             </div>
           ) : (
-            <div className="divide-y divide-[#E5E7EB]">
+            <div className="divide-y divide-blu-border">
               {notifications.map((n) => (
                 <div key={n.id} className="flex items-start justify-between gap-4 px-6 py-4">
                   <div>
-                    <div className="text-sm font-semibold text-[#111318]">
+                    <div className="text-sm font-semibold text-blu-ink">
                       {n.data?.subject || 'Blu Update'}
                     </div>
-                    <p className="mt-0.5 text-xs text-[#525866]">
+                    <p className="mt-0.5 text-xs text-blu-inkSecondary">
                       {n.data?.message || 'Activity recorded on your account.'}
                     </p>
                   </div>
                   {n.created_at && (
-                    <span className="shrink-0 text-[11px] text-[#6B7280] tabular-nums">
+                    <span className="shrink-0 text-[11px] text-blu-inkMuted tabular-nums">
                       {new Date(n.created_at).toLocaleDateString()}
                     </span>
                   )}
@@ -1311,9 +1310,9 @@ export default function AccountWorkspacePage() {
         <div className="grid gap-6 lg:grid-cols-12">
           <form
             onSubmit={submitTicket}
-            className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4 lg:col-span-5"
+            className="rounded-2xl border border-blu-border bg-white p-6 space-y-4 lg:col-span-5"
           >
-            <h2 className="font-display text-base font-semibold text-[#111318]">
+            <h2 className="font-display text-base font-semibold text-blu-ink">
               Open a Support Ticket
             </h2>
             {ticketMsg && (
@@ -1322,7 +1321,7 @@ export default function AccountWorkspacePage() {
               </div>
             )}
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
                 Subject
               </label>
               <input
@@ -1334,7 +1333,7 @@ export default function AccountWorkspacePage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
                 Details
               </label>
               <textarea
@@ -1351,28 +1350,28 @@ export default function AccountWorkspacePage() {
             </button>
           </form>
 
-          <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white lg:col-span-7">
-            <div className="border-b border-[#E5E7EB] px-6 py-4">
-              <h2 className="font-display text-base font-semibold text-[#111318]">
+          <div className="overflow-hidden rounded-2xl border border-blu-border bg-white lg:col-span-7">
+            <div className="border-b border-blu-border px-6 py-4">
+              <h2 className="font-display text-base font-semibold text-blu-ink">
                 Your Support Requests ({tickets.length})
               </h2>
             </div>
             {tickets.length === 0 ? (
-              <div className="p-12 text-center text-sm text-[#6B7280]">
+              <div className="p-12 text-center text-sm text-blu-inkMuted">
                 No support tickets yet. Need urgent help? Call +94 777 934 540.
               </div>
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-blu-border">
                 {tickets.map((t) => (
                   <div key={t.id} className="px-6 py-4">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-semibold text-[#111318]">{t.subject}</span>
-                      <span className="rounded-md bg-[#F7F6F2] px-2 py-0.5 text-[11px] font-semibold capitalize text-[#111318]">
+                      <span className="text-sm font-semibold text-blu-ink">{t.subject}</span>
+                      <span className="rounded-md bg-blu-warm px-2 py-0.5 text-[11px] font-semibold capitalize text-blu-ink">
                         {String(t.status ?? 'open')}
                       </span>
                     </div>
                     {t.description && (
-                      <p className="mt-1 text-xs leading-relaxed text-[#525866]">{t.description}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-blu-inkSecondary">{t.description}</p>
                     )}
                   </div>
                 ))}
@@ -1386,14 +1385,14 @@ export default function AccountWorkspacePage() {
       {tab === 'profile' && (
         <form
           onSubmit={saveProfile}
-          className="max-w-2xl rounded-2xl border border-[#E5E7EB] bg-white p-7 space-y-5"
+          className="max-w-2xl rounded-2xl border border-blu-border bg-white p-7 space-y-5"
         >
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
+          <div className="flex items-center justify-between border-b border-blu-border pb-4">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#111318]">
+              <h2 className="font-display text-lg font-semibold text-blu-ink">
                 Personal Details
               </h2>
-              <p className="text-xs text-[#6B7280]">Account ID #{user.id} · {user.email}</p>
+              <p className="text-xs text-blu-inkMuted">Account ID #{user.id} · {user.email}</p>
             </div>
           </div>
 
@@ -1406,7 +1405,7 @@ export default function AccountWorkspacePage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
                 First name
               </label>
               <input
@@ -1416,7 +1415,7 @@ export default function AccountWorkspacePage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
                 Last name
               </label>
               <input
@@ -1428,7 +1427,7 @@ export default function AccountWorkspacePage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+            <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
               Phone number (Sri Lanka)
             </label>
             <input
@@ -1440,7 +1439,7 @@ export default function AccountWorkspacePage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+            <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
               Primary service address
             </label>
             <textarea
@@ -1463,18 +1462,18 @@ export default function AccountWorkspacePage() {
         <div className="grid gap-6 lg:grid-cols-12">
           <form
             onSubmit={savePassword}
-            className="rounded-2xl border border-[#E5E7EB] bg-white p-7 space-y-5 lg:col-span-7"
+            className="rounded-2xl border border-blu-border bg-white p-7 space-y-5 lg:col-span-7"
           >
-            <h2 className="font-display text-lg font-semibold text-[#111318]">
+            <h2 className="font-display text-lg font-semibold text-blu-ink">
               Update Password
             </h2>
             {pwMsg && (
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F6F2] px-4 py-3 text-xs font-semibold text-[#111318]">
+              <div className="rounded-xl border border-blu-border bg-blu-warm px-4 py-3 text-xs font-semibold text-blu-ink">
                 {pwMsg}
               </div>
             )}
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
                 Current password
               </label>
               <input
@@ -1486,7 +1485,7 @@ export default function AccountWorkspacePage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
                 New password
               </label>
               <input
@@ -1499,7 +1498,7 @@ export default function AccountWorkspacePage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-blu-inkSecondary">
                 Confirm new password
               </label>
               <input
@@ -1516,13 +1515,13 @@ export default function AccountWorkspacePage() {
             </button>
           </form>
 
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-7 space-y-4 lg:col-span-5">
-            <h2 className="font-display text-base font-semibold text-[#111318]">
+          <div className="rounded-2xl border border-blu-border bg-white p-7 space-y-4 lg:col-span-5">
+            <h2 className="font-display text-base font-semibold text-blu-ink">
               Active Session
             </h2>
-            <p className="text-xs leading-relaxed text-[#525866]">
+            <p className="text-xs leading-relaxed text-blu-inkSecondary">
               You are authenticated via encrypted Sanctum personal access tokens tied to{' '}
-              <span className="font-semibold text-[#111318]">{user.email}</span>.
+              <span className="font-semibold text-blu-ink">{user.email}</span>.
             </p>
             <button
               type="button"

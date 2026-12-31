@@ -346,30 +346,30 @@ export function ProDashboardNetworkCareersTab({
         <>
           {/* Incoming Connection Requests */}
           {incomingConns.length > 0 && (
-            <div className="rounded-2xl border border-[#0055FF]/30 bg-[#F5F9FF] p-6 space-y-3">
-              <h2 className="font-display text-base font-bold text-[#111318]">
+            <div className="rounded-2xl border border-blu-electric/30 bg-blu-ice p-6 space-y-3">
+              <h2 className="font-display text-base font-bold text-blu-ink">
                 {tx('Pending Connection Requests ({0})', [incomingConns.length])}
               </h2>
               <div className="space-y-2.5">
                 {incomingConns.map((c) => (
                   <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
                     <div>
-                      <p className="font-display text-sm font-bold text-[#111318]">{c.peer.name}</p>
-                      <p className="text-xs text-[#525866]">{c.peer.headline || tx('Skilled Professional')}</p>
-                      {c.note && <p className="mt-1 text-xs italic text-[#374151]">&ldquo;{c.note}&rdquo;</p>}
+                      <p className="font-display text-sm font-bold text-blu-ink">{c.peer.name}</p>
+                      <p className="text-xs text-blu-inkSecondary">{c.peer.headline || tx('Skilled Professional')}</p>
+                      {c.note && <p className="mt-1 text-xs italic text-blu-inkSecondary">&ldquo;{c.note}&rdquo;</p>}
                     </div>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => actConnection(c.id, 'accept')}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white"
+                        className="inline-flex items-center gap-1 rounded-full bg-blu-electric px-3.5 py-1.5 text-xs font-semibold text-white"
                       >
                         <Check className="h-3.5 w-3.5" />{' '}{tx('Accept')}
                       </button>
                       <button
                         type="button"
                         onClick={() => actConnection(c.id, 'decline')}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#525866]"
+                        className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong px-3.5 py-1.5 text-xs font-semibold text-blu-inkSecondary"
                       >
                         <X className="h-3.5 w-3.5" />{' '}{tx('Decline')}
                       </button>
@@ -381,40 +381,40 @@ export function ProDashboardNetworkCareersTab({
           )}
 
           {/* Accepted Connections */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
-                <Users className="h-4 w-4 text-[#0055FF]" />
+              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-blu-ink">
+                <Users className="h-4 w-4 text-blu-electric" />
                 {tx('My Connections ({0})', [connections.length])}
               </h2>
-              <Link href="/professionals" className="text-xs font-semibold text-[#0055FF] hover:underline">
+              <Link href="/professionals" className="text-xs font-semibold text-blu-electric hover:underline">
                 {tx('Discover Professionals →')}
               </Link>
             </div>
             {connections.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">
+              <p className="text-xs text-blu-inkMuted">
                 {tx('No connections yet. Browse the professional directory to connect with fellow electricians, supervisors, and contractors.')}
               </p>
             ) : (
-              <div className="divide-y divide-[#F0F0F2]">
+              <div className="divide-y divide-blu-iceSubtle">
                 {connections.map((c) => (
                   <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
                       {c.peer.slug ? (
-                        <Link href={`/in/${c.peer.slug}`} className="font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]">
+                        <Link href={`/in/${c.peer.slug}`} className="font-display text-sm font-bold text-blu-ink hover:text-blu-electric">
                           {c.peer.name}
                         </Link>
                       ) : (
-                        <p className="font-display text-sm font-bold text-[#111318]">{c.peer.name}</p>
+                        <p className="font-display text-sm font-bold text-blu-ink">{c.peer.name}</p>
                       )}
-                      <p className="text-xs text-[#525866]">
+                      <p className="text-xs text-blu-inkSecondary">
                         {c.peer.headline} {c.peer.district ? `· ${tx(c.peer.district)}` : ''}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => actConnection(c.id, 'remove')}
-                      className="rounded-full border border-[#E5E7EB] px-3 py-1 text-xs font-semibold text-[#525866] hover:border-rose-300 hover:text-rose-600"
+                      className="rounded-full border border-blu-border px-3 py-1 text-xs font-semibold text-blu-inkSecondary hover:border-rose-300 hover:text-rose-600"
                     >
                       {tx('Remove')}
                     </button>
@@ -424,8 +424,8 @@ export function ProDashboardNetworkCareersTab({
             )}
 
             {outgoingConns.length > 0 && (
-              <div className="border-t border-[#F0F0F2] pt-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73]">
+              <div className="border-t border-blu-iceSubtle pt-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-blu-inkMuted">
                   {tx('Sent Requests ({0})', [outgoingConns.length])}
                 </p>
                 <div className="mt-2 space-y-2">
@@ -447,36 +447,36 @@ export function ProDashboardNetworkCareersTab({
           </div>
 
           {/* Company Affiliations Verification */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
-                  <Link2 className="h-4 w-4 text-[#0055FF]" />
+                <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-blu-ink">
+                  <Link2 className="h-4 w-4 text-blu-electric" />
                   {tx('Company Affiliations & Verified Employment')}
                 </h2>
-                <p className="text-xs text-[#6E6E73]">
+                <p className="text-xs text-blu-inkMuted">
                   {tx('Link your work experiences to registered Blu companies to request employer confirmation. Companies cannot edit your personal profile.')}
                 </p>
               </div>
-              <Link href="/companies" className="text-xs font-semibold text-[#0055FF] hover:underline">
+              <Link href="/companies" className="text-xs font-semibold text-blu-electric hover:underline">
                 {tx('Browse Companies →')}
               </Link>
             </div>
 
             {!profile || profile.experiences.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">
+              <p className="text-xs text-blu-inkMuted">
                 {tx('Add employment history under Skills & Experience first, then request company verification here.')}
               </p>
             ) : (
               <div className="space-y-3">
                 {profile.experiences.map((exp) => (
-                  <div key={exp.id} className="rounded-xl border border-[#E5E7EB] p-4 space-y-2.5">
+                  <div key={exp.id} className="rounded-xl border border-blu-border p-4 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="font-display text-sm font-bold text-[#111318]">
+                        <p className="font-display text-sm font-bold text-blu-ink">
                           {exp.job_title} · {exp.company_name}
                         </p>
-                        <p className="text-xs text-[#525866]">
+                        <p className="text-xs text-blu-inkSecondary">
                           {tx('Affiliation Status:')}{' '}
                           <strong className="capitalize">
                             {exp.affiliation_status === 'verified'
@@ -513,7 +513,7 @@ export function ProDashboardNetworkCareersTab({
                         <button
                           type="button"
                           onClick={() => requestAffiliation(exp.id)}
-                          className="rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+                          className="rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
                         >
                           {tx('Request Verification')}
                         </button>
@@ -535,15 +535,15 @@ export function ProDashboardNetworkCareersTab({
 
           {/* Followed Companies & Blocked Accounts */}
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3">
-              <h3 className="font-display text-sm font-bold text-[#111318]">
+            <div className="rounded-2xl border border-blu-border bg-white p-5 space-y-3">
+              <h3 className="font-display text-sm font-bold text-blu-ink">
                 {tx('Followed Companies ({0})', [followedCompanies.length])}
               </h3>
               {followedCompanies.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">{tx('Follow companies to get notified of new roles.')}</p>
+                <p className="text-xs text-blu-inkMuted">{tx('Follow companies to get notified of new roles.')}</p>
               ) : (
                 followedCompanies.map((c) => (
-                  <Link key={c.id} href={`/company/${c.slug}`} className="flex items-center justify-between text-xs font-semibold text-[#111318] hover:text-[#0055FF]">
+                  <Link key={c.id} href={`/company/${c.slug}`} className="flex items-center justify-between text-xs font-semibold text-blu-ink hover:text-blu-electric">
                     <span>{c.name}</span>
                     <span>{tx('{0} jobs →', [c.active_jobs_count])}</span>
                   </Link>
@@ -551,17 +551,17 @@ export function ProDashboardNetworkCareersTab({
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3">
-              <h3 className="font-display text-sm font-bold text-[#111318]">
+            <div className="rounded-2xl border border-blu-border bg-white p-5 space-y-3">
+              <h3 className="font-display text-sm font-bold text-blu-ink">
                 {tx('Blocked Accounts ({0})', [blockedUsers.length])}
               </h3>
               {blockedUsers.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">{tx('No blocked accounts.')}</p>
+                <p className="text-xs text-blu-inkMuted">{tx('No blocked accounts.')}</p>
               ) : (
                 blockedUsers.map((b) => (
                   <div key={b.blocked_user_id} className="flex items-center justify-between text-xs">
                     <span>{b.name}</span>
-                    <button type="button" onClick={() => unblock(b.blocked_user_id)} className="font-semibold text-[#0055FF] hover:underline">
+                    <button type="button" onClick={() => unblock(b.blocked_user_id)} className="font-semibold text-blu-electric hover:underline">
                       {tx('Unblock')}
                     </button>
                   </div>
@@ -577,22 +577,22 @@ export function ProDashboardNetworkCareersTab({
         <>
           {/* Incoming Requests to Write Recommendations */}
           {incomingRecReqs.length > 0 && (
-            <div className="rounded-2xl border border-[#0055FF]/30 bg-[#F5F9FF] p-6 space-y-3">
-              <h2 className="font-display text-base font-bold text-[#111318]">
+            <div className="rounded-2xl border border-blu-electric/30 bg-blu-ice p-6 space-y-3">
+              <h2 className="font-display text-base font-bold text-blu-ink">
                 {tx('Recommendation Requests For You ({0})', [incomingRecReqs.length])}
               </h2>
               {incomingRecReqs.map((rq) => (
                 <div key={rq.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
                   <div>
-                    <p className="font-display text-sm font-bold text-[#111318]">
+                    <p className="font-display text-sm font-bold text-blu-ink">
                       {rq.requester?.name} ({tx(rq.relationship_type.replace('_', ' '))})
                     </p>
-                    {rq.message && <p className="text-xs text-[#525866]">{rq.message}</p>}
+                    {rq.message && <p className="text-xs text-blu-inkSecondary">{rq.message}</p>}
                   </div>
                   <button
                     type="button"
                     onClick={() => setWriteForReq(rq)}
-                    className="rounded-full bg-[#0055FF] px-4 py-1.5 text-xs font-semibold text-white"
+                    className="rounded-full bg-blu-electric px-4 py-1.5 text-xs font-semibold text-white"
                   >
                     {tx('Write Recommendation')}
                   </button>
@@ -602,8 +602,8 @@ export function ProDashboardNetworkCareersTab({
           )}
 
           {writeForReq && (
-            <form onSubmit={fulfillRecRequest} className="rounded-2xl border border-[#111318] bg-white p-6 space-y-3">
-              <h3 className="font-display text-sm font-bold text-[#111318]">
+            <form onSubmit={fulfillRecRequest} className="rounded-2xl border border-blu-ink bg-white p-6 space-y-3">
+              <h3 className="font-display text-sm font-bold text-blu-ink">
                 {tx('Write Recommendation for {0}', [writeForReq.requester?.name])}
               </h3>
               <textarea
@@ -616,10 +616,10 @@ export function ProDashboardNetworkCareersTab({
                 className="blu-input text-xs"
               />
               <div className="flex gap-2">
-                <button type="submit" className="rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white">
+                <button type="submit" className="rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white">
                   {tx('Submit Recommendation')}
                 </button>
-                <button type="button" onClick={() => setWriteForReq(null)} className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold">
+                <button type="button" onClick={() => setWriteForReq(null)} className="rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold">
                   {tx('Cancel')}
                 </button>
               </div>
@@ -627,48 +627,48 @@ export function ProDashboardNetworkCareersTab({
           )}
 
           {/* Received Recommendations (Approve/Hide) */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-            <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
-              <Award className="h-4 w-4 text-[#0055FF]" />
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
+            <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-blu-ink">
+              <Award className="h-4 w-4 text-blu-electric" />
               {tx('Recommendations Received ({0})', [receivedRecs.length])}
             </h2>
             {receivedRecs.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">
+              <p className="text-xs text-blu-inkMuted">
                 {tx('No recommendations received yet. Ask a connected supervisor, employer, or colleague below.')}
               </p>
             ) : (
               <div className="space-y-3">
                 {receivedRecs.map((rec) => (
-                  <div key={rec.id} className="rounded-xl border border-[#E5E7EB] p-4 space-y-2">
+                  <div key={rec.id} className="rounded-xl border border-blu-border p-4 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="font-display text-sm font-bold text-[#111318]">
+                        <p className="font-display text-sm font-bold text-blu-ink">
                           {rec.author.name} ·{' '}
-                          <span className="font-normal capitalize text-[#525866]">
+                          <span className="font-normal capitalize text-blu-inkSecondary">
                             {tx(rec.relationship_type.replace('_', ' '))}
                           </span>
                         </p>
                         <span
                           className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                             rec.evidence_level === 'self_declared'
-                              ? 'bg-[#F5F5F7] text-[#6E6E73]'
+                              ? 'bg-blu-iceSubtle text-blu-inkMuted'
                               : 'bg-emerald-50 text-emerald-700'
                           }`}
                         >
                           {tx(rec.evidence_label)}
                         </span>
                       </div>
-                      <span className="rounded-full bg-[#F7F6F2] px-2.5 py-0.5 text-[11px] font-bold uppercase">
+                      <span className="rounded-full bg-blu-warm px-2.5 py-0.5 text-[11px] font-bold uppercase">
                         {tx(rec.status?.replace('_', ' '))}
                       </span>
                     </div>
-                    <p className="text-xs leading-relaxed text-[#252830]">&ldquo;{rec.body}&rdquo;</p>
+                    <p className="text-xs leading-relaxed text-blu-charcoal3">&ldquo;{rec.body}&rdquo;</p>
                     <div className="flex gap-2 pt-1">
                       {rec.status !== 'published' && (
                         <button
                           type="button"
                           onClick={() => respondRec(rec.id, 'approve')}
-                          className="rounded-full bg-[#0055FF] px-3.5 py-1.5 text-xs font-semibold text-white"
+                          className="rounded-full bg-blu-electric px-3.5 py-1.5 text-xs font-semibold text-white"
                         >
                           {tx('Approve & Show on Profile')}
                         </button>
@@ -677,7 +677,7 @@ export function ProDashboardNetworkCareersTab({
                         <button
                           type="button"
                           onClick={() => respondRec(rec.id, 'reject')}
-                          className="rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#525866]"
+                          className="rounded-full border border-blu-borderStrong px-3.5 py-1.5 text-xs font-semibold text-blu-inkSecondary"
                         >
                           {tx('Hide')}
                         </button>
@@ -690,12 +690,12 @@ export function ProDashboardNetworkCareersTab({
           </div>
 
           {/* Request a Recommendation from a Connection */}
-          <form onSubmit={sendRecRequest} className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-3">
-            <h2 className="font-display text-base font-bold text-[#111318]">
+          <form onSubmit={sendRecRequest} className="rounded-2xl border border-blu-border bg-white p-6 space-y-3">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               {tx('Request a Professional Recommendation')}
             </h2>
             {connections.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">{tx('Connect with a colleague, supervisor, or employer first to send a request.')}</p>
+              <p className="text-xs text-blu-inkMuted">{tx('Connect with a colleague, supervisor, or employer first to send a request.')}</p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 <select
@@ -724,7 +724,7 @@ export function ProDashboardNetworkCareersTab({
                   placeholder={tx('Optional short reminder about the project we worked on...')}
                   className="blu-input text-xs sm:col-span-2"
                 />
-                <button type="submit" className="w-fit rounded-full bg-[#111318] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]">
+                <button type="submit" className="w-fit rounded-full bg-blu-charcoal px-5 py-2 text-xs font-semibold text-white hover:bg-blu-electric">
                   {tx('Send Request')}
                 </button>
               </div>
@@ -732,8 +732,8 @@ export function ProDashboardNetworkCareersTab({
           </form>
 
           {authoredRecs.length > 0 && (
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-2">
-              <h3 className="font-display text-sm font-bold text-[#111318]">
+            <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-2">
+              <h3 className="font-display text-sm font-bold text-blu-ink">
                 {tx('Recommendations You Wrote ({0})', [authoredRecs.length])}
               </h3>
               {authoredRecs.map((rec) => (
@@ -741,7 +741,7 @@ export function ProDashboardNetworkCareersTab({
                   <span>
                     {tx('For {0}', [rec.recipient_name])} ({tx(rec.status?.replace('_', ' '))})
                   </span>
-                  <span className="text-[#6E6E73]">{tx(rec.evidence_label)}</span>
+                  <span className="text-blu-inkMuted">{tx(rec.evidence_label)}</span>
                 </div>
               ))}
             </div>
@@ -752,44 +752,44 @@ export function ProDashboardNetworkCareersTab({
       {/* 3. MY OPPORTUNITIES, APPLICATIONS & OUTREACH */}
       {mode === 'careers' && (
         <>
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
-                <Briefcase className="h-4 w-4 text-[#0055FF]" />
+              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-blu-ink">
+                <Briefcase className="h-4 w-4 text-blu-electric" />
                 {tx('My Job Applications ({0})', [applications.length])}
               </h2>
-              <Link href="/jobs" className="text-xs font-semibold text-[#0055FF] hover:underline">
+              <Link href="/jobs" className="text-xs font-semibold text-blu-electric hover:underline">
                 {tx('Browse Open Roles →')}
               </Link>
             </div>
             {applications.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">
+              <p className="text-xs text-blu-inkMuted">
                 {tx("You haven't applied to any opportunities yet. Apply in one tap from Blu Careers.")}
               </p>
             ) : (
               <div className="space-y-3">
                 {applications.map((app) => (
-                  <div key={app.id} className="rounded-xl border border-[#E5E7EB] p-4 space-y-2">
+                  <div key={app.id} className="rounded-xl border border-blu-border p-4 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <Link href={`/jobs/${app.opportunity?.slug || ''}`} className="font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]">
+                        <Link href={`/jobs/${app.opportunity?.slug || ''}`} className="font-display text-sm font-bold text-blu-ink hover:text-blu-electric">
                           {app.opportunity?.title || tx('Opportunity')}
                         </Link>
-                        <p className="text-xs text-[#525866]">
+                        <p className="text-xs text-blu-inkSecondary">
                           {app.opportunity?.company_name} · {tx(app.opportunity?.district)}
                         </p>
                       </div>
-                      <span className="rounded-full bg-[#0055FF]/10 px-3 py-1 text-xs font-bold uppercase text-[#0055FF]">
+                      <span className="rounded-full bg-blu-electric/10 px-3 py-1 text-xs font-bold uppercase text-blu-electric">
                         {tx(app.status.replace('_', ' '))}
                       </span>
                     </div>
                     {app.timeline && app.timeline.length > 0 && (
-                      <div className="text-[11px] text-[#6E6E73]">
+                      <div className="text-[11px] text-blu-inkMuted">
                         {tx('Latest update: {0}', [app.timeline[app.timeline.length - 1].note || tx(app.status.replace('_', ' '))])}
                       </div>
                     )}
                     {app.status === 'withdrawn' && app.opportunity?.status === 'published' && (
-                      <Link href={`/jobs/${app.opportunity.slug}`} className="text-xs font-semibold text-[#0055FF] hover:underline">
+                      <Link href={`/jobs/${app.opportunity.slug}`} className="text-xs font-semibold text-blu-electric hover:underline">
                         {tx('Apply again')}
                       </Link>
                     )}
@@ -809,54 +809,54 @@ export function ProDashboardNetworkCareersTab({
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-3">
-              <h3 className="inline-flex items-center gap-2 font-display text-sm font-bold text-[#111318]">
-                <Bookmark className="h-4 w-4 text-[#0055FF]" />
+            <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-3">
+              <h3 className="inline-flex items-center gap-2 font-display text-sm font-bold text-blu-ink">
+                <Bookmark className="h-4 w-4 text-blu-electric" />
                 {tx('Saved Opportunities ({0})', [savedJobs.length])}
               </h3>
               {savedJobs.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">{tx('No saved opportunities yet.')}</p>
+                <p className="text-xs text-blu-inkMuted">{tx('No saved opportunities yet.')}</p>
               ) : (
                 savedJobs.map((j) => (
-                  <Link key={j.id} href={`/jobs/${j.slug}`} className="flex items-center justify-between rounded-xl bg-[#F7F6F2] p-3 text-xs hover:bg-[#EFECE4]">
+                  <Link key={j.id} href={`/jobs/${j.slug}`} className="flex items-center justify-between rounded-xl bg-blu-warm p-3 text-xs hover:bg-[#EFECE4]">
                     <div>
-                      <p className="font-bold text-[#111318]">{j.title}</p>
-                      <p className="text-[#525866]">{j.company_name} · {tx(j.district)}</p>
+                      <p className="font-bold text-blu-ink">{j.title}</p>
+                      <p className="text-blu-inkSecondary">{j.company_name} · {tx(j.district)}</p>
                     </div>
-                    <ExternalLink className="h-3.5 w-3.5 text-[#0055FF]" />
+                    <ExternalLink className="h-3.5 w-3.5 text-blu-electric" />
                   </Link>
                 ))
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-3">
-              <h3 className="inline-flex items-center gap-2 font-display text-sm font-bold text-[#111318]">
-                <Building2 className="h-4 w-4 text-[#0055FF]" />
+            <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-3">
+              <h3 className="inline-flex items-center gap-2 font-display text-sm font-bold text-blu-ink">
+                <Building2 className="h-4 w-4 text-blu-electric" />
                 {tx('Employer Contact Requests ({0})', [contactRequests.length])}
               </h3>
               {contactRequests.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">{tx('No direct employer contact requests yet.')}</p>
+                <p className="text-xs text-blu-inkMuted">{tx('No direct employer contact requests yet.')}</p>
               ) : (
                 contactRequests.map((cr) => (
-                  <div key={cr.id} className="rounded-xl border border-[#E5E7EB] p-3 text-xs space-y-2">
-                    <p className="font-bold text-[#111318]">{cr.company?.name}</p>
-                    <p className="text-[#525866]">{cr.message}</p>
+                  <div key={cr.id} className="rounded-xl border border-blu-border p-3 text-xs space-y-2">
+                    <p className="font-bold text-blu-ink">{cr.company?.name}</p>
+                    <p className="text-blu-inkSecondary">{cr.message}</p>
                     {cr.status === 'pending' ? (
                       <>
-                        <p className="text-[#6E6E73]">
+                        <p className="text-blu-inkMuted">
                           {tx('If you accept, this company will see your phone number and email.')}
                         </p>
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => respondContactReq(cr.id, 'accepted')} className="rounded-full bg-[#0055FF] px-3 py-1 font-semibold text-white">
+                          <button type="button" onClick={() => respondContactReq(cr.id, 'accepted')} className="rounded-full bg-blu-electric px-3 py-1 font-semibold text-white">
                             {tx('Accept and share my contact')}
                           </button>
-                          <button type="button" onClick={() => respondContactReq(cr.id, 'declined')} className="rounded-full border border-[#D2D2D7] px-3 py-1 font-semibold">
+                          <button type="button" onClick={() => respondContactReq(cr.id, 'declined')} className="rounded-full border border-blu-borderStrong px-3 py-1 font-semibold">
                             {tx('Decline')}
                           </button>
                         </div>
                       </>
                     ) : (
-                      <span className="font-semibold capitalize text-[#6E6E73]">{tx(cr.status)}</span>
+                      <span className="font-semibold capitalize text-blu-inkMuted">{tx(cr.status)}</span>
                     )}
                   </div>
                 ))
@@ -869,25 +869,25 @@ export function ProDashboardNetworkCareersTab({
       {/* 4. NOTIFICATIONS & STRUCTURED PROFESSIONAL ACTIVITY */}
       {mode === 'notifications' && (
         <>
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
-                <Bell className="h-4 w-4 text-[#0055FF]" />
+              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-blu-ink">
+                <Bell className="h-4 w-4 text-blu-electric" />
                 {tx('Notification Center')}
               </h2>
               <button
                 type="button"
                 onClick={markAllRead}
-                className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+                className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong px-3.5 py-1.5 text-xs font-semibold text-blu-ink hover:border-blu-ink"
               >
                 <CheckCheck className="h-3.5 w-3.5" />{' '}{tx('Mark all read')}
               </button>
             </div>
 
             {notifications.length === 0 ? (
-              <p className="text-xs text-[#6E6E73]">{tx('No notifications yet.')}</p>
+              <p className="text-xs text-blu-inkMuted">{tx('No notifications yet.')}</p>
             ) : (
-              <div className="divide-y divide-[#F0F0F2]">
+              <div className="divide-y divide-blu-iceSubtle">
                 {notifications.map((n) => (
                   <div
                     key={n.id}
@@ -897,10 +897,10 @@ export function ProDashboardNetworkCareersTab({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        {!n.is_read && <span className="h-2 w-2 rounded-full bg-[#0055FF]" />}
-                        <p className="font-display text-sm font-bold text-[#111318]">{n.title}</p>
+                        {!n.is_read && <span className="h-2 w-2 rounded-full bg-blu-electric" />}
+                        <p className="font-display text-sm font-bold text-blu-ink">{n.title}</p>
                       </div>
-                      <p className="mt-0.5 text-xs text-[#525866]">{n.body}</p>
+                      <p className="mt-0.5 text-xs text-blu-inkSecondary">{n.body}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       {n.action_url && (
@@ -910,7 +910,7 @@ export function ProDashboardNetworkCareersTab({
                           onClick={() => {
                             if (!n.is_read) void apiFetch(`/api/v1/me/notifications/${n.id}/read`, { method: 'POST', keepalive: true }).catch(() => {});
                           }}
-                          className="text-xs font-semibold text-[#0055FF] hover:underline"
+                          className="text-xs font-semibold text-blu-electric hover:underline"
                         >
                           {tx('Open')}
                         </a>
@@ -919,7 +919,7 @@ export function ProDashboardNetworkCareersTab({
                         <button
                           type="button"
                           onClick={() => markNotifRead(n.id)}
-                          className="rounded-full border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-semibold text-[#525866]"
+                          className="rounded-full border border-blu-border px-2.5 py-1 text-[11px] font-semibold text-blu-inkSecondary"
                         >
                           {tx('Read')}
                         </button>
@@ -931,8 +931,8 @@ export function ProDashboardNetworkCareersTab({
             )}
 
             {/* Notification Preferences */}
-            <div className="border-t border-[#E5E7EB] pt-4">
-              <p className="text-xs font-bold text-[#111318]">{tx('Notification Preferences')}</p>
+            <div className="border-t border-blu-border pt-4">
+              <p className="text-xs font-bold text-blu-ink">{tx('Notification Preferences')}</p>
               <div className="mt-2.5 grid gap-2 text-xs sm:grid-cols-3">
                 {[
                   ['notify_connections', 'Connections'],
@@ -943,12 +943,12 @@ export function ProDashboardNetworkCareersTab({
                   ['notify_verification', 'Verification Status'],
                   ['notify_posts', 'Likes and Comments'],
                 ].map(([key, label]) => (
-                  <label key={key} className="flex cursor-pointer items-center gap-2 text-[#374151]">
+                  <label key={key} className="flex cursor-pointer items-center gap-2 text-blu-inkSecondary">
                     <input
                       type="checkbox"
                       checked={Boolean(prefs[key] ?? true)}
                       onChange={() => togglePref(key)}
-                      className="h-3.5 w-3.5 rounded accent-[#0055FF]"
+                      className="h-3.5 w-3.5 rounded accent-blu-electric"
                     />
                     {tx(label)}
                   </label>
@@ -958,13 +958,13 @@ export function ProDashboardNetworkCareersTab({
           </div>
 
           {/* Structured Professional Activity Stream (Zero Generic Social Spam) */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-4">
             <div>
-              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-[#111318]">
-                <Activity className="h-4 w-4 text-[#0055FF]" />
+              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-blu-ink">
+                <Activity className="h-4 w-4 text-blu-electric" />
                 {tx('Professional Network Activity')}
               </h2>
-              <p className="text-xs text-[#6E6E73]">
+              <p className="text-xs text-blu-inkMuted">
                 {tx('Structured updates: newly published portfolios, verified affiliations, career milestones, and active opportunities across Sri Lanka.')}
               </p>
             </div>
@@ -972,31 +972,31 @@ export function ProDashboardNetworkCareersTab({
             {profile?.published && (
               <Link
                 href="/dashboard?tab=posts"
-                className="inline-flex rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+                className="inline-flex rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
               >
                 {tx('Share your work')}
               </Link>
             )}
 
-            <div className="divide-y divide-[#F0F0F2]">
+            <div className="divide-y divide-blu-iceSubtle">
               {activityEvents.map((ev) => (
                 <div key={ev.id} className="flex items-start justify-between gap-3 py-3 text-xs">
                   <div>
-                    <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[10px] font-bold uppercase text-[#525866]">
+                    <span className="rounded-full bg-blu-warm px-2 py-0.5 text-[10px] font-bold uppercase text-blu-inkSecondary">
                       {tx(ev.event_type.replace('_', ' '))}
                     </span>
-                    <p className="mt-1 font-display text-sm font-bold text-[#111318]">{ev.title}</p>
-                    {ev.summary && <p className="text-[#525866]">{ev.summary}</p>}
+                    <p className="mt-1 font-display text-sm font-bold text-blu-ink">{ev.title}</p>
+                    {ev.summary && <p className="text-blu-inkSecondary">{ev.summary}</p>}
                   </div>
                   {ev.action_url && (
-                    <Link href={ev.action_url} className="shrink-0 font-semibold text-[#0055FF] hover:underline">
+                    <Link href={ev.action_url} className="shrink-0 font-semibold text-blu-electric hover:underline">
                       {tx('View →')}
                     </Link>
                   )}
                 </div>
               ))}
               {activityEvents.length === 0 && (
-                <p className="py-4 text-xs text-[#6E6E73]">{tx('No recent network milestones yet.')}</p>
+                <p className="py-4 text-xs text-blu-inkMuted">{tx('No recent network milestones yet.')}</p>
               )}
             </div>
           </div>
