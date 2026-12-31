@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import type { TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
-const TITLE = 'Blu Match | Swipe-to-Match Verified Tradespeople in Sri Lanka';
+const TITLE = 'Blu Match | Swipe-to-Match Tradespeople in Sri Lanka';
 const DESCRIPTION =
   'Post a repair or installation job in 30 seconds. Up to 5 Blu professionals match with it and quote you on WhatsApp. Free, with no commission.';
 

@@ -25,7 +25,7 @@ export function statusLabel(job: MatchJob, tx: Translate): string {
   if (job.status === 'completed') return tx('Work completed');
   if (job.status === 'closed') return tx('Closed');
   if (job.status === 'matched_full') return tx('All places filled');
-  return job.is_expired ? tx('Expired') : tx('Open');
+  return job.is_expired ? tx('Expired') : tx('Still open');
 }
 
 /** Keeps digits only, so "15,000" and "Rs 15000" both work. Empty means no amount. */

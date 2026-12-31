@@ -14,7 +14,7 @@ export function MobileBottomNav() {
   const tx = useT();
   const pathname = usePathname();
   const { user, loading } = useAuth();
-  const { dict } = useLocale();
+  const { dict, locale } = useLocale();
   const dashboardHref = getDashboardHomeForUser(user);
 
   const isDetailWithStickyBar =
@@ -68,7 +68,8 @@ export function MobileBottomNav() {
               key={item.label}
               href={item.href}
               aria-current={active ? 'page' : undefined}
-              className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blu-electric ${
+              // Tamil words are long, and five tabs leave about 75px each.
+              className={`${locale === 'ta' ? 'px-px text-[9.5px] tracking-tight' : 'px-1 text-[11px]'} flex min-h-[58px] flex-col items-center justify-center gap-1 py-2 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blu-electric ${
                 active ? 'text-blu-electric' : 'text-blu-inkSecondary hover:text-blu-ink'
               }`}
             >
