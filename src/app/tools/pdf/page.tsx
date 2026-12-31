@@ -338,11 +338,11 @@ export default function PdfStudioPage() {
             }}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
               mode === t.id
-                ? 'bg-[#1D1D1F] text-white'
-                : 'border border-[#D2D2D7] bg-white text-[#1D1D1F] hover:border-[#1D1D1F]'
+                ? 'bg-blu-charcoal text-white'
+                : 'border border-blu-borderStrong bg-white text-blu-ink hover:border-blu-ink'
             }`}
           >
-            <t.icon className={`h-3.5 w-3.5 ${mode === t.id ? 'text-[#2997FF]' : 'text-[#0055FF]'}`} />
+            <t.icon className={`h-3.5 w-3.5 ${mode === t.id ? 'text-[#2997FF]' : 'text-blu-electric'}`} />
             {tx(t.label)}
           </button>
         ))}
@@ -358,17 +358,17 @@ export default function PdfStudioPage() {
                 e.preventDefault();
                 if (e.dataTransfer.files?.length) onFilesSelected(e.dataTransfer.files);
               }}
-              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#0055FF]/35 bg-[#F5F5F7] p-8 text-center transition hover:border-[#0055FF] hover:bg-[#0055FF]/5"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blu-electric/35 bg-blu-iceSubtle p-8 text-center transition hover:border-blu-electric hover:bg-blu-electric/5"
             >
-              <FileText className="h-9 w-9 text-[#0055FF]" />
-              <span className="mt-3 text-sm font-semibold text-[#1D1D1F]">
+              <FileText className="h-9 w-9 text-blu-electric" />
+              <span className="mt-3 text-sm font-semibold text-blu-ink">
                 {mode === 'images'
                   ? tx('Drop PNG or JPEG images, or click to select')
                   : mode === 'merge'
                   ? tx('Drop multiple PDF files, or click to add')
                   : tx('Drop a PDF file here, or click to select')}
               </span>
-              <span className="mt-1 text-xs text-[#6E6E73]">
+              <span className="mt-1 text-xs text-blu-inkMuted">
                 {tx('100% browser-local RAM processing')}
               </span>
               <input
@@ -382,7 +382,7 @@ export default function PdfStudioPage() {
 
             {files.length > 0 && (
               <div className="mt-5 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-blu-inkMuted">
                   <span>{tx('Files ({0})', [files.length])}</span>
                   <button
                     onClick={() => {
@@ -401,8 +401,8 @@ export default function PdfStudioPage() {
                       key={`${f.name}-${idx}`}
                       className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 transition ${
                         isPreviewing
-                          ? 'border-[#0055FF] bg-[#0055FF]/5'
-                          : 'border-[#E5E5EA] bg-[#F5F5F7]/60'
+                          ? 'border-blu-electric bg-blu-electric/5'
+                          : 'border-blu-border bg-blu-iceSubtle/60'
                       }`}
                     >
                       <button
@@ -413,8 +413,8 @@ export default function PdfStudioPage() {
                         }}
                         className="min-w-0 flex-1 text-left"
                       >
-                        <div className="truncate text-xs font-semibold text-[#1D1D1F]">{f.name}</div>
-                        <div className="text-[11px] text-[#6E6E73]">
+                        <div className="truncate text-xs font-semibold text-blu-ink">{f.name}</div>
+                        <div className="text-[11px] text-blu-inkMuted">
                           {tx('{0} KB · click to visualize', [(f.size / 1024).toFixed(1)])}
                         </div>
                       </button>
@@ -424,7 +424,7 @@ export default function PdfStudioPage() {
                             <button
                               type="button"
                               onClick={() => moveFile(idx, -1)}
-                              className="rounded-lg p-1 text-[#6E6E73] hover:bg-white hover:text-[#1D1D1F]"
+                              className="rounded-lg p-1 text-blu-inkMuted hover:bg-white hover:text-blu-ink"
                               aria-label={tx('Move up')}
                             >
                               <ArrowUp className="h-3.5 w-3.5" />
@@ -432,7 +432,7 @@ export default function PdfStudioPage() {
                             <button
                               type="button"
                               onClick={() => moveFile(idx, 1)}
-                              className="rounded-lg p-1 text-[#6E6E73] hover:bg-white hover:text-[#1D1D1F]"
+                              className="rounded-lg p-1 text-blu-inkMuted hover:bg-white hover:text-blu-ink"
                               aria-label={tx('Move down')}
                             >
                               <ArrowDown className="h-3.5 w-3.5" />
@@ -457,13 +457,13 @@ export default function PdfStudioPage() {
 
           {/* Options & Export */}
           <div className="blu-card p-6 space-y-4">
-            <h2 className="font-display text-base font-semibold text-[#1D1D1F]">
+            <h2 className="font-display text-base font-semibold text-blu-ink">
               {tx('Processing Options')}
             </h2>
 
             {mode === 'split' && (
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">
+                <label className="text-xs font-semibold text-blu-ink">
                   {tx('Page Range (e.g. 1-3, 5)')}
                 </label>
                 <input
@@ -476,7 +476,7 @@ export default function PdfStudioPage() {
 
             {mode === 'rotate' && (
               <div>
-                <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Rotation Angle')}</label>
+                <label className="text-xs font-semibold text-blu-ink">{tx('Rotation Angle')}</label>
                 <div className="mt-2 grid grid-cols-3 gap-2">
                   {[90, 180, 270].map((deg) => (
                     <button
@@ -485,8 +485,8 @@ export default function PdfStudioPage() {
                       onClick={() => setAngle(deg)}
                       className={`rounded-xl py-2.5 text-sm font-semibold ${
                         angle === deg
-                          ? 'bg-[#0055FF] text-white'
-                          : 'border border-[#D2D2D7] bg-white text-[#1D1D1F]'
+                          ? 'bg-blu-electric text-white'
+                          : 'border border-blu-borderStrong bg-white text-blu-ink'
                       }`}
                     >
                       {deg}°
@@ -499,19 +499,19 @@ export default function PdfStudioPage() {
             {mode === 'watermark' && (
               <>
                 <div>
-                  <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Watermark Text')}</label>
+                  <label className="text-xs font-semibold text-blu-ink">{tx('Watermark Text')}</label>
                   <input
                     value={watermarkText}
                     onChange={(e) => setWatermarkText(e.target.value)}
                     className="blu-input mt-1.5"
                   />
                 </div>
-                <label className="flex items-center gap-2 text-sm text-[#1D1D1F]">
+                <label className="flex items-center gap-2 text-sm text-blu-ink">
                   <input
                     type="checkbox"
                     checked={addPageNumbers}
                     onChange={(e) => setAddPageNumbers(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[#0055FF]"
+                    className="h-4 w-4 rounded accent-blu-electric"
                   />
                   {tx('Stamp page numbers (bottom right)')}
                 </label>
@@ -519,13 +519,13 @@ export default function PdfStudioPage() {
             )}
 
             {mode === 'merge' && (
-              <p className="text-xs leading-relaxed text-[#6E6E73]">
+              <p className="text-xs leading-relaxed text-blu-inkMuted">
                 {tx('Upload 2 or more PDF files, reorder them above, preview the combined document live in the visualizer, then download.')}
               </p>
             )}
 
             {mode === 'images' && (
-              <p className="text-xs leading-relaxed text-[#6E6E73]">
+              <p className="text-xs leading-relaxed text-blu-inkMuted">
                 {tx('Each PNG or JPEG becomes a crisp full-resolution page in your exported PDF.')}
               </p>
             )}
@@ -567,14 +567,14 @@ export default function PdfStudioPage() {
         {/* RIGHT COLUMN (7 cols): LIVE INTERACTIVE PDF VISUALIZER + VISUAL PAGE MAP */}
         <div className="blu-card flex flex-col overflow-hidden bg-white lg:col-span-7">
           {/* Visualizer Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] bg-[#F5F5F7] px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blu-border bg-blu-iceSubtle px-5 py-3">
             <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-[#0055FF]" />
-              <span className="font-display text-sm font-semibold text-[#1D1D1F]">
+              <Layers className="h-4 w-4 text-blu-electric" />
+              <span className="font-display text-sm font-semibold text-blu-ink">
                 {tx('Live PDF Visualizer')}
               </span>
               {pageMap.length > 0 && (
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#6E6E73] tabular-nums">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-blu-inkMuted tabular-nums">
                   {pageMap.length} {pageMap.length === 1 ? 'page' : 'pages'}
                 </span>
               )}
@@ -587,7 +587,7 @@ export default function PdfStudioPage() {
                     type="button"
                     onClick={() => setViewerTab('source')}
                     className={`rounded-full px-3 py-1 transition ${
-                      viewerTab === 'source' ? 'bg-white text-[#1D1D1F] shadow-sm' : 'text-[#6E6E73]'
+                      viewerTab === 'source' ? 'bg-white text-blu-ink shadow-sm' : 'text-blu-inkMuted'
                     }`}
                   >
                     {tx('Source')}
@@ -596,7 +596,7 @@ export default function PdfStudioPage() {
                     type="button"
                     onClick={() => setViewerTab('output')}
                     className={`rounded-full px-3 py-1 transition ${
-                      viewerTab === 'output' ? 'bg-[#0055FF] text-white shadow-sm' : 'text-[#6E6E73]'
+                      viewerTab === 'output' ? 'bg-blu-electric text-white shadow-sm' : 'text-blu-inkMuted'
                     }`}
                   >
                     {tx('Output Ready')}
@@ -609,7 +609,7 @@ export default function PdfStudioPage() {
                   href={activeIframeUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1 text-xs font-semibold text-[#1D1D1F] hover:border-[#1D1D1F]"
+                  className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1 text-xs font-semibold text-blu-ink hover:border-blu-ink"
                 >
                   {tx('Open')}{' '}<ExternalLink className="h-3 w-3" />
                 </a>
@@ -619,7 +619,7 @@ export default function PdfStudioPage() {
                 <button
                   type="button"
                   onClick={() => triggerDownload(outputBytes, outputFilename)}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#1D1D1F] px-3 py-1 text-xs font-semibold text-white hover:bg-black"
+                  className="inline-flex items-center gap-1 rounded-full bg-blu-charcoal px-3 py-1 text-xs font-semibold text-white hover:bg-black"
                 >
                   <Download className="h-3 w-3" />{' '}{tx('Save')}
                 </button>
@@ -628,9 +628,9 @@ export default function PdfStudioPage() {
           </div>
 
           {/* Interactive Visualizer Canvas */}
-          <div className="flex-1 bg-[#F5F5F7]/50 p-5">
+          <div className="flex-1 bg-blu-iceSubtle/50 p-5">
             {activeIframeUrl ? (
-              <div className="overflow-hidden rounded-xl border border-[#E5E5EA] bg-white shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-blu-border bg-white shadow-sm">
                 <iframe
                   title={tx('PDF Live Visualizer')}
                   src={activeIframeUrl}
@@ -642,13 +642,13 @@ export default function PdfStudioPage() {
                 {imageThumbs.map((src, i) => (
                   <div
                     key={src}
-                    className="overflow-hidden rounded-xl border border-[#E5E5EA] bg-white p-2.5"
+                    className="overflow-hidden rounded-xl border border-blu-border bg-white p-2.5"
                   >
-                    <div className="aspect-[4/3] overflow-hidden rounded-lg bg-[#F5F5F7]">
+                    <div className="aspect-[4/3] overflow-hidden rounded-lg bg-blu-iceSubtle">
                       <img src={src} alt={tx('Page {0}', [i + 1])} className="h-full w-full object-contain" />
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-xs text-[#6E6E73]">
-                      <span className="truncate font-semibold text-[#1D1D1F]">
+                    <div className="mt-2 flex items-center justify-between text-xs text-blu-inkMuted">
+                      <span className="truncate font-semibold text-blu-ink">
                         {tx('Page {0} · {1}', [i + 1, files[i]?.name])}
                       </span>
                     </div>
@@ -656,12 +656,12 @@ export default function PdfStudioPage() {
                 ))}
               </div>
             ) : (
-              <div className="flex h-[420px] flex-col items-center justify-center rounded-xl border border-dashed border-[#D2D2D7] bg-white p-8 text-center">
-                <Eye className="h-10 w-10 text-[#86868B]" />
-                <p className="mt-3 font-display text-base font-semibold text-[#1D1D1F]">
+              <div className="flex h-[420px] flex-col items-center justify-center rounded-xl border border-dashed border-blu-borderStrong bg-white p-8 text-center">
+                <Eye className="h-10 w-10 text-blu-inkMuted" />
+                <p className="mt-3 font-display text-base font-semibold text-blu-ink">
                   {tx('Drop a PDF to launch the live visualizer')}
                 </p>
-                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#6E6E73]">
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-blu-inkMuted">
                   {tx('Inspect exact page count, page dimensions, split ranges, watermarks, and preview your processed PDF live before downloading.')}
                 </p>
               </div>
@@ -669,8 +669,8 @@ export default function PdfStudioPage() {
 
             {/* Visual Page Map Strip */}
             {pageMap.length > 0 && mode !== 'images' && (
-              <div className="mt-5 border-t border-[#E5E5EA] pt-4">
-                <div className="mb-3 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+              <div className="mt-5 border-t border-blu-border pt-4">
+                <div className="mb-3 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-blu-inkMuted">
                   <span>{tx('Visual Page Map')}</span>
                   <span>
                     {mode === 'split'
@@ -696,26 +696,26 @@ export default function PdfStudioPage() {
                         }}
                         className={`flex w-24 shrink-0 flex-col items-center rounded-xl border p-2.5 text-center transition ${
                           isSplitSelected
-                            ? 'border-[#0055FF] bg-[#0055FF]/10'
-                            : 'border-[#E5E5EA] bg-white hover:border-[#1D1D1F]'
+                            ? 'border-blu-electric bg-blu-electric/10'
+                            : 'border-blu-border bg-white hover:border-blu-ink'
                         }`}
                       >
                         <div
-                          className={`relative flex items-center justify-center rounded border border-[#D2D2D7] bg-[#F5F5F7] text-[10px] font-bold text-[#1D1D1F] ${
+                          className={`relative flex items-center justify-center rounded border border-blu-borderStrong bg-blu-iceSubtle text-[10px] font-bold text-blu-ink ${
                             isLandscape ? 'h-10 w-14' : 'h-14 w-10'
                           }`}
                         >
                           {idx + 1}
                           {mode === 'watermark' && watermarkText && (
-                            <span className="pointer-events-none absolute -rotate-12 text-[7px] font-bold text-[#0055FF]/70">
+                            <span className="pointer-events-none absolute -rotate-12 text-[7px] font-bold text-blu-electric/70">
                               {tx('WM')}
                             </span>
                           )}
                         </div>
-                        <span className="mt-1.5 text-[10px] font-semibold text-[#1D1D1F] tabular-nums">
+                        <span className="mt-1.5 text-[10px] font-semibold text-blu-ink tabular-nums">
                           P{pg.pageNumber}
                         </span>
-                        <span className="text-[9px] text-[#6E6E73] tabular-nums">
+                        <span className="text-[9px] text-blu-inkMuted tabular-nums">
                           {pg.width}×{pg.height}
                         </span>
                       </button>

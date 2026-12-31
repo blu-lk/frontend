@@ -78,62 +78,62 @@ export default function EmployersPage() {
   }
 
   return (
-    <div className="bg-[#F7F6F2] py-14 lg:py-20">
+    <div className="bg-blu-warm py-14 lg:py-20">
       <div className="blu-container">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Left Narrative */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blu-electric">
               {tx('For Employers & Institutes')}
             </p>
-            <h1 className="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-[#111318] sm:text-5xl">
+            <h1 className="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-blu-ink sm:text-5xl">
               {tx('Hire verified skilled professionals across Sri Lanka.')}
             </h1>
-            <p className="mt-5 text-[15.5px] leading-relaxed text-[#525866]">
+            <p className="mt-5 text-[15.5px] leading-relaxed text-blu-inkSecondary">
               {tx('Company Profiles, domestic skilled job postings, verified employment affiliations, and talent discovery are live on Blu. Create your organization page immediately or contact our Colombo partnerships team for vocational cohort onboarding.')}
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/companies/register"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0055FF] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0044CC]"
+                className="inline-flex items-center gap-2 rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
               >
                 {tx('Register Company Now')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/employer/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-5 py-2.5 text-sm font-semibold text-[#111318] transition hover:border-[#111318]"
+                className="inline-flex items-center gap-2 rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-sm font-semibold text-blu-ink transition hover:border-blu-ink"
               >
                 {tx('Employer Dashboard')}
               </Link>
             </div>
 
             <div className="mt-8 space-y-4">
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                <div className="flex items-center gap-2.5 font-display text-sm font-bold text-[#111318]">
-                  <Building2 className="h-4 w-4 text-[#0055FF]" />
+              <div className="rounded-2xl border border-blu-border bg-white p-5">
+                <div className="flex items-center gap-2.5 font-display text-sm font-bold text-blu-ink">
+                  <Building2 className="h-4 w-4 text-blu-electric" />
                   {tx('Employers & Engineering Contractors')}
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
+                <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">
                   {tx('Ideal for MEP firms, solar EPCs, hotel engineering teams, construction groups, and automotive workshops hiring NVQ-qualified specialists.')}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                <div className="flex items-center gap-2.5 font-display text-sm font-bold text-[#111318]">
-                  <GraduationCap className="h-4 w-4 text-[#0055FF]" />
+              <div className="rounded-2xl border border-blu-border bg-white p-5">
+                <div className="flex items-center gap-2.5 font-display text-sm font-bold text-blu-ink">
+                  <GraduationCap className="h-4 w-4 text-blu-electric" />
                   {tx('Vocational Institutes & Academies')}
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
+                <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">
                   {tx('Partner with Blu to help VTA, NAITA, CGTTI, DTET, SLGTI, and private NVQ graduates publish verified portfolios and digital Blu Cards.')}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                <div className="flex items-center gap-2.5 font-display text-sm font-bold text-[#111318]">
-                  <ShieldCheck className="h-4 w-4 text-[#0055FF]" />
+              <div className="rounded-2xl border border-blu-border bg-white p-5">
+                <div className="flex items-center gap-2.5 font-display text-sm font-bold text-blu-ink">
+                  <ShieldCheck className="h-4 w-4 text-blu-electric" />
                   {tx('Transparent Verification Standards')}
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
+                <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">
                   {tx('Blu clearly separates Blu-verified identity and qualifications from self-declared claims so hiring teams evaluate talent with clarity.')}
                 </p>
               </div>
@@ -142,16 +142,16 @@ export default function EmployersPage() {
 
           {/* Right Inquiry Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-[#E5E7EB] bg-white p-7 sm:p-10">
+            <div className="rounded-3xl border border-blu-border bg-white p-7 sm:p-10">
               {submittedId ? (
                 <div className="py-10 text-center">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                     <CheckCircle2 className="h-7 w-7" />
                   </div>
-                  <h2 className="mt-5 font-display text-2xl font-bold text-[#111318]">
+                  <h2 className="mt-5 font-display text-2xl font-bold text-blu-ink">
                     {tx('Organization inquiry received')}
                   </h2>
-                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#525866]">
+                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-blu-inkSecondary">
                     {tx('Reference #{0}. Our Colombo partnerships team will reach out to {1} shortly. You can also register your Company Profile immediately to start recruiting.', [submittedId, email])}
                   </p>
                   <div className="mt-7 flex flex-wrap justify-center gap-3">
@@ -178,10 +178,10 @@ export default function EmployersPage() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-[#111318]">
+                    <h2 className="font-display text-xl font-bold text-blu-ink">
                       {tx('Register Employer or Institute Interest')}
                     </h2>
-                    <p className="mt-1 text-xs text-[#6E6E73]">
+                    <p className="mt-1 text-xs text-blu-inkMuted">
                       {tx('Zero fees during early access. Domestic Sri Lankan recruitment prioritized first.')}
                     </p>
                   </div>
@@ -194,7 +194,7 @@ export default function EmployersPage() {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block">
-                      <span className="text-xs font-semibold text-[#111318]">{tx('Organization Name *')}</span>
+                      <span className="text-xs font-semibold text-blu-ink">{tx('Organization Name *')}</span>
                       <input
                         type="text"
                         required
@@ -205,7 +205,7 @@ export default function EmployersPage() {
                       />
                     </label>
                     <label className="block">
-                      <span className="text-xs font-semibold text-[#111318]">{tx('Organization Type *')}</span>
+                      <span className="text-xs font-semibold text-blu-ink">{tx('Organization Type *')}</span>
                       <select
                         value={organizationType}
                         onChange={(e) => setOrganizationType(e.target.value as typeof organizationType)}
@@ -221,7 +221,7 @@ export default function EmployersPage() {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block">
-                      <span className="text-xs font-semibold text-[#111318]">{tx('Contact Person *')}</span>
+                      <span className="text-xs font-semibold text-blu-ink">{tx('Contact Person *')}</span>
                       <input
                         type="text"
                         required
@@ -232,7 +232,7 @@ export default function EmployersPage() {
                       />
                     </label>
                     <label className="block">
-                      <span className="text-xs font-semibold text-[#111318]">{tx('Work Email *')}</span>
+                      <span className="text-xs font-semibold text-blu-ink">{tx('Work Email *')}</span>
                       <input
                         type="email"
                         required
@@ -246,7 +246,7 @@ export default function EmployersPage() {
 
                   <div className="grid gap-4 sm:grid-cols-3">
                     <label className="block">
-                      <span className="text-xs font-semibold text-[#111318]">{tx('Phone / WhatsApp')}</span>
+                      <span className="text-xs font-semibold text-blu-ink">{tx('Phone / WhatsApp')}</span>
                       <input
                         type="tel"
                         value={phone}
@@ -256,7 +256,7 @@ export default function EmployersPage() {
                       />
                     </label>
                     <label className="block">
-                      <span className="text-xs font-semibold text-[#111318]">{tx('Primary District')}</span>
+                      <span className="text-xs font-semibold text-blu-ink">{tx('Primary District')}</span>
                       <select
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
@@ -270,7 +270,7 @@ export default function EmployersPage() {
                       </select>
                     </label>
                     <label className="block">
-                      <span className="text-xs font-semibold text-[#111318]">{tx('Typical Hiring Need')}</span>
+                      <span className="text-xs font-semibold text-blu-ink">{tx('Typical Hiring Need')}</span>
                       <select
                         value={hiringVolume}
                         onChange={(e) => setHiringVolume(e.target.value)}
@@ -285,7 +285,7 @@ export default function EmployersPage() {
                   </div>
 
                   <div>
-                    <span className="text-xs font-semibold text-[#111318]">
+                    <span className="text-xs font-semibold text-blu-ink">
                       {tx('Skilled Trades of Interest')}
                     </span>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -298,8 +298,8 @@ export default function EmployersPage() {
                             onClick={() => toggleTrade(t.slug)}
                             className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                               active
-                                ? 'border-[#0055FF] bg-[#0055FF] text-white'
-                                : 'border-[#E5E7EB] bg-[#F7F6F2] text-[#111318] hover:border-[#111318]'
+                                ? 'border-blu-electric bg-blu-electric text-white'
+                                : 'border-blu-border bg-blu-warm text-blu-ink hover:border-blu-ink'
                             }`}
                           >
                             {tx(t.label)}
@@ -310,7 +310,7 @@ export default function EmployersPage() {
                   </div>
 
                   <label className="block">
-                    <span className="text-xs font-semibold text-[#111318]">
+                    <span className="text-xs font-semibold text-blu-ink">
                       {tx('Requirements or Partnership Notes')}
                     </span>
                     <textarea
@@ -325,7 +325,7 @@ export default function EmployersPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111318] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0055FF] disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-blu-charcoal px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blu-electric disabled:opacity-60"
                   >
                     {submitting ? tx('Submitting...') : tx('Submit Employer Inquiry')}
                     <ArrowRight className="h-4 w-4" />

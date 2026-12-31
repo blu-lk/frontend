@@ -291,7 +291,7 @@ export default function ProfessionalDashboardPage() {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] text-sm text-[#525866]">
+      <div className="flex min-h-screen items-center justify-center bg-blu-warm text-sm text-blu-inkSecondary">
         {tx('Loading your Blu Dashboard...')}
       </div>
     );
@@ -403,7 +403,7 @@ export default function ProfessionalDashboardPage() {
           <Link
             href={`/in/${profile.slug}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white transition hover:bg-blu-electric"
           >
             {tx('View Live Profile')}
             <ExternalLink className="h-3.5 w-3.5" />
@@ -411,7 +411,7 @@ export default function ProfessionalDashboardPage() {
         ) : (
           <Link
             href="/onboarding"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0044CC]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white transition hover:bg-blu-electricHover"
           >
             {profile ? tx('Publish Profile') : tx('Start Onboarding')}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -421,19 +421,19 @@ export default function ProfessionalDashboardPage() {
     >
       <EmailVerificationBanner />
       {loadingData ? (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center text-sm text-[#525866]">
+        <div className="rounded-2xl border border-blu-border bg-white p-10 text-center text-sm text-blu-inkSecondary">
           {tx('Loading your professional identity...')}
         </div>
       ) : !profile && tab !== 'settings' && tab !== 'toolkit' && !(tab === 'posts' && isAdminUser(user)) ? (
         /* Prompt un-onboarded users cleanly into 3-minute onboarding */
-        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 sm:p-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
+        <div className="rounded-3xl border border-blu-border bg-white p-8 sm:p-12">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blu-electric">
             {tx('Get Started')}
           </p>
-          <h2 className="mt-2 font-display text-2xl font-bold text-[#111318] sm:text-3xl">
+          <h2 className="mt-2 font-display text-2xl font-bold text-blu-ink sm:text-3xl">
             {tx('Set up your Blu Professional Profile')}
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#525866]">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-blu-inkSecondary">
             {tx('Choose your trade, district, and headline in under 3 minutes to unlock your public profile, integrated Blu Card, PDF CV export, and portfolio manager. Nothing is published until you explicitly opt in.')}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -466,22 +466,22 @@ export default function ProfessionalDashboardPage() {
           {tab === 'overview' && profile && (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                  <p className="text-xs font-semibold text-[#6E6E73]">{tx('Profile Completion')}</p>
-                  <p className="mt-1 font-display text-3xl font-bold text-[#111318] tabular-nums">
+                <div className="rounded-2xl border border-blu-border bg-white p-5">
+                  <p className="text-xs font-semibold text-blu-inkMuted">{tx('Profile Completion')}</p>
+                  <p className="mt-1 font-display text-3xl font-bold text-blu-ink tabular-nums">
                     {completion.score}%
                   </p>
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#F5F5F7]">
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-blu-iceSubtle">
                     <div
-                      className="h-full rounded-full bg-[#0055FF] transition-all"
+                      className="h-full rounded-full bg-blu-electric transition-[width] duration-200"
                       style={{ width: `${completion.score}%` }}
                     />
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                  <p className="text-xs font-semibold text-[#6E6E73]">{tx('Publication Status')}</p>
-                  <p className="mt-1 font-display text-2xl font-bold text-[#111318]">
+                <div className="rounded-2xl border border-blu-border bg-white p-5">
+                  <p className="text-xs font-semibold text-blu-inkMuted">{tx('Publication Status')}</p>
+                  <p className="mt-1 font-display text-2xl font-bold text-blu-ink">
                     {profile.moderation_status === 'restricted'
                       ? tx('Restricted')
                       : profile.published
@@ -490,22 +490,22 @@ export default function ProfessionalDashboardPage() {
                         : tx('Public & Live')
                       : tx('Private Draft')}
                   </p>
-                  <p className="mt-1 text-xs text-[#525866]">
+                  <p className="mt-1 text-xs text-blu-inkSecondary">
                     {profile.published
                       ? tx('{0} total profile views recorded', [profile.profile_views_count ?? 0])
                       : tx('Hidden from public directory until you opt in')}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
-                  <p className="text-xs font-semibold text-[#6E6E73]">{tx('Verification Status')}</p>
-                  <p className="mt-1 font-display text-2xl font-bold text-[#111318]">
+                <div className="rounded-2xl border border-blu-border bg-white p-5">
+                  <p className="text-xs font-semibold text-blu-inkMuted">{tx('Verification Status')}</p>
+                  <p className="mt-1 font-display text-2xl font-bold text-blu-ink">
                     {profile.verification.identity_verified ? tx('Identity Verified') : tx('Self-Declared')}
                   </p>
                   <button
                     type="button"
                     onClick={() => setTab('verification')}
-                    className="mt-1 text-xs font-semibold text-[#0055FF] hover:underline"
+                    className="mt-1 text-xs font-semibold text-blu-electric hover:underline"
                   >
                     {tx('Manage NIC & NVQ verification')}
                   </button>
@@ -513,9 +513,9 @@ export default function ProfessionalDashboardPage() {
               </div>
 
               {/* Quick Share Bar */}
-              <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#111318] p-6 text-white sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-4 rounded-2xl bg-blu-charcoal p-6 text-white sm:flex-row sm:items-center">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#93B5FF]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-blu-sky">
                     {tx('Your Canonical Profile URL')}
                   </p>
                   <p className="mt-1 font-mono text-sm font-semibold">{publicProfileUrl}</p>
@@ -524,7 +524,7 @@ export default function ProfessionalDashboardPage() {
                   <button
                     type="button"
                     onClick={copyLink}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:bg-[#F5F5F7]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-blu-ink hover:bg-blu-iceSubtle"
                   >
                     {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                     {copiedLink ? tx('Copied') : tx('Copy Link')}
@@ -551,11 +551,11 @@ export default function ProfessionalDashboardPage() {
               </div>
 
               {/* Actionable Completion Checklist */}
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-                <h2 className="font-display text-base font-bold text-[#111318]">
+              <div className="rounded-2xl border border-blu-border bg-white p-6">
+                <h2 className="font-display text-base font-bold text-blu-ink">
                   {tx('Actionable Profile Checklist')}
                 </h2>
-                <div className="mt-4 divide-y divide-[#F0F0F2]">
+                <div className="mt-4 divide-y divide-blu-iceSubtle">
                   {completion.checklist.map((item) => (
                     <div
                       key={item.key}
@@ -566,12 +566,12 @@ export default function ProfessionalDashboardPage() {
                           className={`flex h-6 w-6 items-center justify-center rounded-full ${
                             item.done
                               ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-[#F5F5F7] text-[#6E6E73]'
+                              : 'bg-blu-iceSubtle text-blu-inkMuted'
                           }`}
                         >
                           <CheckCircle2 className="h-4 w-4" />
                         </span>
-                        <span className={item.done ? 'text-[#6E6E73] line-through' : 'font-medium text-[#111318]'}>
+                        <span className={item.done ? 'text-blu-inkMuted line-through' : 'font-medium text-blu-ink'}>
                           {tx(item.label)}
                         </span>
                       </div>
@@ -584,7 +584,7 @@ export default function ProfessionalDashboardPage() {
                             else if (item.key === 'portfolio') setTab('portfolio');
                             else setTab('profile');
                           }}
-                          className="text-xs font-semibold text-[#0055FF] hover:underline"
+                          className="text-xs font-semibold text-blu-electric hover:underline"
                         >
                           {tx('Complete')}
                         </button>
@@ -600,11 +600,11 @@ export default function ProfessionalDashboardPage() {
           {tab === 'profile' && profile && (
             <form
               onSubmit={handleSaveProfile}
-              className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-6"
+              className="rounded-2xl border border-blu-border bg-white p-6 space-y-6"
             >
               {/* Avatar & Cover Upload */}
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex items-center gap-4 rounded-xl bg-[#F7F6F2] p-4">
+                <div className="flex items-center gap-4 rounded-xl bg-blu-warm p-4">
                   {profile.avatar_url ? (
                     <img
                       src={resolveMediaUrl(profile.avatar_url) || ''}
@@ -612,13 +612,13 @@ export default function ProfessionalDashboardPage() {
                       className="h-16 w-16 rounded-full object-cover ring-2 ring-white"
                     />
                   ) : (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#111318] font-display text-lg font-bold text-white">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blu-charcoal font-display text-lg font-bold text-white">
                       {profile.name.slice(0, 2).toUpperCase()}
                     </div>
                   )}
                   <div>
-                    <p className="text-xs font-bold text-[#111318]">{tx('Profile Photograph')}</p>
-                    <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#111318] ring-1 ring-[#D2D2D7] hover:ring-[#0055FF]">
+                    <p className="text-xs font-bold text-blu-ink">{tx('Profile Photograph')}</p>
+                    <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink ring-1 ring-blu-borderStrong hover:ring-blu-electric">
                       <Upload className="h-3.5 w-3.5" />
                       {uploadingMedia === 'avatar' ? tx('Uploading...') : tx('Upload Avatar')}
                       <input
@@ -634,14 +634,14 @@ export default function ProfessionalDashboardPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 rounded-xl bg-[#F7F6F2] p-4">
+                <div className="flex items-center justify-between gap-4 rounded-xl bg-blu-warm p-4">
                   <div>
-                    <p className="text-xs font-bold text-[#111318]">{tx('Cover Banner')}</p>
-                    <p className="text-[11px] text-[#6E6E73]">
+                    <p className="text-xs font-bold text-blu-ink">{tx('Cover Banner')}</p>
+                    <p className="text-[11px] text-blu-inkMuted">
                       {profile.cover_url ? tx('Custom cover active') : tx('Using default graphite banner')}
                     </p>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#111318] ring-1 ring-[#D2D2D7] hover:ring-[#0055FF]">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink ring-1 ring-blu-borderStrong hover:ring-blu-electric">
                     <Upload className="h-3.5 w-3.5" />
                     {uploadingMedia === 'cover' ? tx('Uploading...') : tx('Upload Cover')}
                     <input
@@ -659,7 +659,7 @@ export default function ProfessionalDashboardPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Display Name *')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Display Name *')}</span>
                   <input
                     type="text"
                     required
@@ -669,7 +669,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">
+                  <span className="text-xs font-semibold text-blu-ink">
                     {tx('Public URL Slug (blu.lk/in/...)')}
                   </span>
                   <input
@@ -680,7 +680,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Professional Headline')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Professional Headline')}</span>
                   <input
                     type="text"
                     value={headline}
@@ -689,7 +689,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Primary Profession')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Primary Profession')}</span>
                   <select
                     value={primaryCategoryId}
                     onChange={(e) => setPrimaryCategoryId(e.target.value ? Number(e.target.value) : '')}
@@ -704,7 +704,7 @@ export default function ProfessionalDashboardPage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">
+                  <span className="text-xs font-semibold text-blu-ink">
                     {tx('Specializations (comma separated)')}
                   </span>
                   <input
@@ -716,7 +716,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Professional Biography')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Professional Biography')}</span>
                   <textarea
                     rows={4}
                     value={bio}
@@ -725,7 +725,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('District')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('District')}</span>
                   <select
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
@@ -739,7 +739,7 @@ export default function ProfessionalDashboardPage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Town / Sub-area')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Town / Sub-area')}</span>
                   <input
                     type="text"
                     value={subLocation}
@@ -749,7 +749,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Years of Experience')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Years of Experience')}</span>
                   <input
                     type="number"
                     min={0}
@@ -760,7 +760,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Employment Status')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Employment Status')}</span>
                   <select
                     value={employmentStatus}
                     onChange={(e) => setEmploymentStatus(e.target.value)}
@@ -775,7 +775,7 @@ export default function ProfessionalDashboardPage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Languages')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Languages')}</span>
                   <input
                     type="text"
                     value={languagesInput}
@@ -784,7 +784,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('WhatsApp Number')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('WhatsApp Number')}</span>
                   <input
                     type="tel"
                     value={whatsapp}
@@ -793,7 +793,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Direct Phone')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Direct Phone')}</span>
                   <input
                     type="tel"
                     value={phone}
@@ -802,7 +802,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Public Email')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Public Email')}</span>
                   <input
                     type="email"
                     value={email}
@@ -811,7 +811,7 @@ export default function ProfessionalDashboardPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Website / Portfolio URL')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Website / Portfolio URL')}</span>
                   <input
                     type="url"
                     value={website}
@@ -822,13 +822,13 @@ export default function ProfessionalDashboardPage() {
                 </label>
               </div>
 
-              <div className="flex flex-wrap gap-5 border-t border-[#E5E7EB] pt-4 text-xs font-semibold text-[#111318]">
+              <div className="flex flex-wrap gap-5 border-t border-blu-border pt-4 text-xs font-semibold text-blu-ink">
                 <label className="flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
                     checked={openToWork}
                     onChange={(e) => setOpenToWork(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[#0055FF]"
+                    className="h-4 w-4 rounded accent-blu-electric"
                   />
                   {tx('Open to full-time work')}
                 </label>
@@ -837,7 +837,7 @@ export default function ProfessionalDashboardPage() {
                     type="checkbox"
                     checked={availableForContract}
                     onChange={(e) => setAvailableForContract(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[#0055FF]"
+                    className="h-4 w-4 rounded accent-blu-electric"
                   />
                   {tx('Available for contracts')}
                 </label>
@@ -846,7 +846,7 @@ export default function ProfessionalDashboardPage() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="rounded-full bg-[#0055FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+                className="rounded-full bg-blu-electric px-6 py-2.5 text-xs font-semibold text-white hover:bg-blu-electricHover disabled:opacity-60"
               >
                 {savingProfile ? tx('Saving...') : tx('Save Profile Changes')}
               </button>
@@ -891,12 +891,12 @@ export default function ProfessionalDashboardPage() {
           {/* 6. INTEGRATED BLU CARD */}
           {tab === 'card' && liveCardPayload && (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blu-border bg-white p-5">
                 <div>
-                  <h2 className="font-display text-base font-bold text-[#111318]">
+                  <h2 className="font-display text-base font-bold text-blu-ink">
                     {tx('Integrated Digital Blu Card')}
                   </h2>
-                  <p className="text-xs text-[#6E6E73]">
+                  <p className="text-xs text-blu-inkMuted">
                     {tx('Synced directly from your Blu Profile and contact privacy settings.')}
                   </p>
                 </div>
@@ -908,8 +908,8 @@ export default function ProfessionalDashboardPage() {
                       onClick={() => handleThemeChange(t)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
                         cardTheme === t
-                          ? 'bg-[#111318] text-white'
-                          : 'bg-[#F5F5F7] text-[#525866] hover:text-[#111318]'
+                          ? 'bg-blu-charcoal text-white'
+                          : 'bg-blu-iceSubtle text-blu-inkSecondary hover:text-blu-ink'
                       }`}
                     >
                       {tx(t)}
@@ -925,13 +925,13 @@ export default function ProfessionalDashboardPage() {
 
           {/* 7. CV EXPORT */}
           {tab === 'cv' && profile && (
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+            <div className="rounded-2xl border border-blu-border bg-white p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#111318]">
+                  <h2 className="font-display text-lg font-bold text-blu-ink">
                     {tx('Professional CV & Portfolio PDF Export')}
                   </h2>
-                  <p className="mt-1 text-xs text-[#525866]">
+                  <p className="mt-1 text-xs text-blu-inkSecondary">
                     {tx('Generated directly from your live Blu Profile with QR code verification link, clear Verified vs Self-Declared credential badges, permitted contacts, and full English, Sinhala, and Tamil script support.')}
                   </p>
                 </div>
@@ -946,16 +946,16 @@ export default function ProfessionalDashboardPage() {
                       setExportingCv(false);
                     }
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0055FF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0044CC] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-full bg-blu-electric px-5 py-2.5 text-xs font-semibold text-white hover:bg-blu-electricHover disabled:opacity-60"
                 >
                   <Download className="h-4 w-4" />
                   {exportingCv ? tx('Building A4 PDF...') : tx('Download PDF CV')}
                 </button>
               </div>
 
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5 text-xs space-y-2.5">
-                <p className="font-bold text-[#111318]">{tx('Included in your generated PDF:')}</p>
-                <ul className="grid gap-1.5 text-[#374151] sm:grid-cols-2">
+              <div className="rounded-2xl border border-blu-border bg-blu-warm p-5 text-xs space-y-2.5">
+                <p className="font-bold text-blu-ink">{tx('Included in your generated PDF:')}</p>
+                <ul className="grid gap-1.5 text-blu-inkSecondary sm:grid-cols-2">
                   <li>{tx('· Name, Headline, Trade & District ({0})', [profile.district || tx('Not set')])}</li>
                   <li>{tx('· {0} selected trade skill(s)', [profile.skills.length])}</li>
                   <li>{tx('· {0} work experience entry(ies)', [profile.experiences.length])}</li>
@@ -992,17 +992,17 @@ export default function ProfessionalDashboardPage() {
           {/* 9. TRADE TOOLKIT */}
           {tab === 'toolkit' && (
             <div className="space-y-6">
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+              <div className="rounded-2xl border border-blu-border bg-white p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="font-display text-base font-bold text-[#111318]">
+                    <h2 className="font-display text-base font-bold text-blu-ink">
                       {tx('Blu Trade Toolkit')}
                     </h2>
-                    <p className="text-xs text-[#6E6E73]">
+                    <p className="text-xs text-blu-inkMuted">
                       {tx('Browser-native utilities for field quotations, warranties, and calculations.')}
                     </p>
                   </div>
-                  <Link href="/tools" className="text-xs font-semibold text-[#0055FF] hover:underline">
+                  <Link href="/tools" className="text-xs font-semibold text-blu-electric hover:underline">
                     {tx('Open all trade tools')}
                   </Link>
                 </div>
@@ -1011,25 +1011,25 @@ export default function ProfessionalDashboardPage() {
                     <Link
                       key={t.href}
                       href={t.href}
-                      className="rounded-xl border border-[#E5E7EB] p-4 transition hover:border-[#111318] hover:bg-[#F7F6F2]"
+                      className="rounded-xl border border-blu-border p-4 transition hover:border-blu-ink hover:bg-blu-warm"
                     >
-                      <p className="font-display text-sm font-bold text-[#111318]">{tx(t.name)}</p>
-                      <p className="mt-1 text-xs text-[#525866]">{tx(t.desc)}</p>
+                      <p className="font-display text-sm font-bold text-blu-ink">{tx(t.name)}</p>
+                      <p className="mt-1 text-xs text-blu-inkSecondary">{tx(t.desc)}</p>
                     </Link>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-                <h3 className="font-display text-sm font-bold text-[#111318]">
+              <div className="rounded-2xl border border-blu-border bg-white p-6">
+                <h3 className="font-display text-sm font-bold text-blu-ink">
                   {tx('Cloud-Saved Tool Documents ({0})', [savedTools.length])}
                 </h3>
                 {savedTools.length === 0 ? (
-                  <p className="mt-2 text-xs text-[#6E6E73]">
+                  <p className="mt-2 text-xs text-blu-inkMuted">
                     {tx('No cloud saves yet. Save any invoice, warranty certificate, sheet, or document to sync it here.')}
                   </p>
                 ) : (
-                  <div className="mt-3 divide-y divide-[#F0F0F2] text-xs">
+                  <div className="mt-3 divide-y divide-blu-iceSubtle text-xs">
                     {savedTools.map((item) => {
                       const toolHref =
                         item.kind === 'business'
@@ -1042,15 +1042,15 @@ export default function ProfessionalDashboardPage() {
                       return (
                         <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                           <div className="min-w-0">
-                            <span className="font-semibold text-[#111318]">{item.title}</span>
-                            <span className="ml-2 rounded-full bg-[#F5F5F7] px-2.5 py-0.5 uppercase text-[#525866]">
+                            <span className="font-semibold text-blu-ink">{item.title}</span>
+                            <span className="ml-2 rounded-full bg-blu-iceSubtle px-2.5 py-0.5 uppercase text-blu-inkSecondary">
                               {item.kind}
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Link
                               href={toolHref}
-                              className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                              className="inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
                             >
                               {tx('Open')}
                               <ExternalLink className="h-3 w-3" />

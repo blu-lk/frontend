@@ -40,16 +40,16 @@ export function AdminBlogReviews({ onReviewed }: { onReviewed: () => void }) {
   }, [load]);
 
   return (
-    <section className="mb-6 rounded-2xl border border-[#E5E7EB] bg-white p-6">
-      <h2 className="font-display text-base font-bold text-[#111318]">Blogs waiting for review ({blogs?.length ?? 0})</h2>
-      <p className="mt-1 text-xs text-[#6E6E73]">
+    <section className="mb-6 rounded-2xl border border-blu-border bg-white p-6">
+      <h2 className="font-display text-base font-bold text-blu-ink">Blogs waiting for review ({blogs?.length ?? 0})</h2>
+      <p className="mt-1 text-xs text-blu-inkMuted">
         Written by workers. Approved blogs go public in the Blu Journal, in Updates and on the worker&rsquo;s profile.
       </p>
       {error && <p role="alert" className="mt-3 text-xs font-semibold text-rose-700">{error}</p>}
       {done && <p role="status" className="mt-3 text-xs font-semibold text-emerald-700">{done}</p>}
-      <div className="mt-4 divide-y divide-[#F0F0F2]">
-        {blogs === null && !error && <p className="py-4 text-xs text-[#6E6E73]">Loading...</p>}
-        {blogs?.length === 0 && <p className="py-4 text-xs text-[#6E6E73]">Nothing to review.</p>}
+      <div className="mt-4 divide-y divide-blu-iceSubtle">
+        {blogs === null && !error && <p className="py-4 text-xs text-blu-inkMuted">Loading...</p>}
+        {blogs?.length === 0 && <p className="py-4 text-xs text-blu-inkMuted">Nothing to review.</p>}
         {blogs?.map((blog) => (
           <BlogReview
             key={`${blog.id}-${blog.review_key}`}
@@ -103,11 +103,11 @@ function BlogReview({
     <div className="py-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="break-words font-display text-lg font-bold text-[#111318]">{blog.title}</h3>
-          <p className="mt-0.5 text-xs text-[#6E6E73]">
+          <h3 className="break-words font-display text-lg font-bold text-blu-ink">{blog.title}</h3>
+          <p className="mt-0.5 text-xs text-blu-inkMuted">
             By{' '}
             {blog.author.slug ? (
-              <Link href={`/in/${blog.author.slug}`} target="_blank" className="font-semibold text-[#0055FF] hover:underline">
+              <Link href={`/in/${blog.author.slug}`} target="_blank" className="font-semibold text-blu-electric hover:underline">
                 {blog.author.name}
               </Link>
             ) : (
@@ -121,14 +121,14 @@ function BlogReview({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+          className="rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold text-blu-ink hover:border-blu-ink"
         >
           {open ? 'Close' : 'Read and review'}
         </button>
       </div>
       {open && (
         <div className="mt-4">
-          <div className="max-w-2xl rounded-xl border border-[#E5E7EB] p-5">
+          <div className="max-w-2xl rounded-xl border border-blu-border p-5">
             <ArticleBody content={blog.content} photos={blog.media} photoAlt={`Photo from “${blog.title}”`} />
           </div>
           <textarea
@@ -148,7 +148,7 @@ function BlogReview({
               type="button"
               disabled={busy || feedback.trim().length < 3}
               onClick={() => review('request_changes')}
-              className="rounded-full border border-[#D2D2D7] px-4 py-2 font-semibold text-[#111318] disabled:opacity-50"
+              className="rounded-full border border-blu-borderStrong px-4 py-2 font-semibold text-blu-ink disabled:opacity-50"
             >
               Ask for changes
             </button>

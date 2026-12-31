@@ -8,9 +8,9 @@ import { JsonLd } from '@/components/seo/JsonLd';
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
 export const metadata: Metadata = {
-  title: 'Hardware Stores & Trade Suppliers Near Me in Sri Lanka',
+  title: 'Hardware Stores & Trade Suppliers in Sri Lanka',
   description:
-    'Search live electrical switchgear shops, plumbing & PPR depots, HVAC parts, solar PV suppliers, and hardware stores near you across all 25 districts of Sri Lanka.',
+    'Browse approved electrical switchgear shops, plumbing & PPR depots, HVAC parts, solar PV suppliers, and hardware stores across all 25 districts of Sri Lanka.',
   keywords: [
     'hardware stores near me Sri Lanka',
     'electrical hardware Colombo Pettah',
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/hardware`,
-    title: 'Hardware Stores & Trade Suppliers Near Me | Blu Sri Lanka',
+    title: 'Hardware Stores & Trade Suppliers | BLU Sri Lanka',
     description:
       'Locate electrical, plumbing, HVAC, solar, and building hardware stores across all 25 districts of Sri Lanka and contact stores directly by phone or WhatsApp.',
   },

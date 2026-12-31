@@ -168,28 +168,28 @@ export function ArticleForm({
         onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
         aria-label={tx('Blog title')}
         placeholder={tx('Title')}
-        className="w-full resize-none border-0 bg-transparent p-0 font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-[#111318] [field-sizing:content] placeholder:text-[#6E6E73] focus:outline-none focus:ring-0 sm:text-3xl"
+        className="w-full resize-none border-0 bg-transparent p-0 font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-blu-ink [field-sizing:content] placeholder:text-blu-inkMuted focus:outline-none focus:ring-0 sm:text-3xl"
       />
       <ArticleEditor key={editorKey} initial={initial} onChange={setContent} addPhoto={addPhoto} />
       {newPhotos.length > 0 && <PhotoConsent checked={consent} onChange={setConsent} />}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-[#F0F0F2] pt-4">
+      <div className="flex flex-wrap items-center gap-2 border-t border-blu-iceSubtle pt-4">
         <PostOptions categoryId={categoryId} onCategory={setCategoryId} />
         <span className="ml-auto flex items-center gap-3">
           {text.length > MAX_TEXT - 1000 && (
-            <span className={`text-xs tabular-nums ${text.length > MAX_TEXT ? 'font-bold text-rose-700' : 'text-[#6E6E73]'}`}>
+            <span className={`text-xs tabular-nums ${text.length > MAX_TEXT ? 'font-bold text-rose-700' : 'text-blu-inkMuted'}`}>
               {tx('{0} left', [MAX_TEXT - text.length])}
             </span>
           )}
           {onCancel && (
-            <button type="button" onClick={onCancel} className="min-h-[44px] rounded-full border border-[#D2D2D7] px-5 text-sm font-semibold">
+            <button type="button" onClick={onCancel} className="min-h-[44px] rounded-full border border-blu-borderStrong px-5 text-sm font-semibold">
               {tx('Cancel')}
             </button>
           )}
           <button
             type="submit"
             disabled={busy || !canSubmit}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0055FF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0044CC] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white hover:bg-blu-electricHover disabled:opacity-50"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             {reviewed
@@ -207,7 +207,7 @@ export function ArticleForm({
         </span>
       </div>
       {reviewed && (
-        <p className="text-xs text-[#6E6E73]">
+        <p className="text-xs text-blu-inkMuted">
           {editing?.moderation_status === 'published'
             ? tx('Blu will read your changes. Your blog is not public until they are approved.')
             : tx('Blu reads every blog before it goes public in the Blu Journal and on your profile.')}
@@ -224,7 +224,7 @@ export function ArticleForm({
         </p>
       )}
       {!editing && (title || text) && (
-        <p className="text-xs text-[#6E6E73]">{tx('Your draft is saved in this browser, without photos.')}</p>
+        <p className="text-xs text-blu-inkMuted">{tx('Your draft is saved in this browser, without photos.')}</p>
       )}
     </form>
   );

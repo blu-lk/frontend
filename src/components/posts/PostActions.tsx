@@ -77,11 +77,11 @@ export function PostActions({
   }
 
   const button =
-    'inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0055FF]';
+    'inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors hover:bg-blu-iceSubtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-blu-electric';
 
   return (
-    <div className="mt-4 border-t border-[#F0F0F2] pt-2">
-      <div className="-mx-3 flex flex-wrap items-center text-[#525866]">
+    <div className="mt-4 border-t border-blu-iceSubtle pt-2">
+      <div className="-mx-3 flex flex-wrap items-center text-blu-inkSecondary">
         <button
           type="button"
           aria-pressed={liked}
@@ -126,7 +126,7 @@ export function PostActions({
         )}
       </div>
       {note && (
-        <p role="status" className="break-all pb-1 text-xs font-medium text-[#525866]">
+        <p role="status" className="break-all pb-1 text-xs font-medium text-blu-inkSecondary">
           {note}
         </p>
       )}

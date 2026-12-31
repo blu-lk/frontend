@@ -30,13 +30,13 @@ export function NewsletterSection() {
   }
 
   return (
-    <section className="bg-[#F5F5F7] py-20 sm:py-24">
+    <section className="bg-blu-iceSubtle py-20 sm:py-24">
       <div className="blu-container">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-semibold tracking-[-0.035em] text-[#1D1D1F] sm:text-5xl">
+          <h2 className="font-display text-3xl font-semibold tracking-[-0.035em] text-blu-ink sm:text-5xl">
             Stay in the know.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#6E6E73] sm:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-blu-inkMuted sm:text-lg">
             Seasonal Sri Lankan home maintenance notes, transparent LKR repair guides, and new Blu
             Digital Tools releases delivered weekly.
           </p>
@@ -51,12 +51,12 @@ export function NewsletterSection() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email address"
-              className="flex-1 rounded-full border border-[#D2D2D7] bg-white px-5 py-3.5 text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:border-[#0055FF] focus:outline-none"
+              className="flex-1 rounded-full border border-blu-borderStrong bg-white px-5 py-3.5 text-sm text-blu-ink placeholder:text-blu-inkMuted focus:border-blu-electric focus:outline-none"
             />
             <button
               type="submit"
               disabled={state === 'saving'}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#0055FF] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0044CC] disabled:opacity-50"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-blu-electric px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover disabled:opacity-50"
             >
               {state === 'saving' ? 'Joining...' : 'Subscribe'}
               <ArrowRight className="h-4 w-4" />

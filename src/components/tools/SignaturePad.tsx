@@ -13,7 +13,7 @@ interface SignaturePadProps {
 
 export function SignaturePad({
   label,
-  inkColor = '#111318',
+  inkColor = '#19345F',
   height = 136,
   onChange,
 }: SignaturePadProps) {
@@ -101,16 +101,16 @@ export function SignaturePad({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-semibold text-[#1D1D1F]">{label}</span>
+        <span className="text-xs font-semibold text-blu-ink">{label}</span>
         <button
           type="button"
           onClick={clear}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6E6E73] transition hover:text-rose-600"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-blu-inkMuted transition hover:text-rose-600"
         >
           <Eraser className="h-3 w-3" />{' '}{tx('Clear')}
         </button>
       </div>
-      <div className="relative overflow-hidden rounded-xl border border-dashed border-[#D2D2D7] bg-white">
+      <div className="relative overflow-hidden rounded-xl border border-dashed border-blu-borderStrong bg-white">
         <canvas
           ref={canvasRef}
           style={{ height: `${height}px` }}
@@ -121,7 +121,7 @@ export function SignaturePad({
           className="block w-full cursor-crosshair touch-none"
         />
         {!hasStroke && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[#86868B]">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-blu-inkMuted">
             {tx('Draw signature with mouse or finger')}
           </div>
         )}

@@ -85,13 +85,13 @@ function ContactInner() {
     <div className="bg-white py-12 lg:py-16">
       <div className="blu-container">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0055FF]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-blu-electric">
             {dict.pages?.contactEyebrow || 'Contact Blu Sri Lanka'}
           </p>
-          <h1 className="mt-2.5 text-4xl font-extrabold tracking-[-0.03em] text-[#111318] sm:text-5xl">
+          <h1 className="mt-2.5 text-4xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-5xl">
             {dict.pages?.contactTitle || 'How can we help you today?'}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-[#525866]">
+          <p className="mt-3 text-base leading-relaxed text-blu-inkSecondary">
             {dict.pages?.contactSubtitle ||
               'Reach out to our Colombo team for professional profile support, NVQ and identity verification queries, hardware supplier listings, employer partnerships, or PDPA privacy requests.'}
           </p>
@@ -100,90 +100,90 @@ function ContactInner() {
         <div className="mt-10 grid gap-10 lg:grid-cols-12">
           {/* Direct Contact Channels */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
+            <div className="rounded-2xl border border-blu-border bg-blu-warm p-6">
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0055FF]/10 text-[#0055FF]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blu-electric/10 text-blu-electric">
                   <Phone className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">
+                  <div className="text-xs font-bold uppercase tracking-wider text-blu-inkMuted">
                     {tx('Phone & Helpline')}
                   </div>
                   <a
                     href="tel:+94777934540"
-                    className="mt-1 block text-base font-bold text-[#111318] hover:text-[#0055FF]"
+                    className="mt-1 block text-base font-bold text-blu-ink hover:text-blu-electric"
                   >
                     +94 777 934 540
                   </a>
-                  <p className="mt-0.5 text-xs text-[#525866]">
+                  <p className="mt-0.5 text-xs text-blu-inkSecondary">
                     {tx('Direct support for skilled professionals, employers, and verification inquiries.')}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
+            <div className="rounded-2xl border border-blu-border bg-blu-warm p-6">
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
                   <MessageCircle className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">
+                  <div className="text-xs font-bold uppercase tracking-wider text-blu-inkMuted">
                     {tx('WhatsApp Support')}
                   </div>
                   <a
                     href="https://wa.me/94777934540"
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-base font-bold text-[#111318] hover:text-[#0055FF]"
+                    className="mt-1 inline-flex items-center gap-1 text-base font-bold text-blu-ink hover:text-blu-electric"
                   >
                     {tx('Chat on WhatsApp')}
                   </a>
-                  <p className="mt-0.5 text-xs text-[#525866]">
+                  <p className="mt-0.5 text-xs text-blu-inkSecondary">
                     {tx('Fastest option for onboarding help, verification questions, and employer inquiries.')}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
+            <div className="rounded-2xl border border-blu-border bg-blu-warm p-6">
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#111318] text-white">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blu-charcoal text-white">
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">
+                  <div className="text-xs font-bold uppercase tracking-wider text-blu-inkMuted">
                     {tx('Email Support')}
                   </div>
                   <a
                     href="mailto:support@blu.lk"
-                    className="mt-1 block text-base font-bold text-[#111318] hover:text-[#0055FF]"
+                    className="mt-1 block text-base font-bold text-blu-ink hover:text-blu-electric"
                   >
                     {tx('support@blu.lk')}
                   </a>
-                  <p className="mt-0.5 text-xs text-[#525866]">
+                  <p className="mt-0.5 text-xs text-blu-inkSecondary">
                     {tx('Typical response time: under 4 business hours.')}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-3 rounded-2xl border border-[#E5E7EB] bg-white p-6">
-              <div className="flex items-center gap-2.5 text-sm text-[#111318]">
-                <Clock className="h-4 w-4 text-[#0055FF]" />
+            <div className="space-y-3 rounded-2xl border border-blu-border bg-white p-6">
+              <div className="flex items-center gap-2.5 text-sm text-blu-ink">
+                <Clock className="h-4 w-4 text-blu-electric" />
                 <span>
                   <strong>{tx('Hours:')}</strong>{' '}{tx('Mon to Sun, 8:00 AM to 8:00 PM (IST)')}
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 text-sm text-[#111318]">
-                <MapPin className="h-4 w-4 text-[#0055FF]" />
+              <div className="flex items-center gap-2.5 text-sm text-blu-ink">
+                <MapPin className="h-4 w-4 text-blu-electric" />
                 <span>
                   <strong>{tx('Coverage:')}</strong>{' '}{tx('Colombo, Gampaha, Kandy, Galle & Islandwide')}
                 </span>
               </div>
-              <div className="border-t border-[#E5E7EB] pt-3 text-xs text-[#525866]">
+              <div className="border-t border-blu-border pt-3 text-xs text-blu-inkSecondary">
                 {tx('Hiring skilled technicians for your company?')}{' '}
-                <Link href="/employers" className="font-semibold text-[#0055FF] hover:underline">
+                <Link href="/employers" className="font-semibold text-blu-electric hover:underline">
                   {tx('Register Employer Interest')}
                 </Link>
               </div>
@@ -192,9 +192,9 @@ function ContactInner() {
 
           {/* Contact Inquiry Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 shadow-blu-soft">
-              <h2 className="text-xl font-extrabold text-[#111318]">{tx('Send us a message')}</h2>
-              <p className="mt-1 text-xs text-[#525866]">
+            <div className="rounded-3xl border border-blu-border bg-white p-8 shadow-blu-soft">
+              <h2 className="text-xl font-extrabold text-blu-ink">{tx('Send us a message')}</h2>
+              <p className="mt-1 text-xs text-blu-inkSecondary">
                 {tx('Include your Blu profile URL, store location, or account email so our team can assist quickly.')}
               </p>
 
@@ -212,7 +212,7 @@ function ContactInner() {
 
               <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="contact-first-name" className="text-xs font-bold text-[#111318]">
+                  <label htmlFor="contact-first-name" className="text-xs font-bold text-blu-ink">
                     {tx('First Name *')}
                   </label>
                   <input
@@ -225,7 +225,7 @@ function ContactInner() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="contact-last-name" className="text-xs font-bold text-[#111318]">
+                  <label htmlFor="contact-last-name" className="text-xs font-bold text-blu-ink">
                     {tx('Last Name *')}
                   </label>
                   <input
@@ -238,7 +238,7 @@ function ContactInner() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="contact-email" className="text-xs font-bold text-[#111318]">
+                  <label htmlFor="contact-email" className="text-xs font-bold text-blu-ink">
                     {tx('Email *')}
                   </label>
                   <input
@@ -252,7 +252,7 @@ function ContactInner() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="contact-phone" className="text-xs font-bold text-[#111318]">
+                  <label htmlFor="contact-phone" className="text-xs font-bold text-blu-ink">
                     {tx('Phone / WhatsApp')}
                   </label>
                   <input
@@ -265,7 +265,7 @@ function ContactInner() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="contact-topic" className="text-xs font-bold text-[#111318]">
+                  <label htmlFor="contact-topic" className="text-xs font-bold text-blu-ink">
                     {tx('Topic *')}
                   </label>
                   <select
@@ -284,7 +284,7 @@ function ContactInner() {
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="contact-message" className="text-xs font-bold text-[#111318]">
+                  <label htmlFor="contact-message" className="text-xs font-bold text-blu-ink">
                     {tx('Message *')}
                   </label>
                   <textarea

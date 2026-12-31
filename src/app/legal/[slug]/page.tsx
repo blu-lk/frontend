@@ -58,7 +58,7 @@ export default async function LegalPage({
       <main className="blu-container max-w-2xl py-16">
         <h1 className="text-3xl font-bold">{page?.title || tx('Policy unavailable')}</h1>
         <p className="mt-4">{tx('This document is currently unavailable. Please contact us before sharing any personal information.')}{' '}
-          <a className="text-[#0055FF] underline" href="mailto:support@blu.lk">support@blu.lk</a>
+          <a className="text-blu-electric underline" href="mailto:support@blu.lk">support@blu.lk</a>
         </p>
       </main>
     );
@@ -73,7 +73,7 @@ export default async function LegalPage({
         {page?.title || slug.replace(/-/g, ' ')}
       </h1>
       {locale !== 'en' && page.locale !== locale && (
-        <p className="mt-4 text-sm text-[#525866]">
+        <p className="mt-4 text-sm text-blu-inkSecondary">
           {tx('This document is currently available in English only.')}
         </p>
       )}

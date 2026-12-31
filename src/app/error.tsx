@@ -12,12 +12,12 @@ export default function PageError({ error }: { error: Error & { digest?: string 
   }, [error]);
 
   return (
-    <div className="flex min-h-[72vh] items-center justify-center bg-[#F7F6F2] px-6 py-24">
+    <div className="flex min-h-[72vh] items-center justify-center bg-blu-warm px-6 py-24">
       <div className="mx-auto max-w-xl text-center" role="alert">
-        <h1 className="font-display text-4xl font-semibold tracking-[-0.035em] text-[#111318] sm:text-5xl">
+        <h1 className="font-display text-4xl font-semibold tracking-[-0.035em] text-blu-ink sm:text-5xl">
           {tx('This page is taking a short break.')}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#525866]">
+        <p className="mt-4 text-base leading-relaxed text-blu-inkSecondary">
           {tx('Blu is busy right now. Please try again in a minute.')}
         </p>
         <button type="button" onClick={() => window.location.reload()} className="blu-btn-primary mt-8">

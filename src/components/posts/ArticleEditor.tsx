@@ -109,7 +109,7 @@ export function ArticleEditor({
     }),
   });
 
-  if (!editor) return <p className="py-10 text-sm text-[#6E6E73]">{tx('Loading...')}</p>;
+  if (!editor) return <p className="py-10 text-sm text-blu-inkMuted">{tx('Loading...')}</p>;
   const run = () => editor.chain().focus();
 
   const tools: { label: string; icon: typeof Bold; on?: boolean; off?: boolean; act: () => void }[] = [
@@ -156,7 +156,7 @@ export function ArticleEditor({
 
   return (
     <div>
-      <div role="toolbar" aria-label={tx('Text style')} className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-0.5 border-y border-[#F0F0F2] bg-white py-1.5">
+      <div role="toolbar" aria-label={tx('Text style')} className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-0.5 border-y border-blu-iceSubtle bg-white py-1.5">
         {tools.map(({ label, icon: Icon, on, off, act }) => (
           <button
             key={label}
@@ -169,14 +169,14 @@ export function ArticleEditor({
             onMouseDown={(e) => e.preventDefault()}
             onClick={act}
             className={`rounded-lg p-2.5 transition-colors disabled:opacity-30 sm:p-2 ${
-              on ? 'bg-[#EEF4FF] text-[#0044CC]' : 'text-[#374151] hover:bg-[#F5F5F7]'
+              on ? 'bg-blu-ice text-blu-electricHover' : 'text-blu-inkSecondary hover:bg-blu-iceSubtle'
             }`}
           >
             <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
         ))}
-        <label className="ml-auto inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#D2D2D7] px-4 text-xs font-semibold text-[#111318] focus-within:ring-2 focus-within:ring-[#0055FF] hover:border-[#111318]">
-          <ImagePlus className="h-4 w-4 text-[#0055FF]" aria-hidden="true" />
+        <label className="ml-auto inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-blu-borderStrong px-4 text-xs font-semibold text-blu-ink focus-within:ring-2 focus-within:ring-blu-electric hover:border-blu-ink">
+          <ImagePlus className="h-4 w-4 text-blu-electric" aria-hidden="true" />
           {tx('Add photo')}
           <input
             type="file"
@@ -192,7 +192,7 @@ export function ArticleEditor({
       </div>
 
       {linking !== null && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#F7F6F2] p-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-blu-warm p-3">
           <input
             type="url"
             inputMode="url"
@@ -210,7 +210,7 @@ export function ArticleEditor({
             placeholder="https://"
             className="blu-input min-h-[40px] flex-1 py-2 text-base sm:text-sm"
           />
-          <button type="button" onClick={saveLink} className="rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white">
+          <button type="button" onClick={saveLink} className="rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white">
             {tx('Save link')}
           </button>
           {linkError && (

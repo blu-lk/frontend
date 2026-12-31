@@ -137,24 +137,24 @@ export default async function JobsByCategoryPage({
   };
 
   return (
-    <div className="bg-[#F7F6F2] py-12 lg:py-16">
+    <div className="bg-blu-warm py-12 lg:py-16">
       <JsonLd data={jsonLd} />
       <div className="blu-container">
-        <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]">
+        <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-inkSecondary hover:text-blu-ink">
           <ArrowLeft className="h-3.5 w-3.5" />{' '}{tx('All Opportunities')}
         </Link>
         <div className="mt-4 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-blu-ink sm:text-4xl">
               {tx('{0} in Sri Lanka', [visibleTitle])}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-[#525866]">
+            <p className="mt-2 max-w-2xl text-sm text-blu-inkSecondary">
               {tx(seo?.summary) || tx('Domestic skilled employment, fixed-term contracts, and NVQ apprenticeships in Sri Lanka.')}
             </p>
           </div>
           <Link
             href={`/professionals/${trade}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
           >
             {tx('Browse {0}', [seo?.workerPlural || tx('Professionals')])}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -169,8 +169,8 @@ export default async function JobsByCategoryPage({
           />
         </div>
 
-        <section className="mt-12 border-t border-[#E5E7EB] pt-8">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
+        <section className="mt-12 border-t border-blu-border pt-8">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-blu-inkSecondary">
             {tx('Other Blue-Collar & Technical Job Categories in Sri Lanka')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -178,7 +178,7 @@ export default async function JobsByCategoryPage({
               <Link
                 key={t.slug}
                 href={`/jobs/category/${t.slug}`}
-                className="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
+                className="rounded-full border border-blu-border bg-white px-3.5 py-1.5 text-xs font-semibold text-blu-inkSecondary hover:border-blu-electric hover:text-blu-electric"
               >
                 {tx('{0} Jobs', [tx(t.workerSingular)])}
               </Link>

@@ -19,9 +19,9 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
           <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-white sm:text-6xl lg:text-[68px]">
             Two dedicated apps.
             <br />
-            <span className="text-[#86868B]">Designed for calm.</span>
+            <span className="text-blu-inkMuted">Designed for calm.</span>
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[#A1A1A6]">
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-blu-darkMuted">
             Download the Blu Customer App to book verified home care, or get the Blu Worker App to
             run your trade business on Apple iOS and Google Android.
           </p>
@@ -48,7 +48,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                 </div>
               </div>
 
-              <p className="mt-6 text-base leading-relaxed text-[#A1A1A6] sm:text-[17px]">
+              <p className="mt-6 text-base leading-relaxed text-blu-darkMuted sm:text-[17px]">
                 Book ID-verified technicians, inspect upfront Sri Lankan Rupee pricing, schedule
                 visits across Colombo, Gampaha, Kandy, and Galle, and manage every receipt from one
                 calm mobile experience.
@@ -69,7 +69,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                     alt="Download Blu Customer App on the App Store"
                     className="h-11 w-auto transition-transform duration-200 group-hover:scale-[1.03]"
                   />
-                  <span className="text-xs font-medium text-[#A1A1A6] group-hover:text-white">
+                  <span className="text-xs font-medium text-blu-darkMuted group-hover:text-white">
                     Apple iOS · iPhone &amp; iPad
                   </span>
                 </a>
@@ -85,7 +85,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                     alt="Get Blu Customer App on Google Play"
                     className="h-11 w-auto transition-transform duration-200 group-hover:scale-[1.03]"
                   />
-                  <span className="text-xs font-medium text-[#A1A1A6] group-hover:text-white">
+                  <span className="text-xs font-medium text-blu-darkMuted group-hover:text-white">
                     Google Android
                   </span>
                 </a>
@@ -93,7 +93,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
 
               <Link
                 href="/sign-up?role=user"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0055FF] px-6 py-4 text-[15px] font-semibold text-white transition hover:bg-[#0044CC]"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-blu-electric px-6 py-4 text-[15px] font-semibold text-white transition hover:bg-blu-electricHover"
               >
                 Create a Customer Account on Web <ArrowRight className="h-4 w-4" />
               </Link>
@@ -110,7 +110,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                   className="h-20 w-20 rounded-[22px] object-cover shadow-2xl ring-1 ring-white/15"
                 />
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A1A1A6]">
+                  <span className="text-xs font-semibold uppercase tracking-[0.16em] text-blu-darkMuted">
                     Worker App
                   </span>
                   <h3 className="mt-1 font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
@@ -119,7 +119,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                 </div>
               </div>
 
-              <p className="mt-6 text-base leading-relaxed text-[#A1A1A6] sm:text-[17px]">
+              <p className="mt-6 text-base leading-relaxed text-blu-darkMuted sm:text-[17px]">
                 Built for skilled independent technicians and service teams across Sri Lanka. Accept
                 scheduled bookings in your service zones, organize weekly availability, verify your
                 credentials, and track earnings cleanly.
@@ -140,7 +140,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                     alt="Download Blu Worker App on the App Store"
                     className="h-11 w-auto transition-transform duration-200 group-hover:scale-[1.03]"
                   />
-                  <span className="text-xs font-medium text-[#A1A1A6] group-hover:text-white">
+                  <span className="text-xs font-medium text-blu-darkMuted group-hover:text-white">
                     Apple iOS · iPhone &amp; iPad
                   </span>
                 </a>
@@ -156,7 +156,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                     alt="Get Blu Worker App on Google Play"
                     className="h-11 w-auto transition-transform duration-200 group-hover:scale-[1.03]"
                   />
-                  <span className="text-xs font-medium text-[#A1A1A6] group-hover:text-white">
+                  <span className="text-xs font-medium text-blu-darkMuted group-hover:text-white">
                     Google Android
                   </span>
                 </a>
@@ -164,7 +164,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
 
               <Link
                 href="/sign-up?role=worker"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-4 text-[15px] font-semibold text-[#1D1D1F] transition hover:bg-[#F5F5F7]"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-4 text-[15px] font-semibold text-blu-ink transition hover:bg-blu-iceSubtle"
               >
                 Register as a Professional on Web <ArrowRight className="h-4 w-4" />
               </Link>

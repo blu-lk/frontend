@@ -11,6 +11,7 @@ import type { BluBlog } from '@/types/blu';
 import { ShareBar } from '@/components/blog/ShareBar';
 import { ReadingProgress } from '@/components/blog/ReadingProgress';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { BluMarkSvg } from '@/components/brand/BluLogo';
 
 export const dynamic = 'force-dynamic';
 
@@ -138,29 +139,39 @@ export default async function BlogDetailPage({
     headline: blog.title,
     image: new URL(cover.src, siteUrl).href,
     author: { '@type': 'Organization', name: author || 'Blu' },
-    publisher: { '@type': 'Organization', name: 'Blu Innovations (Private) Limited' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Blu Innovations (Private) Limited',
+      url: siteUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}/images/icon-512.png`,
+        width: 512,
+        height: 512,
+      },
+    },
     datePublished: blog.created_at || new Date().toISOString(),
   };
 
   return (
-    <article className="bg-white text-[#111318]">
+    <article className="bg-white text-blu-ink">
       <ReadingProgress />
       <JsonLd data={articleJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
 
       {/* Editorial Story Header on Warm White */}
-      <div className="border-b border-[#E5E7EB] bg-[#F7F6F2] py-6 lg:py-12">
+      <div className="border-b border-blu-border bg-blu-warm py-6 lg:py-12">
         <div className="blu-container">
           <Link
             href="/blog"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#525866] transition hover:text-[#111318]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-blu-inkSecondary transition hover:text-blu-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />{' '}{tx('Blu Journal')}
           </Link>
 
           <header className="mt-3 max-w-4xl">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#6B7280]">
-              <Link href={`/blog?topic=${topic.id}`} className="py-1 font-semibold text-[#0055FF] hover:underline">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-blu-inkMuted">
+              <Link href={`/blog?topic=${topic.id}`} className="py-1 font-semibold text-blu-electric hover:underline">
                 {tx(topic.label)}
               </Link>
               <span className="inline-flex items-center gap-1">
@@ -171,22 +182,20 @@ export default async function BlogDetailPage({
               </span>
             </div>
 
-            <h1 className="mt-2 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-[#111318] sm:text-5xl lg:text-[54px]">
+            <h1 className="mt-2 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-blu-ink sm:text-5xl lg:text-[54px]">
               {blog.title}
             </h1>
 
-            <div className="mt-5 flex items-center justify-between gap-4 border-t border-[#E5E7EB] pt-4 sm:mt-8 sm:pt-5">
+            <div className="mt-5 flex items-center justify-between gap-4 border-t border-blu-border pt-4 sm:mt-8 sm:pt-5">
               <div className="flex items-center gap-3">
-                <img
-                  src="/images/blu-logo.png"
-                  alt={tx('Blu')}
-                  className="h-9 w-9 rounded-full object-contain"
-                />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blu-charcoal">
+                  <BluMarkSvg theme="dark" className="h-5 w-auto" />
+                </div>
                 <div>
-                  <div className="text-sm font-semibold text-[#111318]">
+                  <div className="text-sm font-semibold text-blu-ink">
                     {author || tx('Blu Editorial')}
                   </div>
-                  <div className="text-xs text-[#6B7280]">{tx('Colombo, Sri Lanka')}</div>
+                  <div className="text-xs text-blu-inkMuted">{tx('Colombo, Sri Lanka')}</div>
                 </div>
               </div>
 
@@ -198,7 +207,7 @@ export default async function BlogDetailPage({
 
       {/* Full-Bleed Architectural Cover Image */}
       <div className="blu-container pt-6 lg:pt-10">
-        <div className="aspect-[16/9] max-h-[460px] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl bg-[#F7F6F2]">
+        <div className="aspect-[16/9] max-h-[460px] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl bg-blu-warm">
           <img src={cover.src} alt="" className="h-full w-full object-cover" />
         </div>
       </div>
@@ -208,25 +217,25 @@ export default async function BlogDetailPage({
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-8">
             {answer && (
-              <div className="mb-8 max-w-[680px] rounded-2xl border border-[#BFD2FF] bg-[#EFF4FF] p-5 sm:p-6">
-                <p className="flex items-center gap-2 text-sm font-semibold text-[#0047D6]">
+              <div className="mb-8 max-w-[680px] rounded-2xl border border-blu-borderStrong bg-blu-ice p-5 sm:p-6">
+                <p className="flex items-center gap-2 text-sm font-semibold text-blu-electric">
                   <Lightbulb className="h-4 w-4" aria-hidden="true" />
                   {tx('Quick answer')}
                 </p>
-                <p className="mt-2 text-[17px] leading-[1.7] text-[#111318]">{answer}</p>
+                <p className="mt-2 text-[17px] leading-[1.7] text-blu-ink">{answer}</p>
               </div>
             )}
 
             {toc.length > 1 && (
-              <details className="group mb-8 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] lg:hidden">
-                <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-5 text-sm font-semibold text-[#111318] [&::-webkit-details-marker]:hidden">
+              <details className="group mb-8 rounded-2xl border border-blu-border bg-blu-warm lg:hidden">
+                <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-5 text-sm font-semibold text-blu-ink [&::-webkit-details-marker]:hidden">
                   {tx('In This Story')}
                   <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <ul className="px-5 pb-4 text-[15px]">
                   {toc.map((heading) => (
                     <li key={heading.id}>
-                      <a href={`#${heading.id}`} className="block py-2 text-[#3A3F4B] hover:text-[#0055FF]">
+                      <a href={`#${heading.id}`} className="block py-2 text-blu-inkSecondary hover:text-blu-electric">
                         {heading.text}
                       </a>
                     </li>
@@ -236,23 +245,23 @@ export default async function BlogDetailPage({
             )}
 
             <div
-              className="max-w-[680px] text-[17.5px] leading-[1.85] text-[#252830] space-y-6
-                [&_h2]:!mt-11 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-[-0.025em] [&_h2]:text-[#111318]
-                [&_h3]:!mt-8 [&_h3]:scroll-mt-28 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[#111318]
-                [&_p]:text-[#252830]
+              className="max-w-[680px] text-[17.5px] leading-[1.85] text-blu-charcoal3 space-y-6
+                [&_h2]:!mt-11 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-[-0.025em] [&_h2]:text-blu-ink
+                [&_h3]:!mt-8 [&_h3]:scroll-mt-28 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-blu-ink
+                [&_p]:text-blu-charcoal3
                 [&_ul]:list-disc [&_ul]:space-y-2.5 [&_ul]:pl-6
                 [&_ol]:list-decimal [&_ol]:space-y-2.5 [&_ol]:pl-6
-                [&_blockquote]:my-8 [&_blockquote]:border-l-2 [&_blockquote]:border-[#0055FF] [&_blockquote]:pl-6 [&_blockquote]:font-serif [&_blockquote]:text-2xl [&_blockquote]:italic [&_blockquote]:leading-snug [&_blockquote]:text-[#111318]
-                [&_a]:font-semibold [&_a]:text-[#0055FF] [&_a]:underline [&_a]:underline-offset-4"
+                [&_blockquote]:my-8 [&_blockquote]:border-l-2 [&_blockquote]:border-blu-electric [&_blockquote]:pl-6 [&_blockquote]:font-serif [&_blockquote]:text-2xl [&_blockquote]:italic [&_blockquote]:leading-snug [&_blockquote]:text-blu-ink
+                [&_a]:font-semibold [&_a]:text-blu-electric [&_a]:underline [&_a]:underline-offset-4"
               dangerouslySetInnerHTML={{ __html: processedHtml }}
             />
 
             {/* The next step for this reader */}
-            <div className="mt-12 max-w-[680px] rounded-2xl bg-[#111318] p-6 text-white sm:p-8">
+            <div className="mt-12 max-w-[680px] rounded-2xl bg-blu-charcoal p-6 text-white sm:p-8">
               <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">
                 {tx(topicId === 'workers' ? 'Do you work in a skilled trade?' : 'Need someone for this job?')}
               </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#C9CED8]">
+              <p className="mt-2 text-[15px] leading-relaxed text-blu-darkInkMuted">
                 {tx(
                   topicId === 'workers'
                     ? 'Create a free Blu profile and show customers and employers your work.'
@@ -268,14 +277,14 @@ export default async function BlogDetailPage({
             </div>
 
             {/* Blu Standard Editorial Note */}
-            <div className="mt-6 max-w-[680px] rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6">
+            <div className="mt-6 max-w-[680px] rounded-2xl border border-blu-border bg-blu-warm p-6">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0055FF]" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-blu-electric" />
                 <div>
-                  <h3 className="font-display text-sm font-semibold text-[#111318]">
+                  <h3 className="font-display text-sm font-semibold text-blu-ink">
                     {tx('Blu Professional Standards')}
                   </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#525866]">
+                  <p className="mt-1 text-sm leading-relaxed text-blu-inkSecondary">
                     {tx('When engaging a skilled technician or contractor, review verified identity and NVQ credentials on their public Blu profile and confirm written scope and material terms before work begins.')}
                   </p>
                 </div>
@@ -283,8 +292,8 @@ export default async function BlogDetailPage({
             </div>
 
             {/* Bottom Share Strip */}
-            <div className="mt-10 max-w-[680px] border-t border-[#E5E7EB] pt-7">
-              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+            <div className="mt-10 max-w-[680px] border-t border-blu-border pt-7">
+              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-blu-inkMuted">
                 {tx('Share this story')}
               </div>
               <div className="mt-3">
@@ -297,8 +306,8 @@ export default async function BlogDetailPage({
           <aside className="space-y-6 lg:col-span-4">
             <div className="sticky top-24 space-y-6">
               {toc.length > 1 && (
-                <div className="hidden rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-6 lg:block">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B7280]">
+                <div className="hidden rounded-2xl border border-blu-border bg-blu-warm p-6 lg:block">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blu-inkMuted">
                     {tx('In This Story')}
                   </div>
                   <ul className="mt-4 space-y-2.5 text-sm">
@@ -306,7 +315,7 @@ export default async function BlogDetailPage({
                       <li key={heading.id}>
                         <a
                           href={`#${heading.id}`}
-                          className="block text-[#3A3F4B] transition hover:text-[#0055FF]"
+                          className="block text-blu-inkSecondary transition hover:text-blu-electric"
                         >
                           {heading.text}
                         </a>
@@ -318,21 +327,21 @@ export default async function BlogDetailPage({
 
               {related.length > 0 && (
                 <div>
-                  <h2 className="font-display text-lg font-semibold text-[#111318]">{tx('Related Stories')}</h2>
-                  <div className="mt-2 divide-y divide-[#E5E7EB]">
+                  <h2 className="font-display text-lg font-semibold text-blu-ink">{tx('Related Stories')}</h2>
+                  <div className="mt-2 divide-y divide-blu-border">
                     {related.map((item) => (
                       <Link key={item.id} href={`/blog/${item.id}`} className="group flex items-center gap-4 py-4">
                         <img
                           src={journalPhoto(item).small}
                           alt=""
                           loading="lazy"
-                          className="h-20 w-20 shrink-0 rounded-xl bg-[#F7F6F2] object-cover"
+                          className="h-20 w-20 shrink-0 rounded-xl bg-blu-warm object-cover"
                         />
                         <span className="min-w-0">
-                          <span className="block font-display text-[15px] font-semibold leading-snug text-[#111318] transition group-hover:text-[#0055FF]">
+                          <span className="block font-display text-[15px] font-semibold leading-snug text-blu-ink transition group-hover:text-blu-electric">
                             {item.title}
                           </span>
-                          <span className="mt-1 block text-[13px] text-[#6B7280]">
+                          <span className="mt-1 block text-[13px] text-blu-inkMuted">
                             {tx('{0} min read', [readMinutes(item)])}
                           </span>
                         </span>

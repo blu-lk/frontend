@@ -38,18 +38,18 @@ export default function VerifyEmailPage() {
   return (
     <div className="flex flex-1 items-center justify-center px-6 py-16">
       <div role="status" className="w-full max-w-md text-center">
-        {state === 'checking' && <p className="text-base text-[#525866]">{tx('Confirming your email address...')}</p>}
+        {state === 'checking' && <p className="text-base text-blu-inkSecondary">{tx('Confirming your email address...')}</p>}
         {state === 'done' && (
           <>
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden="true" />
-            <h1 className="mt-4 font-display text-2xl font-bold text-[#111318]">{tx('Your email address is confirmed')}</h1>
+            <h1 className="mt-4 font-display text-2xl font-bold text-blu-ink">{tx('Your email address is confirmed')}</h1>
           </>
         )}
         {state === 'failed' && (
           <>
             <XCircle className="mx-auto h-12 w-12 text-rose-600" aria-hidden="true" />
-            <h1 className="mt-4 font-display text-2xl font-bold text-[#111318]">{tx('We could not confirm your email address')}</h1>
-            <p className="mt-2 text-sm text-[#525866]">
+            <h1 className="mt-4 font-display text-2xl font-bold text-blu-ink">{tx('We could not confirm your email address')}</h1>
+            <p className="mt-2 text-sm text-blu-inkSecondary">
               {message || tx('This link is not valid.')} {tx('Sign in to your dashboard to get a new link.')}
             </p>
           </>
@@ -57,7 +57,7 @@ export default function VerifyEmailPage() {
         {state !== 'checking' && (
           <Link
             href={user ? '/dashboard' : '/sign-in'}
-            className="mt-6 inline-flex rounded-full bg-[#0055FF] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0044CC]"
+            className="mt-6 inline-flex rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white hover:bg-blu-electricHover"
           >
             {user ? tx('Go to dashboard') : tx('Sign in')}
           </Link>

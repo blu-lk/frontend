@@ -247,7 +247,7 @@ export default function SolarSizerToolPage() {
         <div className="space-y-5 lg:col-span-7">
           <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blu-sky">
                 <Sun className="h-4 w-4 text-blu-electric" />
                 {tx('Recommended Rooftop Solar Configuration')}
               </span>
@@ -262,7 +262,7 @@ export default function SolarSizerToolPage() {
                   {tx('Array Capacity')}
                 </p>
                 <p className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
-                  {calc.actualKwp.toFixed(2)} <span className="text-lg text-[#60A5FA]">{tx('kWp')}</span>
+                  {calc.actualKwp.toFixed(2)} <span className="text-lg text-blu-sky">{tx('kWp')}</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary tabular-nums">
                   {tx('{0} × {1}W panels', [calc.panelCount, panelWatts])}
@@ -284,7 +284,7 @@ export default function SolarSizerToolPage() {
                   {tx('Inverter & Roof')}
                 </p>
                 <p className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
-                  {calc.inverterKw} <span className="text-lg text-[#60A5FA]">{tx('kW')}</span>
+                  {calc.inverterKw} <span className="text-lg text-blu-sky">{tx('kW')}</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary tabular-nums">
                   {tx('~{0} sq ft ({1} m²)', [calc.roofSqft, calc.roofSqm])}

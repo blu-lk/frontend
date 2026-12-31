@@ -20,7 +20,7 @@ export default function BluStudioPage() {
   const [subline, setSubline] = useState('Colombo, Dehiwala & Gampaha · Verified Technician');
   const [price, setPrice] = useState('LKR 6,500');
   const [phone, setPhone] = useState('+94 77 123 4567');
-  const [posterBg, setPosterBg] = useState<'#3769E8' | '#0F1115' | '#FFFFFF'>('#3769E8');
+  const [posterBg, setPosterBg] = useState<'#3268C6' | '#19345F' | '#FFFFFF'>('#3268C6');
 
   function loadImg(file: File | undefined, setter: (v: string) => void) {
     if (!file) return;
@@ -42,14 +42,14 @@ export default function BluStudioPage() {
     ctx.fillRect(0, 0, c.width, c.height);
 
     // Subtle accent bar
-    ctx.fillStyle = isWhite ? '#3769E8' : '#FFFFFF';
+    ctx.fillStyle = isWhite ? '#3268C6' : '#FFFFFF';
     ctx.fillRect(64, 64, 72, 8);
 
-    ctx.fillStyle = isWhite ? '#3769E8' : '#93B5FF';
+    ctx.fillStyle = isWhite ? '#3268C6' : '#8CB7EE';
     ctx.font = '700 22px system-ui, sans-serif';
     ctx.fillText('BLU SKILLED PROFESSIONAL SHOWCASE', 64, 120);
 
-    ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
+    ctx.fillStyle = isWhite ? '#19345F' : '#FFFFFF';
     ctx.font = '800 58px system-ui, sans-serif';
     ctx.fillText(headline.slice(0, 32), 64, 225);
 
@@ -61,15 +61,15 @@ export default function BluStudioPage() {
     ctx.font = '800 36px system-ui, sans-serif';
     const pillText = price.slice(0, 28);
     const pillWidth = Math.min(c.width - 128, Math.max(240, ctx.measureText(pillText).width + 64));
-    ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
+    ctx.fillStyle = isWhite ? '#19345F' : '#FFFFFF';
     ctx.beginPath();
     ctx.roundRect(64, 345, pillWidth, 86, 20);
     ctx.fill();
 
-    ctx.fillStyle = isWhite ? '#FFFFFF' : '#0F1115';
+    ctx.fillStyle = isWhite ? '#FFFFFF' : '#19345F';
     ctx.fillText(pillText, 94, 401);
 
-    ctx.fillStyle = isWhite ? '#0F1115' : '#FFFFFF';
+    ctx.fillStyle = isWhite ? '#19345F' : '#FFFFFF';
     ctx.font = '700 28px system-ui, sans-serif';
     ctx.fillText(`WhatsApp / Contact: ${phone}`, 64, 515);
   }, [tab, headline, subline, price, phone, posterBg]);
@@ -92,18 +92,18 @@ export default function BluStudioPage() {
           onClick={() => setTab('compare')}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold ${
             tab === 'compare'
-              ? 'bg-[#0F1115] text-white'
-              : 'border border-[#E5E7EB] bg-white text-[#4B5563]'
+              ? 'bg-blu-charcoal text-white'
+              : 'border border-blu-border bg-white text-blu-inkSecondary'
           }`}
         >
-          <Layers className="h-4 w-4 text-[#3769E8]" />{' '}{tx('Before & After Slider')}
+          <Layers className="h-4 w-4 text-blu-electric" />{' '}{tx('Before & After Slider')}
         </button>
         <button
           onClick={() => setTab('poster')}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold ${
             tab === 'poster'
-              ? 'bg-[#0F1115] text-white'
-              : 'border border-[#E5E7EB] bg-white text-[#4B5563]'
+              ? 'bg-blu-charcoal text-white'
+              : 'border border-blu-border bg-white text-blu-inkSecondary'
           }`}
         >
           {tx('Service Promo Poster')}
@@ -113,7 +113,7 @@ export default function BluStudioPage() {
       {tab === 'compare' ? (
         <div className="mt-5 grid gap-6 lg:grid-cols-12">
           <div className="blu-card p-6 space-y-4 lg:col-span-4 h-fit">
-            <h2 className="text-base font-bold text-[#0F1115]">{tx('Upload Job Photos')}</h2>
+            <h2 className="text-base font-bold text-blu-charcoal">{tx('Upload Job Photos')}</h2>
             <label className="cursor-pointer blu-btn-outline w-full">
               <Upload className="h-4 w-4" />{' '}{tx('Upload “Before” Photo')}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => loadImg(e.target.files?.[0], setBeforeUrl)} />
@@ -123,7 +123,7 @@ export default function BluStudioPage() {
               <input type="file" accept="image/*" className="hidden" onChange={(e) => loadImg(e.target.files?.[0], setAfterUrl)} />
             </label>
             <div>
-              <label htmlFor="studio-split-range" className="text-xs font-bold text-[#0F1115]">{tx('Slider Position: {0}%', [splitPct])}</label>
+              <label htmlFor="studio-split-range" className="text-xs font-bold text-blu-charcoal">{tx('Slider Position: {0}%', [splitPct])}</label>
               <input
                 id="studio-split-range"
                 type="range"
@@ -132,13 +132,13 @@ export default function BluStudioPage() {
                 max={100}
                 value={splitPct}
                 onChange={(e) => setSplitPct(Number(e.target.value))}
-                className="mt-2 w-full accent-[#3769E8]"
+                className="mt-2 w-full accent-blu-electric"
               />
             </div>
           </div>
 
           <div className="blu-card p-4 lg:col-span-8">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F3F4F6] select-none">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-blu-iceSubtle select-none">
               <img src={afterUrl} alt={tx('After')} className="absolute inset-0 h-full w-full object-cover" />
               <div
                 className="absolute inset-0 overflow-hidden"
@@ -150,10 +150,10 @@ export default function BluStudioPage() {
                 className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
                 style={{ left: `${splitPct}%` }}
               />
-              <span className="absolute left-4 top-4 rounded-lg bg-[#0F1115]/80 px-2.5 py-1 text-xs font-bold text-white">
+              <span className="absolute left-4 top-4 rounded-lg bg-blu-charcoal/80 px-2.5 py-1 text-xs font-bold text-white">
                 {tx('Before')}
               </span>
-              <span className="absolute right-4 top-4 rounded-lg bg-[#3769E8] px-2.5 py-1 text-xs font-bold text-white">
+              <span className="absolute right-4 top-4 rounded-lg bg-blu-electric px-2.5 py-1 text-xs font-bold text-white">
                 {tx('After')}
               </span>
             </div>
@@ -162,28 +162,28 @@ export default function BluStudioPage() {
       ) : (
         <div className="mt-5 grid gap-6 lg:grid-cols-12">
           <div className="blu-card p-6 space-y-4 lg:col-span-4">
-            <h2 className="text-base font-bold text-[#0F1115]">{tx('Poster Details')}</h2>
+            <h2 className="text-base font-bold text-blu-charcoal">{tx('Poster Details')}</h2>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">{tx('Service Headline')}</label>
+              <label className="text-xs font-bold text-blu-charcoal">{tx('Service Headline')}</label>
               <input value={headline} onChange={(e) => setHeadline(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">{tx('Coverage & Subtitle')}</label>
+              <label className="text-xs font-bold text-blu-charcoal">{tx('Coverage & Subtitle')}</label>
               <input value={subline} onChange={(e) => setSubline(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">{tx('Starting Rate')}</label>
+              <label className="text-xs font-bold text-blu-charcoal">{tx('Starting Rate')}</label>
               <input value={price} onChange={(e) => setPrice(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-bold text-[#0F1115]">{tx('Phone / WhatsApp')}</label>
+              <label className="text-xs font-bold text-blu-charcoal">{tx('Phone / WhatsApp')}</label>
               <input value={phone} onChange={(e) => setPhone(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="flex gap-2">
               {(
                 [
-                  ['#3769E8', 'Blu Blue'],
-                  ['#0F1115', 'Black'],
+                  ['#3268C6', 'BLU Royal'],
+                  ['#19345F', 'Deep Navy'],
                   ['#FFFFFF', 'White'],
                 ] as const
               ).map(([hex, label]) => (
@@ -192,7 +192,7 @@ export default function BluStudioPage() {
                   type="button"
                   onClick={() => setPosterBg(hex)}
                   className={`flex-1 rounded-lg py-2 text-xs font-bold border ${
-                    posterBg === hex ? 'border-[#3769E8] bg-[#3769E8] text-white' : 'border-[#E5E7EB] bg-white text-[#0F1115]'
+                    posterBg === hex ? 'border-blu-electric bg-blu-electric text-white' : 'border-blu-border bg-white text-blu-charcoal'
                   }`}
                 >
                   {tx(label)}
@@ -204,12 +204,12 @@ export default function BluStudioPage() {
             </button>
           </div>
 
-          <div className="blu-card p-6 lg:col-span-8 flex items-center justify-center bg-[#F8F9FB]">
+          <div className="blu-card p-6 lg:col-span-8 flex items-center justify-center bg-blu-iceSubtle">
             <canvas
               ref={canvasRef}
               width={1080}
               height={600}
-              className="w-full rounded-2xl border border-[#E5E7EB] shadow-blu-soft"
+              className="w-full rounded-2xl border border-blu-border shadow-blu-soft"
             />
           </div>
         </div>

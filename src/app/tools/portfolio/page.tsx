@@ -400,12 +400,12 @@ export default function PortfolioBuilderPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Editor */}
         <div className="blu-card p-6 space-y-5 lg:col-span-5">
-          <h2 className="font-display text-base font-semibold text-[#1D1D1F]">
+          <h2 className="font-display text-base font-semibold text-blu-ink">
             {tx('Profile & Projects')}
           </h2>
 
           {/* Optional Profile Photo Upload / Remove */}
-          <div className="rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] p-4">
+          <div className="rounded-xl border border-blu-border bg-blu-iceSubtle p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 {showProfilePhoto && profilePhoto ? (
@@ -415,15 +415,15 @@ export default function PortfolioBuilderPage() {
                     className="h-12 w-12 rounded-xl object-cover ring-1 ring-black/10"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#6E6E73] ring-1 ring-[#E5E5EA]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-blu-inkMuted ring-1 ring-blu-border">
                     <User className="h-5 w-5" />
                   </div>
                 )}
                 <div>
-                  <div className="text-xs font-semibold text-[#1D1D1F]">
-                    {tx('Profile Photo')}{' '}<span className="font-normal text-[#6E6E73]">{tx('(Optional)')}</span>
+                  <div className="text-xs font-semibold text-blu-ink">
+                    {tx('Profile Photo')}{' '}<span className="font-normal text-blu-inkMuted">{tx('(Optional)')}</span>
                   </div>
-                  <div className="text-[11px] text-[#6E6E73]">
+                  <div className="text-[11px] text-blu-inkMuted">
                     {tx('Upload your headshot or business logo, or leave blank.')}
                   </div>
                 </div>
@@ -431,7 +431,7 @@ export default function PortfolioBuilderPage() {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-black">
+              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-black">
                 <Upload className="h-3.5 w-3.5" />
                 {profilePhoto ? tx('Change Photo') : tx('Upload Photo')}
                 <input
@@ -447,7 +447,7 @@ export default function PortfolioBuilderPage() {
                   <button
                     type="button"
                     onClick={() => setShowProfilePhoto((v) => !v)}
-                    className="rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#1D1D1F]"
+                    className="rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink hover:border-blu-ink"
                   >
                     {showProfilePhoto ? tx('Hide Photo') : tx('Show Photo')}
                   </button>
@@ -465,34 +465,34 @@ export default function PortfolioBuilderPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Name / Crew')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Name / Crew')}</label>
               <input value={name} onChange={(e) => setName(e.target.value)} className="blu-input mt-1" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('City / Area')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('City / Area')}</label>
               <input value={city} onChange={(e) => setCity(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Headline')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Headline')}</label>
               <input value={headline} onChange={(e) => setHeadline(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Phone / WhatsApp')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Phone / WhatsApp')}</label>
               <input value={phone} onChange={(e) => setPhone(e.target.value)} className="blu-input mt-1" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('About / Experience')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('About / Experience')}</label>
               <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className="blu-input mt-1 text-xs" />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-[#1D1D1F]">{tx('Services (one per line)')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Services (one per line)')}</label>
               <textarea rows={3} value={servicesText} onChange={(e) => setServicesText(e.target.value)} className="blu-input mt-1 text-xs" />
             </div>
           </div>
 
-          <div className="border-t border-[#E5E5EA] pt-4">
+          <div className="border-t border-blu-border pt-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-blu-inkMuted">
                 {tx('Completed Projects ({0})', [projects.length])}
               </span>
               <button
@@ -509,7 +509,7 @@ export default function PortfolioBuilderPage() {
                     },
                   ])
                 }
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055FF]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-blu-electric"
               >
                 <Plus className="h-3.5 w-3.5" />{' '}{tx('Add Project')}
               </button>
@@ -517,7 +517,7 @@ export default function PortfolioBuilderPage() {
 
             <div className="mt-3 space-y-3">
               {projects.map((p) => (
-                <div key={p.id} className="rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] p-3.5 space-y-2.5">
+                <div key={p.id} className="rounded-xl border border-blu-border bg-blu-iceSubtle p-3.5 space-y-2.5">
                   <div className="flex gap-2">
                     <input
                       value={p.title}
@@ -549,7 +549,7 @@ export default function PortfolioBuilderPage() {
                       placeholder={tx('Location')}
                       className="blu-input !py-1.5 text-xs flex-1 min-w-[140px]"
                     />
-                    <label className="cursor-pointer inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#1D1D1F]">
+                    <label className="cursor-pointer inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink hover:border-blu-ink">
                       <Upload className="h-3 w-3" /> {p.image ? tx('Change Photo') : tx('Add Photo')}
                       <input
                         type="file"
@@ -562,7 +562,7 @@ export default function PortfolioBuilderPage() {
                       <button
                         type="button"
                         onClick={() => removeProjectPhoto(p.id)}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#6E6E73] hover:border-rose-200 hover:text-rose-600"
+                        className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-2.5 py-1.5 text-xs font-semibold text-blu-inkMuted hover:border-rose-200 hover:text-rose-600"
                         title={tx('Remove project photo (optional)')}
                       >
                         <ImageOff className="h-3 w-3" />{' '}{tx('No Photo')}
@@ -588,21 +588,21 @@ export default function PortfolioBuilderPage() {
 
         {/* Live Portfolio Preview */}
         <div className="blu-card p-8 lg:col-span-7 bg-white">
-          <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[#E5E5EA] pb-6">
+          <div className="flex flex-wrap items-start justify-between gap-6 border-b border-blu-border pb-6">
             <div className="flex-1 min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0055FF]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-electric">
                 {tx('Professional Portfolio')}
               </span>
-              <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F]">
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-blu-ink">
                 {name}
               </h2>
-              <p className="mt-1 text-base text-[#6E6E73]">{headline}</p>
-              <div className="mt-3 flex flex-wrap gap-4 text-xs text-[#6E6E73]">
+              <p className="mt-1 text-base text-blu-inkMuted">{headline}</p>
+              <div className="mt-3 flex flex-wrap gap-4 text-xs text-blu-inkMuted">
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 text-[#0055FF]" /> {city}
+                  <MapPin className="h-3.5 w-3.5 text-blu-electric" /> {city}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Phone className="h-3.5 w-3.5 text-[#0055FF]" /> {phone}
+                  <Phone className="h-3.5 w-3.5 text-blu-electric" /> {phone}
                 </span>
               </div>
             </div>
@@ -617,22 +617,22 @@ export default function PortfolioBuilderPage() {
           </div>
 
           <div className="mt-6">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-inkMuted">
               {tx('About')}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#1D1D1F]">{bio}</p>
+            <p className="mt-2 text-sm leading-relaxed text-blu-ink">{bio}</p>
           </div>
 
           {services.length > 0 && (
             <div className="mt-6">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73]">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-inkMuted">
                 {tx('Services Offered')}
               </h3>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {services.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full bg-[#F5F5F7] px-3.5 py-1.5 text-xs font-semibold text-[#1D1D1F]"
+                    className="rounded-full bg-blu-iceSubtle px-3.5 py-1.5 text-xs font-semibold text-blu-ink"
                   >
                     {s}
                   </span>
@@ -642,26 +642,26 @@ export default function PortfolioBuilderPage() {
           )}
 
           <div className="mt-8">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blu-inkMuted">
               {tx('Completed Work')}
             </h3>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               {projects.map((p) => (
                 <div
                   key={p.id}
-                  className="overflow-hidden rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/40"
+                  className="overflow-hidden rounded-2xl border border-blu-border bg-blu-iceSubtle/40"
                 >
                   {p.image && (
-                    <div className="aspect-[16/10] bg-[#F5F5F7]">
+                    <div className="aspect-[16/10] bg-blu-iceSubtle">
                       <img src={p.image} alt={p.title} className="h-full w-full object-cover" />
                     </div>
                   )}
                   <div className="p-4">
-                    <div className="font-display text-sm font-semibold text-[#1D1D1F]">
+                    <div className="font-display text-sm font-semibold text-blu-ink">
                       {p.title}
                     </div>
-                    <div className="text-xs font-medium text-[#0055FF]">{p.location}</div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#6E6E73]">{p.summary}</p>
+                    <div className="text-xs font-medium text-blu-electric">{p.location}</div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-blu-inkMuted">{p.summary}</p>
                   </div>
                 </div>
               ))}

@@ -49,7 +49,7 @@ export function CloseCompanyForm({
           {err}
         </p>
       )}
-      <label className="block max-w-sm text-xs font-semibold text-[#111318]">
+      <label className="block max-w-sm text-xs font-semibold text-blu-ink">
         {tx('Type {0} to confirm', [companyName])}
         <input required value={name} onChange={(e) => setName(e.target.value)} className="blu-input mt-1 bg-white text-xs" />
       </label>

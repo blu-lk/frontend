@@ -78,10 +78,10 @@ export default async function CompaniesDirectoryPage({
   }
 
   return (
-    <div className="bg-[#F7F6F2] pb-20">
+    <div className="bg-blu-warm pb-20">
       <JsonLd data={companiesDirectoryJsonLd} />
       {/* Charcoal Architectural Header */}
-      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-blu-charcoal py-14 text-white lg:py-20">
         <div className="blu-container relative">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
@@ -90,14 +90,14 @@ export default async function CompaniesDirectoryPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/companies/register"
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#0055FF] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
               >
                 {tx('Register Your Company')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/employer/dashboard"
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-[#252830] px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-[#2F3440]"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-blu-charcoal3 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-[#2F3440]"
               >
                 {tx('Employer Dashboard')}
               </Link>
@@ -113,30 +113,30 @@ export default async function CompaniesDirectoryPage({
           initialVerifiedOnly={sp.verified_only === '1'}
         />
 
-        <div className="mt-7 text-sm font-medium text-[#525866]">
-          <strong className="text-[#111318]">{total}</strong>{' '}
+        <div className="mt-7 text-sm font-medium text-blu-inkSecondary">
+          <strong className="text-blu-ink">{total}</strong>{' '}
           {total === 1 ? tx('registered company') : tx('registered companies')}
         </div>
 
         {companies.length === 0 ? (
-          <div className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white p-12 text-center">
-            <Building2 className="mx-auto h-12 w-12 text-[#9CA3AF]" />
-            <h2 className="mt-4 font-display text-2xl font-bold text-[#111318]">
+          <div className="mt-6 rounded-3xl border border-blu-border bg-white p-12 text-center">
+            <Building2 className="mx-auto h-12 w-12 text-blu-darkMuted" />
+            <h2 className="mt-4 font-display text-2xl font-bold text-blu-ink">
               {tx('Be among the founding employers on Blu')}
             </h2>
-            <p className="mx-auto mt-3 max-w-lg text-base text-[#525866]">
+            <p className="mx-auto mt-3 max-w-lg text-base text-blu-inkSecondary">
               {tx('No companies match your current filter yet. Register your organization to publish domestic skilled vacancies, verify employee affiliations, and discover NVQ talent.')}
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
                 href="/companies/register"
-                className="inline-flex min-h-[48px] items-center rounded-full bg-[#0055FF] px-7 py-3 text-sm font-semibold text-white hover:bg-[#0044CC]"
+                className="inline-flex min-h-[48px] items-center rounded-full bg-blu-electric px-7 py-3 text-sm font-semibold text-white hover:bg-blu-electricHover"
               >
                 {tx('Register Company Free')}
               </Link>
               <Link
                 href="/jobs"
-                className="inline-flex min-h-[48px] items-center rounded-full border border-[#D2D2D7] bg-white px-7 py-3 text-sm font-semibold text-[#111318] hover:border-[#111318]"
+                className="inline-flex min-h-[48px] items-center rounded-full border border-blu-borderStrong bg-white px-7 py-3 text-sm font-semibold text-blu-ink hover:border-blu-ink"
               >
                 {tx('Browse Open Opportunities')}
               </Link>
@@ -148,7 +148,7 @@ export default async function CompaniesDirectoryPage({
               <Link
                 key={company.id}
                 href={`/company/${company.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-7 transition duration-200 hover:-translate-y-0.5 hover:border-[#252830] hover:shadow-[0_18px_40px_-20px_rgba(17,19,24,0.18)]"
+                className="group flex flex-col justify-between rounded-2xl border border-blu-border bg-white p-6 sm:p-7 transition duration-200 hover:-translate-y-0.5 hover:border-blu-charcoal3 hover:shadow-[0_18px_40px_-20px_rgba(17,19,24,0.18)]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -157,26 +157,26 @@ export default async function CompaniesDirectoryPage({
                         <img
                           src={company.logo_url}
                           alt={company.name}
-                          className="h-14 w-14 shrink-0 rounded-xl border border-[#E5E7EB] object-cover"
+                          className="h-14 w-14 shrink-0 rounded-xl border border-blu-border object-cover"
                         />
                       ) : (
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#1D212A] font-display text-base font-bold text-white">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blu-charcoal2 font-display text-base font-bold text-white">
                           {company.name.slice(0, 2).toUpperCase()}
                         </div>
                       )}
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h2 className="truncate font-display text-lg font-bold text-[#111318] group-hover:text-[#0055FF]">
+                          <h2 className="truncate font-display text-lg font-bold text-blu-ink group-hover:text-blu-electric">
                             {company.name}
                           </h2>
                           {company.is_verified && (
                             <BadgeCheck
-                              className="h-[18px] w-[18px] shrink-0 text-[#0055FF]"
+                              className="h-[18px] w-[18px] shrink-0 text-blu-electric"
                               aria-label={tx('Verified Employer')}
                             />
                           )}
                         </div>
-                        <p className="truncate text-sm text-[#525866]">
+                        <p className="truncate text-sm text-blu-inkSecondary">
                           {company.industry || tx('Skilled Industry Employer')}
                         </p>
                       </div>
@@ -184,20 +184,20 @@ export default async function CompaniesDirectoryPage({
                   </div>
 
                   {company.tagline && (
-                    <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-[#374151]">
+                    <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-blu-inkSecondary">
                       {company.tagline}
                     </p>
                   )}
 
-                  <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-[#525866]">
+                  <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-blu-inkSecondary">
                     {company.district && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F6F2] px-3 py-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5">
                         <MapPin className="h-3.5 w-3.5" />
                         {tx(company.district)}
                       </span>
                     )}
                     {company.company_size && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F6F2] px-3 py-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5">
                         <Users className="h-3.5 w-3.5" />
                         {tx('{0} staff', [company.company_size])}
                       </span>
@@ -205,8 +205,8 @@ export default async function CompaniesDirectoryPage({
                     <span
                       className={`rounded-full px-3 py-1.5 font-semibold ${
                         company.is_verified
-                          ? 'bg-[#0055FF]/10 text-[#0055FF]'
-                          : 'bg-[#F5F5F7] text-[#6E6E73]'
+                          ? 'bg-blu-electric/10 text-blu-electric'
+                          : 'bg-blu-iceSubtle text-blu-inkMuted'
                       }`}
                     >
                       {company.is_verified ? tx('Verified Employer') : tx('Self-Declared')}
@@ -214,12 +214,12 @@ export default async function CompaniesDirectoryPage({
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-[#F0F0F2] pt-4 text-sm">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#111318]">
-                    <Briefcase className="h-4 w-4 text-[#0055FF]" />
+                <div className="mt-6 flex items-center justify-between border-t border-blu-iceSubtle pt-4 text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-blu-ink">
+                    <Briefcase className="h-4 w-4 text-blu-electric" />
                     {company.active_jobs_count === 1 ? tx('1 open role') : tx('{0} open roles', [company.active_jobs_count])}
                   </span>
-                  <span className="font-semibold text-[#0055FF]">{tx('View Company →')}</span>
+                  <span className="font-semibold text-blu-electric">{tx('View Company →')}</span>
                 </div>
               </Link>
             ))}

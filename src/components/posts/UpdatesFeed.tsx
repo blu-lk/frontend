@@ -32,14 +32,14 @@ export function UpdatesFeed({
         <PostComposer asTeam={asTeam} startClosed onPosted={() => setReloadKey((k) => k + 1)} />
       ) : (
         !loading && (
-          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#111318] p-5 text-white sm:p-6">
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-blu-charcoal p-5 text-white sm:p-6">
             <div className="min-w-0 flex-1 basis-56">
               <h2 className="font-display text-lg font-bold">{tx('Show people what you can do')}</h2>
-              <p className="mt-1 text-sm text-[#CBD5E1]">{tx('Share photos of your work so employers can find you.')}</p>
+              <p className="mt-1 text-sm text-blu-darkSecondary">{tx('Share photos of your work so employers can find you.')}</p>
             </div>
             <Link
               href={user ? '/onboarding' : '/dashboard?tab=posts'}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#0055FF] px-5 text-sm font-semibold text-white hover:bg-[#1A68FF]"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-blu-electric px-5 text-sm font-semibold text-white hover:bg-[#1A68FF]"
             >
               {tx('Share your work')}
             </Link>
@@ -47,12 +47,12 @@ export function UpdatesFeed({
         )
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="min-w-0 break-words font-display text-lg font-bold text-[#111318]">
+        <h2 className="min-w-0 break-words font-display text-lg font-bold text-blu-ink">
           {filters.q ? tx('Results for “{0}”', [filters.q]) : tradeName || tx('Latest posts')}
-          {filters.q && tradeName && <span className="font-normal text-[#525866]"> · {tradeName}</span>}
+          {filters.q && tradeName && <span className="font-normal text-blu-inkSecondary"> · {tradeName}</span>}
         </h2>
         {filtered && (
-          <Link href="/updates" scroll={false} className="text-sm font-semibold text-[#0055FF] hover:underline">
+          <Link href="/updates" scroll={false} className="text-sm font-semibold text-blu-electric hover:underline">
             {tx('Show all posts')}
           </Link>
         )}

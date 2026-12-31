@@ -49,31 +49,31 @@ export default async function PublicPortfolioProjectPage({
   const galleryPhotos = project.media.filter((m) => m.role !== 'before' && m.role !== 'after');
 
   return (
-    <div className="bg-[#F7F6F2] py-10 lg:py-16">
+    <div className="bg-blu-warm py-10 lg:py-16">
       <div className="blu-container max-w-4xl space-y-6">
         {project.professional && (
           <Link
             href={`/in/${project.professional.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-inkSecondary hover:text-blu-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {tx("Back to {0}'s profile", [project.professional.name])}
           </Link>
         )}
 
-        <article className="rounded-3xl border border-[#E5E7EB] bg-white p-6 sm:p-10">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0055FF]">
+        <article className="rounded-3xl border border-blu-border bg-white p-6 sm:p-10">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-blu-electric">
             {project.trade_category && <span>{project.trade_category.name}</span>}
             {project.has_before_after && (
-              <span className="rounded-full bg-[#0055FF]/10 px-2.5 py-0.5">{tx('Before & After')}</span>
+              <span className="rounded-full bg-blu-electric/10 px-2.5 py-0.5">{tx('Before & After')}</span>
             )}
           </div>
 
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-blu-ink sm:text-4xl">
             {project.title}
           </h1>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#525866]">
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-blu-inkSecondary">
             {project.district && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" />
@@ -105,7 +105,7 @@ export default async function PublicPortfolioProjectPage({
               {galleryPhotos.map((m) => (
                 <figure
                   key={m.id}
-                  className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]"
+                  className="overflow-hidden rounded-2xl border border-blu-border bg-blu-warm"
                 >
                   {m.url && (
                     <img
@@ -115,7 +115,7 @@ export default async function PublicPortfolioProjectPage({
                     />
                   )}
                   {m.caption && (
-                    <figcaption className="px-3.5 py-2 text-xs text-[#525866]">
+                    <figcaption className="px-3.5 py-2 text-xs text-blu-inkSecondary">
                       {m.caption}
                     </figcaption>
                   )}
@@ -125,21 +125,21 @@ export default async function PublicPortfolioProjectPage({
           )}
 
           {project.description && (
-            <div className="mt-7 border-t border-[#E5E7EB] pt-6">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#525866]">
+            <div className="mt-7 border-t border-blu-border pt-6">
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-blu-inkSecondary">
                 {tx('Project Scope & Craftsmanship')}
               </h2>
-              <p className="mt-2.5 whitespace-pre-line text-[15px] leading-[1.75] text-[#252830]">
+              <p className="mt-2.5 whitespace-pre-line text-[15px] leading-[1.75] text-blu-charcoal3">
                 {project.description}
               </p>
             </div>
           )}
 
           {(project.tools_materials.length > 0 || project.skills_used.length > 0) && (
-            <div className="mt-6 grid gap-5 border-t border-[#E5E7EB] pt-6 sm:grid-cols-2">
+            <div className="mt-6 grid gap-5 border-t border-blu-border pt-6 sm:grid-cols-2">
               {project.tools_materials.length > 0 && (
                 <div>
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#525866]">
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blu-inkSecondary">
                     <Wrench className="h-3.5 w-3.5" />
                     {tx('Materials & Tools')}
                   </h3>
@@ -147,7 +147,7 @@ export default async function PublicPortfolioProjectPage({
                     {project.tools_materials.map((t) => (
                       <span
                         key={t}
-                        className="rounded-lg bg-[#F7F6F2] px-2.5 py-1 text-xs font-medium text-[#111318]"
+                        className="rounded-lg bg-blu-warm px-2.5 py-1 text-xs font-medium text-blu-ink"
                       >
                         {t}
                       </span>
@@ -157,14 +157,14 @@ export default async function PublicPortfolioProjectPage({
               )}
               {project.skills_used.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#525866]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-blu-inkSecondary">
                     {tx('Skills Demonstrated')}
                   </h3>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {project.skills_used.map((s) => (
                       <span
                         key={s}
-                        className="rounded-full bg-[#0055FF]/10 px-3 py-1 text-xs font-semibold text-[#0055FF]"
+                        className="rounded-full bg-blu-electric/10 px-3 py-1 text-xs font-semibold text-blu-electric"
                       >
                         {s}
                       </span>
@@ -177,7 +177,7 @@ export default async function PublicPortfolioProjectPage({
 
           {/* Author Attribution Band */}
           {project.professional && (
-            <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl bg-[#111318] p-5 text-white sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl bg-blu-charcoal p-5 text-white sm:flex-row sm:items-center">
               <div className="flex items-center gap-3.5">
                 {project.professional.avatar_url ? (
                   <img
@@ -186,7 +186,7 @@ export default async function PublicPortfolioProjectPage({
                     className="h-12 w-12 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0055FF] font-display text-sm font-bold text-white">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blu-electric font-display text-sm font-bold text-white">
                     {project.professional.name.slice(0, 2).toUpperCase()}
                   </div>
                 )}
@@ -199,14 +199,14 @@ export default async function PublicPortfolioProjectPage({
                       <BadgeCheck className="h-4 w-4 text-[#3B82F6]" />
                     )}
                   </div>
-                  <p className="text-xs text-[#9CA3AF]">
+                  <p className="text-xs text-blu-darkMuted">
                     {project.professional.headline || project.professional.district}
                   </p>
                 </div>
               </div>
               <Link
                 href={`/in/${project.professional.slug}`}
-                className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111318] transition hover:bg-[#0055FF] hover:text-white"
+                className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-semibold text-blu-ink transition hover:bg-blu-electric hover:text-white"
               >
                 {tx('View Full Profile')}
               </Link>

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth';
 import { LocaleProvider } from '@/lib/i18n';
@@ -7,9 +7,16 @@ import { SiteChrome } from '@/components/layout/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 
 const GOOGLE_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#19345F' },
+    { media: '(prefers-color-scheme: dark)', color: '#19345F' },
+  ],
+};
 
 export const metadata: Metadata = {
   title: {
@@ -81,8 +88,13 @@ export const metadata: Metadata = {
     'geo.placename': 'Colombo',
   },
   icons: {
-    icon: '/images/blu-logo.png',
-    apple: '/images/blu-logo.png',
+    icon: [
+      { url: '/images/blu-mark.svg', type: 'image/svg+xml' },
+      { url: '/images/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/images/favicon.png', sizes: '64x64', type: 'image/png' },
+    ],
+    apple: [{ url: '/images/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    shortcut: '/images/favicon.png',
   },
 };
 
@@ -92,13 +104,22 @@ const orgJsonLd = {
     {
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,
-      name: 'Blu',
-      alternateName: 'Blu Sri Lanka',
+      name: 'BLU',
+      alternateName: ['Blu', 'Blu Sri Lanka', 'BLU Sri Lanka'],
       legalName: 'Blu Innovations (Private) Limited',
       url: SITE_URL,
-      logo: `${SITE_URL}/images/blu-logo.png`,
+      logo: {
+        '@type': 'ImageObject',
+        '@id': `${SITE_URL}/#logo`,
+        url: `${SITE_URL}/images/icon-512.png`,
+        contentUrl: `${SITE_URL}/images/icon-512.png`,
+        width: 512,
+        height: 512,
+        caption: 'BLU Sri Lanka official monogram',
+      },
+      image: `${SITE_URL}/images/icon-512.png`,
       description:
-        'Sri Lanka professional network, proof-of-work portfolio platform, employer discovery, domestic careers, live 25-district hardware finder, and browser-native trade calculators for skilled tradespeople and NVQ graduates.',
+        'Sri Lanka professional network, proof-of-work portfolio platform, employer discovery, domestic careers, 25-district approved hardware supplier directory, and free browser-native trade calculators for skilled tradespeople and NVQ graduates.',
       email: 'support@blu.lk',
       telephone: '+94777934540',
       knowsAbout: [

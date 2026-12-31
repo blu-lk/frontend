@@ -52,18 +52,18 @@ export function ShareBar({ title, path, compact = false }: ShareBarProps) {
   }
 
   const btnCls =
-    'inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#0F1115] transition hover:border-[#3769E8] hover:text-[#3769E8]';
+    'inline-flex items-center justify-center gap-1.5 rounded-xl border border-blu-border bg-white px-3 py-2 text-xs font-semibold text-blu-charcoal transition hover:border-blu-electric hover:text-blu-electric';
 
   return (
     <>
     <button type="button" onClick={sharePhone} className={`${btnCls} min-h-[44px] shrink-0 px-4 !text-sm sm:!hidden`}>
-      {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Share2 className="h-4 w-4 text-[#3769E8]" />}
+      {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Share2 className="h-4 w-4 text-blu-electric" />}
       <span>{copied ? tx('Copied') : tx('Share')}</span>
     </button>
     <div className="hidden flex-wrap items-center gap-2 sm:flex">
       {!compact && (
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#6B7280] mr-1">
-          <Share2 className="h-3.5 w-3.5 text-[#3769E8]" />{' '}{tx('Share')}
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blu-inkMuted mr-1">
+          <Share2 className="h-3.5 w-3.5 text-blu-electric" />{' '}{tx('Share')}
         </span>
       )}
 
@@ -87,14 +87,14 @@ export function ShareBar({ title, path, compact = false }: ShareBarProps) {
       </button>
 
       <button type="button" onClick={() => openShare('x')} className={btnCls} title={tx('Share on X')}>
-        <svg className="h-3.5 w-3.5 fill-current text-[#0F1115]" viewBox="0 0 24 24" aria-hidden="true">
+        <svg className="h-3.5 w-3.5 fill-current text-blu-charcoal" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
         </svg>
         {!compact && <span>X</span>}
       </button>
 
       <button type="button" onClick={() => openShare('email')} className={btnCls} title={tx('Share via Email')}>
-        <Mail className="h-3.5 w-3.5 text-[#4B5563]" />
+        <Mail className="h-3.5 w-3.5 text-blu-inkSecondary" />
         {!compact && <span>{tx('Email')}</span>}
       </button>
 
@@ -102,7 +102,7 @@ export function ShareBar({ title, path, compact = false }: ShareBarProps) {
         {copied ? (
           <Check className="h-3.5 w-3.5 text-emerald-600" />
         ) : (
-          <Link2 className="h-3.5 w-3.5 text-[#4B5563]" />
+          <Link2 className="h-3.5 w-3.5 text-blu-inkSecondary" />
         )}
         <span>{copied ? tx('Copied') : tx('Copy link')}</span>
       </button>

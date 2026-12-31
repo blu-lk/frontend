@@ -8,7 +8,10 @@ import { readCurrentSession } from '@/lib/bff-session';
 import { getT } from '@/lib/i18n-server';
 import { PostPageView } from '@/components/posts/PostPageView';
 import { UpdatesRail } from '@/components/posts/UpdatesRail';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { WorkPost } from '@/types/pro';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
 export const dynamic = 'force-dynamic';
 
@@ -63,11 +66,55 @@ export default async function PostPage({ params }: Params) {
   const post = await loadPost(id);
   if (!post) notFound();
 
+  const isPublicPost =
+    post.visibility === 'public' && (!post.moderation_status || post.moderation_status === 'published');
+  const photo = resolveMediaUrl(post.media.find((m) => m.url)?.url);
+  const postJsonLd = isPublicPost
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': post.kind === 'article' ? 'Article' : 'SocialMediaPosting',
+            headline: post.title || `Work update by ${post.author.name}`,
+            articleBody: (post.body || '').slice(0, 500),
+            ...(photo ? { image: photo } : {}),
+            datePublished: post.created_at,
+            author: {
+              '@type': 'Person',
+              name: post.author.name,
+              ...(post.author.slug ? { url: `${SITE_URL}/in/${post.author.slug}` } : {}),
+            },
+            publisher: { '@id': `${SITE_URL}/#organization` },
+            mainEntityOfPage: `${SITE_URL}/updates/${post.id}`,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: post.kind === 'article' ? 'BLU Journal' : 'Work Updates',
+                item: `${SITE_URL}${post.kind === 'article' ? '/blog' : '/updates'}`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: post.title || `Work by ${post.author.name}`,
+                item: `${SITE_URL}/updates/${post.id}`,
+              },
+            ],
+          },
+        ],
+      }
+    : null;
+
   return (
-    <div className="bg-[#F7F6F2]">
+    <div className="bg-blu-warm">
+      {postJsonLd && <JsonLd data={postJsonLd} />}
       <div className="blu-container grid max-w-6xl gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="mx-auto w-full min-w-0 max-w-[720px]">
-        <Link href={post.kind === 'article' ? '/blog' : '/updates'} className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#525866] hover:text-[#111318]">
+        <Link href={post.kind === 'article' ? '/blog' : '/updates'} className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blu-inkSecondary hover:text-blu-ink">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {post.kind === 'article' ? tx('Blu Journal') : tx('All work updates')}
         </Link>

@@ -116,8 +116,8 @@ export function EmployerTeamPanel({
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-6">
-      <h2 className="font-display text-base font-bold text-[#111318]">
+    <div className="space-y-4 rounded-2xl border border-blu-border bg-white p-6">
+      <h2 className="font-display text-base font-bold text-blu-ink">
         {tx('Organization Team ({0})', [members.length])}
       </h2>
 
@@ -141,7 +141,7 @@ export function EmployerTeamPanel({
               <button
                 type="button"
                 onClick={() => navigator.clipboard.writeText(inviteLink).then(() => setCopied(true), () => {})}
-                className="rounded-full bg-[#111318] px-3.5 py-1.5 text-xs font-semibold text-white"
+                className="rounded-full bg-blu-charcoal px-3.5 py-1.5 text-xs font-semibold text-white"
               >
                 {copied ? tx('Copied') : tx('Copy link')}
               </button>
@@ -151,7 +151,7 @@ export function EmployerTeamPanel({
       )}
 
       {canManage && (
-        <form onSubmit={invite} className="grid gap-3 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-12">
+        <form onSubmit={invite} className="grid gap-3 rounded-xl bg-blu-warm p-4 sm:grid-cols-12">
           <input
             type="email"
             required
@@ -174,14 +174,14 @@ export function EmployerTeamPanel({
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] disabled:opacity-60 sm:col-span-3"
+            className="rounded-xl bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric disabled:opacity-60 sm:col-span-3"
           >
             {tx('Invite Member')}
           </button>
         </form>
       )}
 
-      <div className="divide-y divide-[#F0F0F2]">
+      <div className="divide-y divide-blu-iceSubtle">
         {members.map((m) => {
           const isSelf = m.user_id === currentUserId;
           const soleOwner = m.role === 'owner' && ownerCount === 1;
@@ -189,10 +189,10 @@ export function EmployerTeamPanel({
           return (
             <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
               <div className="min-w-0">
-                <p className="font-bold text-[#111318]">
+                <p className="font-bold text-blu-ink">
                   {m.user?.name || tx('User #{0}', [m.user_id])} {isSelf && tx('(you)')}
                 </p>
-                <p className="break-all text-[#6E6E73]">{m.user?.email}</p>
+                <p className="break-all text-blu-inkMuted">{m.user?.email}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {editable ? (
@@ -209,7 +209,7 @@ export function EmployerTeamPanel({
                     <option value="member">{tx('Member')}</option>
                   </select>
                 ) : (
-                  <span className="rounded-full bg-[#F7F6F2] px-3 py-1 font-bold uppercase text-[#111318]">
+                  <span className="rounded-full bg-blu-warm px-3 py-1 font-bold uppercase text-blu-ink">
                     {tx(m.role)}
                   </span>
                 )}
@@ -239,15 +239,15 @@ export function EmployerTeamPanel({
         })}
       </div>
       {isOwner && ownerCount === 1 && (
-        <p className="text-xs text-[#6E6E73]">
+        <p className="text-xs text-blu-inkMuted">
           {tx('You are the only owner. To leave, first make another member an owner. To close the company, go to Settings.')}
         </p>
       )}
 
       {canManage && invitations.length > 0 && (
-        <div className="border-t border-[#E5E7EB] pt-4">
-          <h3 className="text-xs font-bold text-[#111318]">{tx('Invitations waiting for an answer')}</h3>
-          <div className="divide-y divide-[#F0F0F2]">
+        <div className="border-t border-blu-border pt-4">
+          <h3 className="text-xs font-bold text-blu-ink">{tx('Invitations waiting for an answer')}</h3>
+          <div className="divide-y divide-blu-iceSubtle">
             {invitations.map((inv) => (
               <div key={inv.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
                 <span className="break-all">
@@ -262,7 +262,7 @@ export function EmployerTeamPanel({
                       return tx('Invitation cancelled.');
                     })
                   }
-                  className="rounded-full border border-[#D2D2D7] px-3 py-1 font-semibold text-[#111318]"
+                  className="rounded-full border border-blu-borderStrong px-3 py-1 font-semibold text-blu-ink"
                 >
                   {tx('Cancel invitation')}
                 </button>

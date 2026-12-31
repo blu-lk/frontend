@@ -8,7 +8,7 @@ const VARIANT_CLASSES: Record<CardVariant, string> = {
   charcoal: 'rounded-panel border border-white/10 bg-blu-charcoal text-blu-darkInk',
   charcoalElevated: 'rounded-panel border border-white/12 bg-blu-charcoal2 text-blu-darkInk',
   interactive:
-    'rounded-panel border border-blu-border bg-blu-surface text-blu-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-blu-charcoal hover:shadow-blu-soft',
+    'blu-hover-lift rounded-panel border border-blu-border bg-blu-surface text-blu-ink transition-[transform,border-color,box-shadow] duration-200 hover:border-blu-electric hover:shadow-blu-soft',
 };
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {

@@ -266,7 +266,7 @@ function safePdfText(value: string): string {
 function categoryColor(cat: ApplianceCategory): string {
   switch (cat) {
     case 'cooling':
-      return '#0055FF';
+      return '#3268C6';
     case 'heating':
       return '#E11D48';
     case 'kitchen':
@@ -573,7 +573,7 @@ export default function SriLankaElectricityCalculatorPage() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] transition hover:border-[#1D1D1F]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3.5 py-2 text-xs font-semibold text-blu-ink transition hover:border-blu-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {tx('Reset')}
@@ -582,7 +582,7 @@ export default function SriLankaElectricityCalculatorPage() {
             type="button"
             onClick={handleDownloadReportPdf}
             disabled={exporting}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0044CC] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white transition hover:bg-blu-electricHover disabled:opacity-60"
           >
             <Download className="h-3.5 w-3.5" />
             {exporting ? tx('Generating PDF...') : tx('Download Energy Report PDF')}
@@ -594,15 +594,15 @@ export default function SriLankaElectricityCalculatorPage() {
         {/* LEFT COLUMN: Controls & Appliance Builder */}
         <div className="space-y-5 lg:col-span-7">
           {/* Mode Segmented Switcher + Billing Days */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E5EA] bg-white p-4">
-            <div className="inline-flex rounded-full bg-[#F5F5F7] p-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blu-border bg-white p-4">
+            <div className="inline-flex rounded-full bg-blu-iceSubtle p-1">
               <button
                 type="button"
                 onClick={() => setMode('builder')}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   mode === 'builder'
-                    ? 'bg-[#1D1D1F] text-white shadow-sm'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    ? 'bg-blu-charcoal text-white shadow-sm'
+                    : 'text-blu-inkMuted hover:text-blu-ink'
                 }`}
               >
                 {tx('Home Appliance Builder')}
@@ -612,22 +612,22 @@ export default function SriLankaElectricityCalculatorPage() {
                 onClick={() => setMode('quick')}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   mode === 'quick'
-                    ? 'bg-[#1D1D1F] text-white shadow-sm'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    ? 'bg-blu-charcoal text-white shadow-sm'
+                    : 'text-blu-inkMuted hover:text-blu-ink'
                 }`}
               >
                 {tx('Quick Units (kWh)')}
               </button>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
+            <div className="flex items-center gap-2 text-xs text-blu-inkMuted">
               <button
                 type="button"
                 onClick={() => setShowRateEditor((v) => !v)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold transition ${
                   showRateEditor
-                    ? 'border-[#0055FF] bg-[#0055FF]/5 text-[#0055FF]'
-                    : 'border-[#E5E5EA] text-[#1D1D1F] hover:border-[#1D1D1F]'
+                    ? 'border-blu-electric bg-blu-electric/5 text-blu-electric'
+                    : 'border-blu-border text-blu-ink hover:border-blu-ink'
                 }`}
               >
                 <Sliders className="h-3.5 w-3.5" />
@@ -638,22 +638,22 @@ export default function SriLankaElectricityCalculatorPage() {
 
           {/* Optional Editable CEB Tariff Rates Panel */}
           {showRateEditor && (
-            <div className="rounded-2xl border border-[#0055FF]/20 bg-white p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
+            <div className="rounded-2xl border border-blu-electric/20 bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blu-border pb-3">
                 <div>
-                  <h2 className="text-sm font-bold text-[#1D1D1F]">
+                  <h2 className="text-sm font-bold text-blu-ink">
                     {tx('Reference Sri Lanka CEB Domestic Rates (LKR / kWh)')}
                   </h2>
-                  <p className="text-xs text-[#6E6E73]">
+                  <p className="text-xs text-blu-inkMuted">
                     {tx('Pre-filled with reference domestic slabs. Adjust any slab rate if CEB updates tariffs.')}
                   </p>
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-blu-ink">
                   <input
                     type="checkbox"
                     checked={includeSscl}
                     onChange={(e) => setIncludeSscl(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[#0055FF]"
+                    className="h-4 w-4 rounded accent-blu-electric"
                   />
                   {tx('Include {0}% SSCL', [rates.ssclPercent])}
                 </label>
@@ -679,7 +679,7 @@ export default function SriLankaElectricityCalculatorPage() {
                   ] as [keyof TariffRates, string][]
                 ).map(([key, label]) => (
                   <label key={key} className="block">
-                    <span className="text-[11px] font-semibold text-[#6E6E73]">{tx(label)}</span>
+                    <span className="text-[11px] font-semibold text-blu-inkMuted">{tx(label)}</span>
                     <input
                       type="number"
                       step="0.5"
@@ -698,21 +698,21 @@ export default function SriLankaElectricityCalculatorPage() {
 
           {mode === 'quick' ? (
             /* QUICK UNITS SLIDER PANEL */
-            <div className="rounded-2xl border border-[#E5E5EA] bg-white p-6">
+            <div className="rounded-2xl border border-blu-border bg-white p-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-blu-inkMuted">
                     {tx('Monthly Electricity Usage')}
                   </span>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="font-display text-4xl font-extrabold tracking-tight text-[#1D1D1F] tabular-nums">
+                    <span className="font-display text-4xl font-extrabold tracking-tight text-blu-ink tabular-nums">
                       {quickUnits}
                     </span>
-                    <span className="text-sm font-semibold text-[#6E6E73]">{tx('kWh / month')}</span>
+                    <span className="text-sm font-semibold text-blu-inkMuted">{tx('kWh / month')}</span>
                   </div>
                 </div>
                 <div className="w-32">
-                  <label className="text-[11px] font-semibold text-[#6E6E73]">{tx('Exact kWh')}</label>
+                  <label className="text-[11px] font-semibold text-blu-inkMuted">{tx('Exact kWh')}</label>
                   <input
                     type="number"
                     min={0}
@@ -732,9 +732,9 @@ export default function SriLankaElectricityCalculatorPage() {
                   step={5}
                   value={Math.min(600, quickUnits)}
                   onChange={(e) => setQuickUnits(Number(e.target.value))}
-                  className="h-2 w-full cursor-pointer appearance-none rounded-full bg-[#E5E5EA] accent-[#0055FF]"
+                  className="h-2 w-full cursor-pointer appearance-none rounded-full bg-blu-border accent-blu-electric"
                 />
-                <div className="mt-2 flex justify-between text-[11px] font-medium text-[#6E6E73] tabular-nums">
+                <div className="mt-2 flex justify-between text-[11px] font-medium text-blu-inkMuted tabular-nums">
                   <span>{tx('0 kWh')}</span>
                   <span>{tx('60 kWh')}</span>
                   <span>{tx('120 kWh')}</span>
@@ -744,8 +744,8 @@ export default function SriLankaElectricityCalculatorPage() {
                 </div>
               </div>
 
-              <div className="mt-6 border-t border-[#E5E5EA] pt-5">
-                <p className="text-xs font-semibold text-[#6E6E73]">{tx('Typical Sri Lankan Households')}</p>
+              <div className="mt-6 border-t border-blu-border pt-5">
+                <p className="text-xs font-semibold text-blu-inkMuted">{tx('Typical Sri Lankan Households')}</p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   {HOUSEHOLD_PRESETS.map((preset) => (
                     <button
@@ -754,12 +754,12 @@ export default function SriLankaElectricityCalculatorPage() {
                       onClick={() => setQuickUnits(preset.kwh)}
                       className={`rounded-xl border p-3 text-left transition ${
                         quickUnits === preset.kwh
-                          ? 'border-[#0055FF] bg-[#0055FF]/5'
-                          : 'border-[#E5E5EA] bg-[#F5F5F7]/60 hover:border-[#1D1D1F]'
+                          ? 'border-blu-electric bg-blu-electric/5'
+                          : 'border-blu-border bg-blu-iceSubtle/60 hover:border-blu-ink'
                       }`}
                     >
-                      <div className="text-xs font-bold text-[#1D1D1F]">{tx(preset.label)}</div>
-                      <div className="mt-0.5 text-[11px] font-semibold text-[#6E6E73] tabular-nums">
+                      <div className="text-xs font-bold text-blu-ink">{tx(preset.label)}</div>
+                      <div className="mt-0.5 text-[11px] font-semibold text-blu-inkMuted tabular-nums">
                         {tx(preset.sub)}
                       </div>
                     </button>
@@ -769,15 +769,15 @@ export default function SriLankaElectricityCalculatorPage() {
             </div>
           ) : (
             /* HOME APPLIANCE ENERGY BUILDER */
-            <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
+            <div className="rounded-2xl border border-blu-border bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blu-border pb-4">
                 <div>
-                  <h2 className="text-base font-bold text-[#1D1D1F]">{tx('Home Appliances Load Audit')}</h2>
-                  <p className="text-xs text-[#6E6E73]">
+                  <h2 className="text-base font-bold text-blu-ink">{tx('Home Appliances Load Audit')}</h2>
+                  <p className="text-xs text-blu-inkMuted">
                     {tx('Toggle appliances, set wattage and daily hours to calculate your exact CEB bill.')}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 rounded-full bg-[#F5F5F7] px-3 py-1.5 text-xs font-semibold text-[#1D1D1F]">
+                <div className="flex items-center gap-2 rounded-full bg-blu-iceSubtle px-3 py-1.5 text-xs font-semibold text-blu-ink">
                   <span>{tx('Cycle:')}</span>
                   <input
                     type="number"
@@ -786,13 +786,13 @@ export default function SriLankaElectricityCalculatorPage() {
                     max={60}
                     value={billingDays}
                     onChange={(e) => setBillingDays(Math.max(1, Math.min(60, Number(e.target.value) || 30)))}
-                    className="w-10 bg-transparent text-center font-bold text-[#0055FF] outline-none tabular-nums"
+                    className="w-10 bg-transparent text-center font-bold text-blu-electric outline-none tabular-nums"
                   />
-                  <span className="text-[#6E6E73]">{tx('days')}</span>
+                  <span className="text-blu-inkMuted">{tx('days')}</span>
                 </div>
               </div>
 
-              <div className="mt-3 divide-y divide-[#F0F0F2]">
+              <div className="mt-3 divide-y divide-blu-iceSubtle">
                 {applianceBreakdowns.map((item) => (
                   <div
                     key={item.id}
@@ -807,8 +807,8 @@ export default function SriLankaElectricityCalculatorPage() {
                         aria-label={tx('Toggle {0}', [tx(item.name)])}
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
                           item.enabled
-                            ? 'border-[#0055FF] bg-[#0055FF] text-white'
-                            : 'border-[#D1D5DB] bg-white'
+                            ? 'border-blu-electric bg-blu-electric text-white'
+                            : 'border-blu-darkSecondary bg-white'
                         }`}
                       >
                         {item.enabled && <Check className="h-3.5 w-3.5" />}
@@ -819,9 +819,9 @@ export default function SriLankaElectricityCalculatorPage() {
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: categoryColor(item.category) }}
                           />
-                          <span className="text-sm font-semibold text-[#1D1D1F]">{tx(item.name)}</span>
+                          <span className="text-sm font-semibold text-blu-ink">{tx(item.name)}</span>
                         </div>
-                        <span className="text-[11px] font-medium text-[#6E6E73] tabular-nums">
+                        <span className="text-[11px] font-medium text-blu-inkMuted tabular-nums">
                           {item.enabled
                             ? tx('{0} kWh / {1}d', [item.monthlyKwh.toFixed(1), billingDays])
                             : tx('Excluded from estimate')}
@@ -830,7 +830,7 @@ export default function SriLankaElectricityCalculatorPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 pl-8 sm:pl-0">
-                      <label className="flex items-center gap-1 rounded-lg bg-[#F5F5F7] px-2 py-1 text-[11px] text-[#6E6E73]">
+                      <label className="flex items-center gap-1 rounded-lg bg-blu-iceSubtle px-2 py-1 text-[11px] text-blu-inkMuted">
                         <input
                           type="number"
                           min={1}
@@ -839,11 +839,11 @@ export default function SriLankaElectricityCalculatorPage() {
                           onChange={(e) =>
                             updateAppliance(item.id, { watts: Math.max(1, Number(e.target.value) || 0) })
                           }
-                          className="w-12 bg-transparent text-right font-bold text-[#1D1D1F] outline-none tabular-nums"
+                          className="w-12 bg-transparent text-right font-bold text-blu-ink outline-none tabular-nums"
                         />
                         <span>W</span>
                       </label>
-                      <label className="flex items-center gap-1 rounded-lg bg-[#F5F5F7] px-2 py-1 text-[11px] text-[#6E6E73]">
+                      <label className="flex items-center gap-1 rounded-lg bg-blu-iceSubtle px-2 py-1 text-[11px] text-blu-inkMuted">
                         <span>x</span>
                         <input
                           type="number"
@@ -853,10 +853,10 @@ export default function SriLankaElectricityCalculatorPage() {
                           onChange={(e) =>
                             updateAppliance(item.id, { qty: Math.max(1, Number(e.target.value) || 1) })
                           }
-                          className="w-8 bg-transparent text-center font-bold text-[#1D1D1F] outline-none tabular-nums"
+                          className="w-8 bg-transparent text-center font-bold text-blu-ink outline-none tabular-nums"
                         />
                       </label>
-                      <label className="flex items-center gap-1 rounded-lg bg-[#F5F5F7] px-2 py-1 text-[11px] text-[#6E6E73]">
+                      <label className="flex items-center gap-1 rounded-lg bg-blu-iceSubtle px-2 py-1 text-[11px] text-blu-inkMuted">
                         <input
                           type="number"
                           step="0.5"
@@ -868,7 +868,7 @@ export default function SriLankaElectricityCalculatorPage() {
                               hoursPerDay: Math.max(0.1, Math.min(24, Number(e.target.value) || 0.5)),
                             })
                           }
-                          className="w-10 bg-transparent text-right font-bold text-[#1D1D1F] outline-none tabular-nums"
+                          className="w-10 bg-transparent text-right font-bold text-blu-ink outline-none tabular-nums"
                         />
                         <span>h/d</span>
                       </label>
@@ -876,7 +876,7 @@ export default function SriLankaElectricityCalculatorPage() {
                         type="button"
                         onClick={() => removeAppliance(item.id)}
                         aria-label={tx('Remove {0}', [tx(item.name)])}
-                        className="rounded-lg p-1.5 text-[#9CA3AF] transition hover:bg-red-50 hover:text-red-600"
+                        className="rounded-lg p-1.5 text-blu-darkMuted transition hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -888,7 +888,7 @@ export default function SriLankaElectricityCalculatorPage() {
               {/* Add Custom Appliance Row */}
               <form
                 onSubmit={handleAddAppliance}
-                className="mt-4 grid gap-2 rounded-xl bg-[#F5F5F7] p-3 sm:grid-cols-12"
+                className="mt-4 grid gap-2 rounded-xl bg-blu-iceSubtle p-3 sm:grid-cols-12"
               >
                 <input
                   type="text"
@@ -896,7 +896,7 @@ export default function SriLankaElectricityCalculatorPage() {
                   placeholder={tx('Add appliance (e.g. EV Charger, Rice Cooker)')}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] sm:col-span-5"
+                  className="rounded-lg border border-blu-border bg-white px-3 py-2 text-xs text-blu-ink outline-none focus:border-blu-electric sm:col-span-5"
                 />
                 <input
                   type="number"
@@ -905,7 +905,7 @@ export default function SriLankaElectricityCalculatorPage() {
                   placeholder={tx('Watts')}
                   value={newWatts}
                   onChange={(e) => setNewWatts(e.target.value)}
-                  className="rounded-lg border border-[#E5E5EA] bg-white px-2.5 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] tabular-nums sm:col-span-2"
+                  className="rounded-lg border border-blu-border bg-white px-2.5 py-2 text-xs text-blu-ink outline-none focus:border-blu-electric tabular-nums sm:col-span-2"
                 />
                 <input
                   type="number"
@@ -916,13 +916,13 @@ export default function SriLankaElectricityCalculatorPage() {
                   placeholder={tx('Hrs/day')}
                   value={newHours}
                   onChange={(e) => setNewHours(e.target.value)}
-                  className="rounded-lg border border-[#E5E5EA] bg-white px-2.5 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] tabular-nums sm:col-span-2"
+                  className="rounded-lg border border-blu-border bg-white px-2.5 py-2 text-xs text-blu-ink outline-none focus:border-blu-electric tabular-nums sm:col-span-2"
                 />
                 <select
                   aria-label={tx('Custom appliance category')}
                   value={newCat}
                   onChange={(e) => setNewCat(e.target.value as ApplianceCategory)}
-                  className="rounded-lg border border-[#E5E5EA] bg-white px-2 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#0055FF] sm:col-span-2"
+                  className="rounded-lg border border-blu-border bg-white px-2 py-2 text-xs text-blu-ink outline-none focus:border-blu-electric sm:col-span-2"
                 >
                   <option value="cooling">{tx('Cooling')}</option>
                   <option value="heating">{tx('Heating')}</option>
@@ -932,7 +932,7 @@ export default function SriLankaElectricityCalculatorPage() {
                 </select>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center rounded-lg bg-[#1D1D1F] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#0055FF] sm:col-span-1"
+                  className="inline-flex items-center justify-center rounded-lg bg-blu-charcoal px-3 py-2 text-xs font-semibold text-white transition hover:bg-blu-electric sm:col-span-1"
                   title={tx('Add appliance')}
                 >
                   <Plus className="h-4 w-4" />
@@ -943,10 +943,10 @@ export default function SriLankaElectricityCalculatorPage() {
 
           {/* Appliance Energy Share Visual Bar Chart */}
           {mode === 'builder' && sortedEnabledAppliances.length > 0 && (
-            <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
+            <div className="rounded-2xl border border-blu-border bg-white p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#1D1D1F]">{tx('Energy Share by Appliance')}</h3>
-                <span className="text-xs font-semibold text-[#6E6E73] tabular-nums">
+                <h3 className="text-sm font-bold text-blu-ink">{tx('Energy Share by Appliance')}</h3>
+                <span className="text-xs font-semibold text-blu-inkMuted tabular-nums">
                   {tx('{0} kWh total', [activeTotalKwh.toFixed(1)])}
                 </span>
               </div>
@@ -957,14 +957,14 @@ export default function SriLankaElectricityCalculatorPage() {
                   return (
                     <div key={item.id}>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#1D1D1F]">{tx(item.name)}</span>
-                        <span className="font-semibold text-[#6E6E73] tabular-nums">
+                        <span className="font-semibold text-blu-ink">{tx(item.name)}</span>
+                        <span className="font-semibold text-blu-inkMuted tabular-nums">
                           {tx('{0} kWh ({1}%) · ~{2}', [item.monthlyKwh.toFixed(1), pct.toFixed(0), tx(formatLkr(approxLkr))])}
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#F5F5F7]">
+                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-blu-iceSubtle">
                         <div
-                          className="h-full rounded-full transition-all duration-300"
+                          className="h-full rounded-full transition-[width] duration-300"
                           style={{
                             width: `${Math.max(3, pct)}%`,
                             backgroundColor: categoryColor(item.category),
@@ -982,7 +982,7 @@ export default function SriLankaElectricityCalculatorPage() {
         {/* RIGHT COLUMN: Live Bill Card + Slabs + AC Efficiency Simulator */}
         <div className="space-y-5 lg:col-span-5">
           {/* Obsidian Hero Bill Summary */}
-          <div className="rounded-3xl bg-[#111318] p-6 text-white shadow-sm">
+          <div className="rounded-3xl bg-blu-charcoal p-6 text-white shadow-sm">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/85">
                 <Zap className="h-3.5 w-3.5 text-[#3B82F6]" />
@@ -1021,77 +1021,77 @@ export default function SriLankaElectricityCalculatorPage() {
           </div>
 
           {/* Progressive Slab Breakdown Table */}
-          <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
-            <h3 className="text-sm font-bold text-[#1D1D1F]">{tx('Tariff Slab Breakdown')}</h3>
+          <div className="rounded-2xl border border-blu-border bg-white p-5">
+            <h3 className="text-sm font-bold text-blu-ink">{tx('Tariff Slab Breakdown')}</h3>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E5E5EA] text-[11px] font-semibold text-[#6E6E73]">
+                  <tr className="border-b border-blu-border text-[11px] font-semibold text-blu-inkMuted">
                     <th className="pb-2">{tx('Slab')}</th>
                     <th className="pb-2 text-right">{tx('kWh')}</th>
                     <th className="pb-2 text-right">{tx('Rate')}</th>
                     <th className="pb-2 text-right">{tx('LKR')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F0F0F2] tabular-nums">
+                <tbody className="divide-y divide-blu-iceSubtle tabular-nums">
                   {bill.slabs.map((slab) => (
                     <tr key={slab.label}>
-                      <td className="py-2 font-medium text-[#1D1D1F]">{tx(slab.label)}</td>
-                      <td className="py-2 text-right text-[#6E6E73]">{slab.units.toFixed(1)}</td>
-                      <td className="py-2 text-right text-[#6E6E73]">{slab.rate.toFixed(0)}</td>
-                      <td className="py-2 text-right font-semibold text-[#1D1D1F]">
+                      <td className="py-2 font-medium text-blu-ink">{tx(slab.label)}</td>
+                      <td className="py-2 text-right text-blu-inkMuted">{slab.units.toFixed(1)}</td>
+                      <td className="py-2 text-right text-blu-inkMuted">{slab.rate.toFixed(0)}</td>
+                      <td className="py-2 text-right font-semibold text-blu-ink">
                         {Math.round(slab.amount).toLocaleString('en-LK')}
                       </td>
                     </tr>
                   ))}
                   <tr>
-                    <td className="py-2 text-[#6E6E73]" colSpan={3}>
+                    <td className="py-2 text-blu-inkMuted" colSpan={3}>
                       {tx('Fixed Monthly Charge')}
                     </td>
-                    <td className="py-2 text-right font-semibold text-[#1D1D1F]">
+                    <td className="py-2 text-right font-semibold text-blu-ink">
                       {Math.round(bill.fixedCharge).toLocaleString('en-LK')}
                     </td>
                   </tr>
                   {includeSscl && (
                     <tr>
-                      <td className="py-2 text-[#6E6E73]" colSpan={3}>
+                      <td className="py-2 text-blu-inkMuted" colSpan={3}>
                         {tx('SSCL Levy ({0}%)', [rates.ssclPercent])}
                       </td>
-                      <td className="py-2 text-right font-semibold text-[#1D1D1F]">
+                      <td className="py-2 text-right font-semibold text-blu-ink">
                         {Math.round(bill.sscl).toLocaleString('en-LK')}
                       </td>
                     </tr>
                   )}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t border-[#1D1D1F]/15 text-sm font-bold text-[#1D1D1F] tabular-nums">
+                  <tr className="border-t border-blu-ink/15 text-sm font-bold text-blu-ink tabular-nums">
                     <td className="pt-3" colSpan={3}>
                       {tx('Total Estimate')}
                     </td>
-                    <td className="pt-3 text-right text-[#0055FF]">{tx(formatLkr(bill.total))}</td>
+                    <td className="pt-3 text-right text-blu-electric">{tx(formatLkr(bill.total))}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-[#6E6E73]">
+            <p className="mt-3 text-[11px] leading-relaxed text-blu-inkMuted">
               {tx('Reference Sri Lanka domestic progressive slab estimate. Actual CEB/LECO billing may vary slightly by exact meter reading days.')}
             </p>
           </div>
 
           {/* AC Servicing & 25C Efficiency Savings Simulator */}
-          <div className="rounded-2xl border border-[#0055FF]/20 bg-gradient-to-b from-[#F5F9FF] to-white p-5">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#0055FF]">
+          <div className="rounded-2xl border border-blu-electric/20 bg-gradient-to-b from-blu-ice to-white p-5">
+            <div className="flex items-center gap-2 text-xs font-bold text-blu-electric">
               <AirVent className="h-4 w-4" />
               {tx('AC Servicing & 25°C Efficiency Simulator')}
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
+            <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">
               {tx('Dust-clogged coils and low refrigerant push AC units into higher CEB tariff blocks (LKR 65/kWh). Estimate savings from regular servicing and setting AC to 25°C.')}
             </p>
 
             <div className="mt-4">
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-[#1D1D1F]">{tx('Cooling Efficiency Gain')}</span>
-                <span className="text-[#0055FF] tabular-nums">{tx('{0}% lower AC draw', [acEfficiencyGain])}</span>
+                <span className="text-blu-ink">{tx('Cooling Efficiency Gain')}</span>
+                <span className="text-blu-electric tabular-nums">{tx('{0}% lower AC draw', [acEfficiencyGain])}</span>
               </div>
               <input
                 type="range"
@@ -1101,26 +1101,26 @@ export default function SriLankaElectricityCalculatorPage() {
                 step={1}
                 value={acEfficiencyGain}
                 onChange={(e) => setAcEfficiencyGain(Number(e.target.value))}
-                className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#D6E4FF] accent-[#0055FF]"
+                className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#D6E4FF] accent-blu-electric"
               />
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
-                <p className="text-[11px] font-medium text-[#6E6E73]">{tx('Monthly Savings')}</p>
+              <div className="rounded-xl border border-blu-border bg-white p-3">
+                <p className="text-[11px] font-medium text-blu-inkMuted">{tx('Monthly Savings')}</p>
                 <p className="mt-0.5 text-lg font-extrabold text-emerald-600 tabular-nums">
                   {tx(formatLkr(efficiencySummary.monthlySavings))}
                 </p>
-                <p className="text-[11px] text-[#6E6E73] tabular-nums">
+                <p className="text-[11px] text-blu-inkMuted tabular-nums">
                   {tx('-{0} kWh / mo', [efficiencySummary.savedKwh.toFixed(1)])}
                 </p>
               </div>
-              <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
-                <p className="text-[11px] font-medium text-[#6E6E73]">{tx('Annual Savings')}</p>
-                <p className="mt-0.5 text-lg font-extrabold text-[#1D1D1F] tabular-nums">
+              <div className="rounded-xl border border-blu-border bg-white p-3">
+                <p className="text-[11px] font-medium text-blu-inkMuted">{tx('Annual Savings')}</p>
+                <p className="mt-0.5 text-lg font-extrabold text-blu-ink tabular-nums">
                   {tx(formatLkr(efficiencySummary.annualSavings))}
                 </p>
-                <p className="text-[11px] text-[#6E6E73] tabular-nums">
+                <p className="text-[11px] text-blu-inkMuted tabular-nums">
                   {efficiencySummary.paybackMonths > 0 && efficiencySummary.paybackMonths < 24
                     ? tx('Tune-up pays back in ~{0} mo', [efficiencySummary.paybackMonths.toFixed(1)])
                     : tx('Lower peak slab exposure')}
@@ -1131,14 +1131,14 @@ export default function SriLankaElectricityCalculatorPage() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/professionals/hvac-refrigeration"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0055FF]"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blu-electric"
               >
                 {tx('Find HVAC Technicians')}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href="/professionals/electrical-industrial-wiring"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] transition hover:border-[#1D1D1F]"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-blu-border bg-white px-4 py-2.5 text-xs font-semibold text-blu-ink transition hover:border-blu-ink"
               >
                 {tx('Find Electricians')}
               </Link>
@@ -1147,24 +1147,24 @@ export default function SriLankaElectricityCalculatorPage() {
 
           {/* Quick Energy Tips Strip */}
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
-              <Wind className="h-4 w-4 text-[#0055FF]" />
-              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">{tx('Clean Filters')}</p>
-              <p className="mt-0.5 text-[10px] leading-snug text-[#6E6E73]">
+            <div className="rounded-xl border border-blu-border bg-white p-3">
+              <Wind className="h-4 w-4 text-blu-electric" />
+              <p className="mt-2 text-[11px] font-bold text-blu-ink">{tx('Clean Filters')}</p>
+              <p className="mt-0.5 text-[10px] leading-snug text-blu-inkMuted">
                 {tx('Wash AC mesh every 30 days in Colombo humidity.')}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
+            <div className="rounded-xl border border-blu-border bg-white p-3">
               <Flame className="h-4 w-4 text-rose-500" />
-              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">{tx('Geyser Timer')}</p>
-              <p className="mt-0.5 text-[10px] leading-snug text-[#6E6E73]">
+              <p className="mt-2 text-[11px] font-bold text-blu-ink">{tx('Geyser Timer')}</p>
+              <p className="mt-0.5 text-[10px] leading-snug text-blu-inkMuted">
                 {tx('Switch off storage heaters after showers.')}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
+            <div className="rounded-xl border border-blu-border bg-white p-3">
               <Lightbulb className="h-4 w-4 text-amber-500" />
-              <p className="mt-2 text-[11px] font-bold text-[#1D1D1F]">{tx('180+ Cliff')}</p>
-              <p className="mt-0.5 text-[10px] leading-snug text-[#6E6E73]">
+              <p className="mt-2 text-[11px] font-bold text-blu-ink">{tx('180+ Cliff')}</p>
+              <p className="mt-0.5 text-[10px] leading-snug text-blu-inkMuted">
                 {tx('Units above 180 kWh cost over 3x lower slabs.')}
               </p>
             </div>

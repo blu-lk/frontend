@@ -75,10 +75,10 @@ export async function downloadProfessionalCvPdf(
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, W, H);
 
-  // Header Graphite Band
-  ctx.fillStyle = '#111318';
+  // Header Deep Navy Band (#19345F)
+  ctx.fillStyle = '#19345F';
   ctx.fillRect(0, 0, W, 250);
-  ctx.fillStyle = '#0055FF';
+  ctx.fillStyle = '#3268C6';
   ctx.fillRect(0, 0, W, 10);
 
   // QR Code on top right of header
@@ -88,7 +88,7 @@ export async function downloadProfessionalCvPdf(
   ctx.fillRect(W - M - 156, 46, 156, 156);
   ctx.drawImage(qrImg, W - M - 146, 56, 136, 136);
 
-  ctx.fillStyle = '#93C5FD';
+  ctx.fillStyle = '#8CB7EE';
   ctx.font = `700 18px ${displayFont}`;
   ctx.fillText('BLU PROFESSIONAL CV & PORTFOLIO', M, 66);
 
@@ -96,7 +96,7 @@ export async function downloadProfessionalCvPdf(
   ctx.font = `800 48px ${displayFont}`;
   ctx.fillText(profile.name.slice(0, 34), M, 128);
 
-  ctx.fillStyle = '#D1D5DB';
+  ctx.fillStyle = '#DAEAFE';
   ctx.font = `500 24px ${fontStack}`;
   ctx.fillText((profile.headline || profile.primary_category?.name || 'Skilled Professional').slice(0, 62), M, 168);
 
@@ -108,24 +108,24 @@ export async function downloadProfessionalCvPdf(
   ]
     .filter(Boolean)
     .join('  ·  ');
-  ctx.fillStyle = '#9CA3AF';
+  ctx.fillStyle = '#B7CFF0';
   ctx.font = `500 19px ${fontStack}`;
   ctx.fillText(metaLine.slice(0, 82), M, 208);
 
-  // Verification & Contact Strip
+  // Verification & Contact Strip (Light Ice #EDF3FF)
   let y = 290;
-  ctx.fillStyle = '#F7F6F2';
+  ctx.fillStyle = '#EDF3FF';
   ctx.fillRect(M, y - 24, W - M * 2, 74);
-  ctx.strokeStyle = '#E5E7EB';
+  ctx.strokeStyle = '#D4E2F7';
   ctx.lineWidth = 2;
   ctx.strokeRect(M, y - 24, W - M * 2, 74);
 
   const verifiedLabels: string[] = [];
-  if (profile.verification.identity_verified) verifiedLabels.push('Identity Verified (Blu)');
-  if (profile.verification.trade_verified) verifiedLabels.push('Trade Verified (Blu)');
-  if (profile.verification.qualification_verified) verifiedLabels.push('Qualification Verified (Blu)');
+  if (profile.verification.identity_verified) verifiedLabels.push('Identity Verified (BLU)');
+  if (profile.verification.trade_verified) verifiedLabels.push('Trade Verified (BLU)');
+  if (profile.verification.qualification_verified) verifiedLabels.push('Qualification Verified (BLU)');
 
-  ctx.fillStyle = verifiedLabels.length > 0 ? '#0055FF' : '#525866';
+  ctx.fillStyle = verifiedLabels.length > 0 ? '#3268C6' : '#4A5D7A';
   ctx.font = `700 18px ${displayFont}`;
   ctx.fillText(
     verifiedLabels.length > 0
@@ -143,17 +143,17 @@ export async function downloadProfessionalCvPdf(
   else if (phoneVal) contactParts.push(`Phone: ${phoneVal}`);
   if (emailVal) contactParts.push(`Email: ${emailVal}`);
 
-  ctx.fillStyle = '#111318';
+  ctx.fillStyle = '#1A335D';
   ctx.font = `500 18px ${fontStack}`;
   ctx.fillText(contactParts.join('   ·   ').slice(0, 96), M + 20, y + 34);
 
   y += 90;
 
   const drawSectionTitle = (title: string) => {
-    ctx.fillStyle = '#0055FF';
+    ctx.fillStyle = '#3268C6';
     ctx.font = `700 17px ${displayFont}`;
     ctx.fillText(title.toUpperCase(), M, y);
-    ctx.fillStyle = '#E5E7EB';
+    ctx.fillStyle = '#D4E2F7';
     ctx.fillRect(M, y + 10, W - M * 2, 2);
     y += 38;
   };
@@ -175,7 +175,7 @@ export async function downloadProfessionalCvPdf(
   if (profile.skills.length > 0 || profile.languages.length > 0) {
     drawSectionTitle('Core Skills & Languages');
     if (profile.skills.length > 0) {
-      ctx.fillStyle = '#111318';
+      ctx.fillStyle = '#1A335D';
       ctx.font = `600 19px ${fontStack}`;
       const skillText = profile.skills.map((s) => s.name).join('   ·   ');
       for (const line of wrapText(ctx, skillText, W - M * 2, 3)) {
@@ -184,7 +184,7 @@ export async function downloadProfessionalCvPdf(
       }
     }
     if (profile.languages.length > 0) {
-      ctx.fillStyle = '#525866';
+      ctx.fillStyle = '#4A5D7A';
       ctx.font = `500 18px ${fontStack}`;
       ctx.fillText(`Languages: ${profile.languages.join(', ')}`, M, y + 4);
       y += 32;
@@ -204,12 +204,12 @@ export async function downloadProfessionalCvPdf(
         .filter(Boolean)
         .join(' to ');
 
-      ctx.fillStyle = '#111318';
+      ctx.fillStyle = '#1A335D';
       ctx.font = `700 21px ${displayFont}`;
       ctx.fillText(`${exp.job_title}  -  ${exp.company_name}`, M, y);
 
       if (dates) {
-        ctx.fillStyle = '#525866';
+        ctx.fillStyle = '#4A5D7A';
         ctx.font = `600 17px ${fontStack}`;
         const dw = ctx.measureText(dates).width;
         ctx.fillText(dates, W - M - dw, y);
@@ -236,11 +236,11 @@ export async function downloadProfessionalCvPdf(
       if (y > H - 200) break;
       const statusTag = q.verification_status === 'verified' ? '[BLU VERIFIED]' : '[SELF-DECLARED]';
       const nvq = q.nvq_level ? ` (${q.nvq_level})` : '';
-      ctx.fillStyle = '#111318';
+      ctx.fillStyle = '#1A335D';
       ctx.font = `700 19px ${fontStack}`;
       ctx.fillText(`${q.title}${nvq}  ·  ${q.issuer}`, M, y);
 
-      ctx.fillStyle = q.verification_status === 'verified' ? '#0055FF' : '#6E6E73';
+      ctx.fillStyle = q.verification_status === 'verified' ? '#3268C6' : '#5A6D8A';
       ctx.font = `700 16px ${displayFont}`;
       const sw = ctx.measureText(statusTag).width;
       ctx.fillText(statusTag, W - M - sw, y);
@@ -262,13 +262,13 @@ export async function downloadProfessionalCvPdf(
     drawSectionTitle('Selected Completed Work & Portfolio');
     for (const proj of profile.projects.slice(0, 4)) {
       if (y > H - 120) break;
-      ctx.fillStyle = '#111318';
+      ctx.fillStyle = '#1A335D';
       ctx.font = `700 19px ${displayFont}`;
       const metaP = [proj.district, proj.completed_year].filter(Boolean).join(' · ');
       ctx.fillText(`${proj.title}${metaP ? ` (${metaP})` : ''}`, M, y);
       y += 24;
       if (proj.description) {
-        ctx.fillStyle = '#4B5563';
+        ctx.fillStyle = '#4A5D7A';
         ctx.font = `400 17px ${fontStack}`;
         for (const line of wrapText(ctx, proj.description, W - M * 2, 2)) {
           ctx.fillText(line, M, y);
@@ -280,9 +280,9 @@ export async function downloadProfessionalCvPdf(
   }
 
   // Disclaimer & Footer
-  ctx.fillStyle = '#E5E7EB';
+  ctx.fillStyle = '#D4E2F7';
   ctx.fillRect(M, H - 82, W - M * 2, 1.5);
-  ctx.fillStyle = '#6E6E73';
+  ctx.fillStyle = '#5A6D8A';
   ctx.font = `400 15px ${fontStack}`;
   ctx.fillText(
     'Generated from live Blu Professional Profile. Identity verification confirms document review by Blu and does not guarantee workmanship.',

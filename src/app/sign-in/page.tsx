@@ -57,13 +57,13 @@ function SignInInner() {
     <div className="grid flex-1 bg-white lg:grid-cols-12">
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-6 lg:px-16">
         <div className="mx-auto w-full max-w-[440px]">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0055FF]">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blu-electric">
             {tx('Blu Professional Network')}
           </p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-blu-ink sm:text-4xl">
             {dict.auth?.signInTitle || 'Sign in to your account'}
           </h1>
-          <p className="mt-2 text-sm text-[#525866]">
+          <p className="mt-2 text-sm text-blu-inkSecondary">
             {dict.auth?.signInSubtitle ||
               'Manage your Blu Professional Profile, portfolio projects, Blu Card, PDF CV, and Employer workspace.'}
           </p>
@@ -76,9 +76,9 @@ function SignInInner() {
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">{tx('Email address')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Email address')}</span>
               <div className="relative mt-1.5">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
                 <input
                   type="email"
                   required
@@ -92,9 +92,9 @@ function SignInInner() {
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#111318]">{tx('Password')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Password')}</span>
               <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
                 <input
                   type={showPw ? 'text' : 'password'}
                   required
@@ -109,7 +109,7 @@ function SignInInner() {
                   onClick={() => setShowPw((v) => !v)}
                   aria-label={showPw ? tx('Hide password') : tx('Show password')}
                   aria-pressed={showPw}
-                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#525866] transition hover:bg-[#F3F4F6] hover:text-[#111318]"
+                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-blu-inkSecondary transition hover:bg-blu-iceSubtle hover:text-blu-ink"
                 >
                   {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   <span>{showPw ? tx('Hide') : tx('Show')}</span>
@@ -117,12 +117,12 @@ function SignInInner() {
               </div>
             </label>
 
-            <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-xs font-medium text-[#525866]">
+            <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-xs font-medium text-blu-inkSecondary">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0055FF]"
+                className="h-4 w-4 rounded border-blu-borderStrong accent-blu-electric"
               />
               <span>{tx('Keep me signed in for 7 days')}</span>
             </label>
@@ -130,18 +130,18 @@ function SignInInner() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111318] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0055FF] disabled:opacity-60"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-blu-charcoal px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blu-electric disabled:opacity-60"
             >
               {submitting ? tx('Signing in...') : tx('Sign In')}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[#525866]">
+          <p className="mt-6 text-center text-sm text-blu-inkSecondary">
             {tx('New to Blu?')}{' '}
             <Link
               href={withNext('/sign-up', nextPath)}
-              className="font-semibold text-[#0055FF] hover:underline"
+              className="font-semibold text-blu-electric hover:underline"
             >
               {tx('Create a free professional profile')}
             </Link>
@@ -150,7 +150,7 @@ function SignInInner() {
       </div>
 
       {/* Right Documentary Editorial Panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111318] p-12 text-white lg:col-span-6 lg:flex">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-blu-charcoal p-12 text-white lg:col-span-6 lg:flex">
         <div className="overflow-hidden rounded-2xl border border-white/10">
           <img
             src="/images/workforce/electrical-craft.jpg"
@@ -160,14 +160,14 @@ function SignInInner() {
         </div>
 
         <div className="mt-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#93B5FF]">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blu-sky">
             {tx('Portable Career Identity')}
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold leading-snug">
             {tx('Your skills, projects, and NVQ credentials in one verified link.')}
           </h2>
 
-          <ul className="mt-6 grid gap-2.5 text-sm text-[#D1D5DB] sm:grid-cols-2">
+          <ul className="mt-6 grid gap-2.5 text-sm text-blu-darkSecondary sm:grid-cols-2">
             {[
               'Shareable blu.lk/in/ profile',
               'Integrated QR Blu Card & .vcf',
@@ -175,14 +175,14 @@ function SignInInner() {
               'Privacy-controlled contacts',
             ].map((item) => (
               <li key={item} className="flex items-center gap-2">
-                <Check className="h-4 w-4 shrink-0 text-[#0055FF]" />
+                <Check className="h-4 w-4 shrink-0 text-blu-electric" />
                 <span>{tx(item)}</span>
               </li>
             ))}
           </ul>
 
-          <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-[#9CA3AF]">
-            <ShieldCheck className="h-4 w-4 text-[#0055FF]" />
+          <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-blu-darkMuted">
+            <ShieldCheck className="h-4 w-4 text-blu-electric" />
             {tx('Protected by HttpOnly encrypted session cookies & CSRF validation')}
           </div>
         </div>

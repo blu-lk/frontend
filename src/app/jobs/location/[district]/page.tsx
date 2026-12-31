@@ -124,32 +124,32 @@ export default async function JobsByDistrictPage({
   };
 
   return (
-    <div className="bg-[#F7F6F2] py-12 lg:py-16">
+    <div className="bg-blu-warm py-12 lg:py-16">
       <JsonLd data={jsonLd} />
       <div className="blu-container">
-        <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] hover:text-[#111318]">
+        <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-inkSecondary hover:text-blu-ink">
           <ArrowLeft className="h-3.5 w-3.5" />{' '}{tx('All Opportunities')}
         </Link>
         <div className="mt-4 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#111318] sm:text-4xl">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-blu-ink sm:text-4xl">
               {tx('Skilled Trade Jobs in {0}', [normalizedDistrict])}
             </h1>
-            <p className="mt-2 text-sm text-[#525866]">
+            <p className="mt-2 text-sm text-blu-inkSecondary">
               {tx('Open domestic vacancies, contracts, and apprenticeships across {0}{1}, Sri Lanka.', [normalizedDistrict, meta ? ` (${meta.hubHint})` : ''])}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
               href={`/professionals?district=${encodeURIComponent(normalizedDistrict)}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] bg-white px-4 py-2 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-4 py-2 text-xs font-semibold text-blu-ink hover:border-blu-ink"
             >
               {tx('{0} Skilled Workers', [normalizedDistrict])}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               href={`/hardware/${districtSlug}`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
             >
               <Store className="h-3.5 w-3.5" />
               {tx('{0} Hardware', [normalizedDistrict])}
@@ -165,9 +165,9 @@ export default async function JobsByDistrictPage({
           />
         </div>
 
-        <section className="mt-12 grid gap-6 border-t border-[#E5E7EB] pt-8 md:grid-cols-2">
+        <section className="mt-12 grid gap-6 border-t border-blu-border pt-8 md:grid-cols-2">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-blu-inkSecondary">
               {tx('Find Skilled Workers in {0}', [normalizedDistrict])}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -175,7 +175,7 @@ export default async function JobsByDistrictPage({
                 <Link
                   key={t.slug}
                   href={`/professionals/${t.slug}/${districtSlug}`}
-                  className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
+                  className="rounded-full border border-blu-border bg-white px-3 py-1 text-xs font-semibold text-blu-inkSecondary hover:border-blu-electric hover:text-blu-electric"
                 >
                   {tx('{0} in {1}', [tx(t.workerSingular), normalizedDistrict])}
                 </Link>
@@ -183,7 +183,7 @@ export default async function JobsByDistrictPage({
             </div>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#525866]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-blu-inkSecondary">
               {tx('Skilled Jobs in Other Sri Lankan Districts')}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -193,7 +193,7 @@ export default async function JobsByDistrictPage({
                   <Link
                     key={d.slug}
                     href={`/jobs/location/${d.slug}`}
-                    className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold text-[#525866] hover:border-[#0055FF] hover:text-[#0055FF]"
+                    className="rounded-full border border-blu-border bg-white px-3 py-1 text-xs font-semibold text-blu-inkSecondary hover:border-blu-electric hover:text-blu-electric"
                   >
                     {tx('{0} Jobs', [tx(d.name)])}
                   </Link>

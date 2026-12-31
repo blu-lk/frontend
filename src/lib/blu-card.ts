@@ -64,7 +64,7 @@ export async function generateQrDataUrl(text: string, width = 512): Promise<stri
     width,
     margin: 1,
     errorCorrectionLevel: 'M',
-    color: { dark: '#111318', light: '#FFFFFF' },
+    color: { dark: '#19345F', light: '#FFFFFF' },
   });
 }
 
@@ -182,21 +182,21 @@ export async function renderBluCardCanvas(card: BluCardPayload): Promise<HTMLCan
 
   const theme = card.card_theme || 'graphite';
   const isDark = theme === 'graphite' || theme === 'cobalt';
-  const bg = theme === 'cobalt' ? '#0044CC' : theme === 'alabaster' ? '#F7F6F2' : '#111318';
-  const ink = isDark ? '#FFFFFF' : '#111318';
-  const muted = isDark ? '#B7C0CE' : '#525866';
-  const accent = theme === 'cobalt' ? '#93C5FD' : '#0055FF';
-  const ringColor = isDark ? 'rgba(255,255,255,0.28)' : 'rgba(17,19,24,0.14)';
-  const dividerColor = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(17,19,24,0.1)';
+  const bg = theme === 'cobalt' ? '#3268C6' : theme === 'alabaster' ? '#EDF3FF' : '#19345F';
+  const ink = isDark ? '#FFFFFF' : '#1A335D';
+  const muted = isDark ? '#B7CFF0' : '#4A5D7A';
+  const accent = isDark ? '#8CB7EE' : '#3268C6';
+  const ringColor = isDark ? 'rgba(218,234,254,0.35)' : 'rgba(26,51,93,0.16)';
+  const dividerColor = isDark ? 'rgba(140,183,238,0.22)' : 'rgba(26,51,93,0.14)';
 
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   // Top precision accent bar
-  ctx.fillStyle = theme === 'cobalt' ? '#FFFFFF' : '#0055FF';
+  ctx.fillStyle = theme === 'cobalt' ? '#DAEAFE' : '#3268C6';
   ctx.fillRect(0, 0, W, 14);
 
-  const fontStack = '"Manrope", "Inter", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif';
+  const fontStack = '"Plus Jakarta Sans", "Inter", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif';
 
   // Load assets in parallel (avatar via same-origin media proxy, Blu mark, QR code)
   const avatarSrc = toCanvasSafeImageUrl(card.avatar_url);
@@ -226,7 +226,7 @@ export async function renderBluCardCanvas(card: BluCardPayload): Promise<HTMLCan
     ctx.save();
     ctx.beginPath();
     ctx.arc(avatarCx, avatarCy, avatarRadius, 0, Math.PI * 2);
-    ctx.fillStyle = '#0055FF';
+    ctx.fillStyle = '#3268C6';
     ctx.fill();
     ctx.lineWidth = 4;
     ctx.strokeStyle = ringColor;
@@ -288,8 +288,8 @@ export async function renderBluCardCanvas(card: BluCardPayload): Promise<HTMLCan
           ? '#6EE7B7'
           : '#047857'
         : isDark
-          ? '#93C5FD'
-          : '#0055FF';
+          ? '#DAEAFE'
+          : '#3268C6';
     ctx.fillText(label, badgeX + 17, 303);
     badgeX += tw + 12;
   }

@@ -17,7 +17,7 @@ export function BeforeAfterSlider({
   const [split, setSplit] = useState(50);
 
   return (
-    <div className="relative select-none overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#111318]">
+    <div className="relative select-none overflow-hidden rounded-2xl border border-blu-border bg-blu-charcoal">
       <div className="relative aspect-[16/10] w-full">
         {/* After (Full Base) */}
         <img
@@ -42,7 +42,7 @@ export function BeforeAfterSlider({
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
           {tx('Before')}
         </span>
-        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#0055FF]/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-blu-electric/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
           {tx('After')}
         </span>
 
@@ -51,7 +51,7 @@ export function BeforeAfterSlider({
           className="pointer-events-none absolute bottom-0 top-0 w-0.5 bg-white shadow"
           style={{ left: `${split}%` }}
         >
-          <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#111318] shadow-md">
+          <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-blu-ink shadow-md">
             <MoveHorizontal className="h-4 w-4" />
           </div>
         </div>

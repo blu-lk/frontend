@@ -39,7 +39,7 @@ export function DeleteForever({
       <button type="button" disabled={busy} onClick={remove} className="rounded-full bg-rose-700 px-3 py-1.5 font-semibold text-white disabled:opacity-50">
         {busy ? 'Deleting...' : 'Delete forever'}
       </button>
-      <button type="button" disabled={busy} onClick={() => setConfirming(false)} className="rounded-full border border-[#D2D2D7] px-3 py-1.5 font-semibold">
+      <button type="button" disabled={busy} onClick={() => setConfirming(false)} className="rounded-full border border-blu-borderStrong px-3 py-1.5 font-semibold">
         Cancel
       </button>
     </span>

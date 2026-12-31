@@ -9,15 +9,15 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     'bg-blu-electric text-white hover:bg-blu-electricHover focus-visible:ring-blu-electric',
   charcoal:
-    'bg-blu-charcoal text-white hover:bg-blu-ink focus-visible:ring-blu-electric',
+    'bg-blu-charcoal text-white hover:bg-blu-charcoal2 focus-visible:ring-blu-electric',
   outline:
-    'border border-blu-borderStrong bg-blu-surface text-blu-ink hover:border-blu-charcoal hover:bg-blu-warm focus-visible:ring-blu-electric',
+    'border border-blu-borderStrong bg-blu-surface text-blu-ink hover:border-blu-ink hover:bg-blu-warm focus-visible:ring-blu-electric',
   outlineDark:
-    'border border-white/25 bg-blu-charcoal/70 text-white backdrop-blur-md hover:border-white hover:bg-blu-charcoal2 focus-visible:ring-blu-electric',
+    'border border-blu-sky/35 bg-blu-charcoal2/70 text-blu-iceInk backdrop-blur-md hover:border-blu-iceInk hover:bg-blu-charcoal3 focus-visible:ring-blu-sky',
   ghost:
     'bg-transparent text-blu-inkSecondary hover:bg-blu-warm hover:text-blu-ink focus-visible:ring-blu-electric',
   danger:
-    'bg-blu-danger text-white hover:bg-red-700 focus-visible:ring-blu-danger',
+    'bg-blu-danger text-white hover:bg-red-800 focus-visible:ring-blu-danger',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -28,8 +28,9 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 
 function buildButtonClasses(variant: ButtonVariant, size: ButtonSize, className = '') {
   return [
-    'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
+    'inline-flex items-center justify-center gap-2 rounded-full font-semibold',
+    'transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]',
     'disabled:pointer-events-none disabled:opacity-45 max-w-full text-center sm:whitespace-nowrap',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],

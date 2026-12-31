@@ -34,16 +34,16 @@ export default async function LegacyWorkerRedirectPage({
   }
 
   return (
-    <div className="bg-[#F7F6F2] py-20">
+    <div className="bg-blu-warm py-20">
       <div className="blu-container max-w-xl">
-        <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 sm:p-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0055FF]">
+        <div className="rounded-3xl border border-blu-border bg-white p-8 sm:p-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blu-electric">
             Privacy Protected
           </p>
-          <h1 className="mt-3 font-display text-2xl font-bold text-[#111318]">
+          <h1 className="mt-3 font-display text-2xl font-bold text-blu-ink">
             This legacy profile is not publicly listed.
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#525866]">
+          <p className="mt-3 text-sm leading-relaxed text-blu-inkSecondary">
             To respect professional privacy, Blu does not automatically publish historical
             marketplace worker profiles. Professionals choose when to opt in and publish their new
             Blu Profile.

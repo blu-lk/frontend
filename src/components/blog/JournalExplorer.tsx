@@ -42,15 +42,15 @@ export function JournalExplorer({ items, initialTopic }: { items: JournalItem[];
   const chip = (active: boolean) =>
     `inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 ${
       active
-        ? 'border-[#111318] bg-[#111318] text-white'
-        : 'border-[#D5D9E0] bg-white text-[#3A3F4B] hover:border-[#111318]'
+        ? 'border-blu-ink bg-blu-charcoal text-white'
+        : 'border-[#D5D9E0] bg-white text-blu-inkSecondary hover:border-blu-ink'
     }`;
 
   return (
     <>
       <div className="flex flex-col gap-4 lg:flex-row-reverse lg:items-center lg:justify-between">
         <div className="relative w-full lg:w-72 lg:shrink-0">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" aria-hidden="true" />
           <input
             type="text"
             inputMode="search"
@@ -59,14 +59,14 @@ export function JournalExplorer({ items, initialTopic }: { items: JournalItem[];
             onChange={(event) => setQuery(event.target.value)}
             aria-label={tx('Search articles')}
             placeholder={tx('Search articles')}
-            className="h-12 w-full rounded-full border border-[#D5D9E0] bg-white pl-11 pr-12 text-base text-[#111318] placeholder:text-[#6B7280] focus:border-blu-electric focus:outline-none focus:ring-2 focus:ring-blu-electric/25"
+            className="h-12 w-full rounded-full border border-[#D5D9E0] bg-white pl-11 pr-12 text-base text-blu-ink placeholder:text-blu-inkMuted focus:border-blu-electric focus:outline-none focus:ring-2 focus:ring-blu-electric/25"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label={tx('Clear search')}
-              className="absolute right-0.5 top-0.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-[#6B7280] hover:text-[#111318]"
+              className="absolute right-0.5 top-0.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-blu-inkMuted hover:text-blu-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -95,14 +95,14 @@ export function JournalExplorer({ items, initialTopic }: { items: JournalItem[];
 
       {results.length === 0 && (
         <div className="py-16 text-center">
-          <p className="text-base font-semibold text-[#111318]">{tx('No articles match your search.')}</p>
+          <p className="text-base font-semibold text-blu-ink">{tx('No articles match your search.')}</p>
           <button
             type="button"
             onClick={() => {
               setQuery('');
               choose('');
             }}
-            className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#0055FF] hover:underline"
+            className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-blu-electric hover:underline"
           >
             {tx('Show all articles')}
           </button>
@@ -114,7 +114,7 @@ export function JournalExplorer({ items, initialTopic }: { items: JournalItem[];
           href={`/blog/${featured.id}`}
           className="group mt-8 grid items-center gap-5 lg:mt-10 lg:grid-cols-12 lg:gap-12"
         >
-          <div className="aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#F7F6F2] lg:col-span-7">
+          <div className="aspect-[16/9] w-full overflow-hidden rounded-2xl bg-blu-warm lg:col-span-7">
             <img
               src={featured.photo.src}
               alt=""
@@ -123,11 +123,11 @@ export function JournalExplorer({ items, initialTopic }: { items: JournalItem[];
           </div>
           <div className="lg:col-span-5">
             <Meta item={featured} />
-            <h2 className="mt-2 font-display text-2xl font-semibold leading-[1.15] tracking-[-0.025em] text-[#111318] transition group-hover:text-[#0055FF] sm:text-4xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold leading-[1.15] tracking-[-0.025em] text-blu-ink transition group-hover:text-blu-electric sm:text-4xl">
               {featured.title}
             </h2>
-            <p className="mt-3 line-clamp-3 text-[15.5px] leading-relaxed text-[#525866]">{featured.preview}</p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0055FF]">
+            <p className="mt-3 line-clamp-3 text-[15.5px] leading-relaxed text-blu-inkSecondary">{featured.preview}</p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blu-electric">
               {tx('Read story')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
@@ -135,16 +135,16 @@ export function JournalExplorer({ items, initialTopic }: { items: JournalItem[];
       )}
 
       {cards.length > 0 && (
-        <div className="mt-8 grid border-t border-[#E5E7EB] sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 sm:border-t-0 lg:mt-14 lg:grid-cols-3">
+        <div className="mt-8 grid border-t border-blu-border sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 sm:border-t-0 lg:mt-14 lg:grid-cols-3">
           {cards.map((item, index) => (
             <Link
               key={item.id}
               href={`/blog/${item.id}`}
-              className={`group gap-4 border-b border-[#E5E7EB] py-4 sm:flex-col sm:gap-0 sm:border-b-0 sm:py-0 ${
+              className={`group gap-4 border-b border-blu-border py-4 sm:flex-col sm:gap-0 sm:border-b-0 sm:py-0 ${
                 index < limit ? 'flex' : 'hidden'
               }`}
             >
-              <div className="aspect-square h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F7F6F2] sm:aspect-[16/10] sm:h-auto sm:w-full">
+              <div className="aspect-square h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-blu-warm sm:aspect-[16/10] sm:h-auto sm:w-full">
                 <img
                   src={item.photo.small}
                   alt=""
@@ -154,10 +154,10 @@ export function JournalExplorer({ items, initialTopic }: { items: JournalItem[];
               </div>
               <div className="min-w-0 sm:mt-4">
                 <Meta item={item} />
-                <h3 className="mt-1 line-clamp-3 break-words font-display text-base font-semibold leading-snug text-[#111318] transition group-hover:text-[#0055FF] sm:mt-1.5 sm:text-xl">
+                <h3 className="mt-1 line-clamp-3 break-words font-display text-base font-semibold leading-snug text-blu-ink transition group-hover:text-blu-electric sm:mt-1.5 sm:text-xl">
                   {item.title}
                 </h3>
-                <p className="mt-2 hidden text-sm leading-relaxed text-[#525866] sm:line-clamp-2">{item.preview}</p>
+                <p className="mt-2 hidden text-sm leading-relaxed text-blu-inkSecondary sm:line-clamp-2">{item.preview}</p>
               </div>
             </Link>
           ))}
@@ -178,8 +178,8 @@ export function JournalExplorer({ items, initialTopic }: { items: JournalItem[];
 function Meta({ item }: { item: JournalItem }) {
   const tx = useT();
   return (
-    <p className="text-[13px] text-[#6B7280]">
-      <span className="font-semibold text-[#0055FF]">{tx(topicInfo(item.topic).label)}</span>
+    <p className="text-[13px] text-blu-inkMuted">
+      <span className="font-semibold text-blu-electric">{tx(topicInfo(item.topic).label)}</span>
       {' · '}
       {tx('{0} min read', [item.minutes])}
     </p>

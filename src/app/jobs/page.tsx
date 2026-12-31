@@ -104,10 +104,10 @@ export default async function JobsDirectoryPage({
   }
 
   return (
-    <div className="bg-[#F7F6F2] pb-20">
+    <div className="bg-blu-warm pb-20">
       <JsonLd data={jobsDirectoryJsonLd} />
       {/* Charcoal Architectural Header */}
-      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#181C23] py-14 text-white lg:py-20">
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-blu-charcoal py-14 text-white lg:py-20">
         <div className="blu-container relative">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
@@ -116,7 +116,7 @@ export default async function JobsDirectoryPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/companies/register"
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#0055FF] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
               >
                 {tx('Hire Skilled Talent')}
                 <ArrowRight className="h-4 w-4" />

@@ -5,8 +5,9 @@ import type { BluCategory, BluService } from '@/types/blu';
 import { ServicesExplorer } from '@/components/marketplace/ServicesExplorer';
 
 export const metadata: Metadata = {
-  title: 'Services Catalog',
-  description: 'Explore verified home and professional services across Sri Lanka.',
+  title: 'Legacy Services Archive',
+  description: 'Legacy services archive for BLU Sri Lanka.',
+  robots: { index: false, follow: false },
 };
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +36,7 @@ export default async function ServicesPage() {
 
   return (
     <Suspense
-      fallback={<div className="blu-container py-20 text-base text-[#6B7280]">Loading marketplace...</div>}
+      fallback={<div className="blu-container py-20 text-base text-blu-inkMuted">Loading marketplace...</div>}
     >
       <ServicesExplorer
         initialCategories={categories}

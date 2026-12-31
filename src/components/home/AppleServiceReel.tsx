@@ -81,10 +81,10 @@ export function AppleServiceReel({
     <section className="bg-white py-24 sm:py-32 lg:py-36">
       <div className="blu-container flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h2 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.04em] text-[#1D1D1F] sm:text-6xl">
+          <h2 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.04em] text-blu-ink sm:text-6xl">
             {services.length > 0 ? 'Ready to book.' : 'Get to know Blu.'}
           </h2>
-          <p className="mt-3 text-lg text-[#6E6E73]">
+          <p className="mt-3 text-lg text-blu-inkMuted">
             {services.length > 0
               ? 'Verified services with transparent Sri Lankan Rupee pricing.'
               : 'Explore specialized categories built for everyday residential care.'}
@@ -93,7 +93,7 @@ export function AppleServiceReel({
 
         <Link
           href="/services"
-          className="inline-flex items-center gap-1 text-[15px] font-semibold text-[#0055FF] transition hover:underline shrink-0"
+          className="inline-flex items-center gap-1 text-[15px] font-semibold text-blu-electric transition hover:underline shrink-0"
         >
           View full catalogue <ChevronRight className="h-4 w-4" />
         </Link>
@@ -109,7 +109,7 @@ export function AppleServiceReel({
             <Link
               key={item.id}
               href={item.href}
-              className="group relative w-[290px] shrink-0 snap-start overflow-hidden rounded-[28px] bg-[#1D1D1F] aspect-[4/5] sm:w-[356px]"
+              className="group relative w-[290px] shrink-0 snap-start overflow-hidden rounded-[28px] bg-blu-charcoal aspect-[4/5] sm:w-[356px]"
             >
               <img
                 src={item.image}
@@ -135,7 +135,7 @@ export function AppleServiceReel({
                 <span className="rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md tabular-nums">
                   {item.meta}
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1D1D1F] transition-transform duration-300 group-hover:scale-110">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-blu-ink transition-transform duration-300 group-hover:scale-110">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
@@ -149,7 +149,7 @@ export function AppleServiceReel({
             type="button"
             onClick={() => scrollByCard(-1)}
             aria-label="Scroll left"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8E8ED] text-[#1D1D1F] transition hover:bg-[#D2D2D7]"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8E8ED] text-blu-ink transition hover:bg-blu-borderStrong"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -157,7 +157,7 @@ export function AppleServiceReel({
             type="button"
             onClick={() => scrollByCard(1)}
             aria-label="Scroll right"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8E8ED] text-[#1D1D1F] transition hover:bg-[#D2D2D7]"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8E8ED] text-blu-ink transition hover:bg-blu-borderStrong"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

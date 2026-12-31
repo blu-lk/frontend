@@ -21,19 +21,19 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
     <section
       id="mobile-apps"
       data-gsap-reveal
-      className="bg-[#111318] py-24 text-white lg:py-32"
+      className="bg-blu-charcoal py-24 text-white lg:py-32"
     >
       <div className="blu-container">
-        <div className="grid gap-8 border-b border-[#252830] pb-12 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-8 border-b border-blu-charcoal3 pb-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#93B5FF]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-blu-sky">
               Blu Mobile Applications
             </p>
             <h2 className="mt-3 font-display text-4xl font-semibold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl">
               Two purpose-built apps. One calm platform.
             </h2>
           </div>
-          <p className="text-base leading-relaxed text-[#9CA3AF] lg:col-span-5">
+          <p className="text-base leading-relaxed text-blu-darkMuted lg:col-span-5">
             Download the Blu Customer App to book verified care for your home, or install the Blu
             Worker App to run your trade schedule on Apple iOS and Android.
           </p>
@@ -53,7 +53,7 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
                   alt="Blu Customer App icon"
                   className="h-20 w-20 rounded-2xl object-cover shadow-2xl ring-1 ring-white/15"
                 />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B5FF]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blu-sky">
                   01 / Customer App
                 </span>
               </div>
@@ -62,23 +62,23 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
                 Blu Customer App
               </h3>
 
-              <p className="mt-4 text-[15.5px] leading-relaxed text-[#D1D5DB]">
+              <p className="mt-4 text-[15.5px] leading-relaxed text-blu-darkSecondary">
                 Designed for Sri Lankan households across Colombo, Gampaha, Kandy, and Galle.
                 Discover verified specialists, inspect upfront LKR pricing, schedule home visits,
                 and keep every receipt organized in one place.
               </p>
 
-              <ul className="mt-7 space-y-3 border-t border-white/10 pt-6 text-sm text-[#E5E7EB]">
+              <ul className="mt-7 space-y-3 border-t border-white/10 pt-6 text-sm text-blu-border">
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-[#0055FF]" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-electric" />
                   Plumbing, electrical, AC servicing, cleaning &amp; home care
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-[#0055FF]" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-electric" />
                   Verified technician profiles with clear rates
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-[#0055FF]" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-electric" />
                   Built natively for Apple iOS and Google Android
                 </li>
               </ul>
@@ -114,7 +114,7 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
               <div className="mt-5">
                 <Link
                   href="/sign-up?role=user"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#93B5FF] transition hover:text-white"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-blu-sky transition hover:text-white"
                 >
                   Or create a Customer account on Web <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -134,7 +134,7 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
                   alt="Blu Worker App icon"
                   className="h-20 w-20 rounded-2xl object-cover shadow-2xl ring-1 ring-white/15"
                 />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9CA3AF]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blu-darkMuted">
                   02 / Worker App
                 </span>
               </div>
@@ -143,23 +143,23 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
                 Blu Worker App
               </h3>
 
-              <p className="mt-4 text-[15.5px] leading-relaxed text-[#D1D5DB]">
+              <p className="mt-4 text-[15.5px] leading-relaxed text-blu-darkSecondary">
                 Built for skilled independent technicians and organized service crews across Sri
                 Lanka. Accept scheduled jobs in your preferred areas, control weekly availability,
                 verify your credentials, and track earnings cleanly.
               </p>
 
-              <ul className="mt-7 space-y-3 border-t border-white/10 pt-6 text-sm text-[#E5E7EB]">
+              <ul className="mt-7 space-y-3 border-t border-white/10 pt-6 text-sm text-blu-border">
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-[#93B5FF]" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-sky" />
                   Direct local job bookings with zero listing fees
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-[#93B5FF]" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-sky" />
                   Schedule management, KYC verification &amp; customer reviews
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-[#93B5FF]" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-sky" />
                   Built natively for Apple iOS and Google Android
                 </li>
               </ul>
@@ -195,7 +195,7 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
               <div className="mt-5">
                 <Link
                   href="/sign-up?role=worker"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition hover:text-[#93B5FF]"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition hover:text-blu-sky"
                 >
                   Or register as a Professional on Web <ArrowRight className="h-4 w-4" />
                 </Link>

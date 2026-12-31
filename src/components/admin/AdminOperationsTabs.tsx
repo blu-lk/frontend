@@ -213,13 +213,13 @@ export function AdminBlogsPanel({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <div className="rounded-2xl border border-blu-border bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-bold text-[#111318]">
+            <h2 className="font-display text-base font-bold text-blu-ink">
               Blu Journal &amp; SEO Blog Management ({blogs.length})
             </h2>
-            <p className="mt-0.5 text-xs text-[#525866]">
+            <p className="mt-0.5 text-xs text-blu-inkSecondary">
               Publish guides, NVQ career playbooks, and trade articles directly to blu.lk/blog with
               instant cache refresh.
             </p>
@@ -227,7 +227,7 @@ export function AdminBlogsPanel({
           <button
             type="button"
             onClick={showEditor ? () => setShowEditor(false) : openNew}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0044CC]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
           >
             <Plus className="h-3.5 w-3.5" />
             {showEditor ? 'Close Editor' : 'Write New Article'}
@@ -237,16 +237,16 @@ export function AdminBlogsPanel({
         {showEditor && (
           <form
             onSubmit={handleSave}
-            className="mt-5 space-y-4 rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2] p-5 text-xs"
+            className="mt-5 space-y-4 rounded-2xl border border-blu-border bg-blu-warm p-5 text-xs"
           >
             <div className="flex items-center justify-between">
-              <p className="font-display text-sm font-bold text-[#111318]">
+              <p className="font-display text-sm font-bold text-blu-ink">
                 {editingId ? `Edit Journal Article #${editingId}` : 'Create New Journal Article'}
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block sm:col-span-2">
-                <span className="font-semibold text-[#111318]">Article Headline (SEO Title) *</span>
+                <span className="font-semibold text-blu-ink">Article Headline (SEO Title) *</span>
                 <input
                   type="text"
                   required
@@ -254,37 +254,37 @@ export function AdminBlogsPanel({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Complete NVQ Level 4 Electrician Career & Salary Guide in Sri Lanka"
-                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 py-2.5 text-xs"
+                  className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3.5 py-2.5 text-xs"
                 />
               </label>
               <label className="block">
-                <span className="font-semibold text-[#111318]">Tags (comma-separated)</span>
+                <span className="font-semibold text-blu-ink">Tags (comma-separated)</span>
                 <input
                   type="text"
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
                   placeholder="electrical, nvq, colombo, careers"
-                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 py-2 text-xs"
+                  className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3.5 py-2 text-xs"
                 />
               </label>
               <label className="block">
-                <span className="font-semibold text-[#111318]">Publication Status</span>
+                <span className="font-semibold text-blu-ink">Publication Status</span>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as '1' | '0')}
-                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 py-2 text-xs"
+                  className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3.5 py-2 text-xs"
                 >
                   <option value="1">Published (Live on /blog)</option>
                   <option value="0">Draft (Hidden)</option>
                 </select>
               </label>
               <label className="block sm:col-span-2">
-                <span className="font-semibold text-[#111318]">
+                <span className="font-semibold text-blu-ink">
                   Cover Photograph (optional JPG/PNG/WebP, max 5MB)
                 </span>
                 <div className="mt-1 flex items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#D2D2D7] bg-white px-3.5 py-2 font-semibold text-[#111318] hover:border-[#0055FF]">
-                    <ImageIcon className="h-3.5 w-3.5 text-[#0055FF]" />
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blu-borderStrong bg-white px-3.5 py-2 font-semibold text-blu-ink hover:border-blu-electric">
+                    <ImageIcon className="h-3.5 w-3.5 text-blu-electric" />
                     <span>{coverFile ? coverFile.name : 'Choose Cover Image'}</span>
                     <input
                       type="file"
@@ -305,7 +305,7 @@ export function AdminBlogsPanel({
                 </div>
               </label>
               <label className="block sm:col-span-2">
-                <span className="font-semibold text-[#111318]">
+                <span className="font-semibold text-blu-ink">
                   Article Content (Plain text or clean HTML) *
                 </span>
                 <textarea
@@ -315,12 +315,12 @@ export function AdminBlogsPanel({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Start with a clear quick answer for Google & AI Search, followed by structured sections..."
-                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] bg-white p-3.5 font-mono text-xs leading-relaxed"
+                  className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white p-3.5 font-mono text-xs leading-relaxed"
                 />
               </label>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="inline-flex items-center gap-2 font-semibold text-[#111318]">
+              <label className="inline-flex items-center gap-2 font-semibold text-blu-ink">
                 <input
                   type="checkbox"
                   checked={isFeatured}
@@ -331,7 +331,7 @@ export function AdminBlogsPanel({
               <button
                 type="submit"
                 disabled={mutatingKey === 'blog-save'}
-                className="rounded-full bg-[#111318] px-5 py-2 font-semibold text-white hover:bg-[#0055FF] disabled:opacity-60"
+                className="rounded-full bg-blu-charcoal px-5 py-2 font-semibold text-white hover:bg-blu-electric disabled:opacity-60"
               >
                 {mutatingKey === 'blog-save'
                   ? 'Saving...'
@@ -344,19 +344,19 @@ export function AdminBlogsPanel({
         )}
 
         <div className="relative mt-5 max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6E73]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-blu-inkMuted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter articles by title or tag..."
-            className="w-full rounded-full border border-[#E5E7EB] bg-[#F7F6F2] py-2 pl-9 pr-4 text-xs focus:border-[#0055FF] focus:bg-white focus:outline-none"
+            className="w-full rounded-full border border-blu-border bg-blu-warm py-2 pl-9 pr-4 text-xs focus:border-blu-electric focus:bg-white focus:outline-none"
           />
         </div>
 
-        <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+        <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-[#6E6E73]">No Journal articles found.</p>
+            <p className="py-8 text-center text-blu-inkMuted">No Journal articles found.</p>
           ) : (
             filtered.map((b) => (
               <div
@@ -368,16 +368,16 @@ export function AdminBlogsPanel({
                     <img
                       src={b.cover_url}
                       alt={b.title}
-                      className="h-14 w-20 shrink-0 rounded-xl border border-[#E5E7EB] object-cover"
+                      className="h-14 w-20 shrink-0 rounded-xl border border-blu-border object-cover"
                     />
                   ) : (
-                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-[#111318] text-[10px] font-bold text-[#93B5FF]">
+                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-blu-charcoal text-[10px] font-bold text-blu-sky">
                       AUTO PHOTO
                     </div>
                   )}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold text-[#111318]">{b.title}</p>
+                      <p className="font-bold text-blu-ink">{b.title}</p>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                           b.status === 1
@@ -388,13 +388,13 @@ export function AdminBlogsPanel({
                         {b.status === 1 ? 'Published' : 'Draft'}
                       </span>
                       {Boolean(b.is_featured) && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[#0055FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#0055FF]">
-                          <Star className="h-2.5 w-2.5 fill-[#0055FF]" /> Featured
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-blu-electric/10 px-2 py-0.5 text-[10px] font-bold text-blu-electric">
+                          <Star className="h-2.5 w-2.5 fill-blu-electric" /> Featured
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 line-clamp-1 text-[#525866]">{b.excerpt}</p>
-                    <p className="mt-0.5 text-[11px] text-[#6E6E73]">
+                    <p className="mt-0.5 line-clamp-1 text-blu-inkSecondary">{b.excerpt}</p>
+                    <p className="mt-0.5 text-[11px] text-blu-inkMuted">
                       {b.author_name || 'Blu Editorial'} · {b.reading_minutes || 2} min read ·{' '}
                       {b.total_views} views
                       {b.tags ? ` · Tags: ${b.tags}` : ''}
@@ -406,14 +406,14 @@ export function AdminBlogsPanel({
                   <Link
                     href={`/blog/${b.id}`}
                     target="_blank"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#0055FF] hover:border-[#0055FF]"
+                    className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-electric hover:border-blu-electric"
                   >
                     Preview <ExternalLink className="h-3 w-3" />
                   </Link>
                   <button
                     type="button"
                     onClick={() => openEdit(b)}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#111318] hover:border-[#111318]"
+                    className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
                   >
                     <Edit3 className="h-3 w-3" /> Edit
                   </button>
@@ -421,7 +421,7 @@ export function AdminBlogsPanel({
                     type="button"
                     disabled={mutatingKey === `blog-${b.id}`}
                     onClick={() => togglePublish(b)}
-                    className="rounded-full bg-[#111318] px-3 py-1.5 font-semibold text-white hover:bg-[#0055FF]"
+                    className="rounded-full bg-blu-charcoal px-3 py-1.5 font-semibold text-white hover:bg-blu-electric"
                   >
                     {b.status === 1 ? 'Unpublish' : 'Publish'}
                   </button>
@@ -502,13 +502,13 @@ export function AdminUsersPanel({
   });
 
   return (
-    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+    <div className="rounded-2xl border border-blu-border bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-bold text-[#111318]">
+          <h2 className="font-display text-base font-bold text-blu-ink">
             User Accounts Directory ({filtered.length} of {users.length})
           </h2>
-          <p className="mt-0.5 text-xs text-[#525866]">
+          <p className="mt-0.5 text-xs text-blu-inkSecondary">
             Search registered professionals, employers, and administrators; verify emails, force
             sign-out, or suspend accounts.
           </p>
@@ -517,13 +517,13 @@ export function AdminUsersPanel({
 
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6E73]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-blu-inkMuted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, email, or phone..."
-            className="w-full rounded-full border border-[#E5E7EB] bg-[#F7F6F2] py-2 pl-9 pr-4 text-xs focus:border-[#0055FF] focus:bg-white focus:outline-none"
+            className="w-full rounded-full border border-blu-border bg-blu-warm py-2 pl-9 pr-4 text-xs focus:border-blu-electric focus:bg-white focus:outline-none"
           />
         </div>
         <div className="flex flex-wrap gap-1.5 font-semibold">
@@ -534,8 +534,8 @@ export function AdminUsersPanel({
               onClick={() => setRoleFilter(r)}
               className={`rounded-full px-3 py-1.5 capitalize ${
                 roleFilter === r
-                  ? 'bg-[#111318] text-white'
-                  : 'border border-[#E5E7EB] bg-[#F7F6F2] text-[#525866]'
+                  ? 'bg-blu-charcoal text-white'
+                  : 'border border-blu-border bg-blu-warm text-blu-inkSecondary'
               }`}
             >
               {r === 'worker' ? 'Professionals' : r === 'user' ? 'Employers/Users' : r}
@@ -550,8 +550,8 @@ export function AdminUsersPanel({
               onClick={() => setStatusFilter(s)}
               className={`rounded-full px-3 py-1.5 capitalize ${
                 statusFilter === s
-                  ? 'bg-[#0055FF] text-white'
-                  : 'border border-[#E5E7EB] bg-white text-[#525866]'
+                  ? 'bg-blu-electric text-white'
+                  : 'border border-blu-border bg-white text-blu-inkSecondary'
               }`}
             >
               {s}
@@ -560,9 +560,9 @@ export function AdminUsersPanel({
         </div>
       </div>
 
-      <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+      <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
         {filtered.length === 0 ? (
-          <p className="py-8 text-center text-[#6E6E73]">No user accounts match this filter.</p>
+          <p className="py-8 text-center text-blu-inkMuted">No user accounts match this filter.</p>
         ) : (
           filtered.map((u) => {
             const isSelf = u.id === currentAdminId;
@@ -573,8 +573,8 @@ export function AdminUsersPanel({
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-bold text-[#111318]">{u.name}</p>
-                    <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[10px] font-bold uppercase text-[#525866]">
+                    <p className="font-bold text-blu-ink">{u.name}</p>
+                    <span className="rounded-full bg-blu-warm px-2 py-0.5 text-[10px] font-bold uppercase text-blu-inkSecondary">
                       {u.user_type}
                     </span>
                     <span
@@ -587,7 +587,7 @@ export function AdminUsersPanel({
                       {u.status === 1 ? 'Active' : 'Suspended'}
                     </span>
                     {u.is_identity_verified && (
-                      <span className="rounded-full bg-[#0055FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#0055FF]">
+                      <span className="rounded-full bg-blu-electric/10 px-2 py-0.5 text-[10px] font-bold text-blu-electric">
                         KYC Verified
                       </span>
                     )}
@@ -597,7 +597,7 @@ export function AdminUsersPanel({
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[#525866]">
+                  <p className="mt-0.5 text-blu-inkSecondary">
                     {u.email}
                     {u.phone ? ` · ${u.phone}` : ''}
                     {u.district ? ` · ${u.district}` : ''} · {u.active_sessions} active session
@@ -607,7 +607,7 @@ export function AdminUsersPanel({
                     <Link
                       href={`/in/${u.profile_slug}`}
                       target="_blank"
-                      className="mt-0.5 inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                      className="mt-0.5 inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
                     >
                       blu.lk/in/{u.profile_slug}{' '}
                       ({u.profile_published ? 'Published' : 'Draft'})
@@ -632,7 +632,7 @@ export function AdminUsersPanel({
                       type="button"
                       disabled={mutatingKey === `usr-${u.id}-revoke_sessions`}
                       onClick={() => actOnUser(u, 'revoke_sessions')}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#111318] hover:border-[#111318]"
+                      className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
                     >
                       <LogOut className="h-3 w-3" /> Force Sign-Out
                     </button>
@@ -702,16 +702,16 @@ export function AdminProjectsPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-      <h2 className="font-display text-base font-bold text-[#111318]">
+    <div className="rounded-2xl border border-blu-border bg-white p-6">
+      <h2 className="font-display text-base font-bold text-blu-ink">
         Portfolio Projects Moderation ({projects.length})
       </h2>
-      <p className="mt-0.5 text-xs text-[#525866]">
+      <p className="mt-0.5 text-xs text-blu-inkSecondary">
         Inspect Before &amp; After proof-of-work showcases uploaded by professionals.
       </p>
-      <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+      <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
         {projects.length === 0 ? (
-          <p className="py-8 text-center text-[#6E6E73]">No portfolio projects uploaded yet.</p>
+          <p className="py-8 text-center text-blu-inkMuted">No portfolio projects uploaded yet.</p>
         ) : (
           projects.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center justify-between gap-4 py-3.5">
@@ -720,20 +720,20 @@ export function AdminProjectsPanel({
                   <img
                     src={p.cover_url}
                     alt={p.title}
-                    className="h-14 w-20 shrink-0 rounded-xl border border-[#E5E7EB] object-cover"
+                    className="h-14 w-20 shrink-0 rounded-xl border border-blu-border object-cover"
                   />
                 ) : (
-                  <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-[#F7F6F2] text-[10px] font-bold text-[#6E6E73]">
+                  <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-blu-warm text-[10px] font-bold text-blu-inkMuted">
                     {p.media_count} photos
                   </div>
                 )}
                 <div>
-                  <p className="font-bold text-[#111318]">{p.title}</p>
-                  <p className="text-[#525866]">
+                  <p className="font-bold text-blu-ink">{p.title}</p>
+                  <p className="text-blu-inkSecondary">
                     By {p.profile?.name || 'Professional'} · {p.trade || 'Skilled Trade'} ·{' '}
                     {p.district || 'Sri Lanka'} · Moderation: <strong>{p.moderation_status}</strong>
                   </p>
-                  {p.summary && <p className="mt-0.5 line-clamp-1 text-[#6E6E73]">{p.summary}</p>}
+                  {p.summary && <p className="mt-0.5 line-clamp-1 text-blu-inkMuted">{p.summary}</p>}
                 </div>
               </div>
 
@@ -741,7 +741,7 @@ export function AdminProjectsPanel({
                 <Link
                   href={`/projects/${p.slug}`}
                   target="_blank"
-                  className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#0055FF]"
+                  className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-electric"
                 >
                   View <ExternalLink className="h-3 w-3" />
                 </Link>
@@ -800,11 +800,11 @@ export function AdminToolsPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-      <h2 className="font-display text-base font-bold text-[#111318]">
+    <div className="rounded-2xl border border-blu-border bg-white p-6">
+      <h2 className="font-display text-base font-bold text-blu-ink">
         Blu Trade Toolkit Publishing &amp; Saved Usage ({tools.length} Tools)
       </h2>
-      <p className="mt-0.5 text-xs text-[#525866]">
+      <p className="mt-0.5 text-xs text-blu-inkSecondary">
         Publish or hide individual Trade Toolkit utilities live on blu.lk/tools and monitor real
         saved-document counts.
       </p>
@@ -813,11 +813,11 @@ export function AdminToolsPanel({
         {tools.map((tool) => (
           <div
             key={tool.slug}
-            className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-[#F7F6F2]/50 p-4 text-xs"
+            className="flex flex-col justify-between rounded-2xl border border-blu-border bg-blu-warm/50 p-4 text-xs"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#525866]">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase text-blu-inkSecondary">
                   {tool.group}
                 </span>
                 <span
@@ -830,17 +830,17 @@ export function AdminToolsPanel({
                   {tool.is_published ? 'Published' : 'Hidden'}
                 </span>
               </div>
-              <p className="mt-2.5 font-display text-sm font-bold text-[#111318]">{tool.name}</p>
-              <p className="mt-1 text-[11px] text-[#525866]">
+              <p className="mt-2.5 font-display text-sm font-bold text-blu-ink">{tool.name}</p>
+              <p className="mt-1 text-[11px] text-blu-inkSecondary">
                 {tool.saved_items_count} saved cloud{' '}
                 {tool.saved_items_count === 1 ? 'record' : 'records'}
               </p>
             </div>
-            <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3">
+            <div className="mt-4 flex items-center justify-between border-t border-blu-border pt-3">
               <Link
                 href={tool.url}
                 target="_blank"
-                className="inline-flex items-center gap-1 font-semibold text-[#0055FF] hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
               >
                 Open <ExternalLink className="h-3 w-3" />
               </Link>
@@ -850,8 +850,8 @@ export function AdminToolsPanel({
                 onClick={() => toggleTool(tool)}
                 className={`rounded-full px-3.5 py-1.5 font-semibold transition ${
                   tool.is_published
-                    ? 'border border-[#D2D2D7] bg-white text-[#111318] hover:border-rose-500 hover:text-rose-600'
-                    : 'bg-[#0055FF] text-white hover:bg-[#0044CC]'
+                    ? 'border border-blu-borderStrong bg-white text-blu-ink hover:border-rose-500 hover:text-rose-600'
+                    : 'bg-blu-electric text-white hover:bg-blu-electricHover'
                 }`}
               >
                 {tool.is_published ? 'Hide Tool' : 'Publish Tool'}
@@ -918,14 +918,14 @@ export function AdminAudiencePanel({
   }
 
   return (
-    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+    <div className="rounded-2xl border border-blu-border bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-full border border-[#E5E7EB] bg-[#F7F6F2] p-1 text-xs font-semibold">
+        <div className="inline-flex rounded-full border border-blu-border bg-blu-warm p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setSubTab('contacts')}
             className={`rounded-full px-4 py-1.5 ${
-              subTab === 'contacts' ? 'bg-[#111318] text-white' : 'text-[#525866]'
+              subTab === 'contacts' ? 'bg-blu-charcoal text-white' : 'text-blu-inkSecondary'
             }`}
           >
             Contact Inbox ({contacts.length})
@@ -934,7 +934,7 @@ export function AdminAudiencePanel({
             type="button"
             onClick={() => setSubTab('subscribers')}
             className={`rounded-full px-4 py-1.5 ${
-              subTab === 'subscribers' ? 'bg-[#111318] text-white' : 'text-[#525866]'
+              subTab === 'subscribers' ? 'bg-blu-charcoal text-white' : 'text-blu-inkSecondary'
             }`}
           >
             Newsletter Subscribers ({subscribers.length})
@@ -945,7 +945,7 @@ export function AdminAudiencePanel({
           <button
             type="button"
             onClick={exportSubscribersCsv}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0055FF]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -954,9 +954,9 @@ export function AdminAudiencePanel({
       </div>
 
       {subTab === 'contacts' ? (
-        <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+        <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
           {contacts.length === 0 ? (
-            <p className="py-8 text-center text-[#6E6E73]">
+            <p className="py-8 text-center text-blu-inkMuted">
               No inbound /contact messages recorded yet.
             </p>
           ) : (
@@ -964,7 +964,7 @@ export function AdminAudiencePanel({
               <div key={c.id} className="flex flex-col justify-between gap-3 py-4 lg:flex-row">
                 <div className="max-w-2xl space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-bold text-[#111318]">
+                    <p className="font-bold text-blu-ink">
                       {c.subject || 'General Inquiry'}
                     </p>
                     <span
@@ -979,19 +979,19 @@ export function AdminAudiencePanel({
                       {c.status}
                     </span>
                   </div>
-                  <p className="text-[#525866]">
+                  <p className="text-blu-inkSecondary">
                     From <strong>{[c.first_name, c.last_name].filter(Boolean).join(' ')}</strong> ·{' '}
-                    <a href={`mailto:${c.email}`} className="text-[#0055FF] hover:underline">
+                    <a href={`mailto:${c.email}`} className="text-blu-electric hover:underline">
                       {c.email}
                     </a>
                     {c.phone_no ? ` · ${c.phone_no}` : ''}
                   </p>
-                  <p className="whitespace-pre-line text-[#252830]">{c.user_message}</p>
+                  <p className="whitespace-pre-line text-blu-charcoal3">{c.user_message}</p>
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
                   <a
                     href={`mailto:${c.email}?subject=${encodeURIComponent(`Re: ${c.subject || 'Blu Sri Lanka Support'}`)}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#0055FF]"
+                    className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-electric"
                   >
                     <Mail className="h-3 w-3" /> Reply
                   </a>
@@ -1000,7 +1000,7 @@ export function AdminAudiencePanel({
                       type="button"
                       disabled={mutatingKey === `contact-${c.id}`}
                       onClick={() => updateContactStatus(c.id, 'read')}
-                      className="rounded-full border border-[#D2D2D7] bg-white px-3 py-1.5 font-semibold text-[#111318]"
+                      className="rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink"
                     >
                       Mark Read
                     </button>
@@ -1021,17 +1021,17 @@ export function AdminAudiencePanel({
           )}
         </div>
       ) : (
-        <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
+        <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
           {subscribers.length === 0 ? (
-            <p className="py-8 text-center text-[#6E6E73]">
+            <p className="py-8 text-center text-blu-inkMuted">
               No newsletter subscribers captured yet.
             </p>
           ) : (
             subscribers.map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="font-bold text-[#111318]">{s.email}</p>
-                  <p className="text-[11px] text-[#525866]">
+                  <p className="font-bold text-blu-ink">{s.email}</p>
+                  <p className="text-[11px] text-blu-inkSecondary">
                     Source: {s.source || 'footer'} · Status: {s.status}
                   </p>
                 </div>
@@ -1132,30 +1132,30 @@ export function AdminTaxonomyPanel({
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Trade Categories */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-xs lg:col-span-7">
-        <h2 className="font-display text-base font-bold text-[#111318]">
+      <div className="rounded-2xl border border-blu-border bg-white p-6 text-xs lg:col-span-7">
+        <h2 className="font-display text-base font-bold text-blu-ink">
           Trade Categories ({categories.length})
         </h2>
-        <form onSubmit={addCategory} className="mt-4 grid gap-2.5 rounded-xl bg-[#F7F6F2] p-4 sm:grid-cols-12">
+        <form onSubmit={addCategory} className="mt-4 grid gap-2.5 rounded-xl bg-blu-warm p-4 sm:grid-cols-12">
           <input
             type="text"
             required
             value={catName}
             onChange={(e) => setCatName(e.target.value)}
             placeholder="New trade category name..."
-            className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 sm:col-span-5"
+            className="rounded-lg border border-blu-borderStrong bg-white px-3 py-2 sm:col-span-5"
           />
           <input
             type="text"
             value={catDesc}
             onChange={(e) => setCatDesc(e.target.value)}
             placeholder="Short description..."
-            className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 sm:col-span-4"
+            className="rounded-lg border border-blu-borderStrong bg-white px-3 py-2 sm:col-span-4"
           />
           <select
             value={catTier}
             onChange={(e) => setCatTier(e.target.value)}
-            className="rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-2 sm:col-span-3"
+            className="rounded-lg border border-blu-borderStrong bg-white px-2.5 py-2 sm:col-span-3"
           >
             <option value="1">Tier 1 (Priority)</option>
             <option value="2">Tier 2</option>
@@ -1164,24 +1164,24 @@ export function AdminTaxonomyPanel({
           <button
             type="submit"
             disabled={mutatingKey === 'tax-cat-add'}
-            className="rounded-full bg-[#0055FF] px-4 py-2 font-semibold text-white sm:col-span-4"
+            className="rounded-full bg-blu-electric px-4 py-2 font-semibold text-white sm:col-span-4"
           >
             + Add Category
           </button>
         </form>
 
-        <div className="mt-4 divide-y divide-[#F0F0F2]">
+        <div className="mt-4 divide-y divide-blu-iceSubtle">
           {categories.map((c) => {
             const active = Boolean(c.is_active);
             return (
               <div key={c.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="font-bold text-[#111318]">
+                  <p className="font-bold text-blu-ink">
                     {c.name_en}{' '}
-                    <span className="font-normal text-[#525866]">(Tier {c.tier})</span>
+                    <span className="font-normal text-blu-inkSecondary">(Tier {c.tier})</span>
                   </p>
                   {c.description_en && (
-                    <p className="line-clamp-1 text-[11px] text-[#6E6E73]">{c.description_en}</p>
+                    <p className="line-clamp-1 text-[11px] text-blu-inkMuted">{c.description_en}</p>
                   )}
                 </div>
                 <button
@@ -1204,23 +1204,23 @@ export function AdminTaxonomyPanel({
       </div>
 
       {/* Skills */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-xs lg:col-span-5">
-        <h2 className="font-display text-base font-bold text-[#111318]">
+      <div className="rounded-2xl border border-blu-border bg-white p-6 text-xs lg:col-span-5">
+        <h2 className="font-display text-base font-bold text-blu-ink">
           Verified Trade Skills ({skills.length})
         </h2>
-        <form onSubmit={addSkill} className="mt-4 space-y-2.5 rounded-xl bg-[#F7F6F2] p-4">
+        <form onSubmit={addSkill} className="mt-4 space-y-2.5 rounded-xl bg-blu-warm p-4">
           <input
             type="text"
             required
             value={skillName}
             onChange={(e) => setSkillName(e.target.value)}
             placeholder="New skill (e.g. VRF Commissioning)..."
-            className="w-full rounded-lg border border-[#D2D2D7] bg-white px-3 py-2"
+            className="w-full rounded-lg border border-blu-borderStrong bg-white px-3 py-2"
           />
           <select
             value={skillCatId}
             onChange={(e) => setSkillCatId(e.target.value)}
-            className="w-full rounded-lg border border-[#D2D2D7] bg-white px-3 py-2"
+            className="w-full rounded-lg border border-blu-borderStrong bg-white px-3 py-2"
           >
             <option value="">General / All Trades</option>
             {categories.map((c) => (
@@ -1232,7 +1232,7 @@ export function AdminTaxonomyPanel({
           <button
             type="submit"
             disabled={mutatingKey === 'tax-skill-add'}
-            className="rounded-full bg-[#111318] px-4 py-2 font-semibold text-white hover:bg-[#0055FF]"
+            className="rounded-full bg-blu-charcoal px-4 py-2 font-semibold text-white hover:bg-blu-electric"
           >
             + Add Skill
           </button>
@@ -1249,7 +1249,7 @@ export function AdminTaxonomyPanel({
                 onClick={() => toggleSkill(s)}
                 className={`rounded-full border px-3 py-1 font-semibold transition ${
                   active
-                    ? 'border-[#E5E7EB] bg-[#F7F6F2] text-[#111318] hover:border-rose-300'
+                    ? 'border-blu-border bg-blu-warm text-blu-ink hover:border-rose-300'
                     : 'border-rose-200 bg-rose-50 text-rose-600 line-through'
                 }`}
               >
@@ -1325,11 +1325,11 @@ export function AdminMatchRequestsPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+    <div className="rounded-2xl border border-blu-border bg-white p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-base font-bold text-[#111318]">Blu Match Requests</h2>
-          <p className="mt-0.5 text-xs text-[#525866]">Newest 100 jobs. Hiding one also locks the client&apos;s number again for matched pros.</p>
+          <h2 className="font-display text-base font-bold text-blu-ink">Blu Match Requests</h2>
+          <p className="mt-0.5 text-xs text-blu-inkSecondary">Newest 100 jobs. Hiding one also locks the client&apos;s number again for matched pros.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)} className="blu-pill-select">
@@ -1350,28 +1350,28 @@ export function AdminMatchRequestsPanel({
         </div>
       </div>
       {error && <p className="mt-4 text-xs font-semibold text-rose-700">{error}</p>}
-      <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
-        {rows?.length === 0 && <p className="py-8 text-center text-[#6E6E73]">No match requests found.</p>}
+      <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
+        {rows?.length === 0 && <p className="py-8 text-center text-blu-inkMuted">No match requests found.</p>}
         {rows?.map((row) => {
           const hidden = row.status === 'moderated_hidden';
           return (
             <div key={row.id} className="flex flex-wrap items-center justify-between gap-4 py-3.5">
               <div className="flex min-w-0 flex-1 basis-72 items-start gap-3">
                 {row.photo_url && (
-                  <img src={row.photo_url} alt="" className="h-14 w-20 shrink-0 rounded-xl border border-[#E5E7EB] object-cover" />
+                  <img src={row.photo_url} alt="" className="h-14 w-20 shrink-0 rounded-xl border border-blu-border object-cover" />
                 )}
                 <div className="min-w-0">
-                  <p className="break-words font-bold text-[#111318]">{row.title}</p>
-                  <p className="text-[#525866]">
+                  <p className="break-words font-bold text-blu-ink">{row.title}</p>
+                  <p className="text-blu-inkSecondary">
                     {row.reference_code} · {row.trade_category?.name || 'Skilled Trade'} · {row.district} ·{' '}
                     {row.matches_count}/{row.max_matches} matched ·{' '}
                     <strong>{MATCH_STATUSES.find(([value]) => value === row.status)?.[1]}</strong>
                     {row.is_expired && ' · Expired'}
                   </p>
-                  <p className="text-[#525866]">
+                  <p className="text-blu-inkSecondary">
                     {row.client_name} · {row.client_whatsapp} · {row.is_guest ? 'Guest' : 'Member'}
                   </p>
-                  {row.description && <p className="mt-0.5 line-clamp-2 break-words text-[#6E6E73]">{row.description}</p>}
+                  {row.description && <p className="mt-0.5 line-clamp-2 break-words text-blu-inkMuted">{row.description}</p>}
                 </div>
               </div>
               <button

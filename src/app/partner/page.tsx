@@ -142,16 +142,16 @@ export default function PartnerPage() {
   return (
     <div className="bg-white">
       {/* Top Partner Overview Hero */}
-      <section className="border-b border-[#E5E7EB] bg-white py-12 lg:py-16">
+      <section className="border-b border-blu-border bg-white py-12 lg:py-16">
         <div className="blu-container grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3769E8]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-blu-electric">
               Blu Business Partnerships
             </p>
-            <h1 className="mt-3 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#0F1115] sm:text-5xl">
+            <h1 className="mt-3 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-blu-charcoal sm:text-5xl">
               Grow your service company with verified Sri Lankan bookings.
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563]">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-blu-inkSecondary">
               Partner with Blu if you manage a home maintenance team, cleaning company, AC &amp;
               electrical crew, facility agency, or specialist trade group. We supply high-intent
               bookings, structured slot scheduling, verified reviews, and transparent settlements.
@@ -167,7 +167,7 @@ export default function PartnerPage() {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-3xl bg-[#F3F4F6] aspect-[16/10] lg:col-span-5">
+          <div className="overflow-hidden rounded-3xl bg-blu-iceSubtle aspect-[16/10] lg:col-span-5">
             <img
               src="/images/editorial/indoor_lighting_installation_1.png"
               alt="Blu partner crew"
@@ -178,9 +178,9 @@ export default function PartnerPage() {
       </section>
 
       {/* Why Partner Pillars */}
-      <section className="bg-[#F8F9FB] py-14 border-b border-[#E5E7EB]">
+      <section className="bg-blu-iceSubtle py-14 border-b border-blu-border">
         <div className="blu-container">
-          <h2 className="text-3xl font-extrabold text-[#0F1115]">What Blu partners receive</h2>
+          <h2 className="text-3xl font-extrabold text-blu-charcoal">What Blu partners receive</h2>
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
@@ -214,12 +214,12 @@ export default function PartnerPage() {
                 body: 'Includes Blu Business Card, Pro Portfolio, LKR Invoice & Quotation builder, and 16 trade estimators.',
               },
             ].map((item) => (
-              <div key={item.title} className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#3769E8]/10 text-[#3769E8]">
+              <div key={item.title} className="rounded-2xl border border-blu-border bg-white p-6">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blu-electric/10 text-blu-electric">
                   <item.icon className="h-5 w-5" />
                 </div>
-                <h3 className="mt-4 text-base font-bold text-[#0F1115]">{item.title}</h3>
-                <p className="mt-1.5 text-base leading-relaxed text-[#4B5563]">{item.body}</p>
+                <h3 className="mt-4 text-base font-bold text-blu-charcoal">{item.title}</h3>
+                <p className="mt-1.5 text-base leading-relaxed text-blu-inkSecondary">{item.body}</p>
               </div>
             ))}
           </div>
@@ -227,24 +227,24 @@ export default function PartnerPage() {
       </section>
 
       {/* 4-Step Onboarding Timeline */}
-      <section className="blu-container py-16 border-b border-[#E5E7EB]">
+      <section className="blu-container py-16 border-b border-blu-border">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3769E8]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-blu-electric">
             How Onboarding Works
           </p>
-          <h2 className="mt-2 text-3xl font-extrabold text-[#0F1115] sm:text-3xl">
+          <h2 className="mt-2 text-3xl font-extrabold text-blu-charcoal sm:text-3xl">
             From application to live bookings in 4 clear steps
           </h2>
         </div>
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {onboardingSteps.map((s) => (
-            <div key={s.step} className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-              <span className="inline-block rounded-lg bg-[#0F1115] px-2.5 py-1 text-xs font-bold text-white">
+            <div key={s.step} className="rounded-2xl border border-blu-border bg-white p-6">
+              <span className="inline-block rounded-lg bg-blu-charcoal px-2.5 py-1 text-xs font-bold text-white">
                 {s.step}
               </span>
-              <h3 className="mt-4 text-base font-bold text-[#0F1115]">{s.title}</h3>
-              <p className="mt-1.5 text-base leading-relaxed text-[#4B5563]">{s.desc}</p>
+              <h3 className="mt-4 text-base font-bold text-blu-charcoal">{s.title}</h3>
+              <p className="mt-1.5 text-base leading-relaxed text-blu-inkSecondary">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -254,9 +254,9 @@ export default function PartnerPage() {
       <section id="apply" className="blu-container py-16">
         <div className="grid items-start gap-10 lg:grid-cols-12">
           {/* Detailed Form */}
-          <div className="rounded-3xl border border-[#E5E7EB] bg-white p-7 sm:p-10 shadow-blu-soft lg:col-span-8">
-            <h2 className="text-3xl font-extrabold text-[#0F1115]">Partner Application Form</h2>
-            <p className="mt-1 text-sm text-[#6B7280]">
+          <div className="rounded-3xl border border-blu-border bg-white p-7 sm:p-10 shadow-blu-soft lg:col-span-8">
+            <h2 className="text-3xl font-extrabold text-blu-charcoal">Partner Application Form</h2>
+            <p className="mt-1 text-sm text-blu-inkMuted">
               Complete all required fields below. Our partner onboarding manager reviews every
               submission within 2 working days.
             </p>
@@ -275,7 +275,7 @@ export default function PartnerPage() {
 
             <form onSubmit={handleSubmit} className="mt-7 grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Business / Company Name *</label>
+                <label className="text-sm font-bold text-blu-charcoal">Business / Company Name *</label>
                 <input
                   required
                   value={form.business_name}
@@ -285,7 +285,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">
+                <label className="text-sm font-bold text-blu-charcoal">
                   Business Registration No. (BRN)
                 </label>
                 <input
@@ -296,7 +296,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Primary Contact Person *</label>
+                <label className="text-sm font-bold text-blu-charcoal">Primary Contact Person *</label>
                 <input
                   required
                   value={form.contact_name}
@@ -306,7 +306,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Role / Designation</label>
+                <label className="text-sm font-bold text-blu-charcoal">Role / Designation</label>
                 <input
                   value={form.contact_role}
                   onChange={(e) => setForm({ ...form, contact_role: e.target.value })}
@@ -315,7 +315,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Business Email *</label>
+                <label className="text-sm font-bold text-blu-charcoal">Business Email *</label>
                 <input
                   type="email"
                   required
@@ -326,7 +326,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Phone / WhatsApp *</label>
+                <label className="text-sm font-bold text-blu-charcoal">Phone / WhatsApp *</label>
                 <input
                   required
                   value={form.contact_number}
@@ -336,7 +336,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Service Categories *</label>
+                <label className="text-sm font-bold text-blu-charcoal">Service Categories *</label>
                 <input
                   required
                   value={form.service_categories}
@@ -346,7 +346,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Active Team Size *</label>
+                <label className="text-sm font-bold text-blu-charcoal">Active Team Size *</label>
                 <select
                   value={form.team_size}
                   onChange={(e) => setForm({ ...form, team_size: e.target.value })}
@@ -359,7 +359,7 @@ export default function PartnerPage() {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Operating Districts *</label>
+                <label className="text-sm font-bold text-blu-charcoal">Operating Districts *</label>
                 <input
                   required
                   value={form.operating_areas}
@@ -369,7 +369,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Years in Operation</label>
+                <label className="text-sm font-bold text-blu-charcoal">Years in Operation</label>
                 <input
                   type="number"
                   min={0}
@@ -381,7 +381,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Tools &amp; Transport Readiness</label>
+                <label className="text-sm font-bold text-blu-charcoal">Tools &amp; Transport Readiness</label>
                 <select
                   value={form.equipment_ready}
                   onChange={(e) => setForm({ ...form, equipment_ready: e.target.value })}
@@ -393,7 +393,7 @@ export default function PartnerPage() {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-bold text-[#0F1115]">Website or Facebook Page</label>
+                <label className="text-sm font-bold text-blu-charcoal">Website or Facebook Page</label>
                 <input
                   type="url"
                   value={form.website_url}
@@ -403,7 +403,7 @@ export default function PartnerPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-sm font-bold text-[#0F1115]">
+                <label className="text-sm font-bold text-blu-charcoal">
                   Certifications, Trade Licenses &amp; Additional Notes
                 </label>
                 <textarea
@@ -416,12 +416,12 @@ export default function PartnerPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="flex items-start gap-2.5 text-xs text-[#4B5563]">
+                <label className="flex items-start gap-2.5 text-xs text-blu-inkSecondary">
                   <input
                     type="checkbox"
                     checked={form.consent}
                     onChange={(e) => setForm({ ...form, consent: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 rounded accent-[#3769E8]"
+                    className="mt-0.5 h-4 w-4 rounded accent-blu-electric"
                   />
                   <span>
                     I confirm our team is ready to complete Blu identity verification (NIC &amp;
@@ -440,33 +440,33 @@ export default function PartnerPage() {
 
           {/* Partner Standards + FAQ Sidebar */}
           <aside className="space-y-6 lg:col-span-4">
-            <div className="rounded-3xl border border-[#E5E7EB] bg-[#0F1115] p-7 text-white">
-              <ClipboardCheck className="h-6 w-6 text-[#93B5FF]" />
+            <div className="rounded-3xl border border-blu-border bg-blu-charcoal p-7 text-white">
+              <ClipboardCheck className="h-6 w-6 text-blu-sky" />
               <h3 className="mt-3 text-lg font-bold">Partner Requirements</h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#D1D5DB]">
+              <ul className="mt-4 space-y-2.5 text-sm text-blu-darkSecondary">
                 <li>1. Valid Sri Lankan NIC for every attending technician</li>
                 <li>2. Active phone / WhatsApp for dispatch confirmation</li>
                 <li>3. Clear upfront rate card before starting extra work</li>
                 <li>4. Consistent punctuality and clean job sign-off</li>
               </ul>
-              <div className="mt-6 border-t border-white/10 pt-5 text-xs text-[#9CA3AF]">
+              <div className="mt-6 border-t border-white/10 pt-5 text-xs text-blu-darkMuted">
                 Need to speak with partner onboarding directly?{' '}
-                <Link href="/contact" className="font-semibold text-[#93B5FF] hover:underline">
+                <Link href="/contact" className="font-semibold text-blu-sky hover:underline">
                   Contact our Colombo office
                 </Link>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#E5E7EB] bg-[#F8F9FB] p-7">
-              <h3 className="text-base font-bold text-[#0F1115]">Partnership FAQ</h3>
-              <div className="mt-4 divide-y divide-[#E5E7EB]">
+            <div className="rounded-3xl border border-blu-border bg-blu-iceSubtle p-7">
+              <h3 className="text-base font-bold text-blu-charcoal">Partnership FAQ</h3>
+              <div className="mt-4 divide-y divide-blu-border">
                 {partnerFaqs.map((item) => (
                   <details key={item.q} className="group py-3.5 first:pt-0 last:pb-0">
-                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-[#0F1115]">
+                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-blu-charcoal">
                       {item.q}
-                      <span className="ml-2 text-[#6B7280] group-open:rotate-45">+</span>
+                      <span className="ml-2 text-blu-inkMuted group-open:rotate-45">+</span>
                     </summary>
-                    <p className="mt-2 text-xs leading-relaxed text-[#4B5563]">{item.a}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-blu-inkSecondary">{item.a}</p>
                   </details>
                 ))}
               </div>

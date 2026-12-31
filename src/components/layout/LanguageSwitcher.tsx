@@ -34,7 +34,7 @@ export function LanguageSwitcher({
       role="group"
       aria-label={dict.nav.language}
       className={`inline-flex shrink-0 items-center rounded-full border p-0.5 ${
-        dark ? 'border-white/[0.14] bg-[#252830]' : 'border-[#D2D2D7] bg-[#F7F6F2]'
+        dark ? 'border-white/[0.14] bg-blu-charcoal3' : 'border-blu-borderStrong bg-blu-warm'
       }`}
     >
       {LOCALES.map((item) => {
@@ -52,11 +52,11 @@ export function LanguageSwitcher({
             } ${
               active
                 ? dark
-                  ? 'bg-white text-[#111318]'
-                  : 'bg-[#1D212A] text-white'
+                  ? 'bg-white text-blu-ink'
+                  : 'bg-blu-charcoal2 text-white'
                 : dark
-                  ? 'text-[#B4BAC6] hover:text-white'
-                  : 'text-[#525866] hover:text-[#111318]'
+                  ? 'text-blu-darkSecondary hover:text-white'
+                  : 'text-blu-inkSecondary hover:text-blu-ink'
             }`}
           >
             {fullNames ? item.name : item.short}

@@ -16,8 +16,14 @@ const PRIVATE_DISALLOW = [
   '/match/request/',
   '/sign-in',
   '/sign-up',
+  '/verify-email',
   '/api/bff/',
   '/api/media',
+  '/book/',
+  '/payment/',
+  '/services',
+  '/services/',
+  '/workers/',
   '/retired',
 ];
 
@@ -32,13 +38,16 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: [
           'Googlebot',
+          'Google-Extended',
           'Bingbot',
           'OAI-SearchBot',
           'ChatGPT-User',
           'GPTBot',
           'PerplexityBot',
           'ClaudeBot',
+          'Claude-SearchBot',
           'Applebot-Extended',
+          'DuckAssistBot',
         ],
         allow: ['/', '/llms.txt', '/llms-full.txt'],
         disallow: PRIVATE_DISALLOW,

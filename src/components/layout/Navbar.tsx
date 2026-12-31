@@ -7,6 +7,7 @@ import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
 import { BLU_FEATURES } from '@/lib/features';
 import { useLocale } from '@/lib/i18n';
+import { BluLogo } from '@/components/brand/BluLogo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 export function Navbar() {
@@ -55,26 +56,23 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 h-[80px] border-b backdrop-blur-2xl transition-colors print:hidden ${
+      className={`sticky top-0 z-50 h-[76px] border-b backdrop-blur-2xl transition-colors duration-150 print:hidden ${
         isDarkHero
-          ? 'border-white/[0.1] bg-[#181C23]/95 text-white'
-          : 'border-[#E5E7EB] bg-white/95 text-[#111318]'
+          ? 'border-blu-sky/20 bg-blu-charcoal/95 text-white'
+          : 'border-blu-border bg-blu-surface/95 text-blu-ink'
       }`}
     >
       <div className="blu-container flex h-full items-center justify-between gap-2 xl:gap-4">
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <img
-            src="/images/blu-logo.png"
-            alt={tx('Blu')}
-            className="h-10 w-10 rounded-full object-contain transition-transform duration-300 group-hover:scale-105 xl:h-11 xl:w-11"
+        <Link
+          href="/"
+          aria-label={tx('BLU Home')}
+          className="group inline-flex shrink-0 items-center rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky focus-visible:ring-offset-2"
+        >
+          <BluLogo
+            variant="horizontal"
+            theme={isDarkHero ? 'dark' : 'light'}
+            size="md"
           />
-          <span
-            className={`font-display text-[23px] font-extrabold tracking-[-0.035em] xl:text-[26px] ${
-              isDarkHero ? 'text-white' : 'text-[#111318]'
-            }`}
-          >
-            {tx('Blu')}
-          </span>
         </Link>
 
         <nav
@@ -87,14 +85,14 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap text-[13px] font-semibold tracking-[-0.01em] transition-colors xl:text-[15px] ${
+                className={`whitespace-nowrap text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-150 xl:text-[15px] ${
                   active
                     ? isDarkHero
-                      ? 'text-[#60A5FA]'
-                      : 'text-[#0055FF]'
+                      ? 'text-blu-sky'
+                      : 'text-blu-electric'
                     : isDarkHero
-                      ? 'text-[#F3F5F9] hover:text-white'
-                      : 'text-[#111318] hover:text-[#0055FF]'
+                      ? 'text-blu-iceInk hover:text-white'
+                      : 'text-blu-ink hover:text-blu-electric'
                 }`}
               >
                 {tx(link.label)}
@@ -104,7 +102,7 @@ export function Navbar() {
 
           <span
             aria-hidden="true"
-            className={`h-4 w-px shrink-0 ${utilityClass} ${isDarkHero ? 'bg-white/15' : 'bg-[#D2D2D7]'}`}
+            className={`h-4 w-px shrink-0 ${utilityClass} ${isDarkHero ? 'bg-white/15' : 'bg-blu-borderStrong'}`}
           />
 
           {utilityNavLinks.map((link) => {
@@ -116,11 +114,11 @@ export function Navbar() {
                 className={`${link.href === '/contact' ? contactClass : utilityClass} whitespace-nowrap text-[12.5px] font-medium tracking-[-0.01em] transition-colors xl:text-[14.5px] ${
                   active
                     ? isDarkHero
-                      ? 'text-[#60A5FA]'
-                      : 'text-[#0055FF]'
+                      ? 'text-blu-sky'
+                      : 'text-blu-electric'
                     : isDarkHero
-                      ? 'text-[#B4BAC6] hover:text-white'
-                      : 'text-[#525866] hover:text-[#0055FF]'
+                      ? 'text-blu-darkSecondary hover:text-white'
+                      : 'text-blu-inkSecondary hover:text-blu-electric'
                 }`}
               >
                 {tx(link.label)}
@@ -137,11 +135,11 @@ export function Navbar() {
                 href={dashboardHref}
                 className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition xl:px-5 xl:py-2.5 xl:text-[14.5px] ${
                   isDarkHero
-                    ? 'border border-white/15 bg-[#252830] text-white hover:bg-[#323743]'
-                    : 'bg-[#F5F5F7] text-[#111318] hover:bg-[#E5E7EB]'
+                    ? 'border border-white/15 bg-blu-charcoal3 text-white hover:bg-blu-charcoal3'
+                    : 'bg-blu-iceSubtle text-blu-ink hover:bg-blu-border'
                 }`}
               >
-                <LayoutDashboard className="h-4 w-4 text-[#0055FF]" />
+                <LayoutDashboard className="h-4 w-4 text-blu-electric" />
                 <span>{dict.nav.dashboard}</span>
               </Link>
               <button
@@ -149,8 +147,8 @@ export function Navbar() {
                 onClick={() => logout()}
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition xl:h-10 xl:w-10 ${
                   isDarkHero
-                    ? 'text-[#B4BAC6] hover:bg-white/10 hover:text-rose-400'
-                    : 'text-[#525866] hover:bg-[#F5F5F7] hover:text-rose-600'
+                    ? 'text-blu-darkSecondary hover:bg-white/10 hover:text-rose-400'
+                    : 'text-blu-inkSecondary hover:bg-blu-iceSubtle hover:text-rose-600'
                 }`}
                 title={tx('Sign out')}
                 aria-label={tx('Sign out')}
@@ -164,15 +162,19 @@ export function Navbar() {
                 href="/sign-in"
                 className={`whitespace-nowrap px-1.5 py-2 text-[13px] font-semibold transition xl:px-3 xl:text-[15px] ${
                   isDarkHero
-                    ? 'text-[#D1D5DB] hover:text-white'
-                    : 'text-[#252830] hover:text-[#0055FF]'
+                    ? 'text-blu-darkSecondary hover:text-white'
+                    : 'text-blu-charcoal3 hover:text-blu-electric'
                 }`}
               >
                 {dict.nav.signIn}
               </Link>
               <Link
                 href="/sign-up"
-                className="whitespace-nowrap rounded-full bg-[#0055FF] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#1A6BFF] xl:px-5 xl:py-2.5 xl:text-[15px]"
+                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] xl:px-5 xl:py-2.5 xl:text-[15px] ${
+                  isDarkHero
+                    ? 'bg-blu-iceInk text-blu-charcoal hover:bg-white'
+                    : 'bg-blu-electric text-white hover:bg-blu-electricHover'
+                }`}
               >
                 {dict.nav.joinBlu}
               </Link>
@@ -185,7 +187,7 @@ export function Navbar() {
           {!loading && !user && (
             <Link
               href="/sign-up"
-              className="whitespace-nowrap rounded-full bg-[#0055FF] px-4 py-2 text-sm font-semibold text-white lg:hidden"
+              className="whitespace-nowrap rounded-full bg-blu-electric px-4 py-2 text-sm font-semibold text-white lg:hidden"
             >
               {dict.nav.joinBlu}
             </Link>
@@ -195,8 +197,8 @@ export function Navbar() {
             onClick={() => setMobileOpen((v) => !v)}
             className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition ${
               isDarkHero
-                ? 'border border-white/15 bg-[#252830] text-white'
-                : 'bg-[#F5F5F7] text-[#111318]'
+                ? 'border border-white/15 bg-blu-charcoal3 text-white'
+                : 'bg-blu-iceSubtle text-blu-ink'
             }`}
             aria-label={tx('Toggle navigation')}
             aria-expanded={mobileOpen}
@@ -208,10 +210,10 @@ export function Navbar() {
 
       {mobileOpen && (
         <div
-          className={`max-h-[calc(100vh-84px)] overflow-y-auto border-b px-6 py-6 backdrop-blur-2xl ${menuHiddenFrom} ${
+          className={`max-h-[calc(100vh-76px)] overflow-y-auto overscroll-contain border-b px-6 py-6 backdrop-blur-2xl ${menuHiddenFrom} ${
             isDarkHero
-              ? 'border-white/[0.1] bg-[#181C23] text-white'
-              : 'border-[#E5E7EB] bg-white text-[#111318]'
+              ? 'border-blu-sky/20 bg-blu-charcoal text-white'
+              : 'border-blu-border bg-blu-surface text-blu-ink'
           }`}
         >
           <div className="mb-4">
@@ -219,7 +221,7 @@ export function Navbar() {
           </div>
           <div
             className={`flex flex-col divide-y ${
-              isDarkHero ? 'divide-white/[0.08]' : 'divide-[#E5E7EB]'
+              isDarkHero ? 'divide-white/[0.08]' : 'divide-blu-border'
             }`}
           >
             {navLinks.map((link) => {
@@ -232,11 +234,11 @@ export function Navbar() {
                   className={`py-4 text-lg font-semibold ${
                     active
                       ? isDarkHero
-                        ? 'text-[#60A5FA]'
-                        : 'text-[#0055FF]'
+                        ? 'text-blu-sky'
+                        : 'text-blu-electric'
                       : isDarkHero
                         ? 'text-white'
-                        : 'text-[#111318]'
+                        : 'text-blu-ink'
                   }`}
                 >
                   {link.label}
@@ -247,7 +249,7 @@ export function Navbar() {
 
           <div
             className={`mt-6 flex flex-col gap-3 border-t pt-6 ${
-              isDarkHero ? 'border-white/[0.1]' : 'border-[#E5E7EB]'
+              isDarkHero ? 'border-white/[0.1]' : 'border-blu-border'
             }`}
           >
             {user ? (
@@ -255,7 +257,7 @@ export function Navbar() {
                 <Link
                   href={dashboardHref}
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#0055FF] py-3.5 text-base font-semibold text-white"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-blu-electric py-3.5 text-base font-semibold text-white"
                 >
                   {dict.nav.dashboard}
                 </Link>
@@ -268,7 +270,7 @@ export function Navbar() {
                   className={`inline-flex min-h-[48px] w-full items-center justify-center rounded-full border py-3.5 text-base font-semibold ${
                     isDarkHero
                       ? 'border-white/20 text-white'
-                      : 'border-[#D2D2D7] text-[#111318]'
+                      : 'border-blu-borderStrong text-blu-ink'
                   }`}
                 >
                   {dict.nav.signOut || 'Sign Out'}
@@ -282,7 +284,7 @@ export function Navbar() {
                   className={`inline-flex min-h-[48px] w-full items-center justify-center rounded-full border py-3.5 text-base font-semibold ${
                     isDarkHero
                       ? 'border-white/20 text-white'
-                      : 'border-[#D2D2D7] text-[#111318]'
+                      : 'border-blu-borderStrong text-blu-ink'
                   }`}
                 >
                   {dict.nav.signIn}
@@ -290,7 +292,7 @@ export function Navbar() {
                 <Link
                   href="/sign-up"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#0055FF] py-3.5 text-base font-semibold text-white"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-blu-electric py-3.5 text-base font-semibold text-white"
                 >
                   {dict.nav.joinBlu}
                 </Link>

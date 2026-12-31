@@ -68,14 +68,14 @@ export function InteractiveSpaceStage({ categories }: { categories: BluCategory[
     : `/services?search=${encodeURIComponent(current.searchTerm)}`;
 
   return (
-    <section id="spaces" className="bg-[#F5F5F7] py-24 sm:py-32 lg:py-36">
+    <section id="spaces" className="bg-blu-iceSubtle py-24 sm:py-32 lg:py-36">
       <div className="blu-container">
         {/* Clean Centered Apple Headline */}
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.04em] text-[#1D1D1F] sm:text-6xl">
+          <h2 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.04em] text-blu-ink sm:text-6xl">
             Every trade. Mastered.
           </h2>
-          <p className="mt-4 text-lg text-[#6E6E73] sm:text-xl">
+          <p className="mt-4 text-lg text-blu-inkMuted sm:text-xl">
             Choose a discipline to see how Blu cares for modern Sri Lankan homes.
           </p>
 
@@ -97,8 +97,8 @@ export function InteractiveSpaceStage({ categories }: { categories: BluCategory[
                     onClick={() => setActiveId(trade.id)}
                     className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${
                       active
-                        ? 'bg-[#1D1D1F] text-white shadow-sm'
-                        : 'text-[#1D1D1F]/70 hover:text-[#1D1D1F]'
+                        ? 'bg-blu-charcoal text-white shadow-sm'
+                        : 'text-blu-ink/70 hover:text-blu-ink'
                     }`}
                   >
                     {trade.label}
@@ -111,7 +111,7 @@ export function InteractiveSpaceStage({ categories }: { categories: BluCategory[
 
         {/* Cross-Fading Full-Bleed Studio Photograph */}
         <div className="mt-12 overflow-hidden rounded-[28px] bg-white shadow-[0_24px_70px_-30px_rgba(0,0,0,0.16)]">
-          <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[#1D1D1F]">
+          <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-blu-charcoal">
             {TRADES.map((trade) => {
               const visible = trade.id === activeId;
               return (
@@ -132,19 +132,19 @@ export function InteractiveSpaceStage({ categories }: { categories: BluCategory[
           {/* Clean Borderless White Studio Caption Strip Below Photo */}
           <div className="grid items-center gap-6 bg-white px-7 py-8 sm:px-12 sm:py-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <h3 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-[#1D1D1F] sm:text-[28px]">
+              <h3 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-blu-ink sm:text-[28px]">
                 {current.headline}
               </h3>
             </div>
             <div className="lg:col-span-5">
-              <p className="text-[15.5px] leading-relaxed text-[#6E6E73]">
+              <p className="text-[15.5px] leading-relaxed text-blu-inkMuted">
                 {current.description}
               </p>
             </div>
             <div className="lg:col-span-2 lg:text-right">
               <Link
                 href={exploreHref}
-                className="inline-flex items-center gap-1 text-[15px] font-semibold text-[#0055FF] transition hover:underline"
+                className="inline-flex items-center gap-1 text-[15px] font-semibold text-blu-electric transition hover:underline"
               >
                 Explore <ChevronRight className="h-4 w-4" />
               </Link>

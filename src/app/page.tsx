@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { apiFetch } from '@/lib/api';
 import { HomeClientView } from '@/components/home/HomeClientView';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -7,6 +8,15 @@ export const dynamic = 'force-dynamic';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
+export const metadata: Metadata = {
+  title: {
+    absolute: 'BLU Sri Lanka | Find Verified Skilled Workers, Technicians & Blue-Collar Pros',
+  },
+  description:
+    'Sri Lanka\'s professional network for verified blue-collar workers and skilled technicians. Discover NVQ-qualified electricians, plumbers, HVAC & solar installers, mechanics, and carpenters across all 25 districts, view work portfolios, or use 16 free trade tools.',
+  alternates: { canonical: '/' },
+};
+
 const homeAeoJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -14,9 +24,9 @@ const homeAeoJsonLd = {
       '@type': 'WebPage',
       '@id': `${SITE_URL}/#webpage`,
       url: SITE_URL,
-      name: 'Blu | Professional Network & Portfolios for Sri Lanka Skilled Trades',
+      name: 'BLU Sri Lanka | Professional Network & Portfolios for Skilled Trades',
       description:
-        'Sri Lanka professional network for skilled tradespeople, NVQ technicians, contractors, and employers. Build verified Blu Profiles, showcase work portfolios, share Blu Cards, discover domestic trade careers, and find hardware stores near you.',
+        'Sri Lanka professional network for skilled tradespeople, NVQ technicians, contractors, and employers. Build verified BLU Profiles, showcase work portfolios, share BLU Cards, discover domestic trade careers, and find approved hardware stores.',
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${SITE_URL}/#organization` },
       speakable: {
@@ -29,42 +39,50 @@ const homeAeoJsonLd = {
       mainEntity: [
         {
           '@type': 'Question',
-          name: 'What is Blu Sri Lanka?',
+          name: 'What is BLU Sri Lanka?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Blu (blu.lk) is Sri Lanka\'s professional network, proof-of-work portfolio platform, domestic career hub, and free trade toolkit built specifically for skilled technicians, electricians, HVAC engineers, solar PV installers, plumbers, mechanics, contractors, and NVQ graduates.',
+            text: 'BLU (blu.lk), operated by Blu Innovations (Private) Limited in Colombo, is Sri Lanka\'s professional network, visual portfolio platform, domestic career hub, approved hardware supplier directory, and free 16-tool trade suite built for electricians, HVAC technicians, solar installers, plumbers, mechanics, contractors, and NVQ graduates.',
           },
         },
         {
           '@type': 'Question',
-          name: 'How does Blu verify technician identity and NVQ qualifications?',
+          name: 'How does BLU verify technician identity and NVQ qualifications?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Blu clearly separates verified credentials from self-declared details. Identity Verified confirms private review of a government NIC and live selfie, while Qualification Verified confirms review of NVQ (Levels 1-7), TVEC, NAITA, VTA, CGTTI, or trade certificates.',
+            text: 'BLU clearly separates verified credentials from self-declared profile details. Identity Verified confirms private review of a government NIC and live selfie, while Qualification Verified confirms administrative review of NVQ (Levels 1-7), TVEC, NAITA, VTA, CGTTI, or trade certificates.',
           },
         },
         {
           '@type': 'Question',
-          name: 'What is a digital Blu Card and how do tradespeople share it?',
+          name: 'What is a digital BLU Card and how do tradespeople share it?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Every published Blu Profile includes a free digital Blu Card at blu.lk/in/username/card featuring the technician\'s portrait, verified status, scannable QR code, WhatsApp share link, one-tap vCard (.vcf) contact download, downloadable PNG card, and 300-DPI printable PDF business card.',
+            text: 'Every published BLU Profile includes a free digital BLU Card at blu.lk/in/username/card featuring your portrait, verified status, scannable QR code, WhatsApp share link, one-tap .vcf contact download, high-resolution PNG card export, and a 300-DPI printable PDF business card.',
           },
         },
         {
           '@type': 'Question',
-          name: 'Are Blu\'s wire sizing, solar PV, LKR invoice, and hardware finder tools free?',
+          name: 'Are BLU\'s trade calculators and hardware directory free to use?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Yes. All 16 browser-native tools in the Blu Trade Toolkit, including the BS 7671 Wire Gauge & MCB Sizer, Sri Lanka Solar PV & CEB Net-Metering Sizer, LKR Invoice Builder, Signed Warranty Certificate, and live 25-district Hardware Near Me finder, are free to use.',
+            text: 'Yes. All 16 browser-native utilities in the BLU Trade Toolkit (including the BS 7671 Wire Gauge & MCB Sizer, Sri Lanka Solar PV & CEB Net-Metering Sizer, LKR Invoice Builder, and Signed Warranty Certificate) plus the 25-district Hardware Directory are free with no worker fees.',
           },
         },
         {
           '@type': 'Question',
-          name: 'How can Sri Lankan employers and MEP contractors hire on Blu?',
+          name: 'How can Sri Lankan employers and MEP contractors hire on BLU?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Engineering companies, solar EPCs, workshops, and contractors can register a free Company Page on Blu, publish domestic full-time, contract, or apprenticeship vacancies, verify employee affiliations, and filter consenting NVQ-qualified technicians across all 25 districts.',
+            text: 'Engineering companies, solar EPCs, workshops, and contractors register a Company Page on BLU, complete business registration verification, publish domestic full-time, contract, or apprenticeship vacancies, verify employee affiliations, and filter consenting NVQ-qualified technicians across all 25 districts.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Does BLU cover all 25 districts of Sri Lanka?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Skilled worker profiles, domestic job vacancies, company directories, and approved hardware store listings on BLU cover all 25 Sri Lankan districts from Colombo, Gampaha, and Kalutara to Kandy, Galle, Kurunegala, Matara, Jaffna, and Batticaloa.',
           },
         },
       ],

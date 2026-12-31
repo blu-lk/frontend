@@ -106,10 +106,10 @@ export function ProDashboardVerificationTab({
   ) => (
     <div>
       <label
-        className={`inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold focus-within:ring-2 focus-within:ring-[#0055FF] ${
+        className={`inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold focus-within:ring-2 focus-within:ring-blu-electric ${
           uploading
-            ? 'bg-[#E5E7EB] text-[#525866]'
-            : 'cursor-pointer bg-[#111318] text-white hover:bg-[#0055FF]'
+            ? 'bg-blu-border text-blu-inkSecondary'
+            : 'cursor-pointer bg-blu-charcoal text-white hover:bg-blu-electric'
         }`}
       >
         <Upload className="h-3.5 w-3.5" />
@@ -126,7 +126,7 @@ export function ProDashboardVerificationTab({
         />
       </label>
       {current && (
-        <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-[#525866]">
+        <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-blu-inkSecondary">
           {current.status === 'verified' ? (
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
           ) : (
@@ -140,16 +140,16 @@ export function ProDashboardVerificationTab({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <div className="rounded-2xl border border-blu-border bg-white p-6">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-[#0055FF]" />
-          <h2 className="font-display text-xl font-bold text-[#111318]">{tx('Get your verified badge')}</h2>
+          <ShieldCheck className="h-5 w-5 text-blu-electric" />
+          <h2 className="font-display text-xl font-bold text-blu-ink">{tx('Get your verified badge')}</h2>
         </div>
-        <p className="mt-1.5 text-sm text-[#525866]">
+        <p className="mt-1.5 text-sm text-blu-inkSecondary">
           {tx('Send us your ID and a selfie. Our team checks them by hand, then a verified badge appears on your profile. Your documents stay private and are never shown publicly.')}
         </p>
-        <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#F7F6F2] p-3.5 text-xs text-[#525866]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0055FF]" />
+        <div className="mt-4 flex items-start gap-2 rounded-xl bg-blu-warm p-3.5 text-xs text-blu-inkSecondary">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blu-electric" />
           <span>{profile.verification.disclaimer}</span>
         </div>
 
@@ -165,17 +165,17 @@ export function ProDashboardVerificationTab({
         )}
 
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
-          <section className="space-y-3 rounded-2xl border border-[#E5E7EB] p-4">
-            <h3 className="flex items-center justify-between text-sm font-bold text-[#111318]">
+          <section className="space-y-3 rounded-2xl border border-blu-border p-4">
+            <h3 className="flex items-center justify-between text-sm font-bold text-blu-ink">
               {tx('1. Your identity')}
-              {identityVerified && <BadgeCheck className="h-5 w-5 text-[#0055FF]" />}
+              {identityVerified && <BadgeCheck className="h-5 w-5 text-blu-electric" />}
             </h3>
             {identityVerified ? (
-              <p className="text-xs text-[#525866]">{tx('Your identity is verified and your badge is on your profile.')}</p>
+              <p className="text-xs text-blu-inkSecondary">{tx('Your identity is verified and your badge is on your profile.')}</p>
             ) : (
               <>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[#111318]">{tx('Document type')}</span>
+                  <span className="text-xs font-semibold text-blu-ink">{tx('Document type')}</span>
                   <select
                     value={idType}
                     onChange={(e) => setIdType(e.target.value as IdType)}
@@ -206,27 +206,27 @@ export function ProDashboardVerificationTab({
             )}
           </section>
 
-          <section className="space-y-3 rounded-2xl border border-[#E5E7EB] p-4">
-            <h3 className="flex items-center justify-between text-sm font-bold text-[#111318]">
+          <section className="space-y-3 rounded-2xl border border-blu-border p-4">
+            <h3 className="flex items-center justify-between text-sm font-bold text-blu-ink">
               {tx('2. Certificates')}
               {profile.verification.qualification_verified && <CheckCircle2 className="h-5 w-5 text-emerald-600" />}
             </h3>
-            <p className="text-xs text-[#525866]">
+            <p className="text-xs text-blu-inkSecondary">
               {tx('Add each certificate under Qualifications and upload a photo or PDF of it.')}
             </p>
             <button
               type="button"
               onClick={onOpenQualifications}
-              className="inline-flex w-full items-center justify-center rounded-full border border-[#D2D2D7] px-4 py-2.5 text-xs font-semibold text-[#111318] hover:border-[#111318]"
+              className="inline-flex w-full items-center justify-center rounded-full border border-blu-borderStrong px-4 py-2.5 text-xs font-semibold text-blu-ink hover:border-blu-ink"
             >
               {tx('Open Qualifications')}
             </button>
           </section>
 
-          <section className="space-y-3 rounded-2xl border border-[#E5E7EB] p-4">
-            <h3 className="flex items-center justify-between text-sm font-bold text-[#111318]">
+          <section className="space-y-3 rounded-2xl border border-blu-border p-4">
+            <h3 className="flex items-center justify-between text-sm font-bold text-blu-ink">
               {tx('3. Business or trade licence (optional)')}
-              {tradeVerified && <CheckCircle2 className="h-5 w-5 text-[#0055FF]" />}
+              {tradeVerified && <CheckCircle2 className="h-5 w-5 text-blu-electric" />}
             </h3>
             {identityVerified ? (
               uploadButton(
@@ -237,7 +237,7 @@ export function ProDashboardVerificationTab({
                 latest('worker_tier2_document')
               )
             ) : (
-              <p className="flex items-start gap-1.5 text-xs text-[#525866]">
+              <p className="flex items-start gap-1.5 text-xs text-blu-inkSecondary">
                 <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 {tx('Available after your identity is verified.')}
               </p>
@@ -246,25 +246,25 @@ export function ProDashboardVerificationTab({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-        <h3 className="font-display text-sm font-bold text-[#111318]">
+      <div className="rounded-2xl border border-blu-border bg-white p-6">
+        <h3 className="font-display text-sm font-bold text-blu-ink">
           {tx('Documents you sent ({0})', [docs.length])}
         </h3>
         {docs.length === 0 ? (
-          <p className="mt-2 text-xs text-[#6E6E73]">{tx('You have not sent any documents yet.')}</p>
+          <p className="mt-2 text-xs text-blu-inkMuted">{tx('You have not sent any documents yet.')}</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#F0F0F2] text-xs">
+          <ul className="mt-3 divide-y divide-blu-iceSubtle text-xs">
             {docs.map((d) => (
               <li key={d.id} className="flex items-start justify-between gap-3 py-2.5">
                 <div>
-                  <p className="font-semibold text-[#111318]">
+                  <p className="font-semibold text-blu-ink">
                     {tx(DOC_LABELS[d.document_type] || d.document_type.replace(/_/g, ' '))}
                   </p>
                   {d.status === 'rejected' && d.rejection_reason && (
                     <p className="mt-0.5 text-rose-700">{d.rejection_reason}</p>
                   )}
                 </div>
-                <span className="shrink-0 rounded-full bg-[#F5F5F7] px-2.5 py-0.5 font-semibold text-[#111318]">
+                <span className="shrink-0 rounded-full bg-blu-iceSubtle px-2.5 py-0.5 font-semibold text-blu-ink">
                   {tx(STATUS_LABELS[d.status] || d.status)}
                 </span>
               </li>

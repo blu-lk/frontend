@@ -173,10 +173,10 @@ export function EmployerTalentAndShortlistsTab({
 
       {mode === 'talent' ? (
         <>
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3">
+          <div className="rounded-2xl border border-blu-border bg-white p-5 space-y-3">
             <div className="grid gap-3 md:grid-cols-12">
               <div className="relative md:col-span-4">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
@@ -205,27 +205,27 @@ export function EmployerTalentAndShortlistsTab({
               <button
                 type="button"
                 onClick={searchTalent}
-                className="rounded-xl bg-[#111318] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0055FF] md:col-span-2"
+                className="rounded-xl bg-blu-charcoal px-3 py-2 text-xs font-semibold text-white hover:bg-blu-electric md:col-span-2"
               >
                 {tx('Search Talent')}
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-4 text-xs">
-              <label className="flex cursor-pointer items-center gap-1.5 font-semibold text-[#111318]">
-                <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} className="h-3.5 w-3.5 accent-[#0055FF]" />
+              <label className="flex cursor-pointer items-center gap-1.5 font-semibold text-blu-ink">
+                <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} className="h-3.5 w-3.5 accent-blu-electric" />
                 {tx('Open to work')}
               </label>
-              <label className="flex cursor-pointer items-center gap-1.5 font-semibold text-[#111318]">
-                <input type="checkbox" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} className="h-3.5 w-3.5 accent-[#0055FF]" />
+              <label className="flex cursor-pointer items-center gap-1.5 font-semibold text-blu-ink">
+                <input type="checkbox" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} className="h-3.5 w-3.5 accent-blu-electric" />
                 {tx('Identity Verified only')}
               </label>
               {shortlists.length > 0 && (
                 <div className="ml-auto flex items-center gap-2">
-                  <span className="text-[#6E6E73]">{tx('Save to:')}</span>
+                  <span className="text-blu-inkMuted">{tx('Save to:')}</span>
                   <select
                     value={selectedShortlistId}
                     onChange={(e) => setSelectedShortlistId(Number(e.target.value))}
-                    className="rounded-lg border border-[#E5E7EB] px-2.5 py-1 text-xs"
+                    className="rounded-lg border border-blu-border px-2.5 py-1 text-xs"
                   >
                     {shortlists.map((sl) => (
                       <option key={sl.id} value={sl.id}>{sl.name}</option>
@@ -238,21 +238,21 @@ export function EmployerTalentAndShortlistsTab({
 
           <div className="grid gap-4 md:grid-cols-2">
             {talent.map((pro) => (
-              <div key={pro.id} className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3">
+              <div key={pro.id} className="rounded-2xl border border-blu-border bg-white p-5 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <h3 className="font-display text-sm font-bold text-[#111318]">{pro.name}</h3>
+                      <h3 className="font-display text-sm font-bold text-blu-ink">{pro.name}</h3>
                       {pro.verification.identity_verified && (
-                        <BadgeCheck className="h-4 w-4 text-[#0055FF]" aria-label={tx('Identity Verified')} />
+                        <BadgeCheck className="h-4 w-4 text-blu-electric" aria-label={tx('Identity Verified')} />
                       )}
                     </div>
-                    <p className="text-xs text-[#525866]">{pro.headline}</p>
-                    <p className="mt-1 text-[11px] text-[#6E6E73]">
+                    <p className="text-xs text-blu-inkSecondary">{pro.headline}</p>
+                    <p className="mt-1 text-[11px] text-blu-inkMuted">
                       {tx('{0} · {1} · {2} yrs{3}', [pro.primary_category?.name, pro.district || tx('Sri Lanka'), pro.years_experience, pro.highest_nvq_level ? tx(' · NVQ {0}', [pro.highest_nvq_level]) : ''])}
                     </p>
                   </div>
-                  <Link href={`/in/${pro.slug}`} target="_blank" className="text-xs font-semibold text-[#0055FF] hover:underline inline-flex items-center gap-1">
+                  <Link href={`/in/${pro.slug}`} target="_blank" className="text-xs font-semibold text-blu-electric hover:underline inline-flex items-center gap-1">
                     {tx('Profile')}{' '}<ExternalLink className="h-3 w-3" />
                   </Link>
                 </div>
@@ -262,14 +262,14 @@ export function EmployerTalentAndShortlistsTab({
                     <button
                       type="button"
                       onClick={() => addToShortlist(pro.id)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#111318] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0055FF]"
+                      className="inline-flex items-center gap-1 rounded-full bg-blu-charcoal px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blu-electric"
                     >
                       <BookmarkPlus className="h-3.5 w-3.5" />{' '}{tx('Shortlist')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setOutreachTarget(pro)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#D2D2D7] px-3.5 py-1.5 text-xs font-semibold text-[#111318] hover:border-[#0055FF]"
+                      className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong px-3.5 py-1.5 text-xs font-semibold text-blu-ink hover:border-blu-electric"
                     >
                       <Mail className="h-3.5 w-3.5" />{' '}{tx('Contact Request')}
                     </button>
@@ -278,7 +278,7 @@ export function EmployerTalentAndShortlistsTab({
               </div>
             ))}
             {talent.length === 0 && (
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-8 text-center text-xs text-[#6E6E73] md:col-span-2">
+              <div className="rounded-2xl border border-blu-border bg-white p-8 text-center text-xs text-blu-inkMuted md:col-span-2">
                 {tx('No published professionals match the active filters.')}
               </div>
             )}
@@ -286,7 +286,7 @@ export function EmployerTalentAndShortlistsTab({
         </>
       ) : (
         <div className="space-y-5">
-          <form onSubmit={createShortlist} className="flex gap-2 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+          <form onSubmit={createShortlist} className="flex gap-2 rounded-2xl border border-blu-border bg-white p-4">
             <input
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
@@ -295,35 +295,35 @@ export function EmployerTalentAndShortlistsTab({
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white"
             >
               <Plus className="h-3.5 w-3.5" />{' '}{tx('Create Shortlist')}
             </button>
           </form>
 
           {shortlists.map((sl) => (
-            <div key={sl.id} className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-3">
-              <h3 className="font-display text-base font-bold text-[#111318]">
+            <div key={sl.id} className="rounded-2xl border border-blu-border bg-white p-6 space-y-3">
+              <h3 className="font-display text-base font-bold text-blu-ink">
                 {sl.name} ({sl.items.length})
               </h3>
               {sl.items.length === 0 ? (
-                <p className="text-xs text-[#6E6E73]">{tx('No candidates saved in this shortlist yet.')}</p>
+                <p className="text-xs text-blu-inkMuted">{tx('No candidates saved in this shortlist yet.')}</p>
               ) : (
-                <div className="divide-y divide-[#F0F0F2]">
+                <div className="divide-y divide-blu-iceSubtle">
                   {sl.items.map((item) => (
                     <div key={item.id} className="flex items-center justify-between gap-3 py-3">
                       <div>
-                        <Link href={`/in/${item.profile.slug}`} target="_blank" className="font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]">
+                        <Link href={`/in/${item.profile.slug}`} target="_blank" className="font-display text-sm font-bold text-blu-ink hover:text-blu-electric">
                           {item.profile.name}
                         </Link>
-                        <p className="text-xs text-[#525866]">
+                        <p className="text-xs text-blu-inkSecondary">
                           {item.profile.headline} · {tx(item.profile.district)}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => removeFromShortlist(sl.id, item.profile_id)}
-                        className="rounded-lg p-1.5 text-[#6E6E73] hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-lg p-1.5 text-blu-inkMuted hover:bg-rose-50 hover:text-rose-600"
                         aria-label={tx('Remove from shortlist')}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -341,10 +341,10 @@ export function EmployerTalentAndShortlistsTab({
       {outreachTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form onSubmit={sendOutreach} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <h3 className="font-display text-base font-bold text-[#111318]">
+            <h3 className="font-display text-base font-bold text-blu-ink">
               {tx('Send Contact Request to {0}', [outreachTarget.name])}
             </h3>
-            <p className="text-xs text-[#525866]">
+            <p className="text-xs text-blu-inkSecondary">
               {tx('Blu protects candidate privacy. Describe the opportunity so the professional can choose whether to accept and respond.')}
             </p>
             <textarea
@@ -360,13 +360,13 @@ export function EmployerTalentAndShortlistsTab({
               <button
                 type="button"
                 onClick={() => setOutreachTarget(null)}
-                className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold"
+                className="rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold"
               >
                 {tx('Cancel')}
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-[#0055FF] px-5 py-2 text-xs font-semibold text-white"
+                className="rounded-full bg-blu-electric px-5 py-2 text-xs font-semibold text-white"
               >
                 {tx('Send Request')}
               </button>

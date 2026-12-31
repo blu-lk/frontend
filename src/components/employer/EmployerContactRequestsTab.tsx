@@ -18,7 +18,7 @@ interface SentContactRequest {
 const BADGES: Record<SentContactRequest['status'], string> = {
   pending: 'bg-amber-50 text-amber-800',
   accepted: 'bg-emerald-50 text-emerald-700',
-  declined: 'bg-[#F5F5F7] text-[#6E6E73]',
+  declined: 'bg-blu-iceSubtle text-blu-inkMuted',
 };
 
 export function EmployerContactRequestsTab({ companyId }: { companyId: number }) {
@@ -49,10 +49,10 @@ export function EmployerContactRequestsTab({ companyId }: { companyId: number })
   }, [companyId, page, tx]);
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-6">
+    <div className="space-y-4 rounded-2xl border border-blu-border bg-white p-6">
       <div>
-        <h2 className="font-display text-base font-bold text-[#111318]">{tx('Contact Requests')}</h2>
-        <p className="text-xs text-[#6E6E73]">
+        <h2 className="font-display text-base font-bold text-blu-ink">{tx('Contact Requests')}</h2>
+        <p className="text-xs text-blu-inkMuted">
           {tx('People you asked to contact. Their phone number and email appear here after they accept.')}
         </p>
       </div>
@@ -62,11 +62,11 @@ export function EmployerContactRequestsTab({ companyId }: { companyId: number })
         </p>
       )}
       {!loading && !err && requests.length === 0 && (
-        <p className="text-xs text-[#6E6E73]">
+        <p className="text-xs text-blu-inkMuted">
           {tx('You have not sent any contact requests yet. Find people in Talent Discovery.')}
         </p>
       )}
-      <div className="divide-y divide-[#F0F0F2]">
+      <div className="divide-y divide-blu-iceSubtle">
         {requests.map((r) => (
           <div key={r.id} className="space-y-2 py-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -75,28 +75,28 @@ export function EmployerContactRequestsTab({ companyId }: { companyId: number })
                   <Link
                     href={`/in/${r.professional.slug}`}
                     target="_blank"
-                    className="font-display text-sm font-bold text-[#111318] hover:text-[#0055FF]"
+                    className="font-display text-sm font-bold text-blu-ink hover:text-blu-electric"
                   >
                     {r.professional.name}
                   </Link>
                 ) : (
-                  <p className="font-display text-sm font-bold text-[#111318]">
+                  <p className="font-display text-sm font-bold text-blu-ink">
                     {r.professional?.name || tx('Professional')}
                   </p>
                 )}
-                {r.professional?.headline && <p className="text-[#525866]">{r.professional.headline}</p>}
+                {r.professional?.headline && <p className="text-blu-inkSecondary">{r.professional.headline}</p>}
               </div>
               <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${BADGES[r.status]}`}>
                 {tx(r.status)}
               </span>
             </div>
-            <p className="break-words text-[#525866]">{r.message}</p>
+            <p className="break-words text-blu-inkSecondary">{r.message}</p>
             {r.contact && (
               <div className="flex flex-wrap gap-2">
                 {r.contact.phone && (
                   <a
                     href={`tel:${r.contact.phone}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D2D2D7] px-3 py-1.5 font-semibold text-[#111318] hover:border-[#0055FF] hover:text-[#0055FF]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-electric hover:text-blu-electric"
                   >
                     <Phone className="h-3.5 w-3.5" />
                     {r.contact.phone}
@@ -105,7 +105,7 @@ export function EmployerContactRequestsTab({ companyId }: { companyId: number })
                 {r.contact.email && (
                   <a
                     href={`mailto:${r.contact.email}`}
-                    className="inline-flex items-center gap-1.5 break-all rounded-full border border-[#D2D2D7] px-3 py-1.5 font-semibold text-[#111318] hover:border-[#0055FF] hover:text-[#0055FF]"
+                    className="inline-flex items-center gap-1.5 break-all rounded-full border border-blu-borderStrong px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-electric hover:text-blu-electric"
                   >
                     <Mail className="h-3.5 w-3.5 shrink-0" />
                     {r.contact.email}
@@ -114,19 +114,19 @@ export function EmployerContactRequestsTab({ companyId }: { companyId: number })
               </div>
             )}
             {r.status === 'accepted' && !r.contact && (
-              <p className="text-[#6E6E73]">
+              <p className="text-blu-inkMuted">
                 {tx('Accepted before contact sharing was available. Send a new request to see their details.')}
               </p>
             )}
           </div>
         ))}
       </div>
-      {loading && <p className="text-xs text-[#6E6E73]">{tx('Loading...')}</p>}
+      {loading && <p className="text-xs text-blu-inkMuted">{tx('Loading...')}</p>}
       {!loading && page < lastPage && (
         <button
           type="button"
           onClick={() => setPage((p) => p + 1)}
-          className="rounded-full border border-[#D2D2D7] px-4 py-2 text-xs font-semibold text-[#111318]"
+          className="rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold text-blu-ink"
         >
           {tx('Show more')}
         </button>

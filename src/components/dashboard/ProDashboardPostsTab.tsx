@@ -19,14 +19,14 @@ export function ProDashboardPostsTab({ profile }: { profile: ProfessionalProfile
       {profile?.published || asTeam ? (
         <PostComposer asTeam={asTeam} onPosted={() => setReloadKey((k) => k + 1)} />
       ) : (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-sm text-[#525866]">
+        <div className="rounded-2xl border border-blu-border bg-white p-6 text-sm text-blu-inkSecondary">
           <p>{tx('Publish your profile first. Your posts appear on your public profile.')}</p>
-          <Link href="/onboarding" className="mt-3 inline-block font-semibold text-[#0055FF] hover:underline">
+          <Link href="/onboarding" className="mt-3 inline-block font-semibold text-blu-electric hover:underline">
             {tx('Publish Profile')}
           </Link>
         </div>
       )}
-      <h2 className="font-display text-base font-bold text-[#111318]">{tx('Your posts')}</h2>
+      <h2 className="font-display text-base font-bold text-blu-ink">{tx('Your posts')}</h2>
       <PostFeed
         endpoint="/api/v1/me/posts"
         showAuthor={false}

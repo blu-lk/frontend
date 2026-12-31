@@ -53,26 +53,26 @@ export function AdminCommentsPanel({ note, onDone }: { note: string; onDone: () 
   }
 
   return (
-    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-      <h2 className="font-display text-base font-bold text-[#111318]">Comments ({comments?.length ?? 0})</h2>
-      <p className="mt-1 text-xs text-[#6E6E73]">
+    <div className="rounded-2xl border border-blu-border bg-white p-6">
+      <h2 className="font-display text-base font-bold text-blu-ink">Comments ({comments?.length ?? 0})</h2>
+      <p className="mt-1 text-xs text-blu-inkMuted">
         Latest 100 comments. Reports with the type &ldquo;comment&rdquo; refer to the comment number shown here.
       </p>
       {error && <p role="alert" className="mt-3 text-xs font-semibold text-rose-700">{error}</p>}
-      <div className="mt-4 divide-y divide-[#F0F0F2] text-xs">
-        {comments === null && !error && <p className="py-6 text-[#6E6E73]">Loading...</p>}
-        {comments?.length === 0 && <p className="py-6 text-[#6E6E73]">No comments yet.</p>}
+      <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
+        {comments === null && !error && <p className="py-6 text-blu-inkMuted">Loading...</p>}
+        {comments?.length === 0 && <p className="py-6 text-blu-inkMuted">No comments yet.</p>}
         {comments?.map((comment) => (
           <div key={comment.id} className="flex items-start justify-between gap-4 py-4">
             <div className="min-w-0">
-              <p className="font-bold text-[#111318]">
+              <p className="font-bold text-blu-ink">
                 #{comment.id} · {comment.author || 'Unknown author'} · on{' '}
-                <Link href={`/updates/${comment.post_id}#comment-${comment.id}`} target="_blank" className="hover:text-[#0055FF]">
+                <Link href={`/updates/${comment.post_id}#comment-${comment.id}`} target="_blank" className="hover:text-blu-electric">
                   post #{comment.post_id}
                 </Link>{' '}
                 · {comment.moderation_status}
               </p>
-              <p className="mt-1 whitespace-pre-line break-words text-[#374151]">{comment.body}</p>
+              <p className="mt-1 whitespace-pre-line break-words text-blu-inkSecondary">{comment.body}</p>
               {comment.moderation_note && <p className="mt-1 text-rose-700">{comment.moderation_note}</p>}
             </div>
             <div className="flex shrink-0 flex-wrap justify-end gap-1.5">

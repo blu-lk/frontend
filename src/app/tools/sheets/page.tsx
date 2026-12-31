@@ -318,28 +318,28 @@ export default function FormulaSheetsPage() {
         </>
       }
     >
-      <div className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white shadow-blu-soft">
+      <div className="overflow-hidden rounded-3xl border border-blu-border bg-white shadow-blu-soft">
         {/* Top Formula & Quick-Function Toolbar */}
-        <div className="space-y-3 border-b border-[#E5E7EB] bg-[#F8F9FB] px-5 py-4">
+        <div className="space-y-3 border-b border-blu-border bg-blu-iceSubtle px-5 py-4">
           <div className="flex flex-wrap items-center gap-3">
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm font-extrabold text-[#0F1115] focus:border-[#3769E8] focus:outline-none"
+              className="rounded-xl border border-blu-darkSecondary bg-white px-3.5 py-2 text-sm font-extrabold text-blu-charcoal focus:border-blu-electric focus:outline-none"
             />
-            <span className="rounded-xl bg-[#0F1115] px-3 py-2 font-mono text-xs font-extrabold text-[#93B5FF]">
+            <span className="rounded-xl bg-blu-charcoal px-3 py-2 font-mono text-xs font-extrabold text-blu-sky">
               {activeCell}
             </span>
             <input
               value={sheet.grid[activeCell] || ''}
               onChange={(e) => setCell(activeCell, e.target.value)}
               placeholder={tx('Enter value or formula like =SUM(D2:D4) or =B2*C2')}
-              className="flex-1 min-w-[220px] rounded-xl border border-[#D1D5DB] bg-white px-4 py-2 font-mono text-sm text-[#0F1115] focus:border-[#3769E8] focus:outline-none"
+              className="flex-1 min-w-[220px] rounded-xl border border-blu-darkSecondary bg-white px-4 py-2 font-mono text-sm text-blu-charcoal focus:border-blu-electric focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setCell(activeCell, '')}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#0F1115]"
+              className="inline-flex items-center gap-1 rounded-xl border border-blu-border bg-white px-3 py-2 text-xs font-semibold text-blu-inkSecondary hover:text-blu-charcoal"
               title={tx('Clear selected cell')}
             >
               <Eraser className="h-3.5 w-3.5" />{' '}{tx('Clear')}
@@ -349,13 +349,13 @@ export default function FormulaSheetsPage() {
           {/* Quick Formula Chips */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-bold text-[#6B7280] mr-1">{tx('Insert formula:')}</span>
+              <span className="text-xs font-bold text-blu-inkMuted mr-1">{tx('Insert formula:')}</span>
               {(['SUM', 'AVG', 'MIN', 'MAX'] as const).map((fn) => (
                 <button
                   key={fn}
                   type="button"
                   onClick={() => insertQuickFormula(fn)}
-                  className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#3769E8] transition hover:border-[#3769E8] hover:bg-[#EFF3FE]"
+                  className="rounded-lg border border-blu-border bg-white px-2.5 py-1 font-mono text-xs font-bold text-blu-electric transition hover:border-blu-electric hover:bg-[#EFF3FE]"
                 >
                   ={fn}()
                 </button>
@@ -364,7 +364,7 @@ export default function FormulaSheetsPage() {
             <button
               type="button"
               onClick={() => updateActiveSheet((s) => ({ ...s, rows: s.rows + 5 }))}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-bold text-[#0F1115] hover:border-[#0F1115]"
+              className="inline-flex items-center gap-1 rounded-lg border border-blu-border bg-white px-3 py-1 text-xs font-bold text-blu-charcoal hover:border-blu-charcoal"
             >
               <Plus className="h-3.5 w-3.5" />{' '}{tx('Add 5 Rows')}
             </button>
@@ -375,13 +375,13 @@ export default function FormulaSheetsPage() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-[#F3F4F6] text-[#374151]">
-                <th className="w-12 border border-[#E5E7EB] py-2.5 text-center font-mono text-xs">#</th>
+              <tr className="bg-blu-iceSubtle text-blu-inkSecondary">
+                <th className="w-12 border border-blu-border py-2.5 text-center font-mono text-xs">#</th>
                 {COLS.map((col) => (
                   <th
                     key={col}
-                    className={`min-w-[135px] border border-[#E5E7EB] py-2.5 text-center font-mono text-xs font-extrabold ${
-                      activeCell.startsWith(col) ? 'bg-[#EFF3FE] text-[#3769E8]' : ''
+                    className={`min-w-[135px] border border-blu-border py-2.5 text-center font-mono text-xs font-extrabold ${
+                      activeCell.startsWith(col) ? 'bg-[#EFF3FE] text-blu-electric' : ''
                     }`}
                   >
                     {col}
@@ -394,7 +394,7 @@ export default function FormulaSheetsPage() {
                 const r = rIdx + 1;
                 return (
                   <tr key={r} className="hover:bg-[#FAFBFD]">
-                    <td className="border border-[#E5E7EB] bg-[#F8F9FB] py-2 text-center font-mono text-xs text-[#6B7280]">
+                    <td className="border border-blu-border bg-blu-iceSubtle py-2 text-center font-mono text-xs text-blu-inkMuted">
                       {r}
                     </td>
                     {COLS.map((c) => {
@@ -405,8 +405,8 @@ export default function FormulaSheetsPage() {
                         <td
                           key={key}
                           onClick={() => setActiveCell(key)}
-                          className={`border border-[#E5E7EB] p-0 ${
-                            isActive ? 'ring-2 ring-inset ring-[#3769E8] bg-[#EFF3FE]/40' : 'bg-white'
+                          className={`border border-blu-border p-0 ${
+                            isActive ? 'ring-2 ring-inset ring-blu-electric bg-[#EFF3FE]/40' : 'bg-white'
                           }`}
                         >
                           <input
@@ -423,10 +423,10 @@ export default function FormulaSheetsPage() {
                             }}
                             onChange={(e) => setCell(key, e.target.value)}
                             className={`w-full bg-transparent px-3 py-2.5 text-sm tabular-nums focus:outline-none ${
-                              r === 1 ? 'font-extrabold text-[#0F1115]' : 'text-[#1F242D]'
+                              r === 1 ? 'font-extrabold text-blu-charcoal' : 'text-[#1F242D]'
                             } ${
                               raw.startsWith('=') && !isActive
-                                ? 'font-bold text-[#3769E8]'
+                                ? 'font-bold text-blu-electric'
                                 : ''
                             }`}
                           />
@@ -441,15 +441,15 @@ export default function FormulaSheetsPage() {
         </div>
 
         {/* Bottom Sheet Tabs + Live Auto-SUM / Auto-AVG Status Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E7EB] bg-[#F8F9FB] px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-blu-border bg-blu-iceSubtle px-5 py-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {sheets.map((s) => (
               <div
                 key={s.id}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
                   s.id === sheet.id
-                    ? 'bg-[#0F1115] text-white'
-                    : 'border border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#0F1115]'
+                    ? 'bg-blu-charcoal text-white'
+                    : 'border border-blu-border bg-white text-blu-inkSecondary hover:text-blu-charcoal'
                 }`}
               >
                 <button type="button" onClick={() => setActiveSheetId(s.id)}>
@@ -470,21 +470,21 @@ export default function FormulaSheetsPage() {
             <button
               type="button"
               onClick={addSheet}
-              className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-bold text-[#3769E8] hover:border-[#3769E8]"
+              className="inline-flex items-center gap-1 rounded-xl border border-dashed border-blu-darkSecondary bg-white px-3 py-1.5 text-xs font-bold text-blu-electric hover:border-blu-electric"
             >
               <Plus className="h-3.5 w-3.5" />{' '}{tx('New Sheet')}
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#4B5563] tabular-nums">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-blu-inkSecondary tabular-nums">
             <span>
-              {tx('Col {0} Count:', [colStats.col])}{' '}<strong className="text-[#0F1115]">{colStats.count}</strong>
+              {tx('Col {0} Count:', [colStats.col])}{' '}<strong className="text-blu-charcoal">{colStats.count}</strong>
             </span>
             <span>
-              {tx('Auto-SUM:')}{' '}<strong className="text-[#3769E8]">{colStats.sum.toLocaleString()}</strong>
+              {tx('Auto-SUM:')}{' '}<strong className="text-blu-electric">{colStats.sum.toLocaleString()}</strong>
             </span>
             <span>
-              {tx('Auto-AVG:')}{' '}<strong className="text-[#0F1115]">{colStats.avg.toFixed(2)}</strong>
+              {tx('Auto-AVG:')}{' '}<strong className="text-blu-charcoal">{colStats.avg.toFixed(2)}</strong>
             </span>
           </div>
         </div>

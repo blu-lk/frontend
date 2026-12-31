@@ -48,8 +48,8 @@ export function CompanyFollowButton({
       onClick={toggleFollow}
       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
         following
-          ? 'border border-[#111318] bg-[#111318] text-white'
-          : 'border border-[#D2D2D7] bg-white text-[#111318] hover:border-[#0055FF] hover:text-[#0055FF]'
+          ? 'border border-blu-ink bg-blu-charcoal text-white'
+          : 'border border-blu-borderStrong bg-white text-blu-ink hover:border-blu-electric hover:text-blu-electric'
       }`}
     >
       {following ? <Check className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
