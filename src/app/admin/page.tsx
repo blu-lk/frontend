@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Code2,
+  Edit3,
   ExternalLink,
   Eye,
   EyeOff,
@@ -50,6 +51,24 @@ import {
   AdminOpenSourceRequestsPanel,
   type AdminOpenSourceRequestRow,
 } from '@/components/admin/AdminOpenSourceRequestsPanel';
+import {
+  AdminCompaniesPanel,
+  AdminEmployerInquiriesPanel,
+  AdminKycPanel,
+  AdminOpportunitiesPanel,
+  AdminProfilesPanel,
+  AdminQualificationsPanel,
+  AdminRecommendationsPanel,
+  AdminReportsPanel,
+  type AdminCompanyRow,
+  type AdminEmployerInquiry,
+  type AdminKycDoc,
+  type AdminOpportunityRow,
+  type AdminProfileRow,
+  type AdminQualificationRow,
+  type AdminRecommendationRow,
+  type AdminReportRow,
+} from '@/components/admin/AdminGovernancePanels';
 import {
   AdminAudiencePanel,
   AdminBlogsPanel,
@@ -132,112 +151,6 @@ interface AdminMetrics {
   new_open_source_requests?: number;
 }
 
-interface AdminCompanyRow {
-  id: number;
-  name: string;
-  slug: string;
-  industry?: string | null;
-  district?: string | null;
-  verification_status: string;
-  moderation_status: string;
-  opportunities_count?: number;
-  active_memberships_count?: number;
-  verification_records?: {
-    id: number;
-    br_reference?: string | null;
-    document_type?: string;
-    original_name?: string | null;
-    file_url?: string | null;
-    status: string;
-  }[];
-}
-
-function hasPendingRecords(company: AdminCompanyRow): boolean {
-  return Boolean(company.verification_records?.some((r) => r.status === 'pending'));
-}
-
-interface AdminOpportunityRow {
-  id: number;
-  slug: string;
-  title: string;
-  district: string;
-  employment_type: string;
-  status: string;
-  moderation_status: string;
-  company?: { id: number; name: string; slug: string; verification_status: string } | null;
-}
-
-interface AdminRecommendationRow {
-  id: number;
-  relationship_type: string;
-  evidence_level: string;
-  body: string;
-  status: string;
-  moderation_status: string;
-  recipient_profile?: { id: number; name: string; slug: string } | null;
-  author?: { id: number; display_name?: string; first_name?: string; email?: string } | null;
-}
-
-interface AdminProfileRow {
-  id: number;
-  user_id: number;
-  slug: string;
-  name: string;
-  headline: string;
-  district?: string;
-  trade?: string;
-  published: boolean;
-  visibility: string;
-  completion_score: number;
-  moderation_status: string;
-  moderation_note?: string | null;
-  user_status: number;
-  email?: string;
-}
-
-interface AdminQualificationRow {
-  id: number;
-  title: string;
-  issuer: string;
-  nvq_level?: string | null;
-  verification_status: string;
-  profile?: { id: number; slug: string; name: string };
-  verification_document?: {
-    id: number;
-    original_filename?: string | null;
-    file_url?: string | null;
-    status?: string;
-  } | null;
-}
-
-interface AdminReportRow {
-  id: number;
-  reportable_type: string;
-  reportable_id: number;
-  reason: string;
-  details?: string | null;
-  status: string;
-  resolution_note?: string | null;
-  created_at?: string;
-}
-
-interface AdminKycDoc {
-  id: number;
-  user_id: number;
-  verification_type: string;
-  document_type: string;
-  original_filename?: string | null;
-  file_url?: string | null;
-  status: string;
-  user?: {
-    first_name?: string;
-    last_name?: string;
-    display_name?: string;
-    email?: string;
-    blu_profile?: { name?: string | null } | null;
-  };
-}
-
 function extractList<T>(payload: unknown): T[] {
   if (Array.isArray(payload)) return payload as T[];
   if (payload && typeof payload === 'object') {
@@ -249,18 +162,6 @@ function extractList<T>(payload: unknown): T[] {
     }
   }
   return [];
-}
-
-interface AdminEmployerInquiry {
-  id: number;
-  organization_name: string;
-  organization_type: string;
-  contact_name: string;
-  email: string;
-  district?: string;
-  hiring_volume?: string;
-  status: string;
-  created_at?: string;
 }
 
 interface AdminAuditRow {
@@ -302,6 +203,7 @@ export default function AdminModerationConsolePage() {
   const [hardwareFilter, setHardwareFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [hardwareSourceFilter, setHardwareSourceFilter] = useState<'all' | 'submitted' | 'osm' | 'admin'>('all');
   const [showAddHardware, setShowAddHardware] = useState(false);
+  const [editingHwId, setEditingHwId] = useState<number | null>(null);
   const [newHw, setNewHw] = useState({
     name: '',
     contact_name: '',
@@ -361,7 +263,7 @@ export default function AdminModerationConsolePage() {
         apiFetch<{ data?: AdminProfileRow[] }>('/api/v1/admin/profiles'),
         apiFetch<{ data?: AdminQualificationRow[] }>('/api/v1/admin/qualifications'),
         apiFetch<{ data?: AdminReportRow[] }>('/api/v1/admin/reports'),
-        apiFetch<{ data?: AdminKycDoc[] }>('/api/admin/verification/documents'),
+        apiFetch<{ data?: AdminKycDoc[] }>('/api/admin/verification/documents?per_page=100'),
         apiFetch<{ data?: AdminEmployerInquiry[] }>('/api/v1/admin/employer-inquiries'),
         apiFetch<{ data?: AdminCompanyRow[] }>('/api/v1/admin/companies'),
         apiFetch<{ data?: AdminOpportunityRow[] }>('/api/v1/admin/opportunities'),
@@ -477,42 +379,114 @@ export default function AdminModerationConsolePage() {
     });
   }
 
-  async function createAdminHardwareStore(e: React.FormEvent) {
+  function startEditHardware(hw: AdminHardwareStoreRow) {
+    setEditingHwId(hw.id);
+    setNewHw({
+      name: hw.name,
+      contact_name: hw.contact_name || '',
+      phone: hw.phone || '',
+      email: hw.email || '',
+      district: hw.district || 'Colombo',
+      area: hw.area || '',
+      address: hw.address || '',
+      maps_url: hw.maps_url || '',
+      notes: hw.notes || '',
+      categories: hw.categories && hw.categories.length > 0 ? hw.categories : ['general'],
+      is_featured: hw.is_featured,
+    });
+    setShowAddHardware(true);
+  }
+
+  function resetHardwareForm() {
+    setEditingHwId(null);
+    setNewHw({
+      name: '',
+      contact_name: '',
+      phone: '',
+      email: '',
+      district: 'Colombo',
+      area: '',
+      address: '',
+      maps_url: '',
+      notes: '',
+      categories: ['electrical'],
+      is_featured: false,
+    });
+    setShowAddHardware(false);
+  }
+
+  async function saveAdminHardwareStore(e: React.FormEvent) {
     e.preventDefault();
+    const payload = {
+      name: newHw.name.trim(),
+      contact_name: newHw.contact_name.trim(),
+      phone: newHw.phone.trim(),
+      whatsapp: newHw.phone.trim(),
+      email: newHw.email.trim() || null,
+      district: newHw.district,
+      area: newHw.area.trim() || null,
+      address: newHw.address.trim(),
+      maps_url: newHw.maps_url.trim() || null,
+      notes: newHw.notes.trim() || null,
+      categories: newHw.categories.length > 0 ? newHw.categories : ['general'],
+      is_featured: newHw.is_featured,
+    };
+
+    if (editingHwId) {
+      await runAdminMutation(`hw-edit-${editingHwId}`, async () => {
+        await apiFetch(`/api/v1/admin/hardware-stores/${editingHwId}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        });
+        setFlash(`Hardware store "${newHw.name.trim()}" updated.`);
+        resetHardwareForm();
+      });
+      return;
+    }
+
     await runAdminMutation('hw-create', async () => {
       await apiFetch('/api/v1/admin/hardware-stores', {
         method: 'POST',
-        body: JSON.stringify({
-          name: newHw.name.trim(),
-          contact_name: newHw.contact_name.trim(),
-          phone: newHw.phone.trim(),
-          whatsapp: newHw.phone.trim(),
-          email: newHw.email.trim() || null,
-          district: newHw.district,
-          area: newHw.area.trim() || null,
-          address: newHw.address.trim(),
-          maps_url: newHw.maps_url.trim() || null,
-          notes: newHw.notes.trim() || null,
-          categories: newHw.categories.length > 0 ? newHw.categories : ['general'],
-          status: 'approved',
-          is_featured: newHw.is_featured,
-        }),
+        body: JSON.stringify({ ...payload, status: 'approved' }),
       });
       setFlash(`Verified hardware store "${newHw.name.trim()}" published.`);
-      setNewHw({
-        name: '',
-        contact_name: '',
-        phone: '',
-        email: '',
-        district: 'Colombo',
-        area: '',
-        address: '',
-        maps_url: '',
-        notes: '',
-        categories: ['electrical'],
-        is_featured: false,
+      resetHardwareForm();
+    });
+  }
+
+  async function toggleRecentUserStatus(u: AdminInsightsPayload['recent_users'][number]) {
+    const action = u.status === 1 ? 'suspend' : 'reinstate';
+    if (
+      action === 'suspend' &&
+      typeof window !== 'undefined' &&
+      !window.confirm(`Suspend ${u.email}? This revokes active sessions and hides their profile.`)
+    ) {
+      return;
+    }
+    await runAdminMutation(`recent-usr-${u.id}`, async () => {
+      await apiFetch(`/api/v1/admin/users/${u.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action, reason: reviewNote.trim() || undefined }),
       });
-      setShowAddHardware(false);
+      setFlash(`Account ${u.email} ${action === 'suspend' ? 'suspended' : 'reinstated'}.`);
+    });
+  }
+
+  async function deleteRecentUser(u: AdminInsightsPayload['recent_users'][number]) {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(
+        `Permanently delete user "${u.name}" (${u.email})? This removes their profile, KYC scans, posts, and closes any sole-owned company.`
+      )
+    ) {
+      return;
+    }
+    await runAdminMutation(`recent-usr-del-${u.id}`, async () => {
+      await apiFetch(`/api/v1/admin/users/${u.id}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ reason: reviewNote.trim() || undefined }),
+      });
+      setFlash(`User ${u.email} permanently deleted.`);
     });
   }
 
@@ -551,36 +525,6 @@ export default function AdminModerationConsolePage() {
         body: JSON.stringify({ action, reason }),
       });
       setFlash(`User #${userId} ${action === 'suspend' ? 'suspended' : 'reinstated'}.`);
-      setReviewNote('');
-    });
-  }
-
-  async function reviewQualification(id: number, decision: 'verified' | 'rejected') {
-    const note =
-      reviewNote.trim() ||
-      (decision === 'verified'
-        ? 'Certificate verified by Blu compliance.'
-        : 'Insufficient certificate documentation.');
-    await runAdminMutation(`qual-${id}`, async () => {
-      await apiFetch(`/api/v1/admin/qualifications/${id}/review`, {
-        method: 'POST',
-        body: JSON.stringify({ decision, note }),
-      });
-      setFlash(`Qualification #${id} marked ${decision}.`);
-      setReviewNote('');
-    });
-  }
-
-  async function reviewKycDoc(id: number, action: 'verify' | 'reject') {
-    const rejectNote = reviewNote.trim() || 'Document unclear, cropped, or does not match applicant details.';
-    await runAdminMutation(`kyc-${id}`, async () => {
-      await apiFetch(`/api/verification/documents/${id}/${action}`, {
-        method: 'POST',
-        body: JSON.stringify({
-          rejection_reason: action === 'reject' ? rejectNote : undefined,
-        }),
-      });
-      setFlash(`KYC Document #${id} ${action === 'verify' ? 'verified' : 'rejected'}.`);
       setReviewNote('');
     });
   }
@@ -921,6 +865,10 @@ export default function AdminModerationConsolePage() {
             metrics={metrics}
             insights={insights}
             onNavigate={(next) => setTab(next as AdminTab)}
+            currentAdminId={user?.id}
+            mutatingKey={mutatingKey}
+            onToggleRecentUserStatus={toggleRecentUserStatus}
+            onDeleteRecentUser={deleteRecentUser}
           />
         )}
 
@@ -1005,467 +953,100 @@ export default function AdminModerationConsolePage() {
         {tab === 'posts' && <AdminPostsPanel note={reviewNote} onDone={() => setReviewNote('')} />}
 
         {tab === 'kyc' && (
-          <div className="rounded-2xl border border-blu-border bg-white p-6">
-            <h2 className="font-display text-base font-bold text-blu-ink">
-              Identity &amp; Tiered Verification Documents ({kycDocs.length})
-            </h2>
-            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
-              {kycDocs.length === 0 ? (
-                <p className="py-6 text-blu-inkMuted">No KYC documents in queue.</p>
-              ) : (
-                kycDocs.map((d) => (
-                  <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div>
-                      <p className="font-bold text-blu-ink">
-                        {[d.user?.first_name, d.user?.last_name].filter(Boolean).join(' ') ||
-                          d.user?.display_name ||
-                          d.user?.email ||
-                          `User #${d.user_id}`}{' '}
-                        · {d.document_type}
-                      </p>
-                      <p className="text-blu-inkSecondary">
-                        {d.verification_type} · Status: <strong>{d.status}</strong>
-                      </p>
-                      {d.user?.blu_profile?.name && (
-                        <p className="text-blu-inkSecondary">
-                          Name shown on public profile: <strong>{d.user.blu_profile.name}</strong>
-                        </p>
-                      )}
-                      {d.file_url && (
-                        <a
-                          href={d.file_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-1 inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                          Inspect Private KYC Document (5-min signed link)
-                        </a>
-                      )}
-                    </div>
-                    {d.status === 'pending' && (
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          disabled={mutatingKey === `kyc-${d.id}`}
-                          onClick={() => reviewKycDoc(d.id, 'verify')}
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Verify
-                        </button>
-                        <button
-                          type="button"
-                          disabled={mutatingKey === `kyc-${d.id}`}
-                          onClick={() => reviewKycDoc(d.id, 'reject')}
-                          className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
-                        >
-                          <XCircle className="h-3.5 w-3.5" /> Reject
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AdminKycPanel
+            kycDocs={kycDocs}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+            clearReviewNote={() => setReviewNote('')}
+          />
         )}
 
         {tab === 'qualifications' && (
-          <div className="rounded-2xl border border-blu-border bg-white p-6">
-            <h2 className="font-display text-base font-bold text-blu-ink">
-              NVQ &amp; Trade Qualification Reviews ({qualifications.length})
-            </h2>
-            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
-              {qualifications.length === 0 ? (
-                <p className="py-6 text-blu-inkMuted">No qualifications submitted yet.</p>
-              ) : (
-                qualifications.map((q) => (
-                  <div key={q.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div>
-                      <p className="font-bold text-blu-ink">
-                        {q.title} {q.nvq_level ? `(NVQ ${q.nvq_level})` : ''}
-                      </p>
-                      <p className="text-blu-inkSecondary">
-                        {q.profile?.name} · {q.issuer} · Status: <strong>{q.verification_status}</strong>
-                      </p>
-                      {q.verification_document?.file_url ? (
-                        <a
-                          href={q.verification_document.file_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-1 inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                          Inspect Certificate ({q.verification_document.original_filename || 'Signed link'})
-                        </a>
-                      ) : (
-                        <p className="mt-0.5 text-[11px] text-blu-inkMuted">No uploaded certificate attached (self-declared)</p>
-                      )}
-                    </div>
-                    {q.verification_status === 'pending' && (
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          disabled={mutatingKey === `qual-${q.id}`}
-                          onClick={() => reviewQualification(q.id, 'verified')}
-                          className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
-                        >
-                          Verify
-                        </button>
-                        <button
-                          type="button"
-                          disabled={mutatingKey === `qual-${q.id}`}
-                          onClick={() => reviewQualification(q.id, 'rejected')}
-                          className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AdminQualificationsPanel
+            qualifications={qualifications}
+            profiles={profiles}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+            clearReviewNote={() => setReviewNote('')}
+          />
         )}
 
         {tab === 'profiles' && (
-          <div className="rounded-2xl border border-blu-border bg-white p-6">
-            <h2 className="font-display text-base font-bold text-blu-ink">
-              Professional Profile Governance ({profiles.length})
-            </h2>
-            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
-              {profiles.length === 0 ? (
-                <p className="py-6 text-blu-inkMuted">No profiles created yet.</p>
-              ) : (
-                profiles.map((p) => (
-                  <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div>
-                      <p className="font-bold text-blu-ink">
-                        {p.name} <span className="font-mono font-normal text-blu-inkMuted">/in/{p.slug}</span>
-                      </p>
-                      <p className="text-blu-inkSecondary">
-                        {p.trade || 'Unassigned'} · {p.district || 'No district'} ·{' '}
-                        {p.published ? 'Published' : 'Private'} · Moderation:{' '}
-                        <strong>{p.moderation_status}</strong>
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {(p.moderation_status === 'restricted' || !p.published) && (
-                        <button
-                          type="button"
-                          onClick={() => moderateProfile(p.id, 'restore')}
-                          className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800 hover:bg-emerald-100"
-                        >
-                          {p.moderation_status === 'restricted' ? 'Restore & Publish' : 'Republish'}
-                        </button>
-                      )}
-                      {p.moderation_status !== 'restricted' && (
-                        <button
-                          type="button"
-                          onClick={() => moderateProfile(p.id, 'restrict')}
-                          className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-semibold text-amber-800 hover:bg-amber-100"
-                        >
-                          Restrict Publication
-                        </button>
-                      )}
-                      {p.user_status === 1 ? (
-                        <button
-                          type="button"
-                          onClick={() => suspendUser(p.user_id, 'suspend')}
-                          className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 font-semibold text-white"
-                        >
-                          <ShieldAlert className="h-3 w-3" /> Suspend Account
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => suspendUser(p.user_id, 'reinstate')}
-                          className="rounded-full bg-blu-charcoal px-3 py-1 font-semibold text-white"
-                        >
-                          Reinstate Account
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AdminProfilesPanel
+            profiles={profiles}
+            categories={taxCategories}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+            clearReviewNote={() => setReviewNote('')}
+            onModerateProfile={moderateProfile}
+            onSuspendUser={suspendUser}
+          />
         )}
 
         {tab === 'reports' && (
-          <div className="rounded-2xl border border-blu-border bg-white p-6">
-            <h2 className="font-display text-base font-bold text-blu-ink">
-              Reported Profiles &amp; Projects ({reports.length})
-            </h2>
-            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
-              {reports.length === 0 ? (
-                <p className="py-6 text-blu-inkMuted">No content reports submitted.</p>
-              ) : (
-                reports.map((r) => (
-                  <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div>
-                      <p className="font-bold text-blu-ink">
-                        Report #{r.id} · {r.reportable_type} #{r.reportable_id} · {r.reason}
-                      </p>
-                      {r.details && <p className="mt-0.5 text-blu-inkSecondary">{r.details}</p>}
-                      <p className="mt-0.5 text-[11px] text-blu-inkMuted">Status: {r.status}</p>
-                    </div>
-                    {r.status !== 'resolved' && r.status !== 'dismissed' && (
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => resolveReport(r.id, 'resolved')}
-                          className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
-                        >
-                          Mark Resolved
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => resolveReport(r.id, 'dismissed')}
-                          className="rounded-full border border-blu-borderStrong px-3 py-1.5 font-semibold text-blu-ink"
-                        >
-                          Dismiss
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AdminReportsPanel
+            reports={reports}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+            onResolve={resolveReport}
+          />
         )}
 
         {tab === 'companies' && (
-          <div className="rounded-2xl border border-blu-border bg-white p-6">
-            <h2 className="font-display text-base font-bold text-blu-ink">
-              Companies &amp; Employer Verification ({companies.length})
-            </h2>
-            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
-              {companies.length === 0 ? (
-                <p className="py-6 text-blu-inkMuted">No registered companies yet.</p>
-              ) : (
-                companies.map((c) => (
-                  <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                    <div>
-                      <p className="font-bold text-blu-ink">
-                        {c.name}{' '}
-                        <span className="font-mono font-normal text-blu-inkMuted">/company/{c.slug}</span>
-                      </p>
-                      <p className="text-blu-inkSecondary">
-                        {c.industry || 'Skilled Trades'} · {c.district || 'Sri Lanka'} · Verification:{' '}
-                        <strong>{c.verification_status}</strong> · Moderation:{' '}
-                        <strong>{c.moderation_status}</strong> · {c.opportunities_count ?? 0} jobs
-                      </p>
-                      {c.verification_records && c.verification_records.length > 0 && (
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-blu-inkMuted">
-                          <span>
-                            BR / Registration Ref:{' '}
-                            {c.verification_records
-                              .map((r) => r.br_reference || r.document_type)
-                              .filter(Boolean)
-                              .join(', ') || 'Document uploaded'}
-                          </span>
-                          {c.verification_records
-                            .filter((r) => Boolean(r.file_url))
-                            .map((r) => (
-                              <a
-                                key={r.id}
-                                href={r.file_url!}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                                Inspect BR File ({r.original_name || r.document_type || `#${r.id}`})
-                              </a>
-                            ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {(c.verification_status !== 'verified' || hasPendingRecords(c)) && (
-                        <button
-                          type="button"
-                          onClick={() => reviewCompanyVerification(c.id, 'verified')}
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          {c.verification_status === 'verified' ? 'Approve New Documents' : 'Approve Verification'}
-                        </button>
-                      )}
-                      {(c.verification_status === 'pending' || hasPendingRecords(c)) && (
-                        <button
-                          type="button"
-                          onClick={() => reviewCompanyVerification(c.id, 'rejected')}
-                          className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700"
-                        >
-                          {c.verification_status === 'verified' ? 'Reject and Remove Badge' : 'Reject'}
-                        </button>
-                      )}
-                      {c.moderation_status !== 'suspended' ? (
-                        <button
-                          type="button"
-                          onClick={() => moderateCompany(c.id, 'suspended')}
-                          className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
-                        >
-                          Suspend
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => moderateCompany(c.id, 'active')}
-                          className="rounded-full bg-blu-charcoal px-3 py-1.5 font-semibold text-white"
-                        >
-                          Restore Active
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AdminCompaniesPanel
+            companies={companies}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+            clearReviewNote={() => setReviewNote('')}
+            onReviewVerification={reviewCompanyVerification}
+            onModerateCompany={moderateCompany}
+          />
         )}
 
         {tab === 'opportunities' && (
-          <div className="rounded-2xl border border-blu-border bg-white p-6">
-            <h2 className="font-display text-base font-bold text-blu-ink">
-              Career Opportunities Moderation ({opportunities.length})
-            </h2>
-            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
-              {opportunities.length === 0 ? (
-                <p className="py-6 text-blu-inkMuted">No job opportunities created yet.</p>
-              ) : (
-                opportunities.map((o) => (
-                  <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                    <div>
-                      <p className="font-bold text-blu-ink">
-                        {o.title}{' '}
-                        <span className="font-normal text-blu-inkSecondary">
-                          · {o.company?.name || 'Company'}
-                        </span>
-                      </p>
-                      <p className="text-blu-inkSecondary">
-                        {o.district} · {o.employment_type} · Lifecycle: <strong>{o.status}</strong> ·
-                        Moderation: <strong>{o.moderation_status}</strong>
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {o.moderation_status !== 'suspended' ? (
-                        <button
-                          type="button"
-                          onClick={() => moderateOpportunity(o.id, 'suspended')}
-                          className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
-                        >
-                          Suspend Vacancy
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => moderateOpportunity(o.id, 'active')}
-                          className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
-                        >
-                          Restore Active
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AdminOpportunitiesPanel
+            opportunities={opportunities}
+            companies={companies}
+            categories={taxCategories}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+            clearReviewNote={() => setReviewNote('')}
+            onModerateOpportunity={moderateOpportunity}
+          />
         )}
 
         {tab === 'recommendations' && (
-          <div className="rounded-2xl border border-blu-border bg-white p-6">
-            <h2 className="font-display text-base font-bold text-blu-ink">
-              Professional Recommendations Moderation ({recommendations.length})
-            </h2>
-            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
-              {recommendations.length === 0 ? (
-                <p className="py-6 text-blu-inkMuted">No recommendations submitted yet.</p>
-              ) : (
-                recommendations.map((rec) => (
-                  <div key={rec.id} className="flex flex-wrap items-start justify-between gap-3 py-3.5">
-                    <div className="max-w-2xl">
-                      <p className="font-bold text-blu-ink">
-                        For {rec.recipient_profile?.name || 'Professional'} · by{' '}
-                        {rec.author?.display_name || rec.author?.email || 'Member'}
-                      </p>
-                      <p className="mt-0.5 text-blu-inkSecondary">
-                        {rec.relationship_type} · Evidence: {rec.evidence_level} · Status:{' '}
-                        <strong>{rec.status}</strong> · Moderation:{' '}
-                        <strong>{rec.moderation_status}</strong>
-                      </p>
-                      <p className="mt-1 text-blu-charcoal3">&ldquo;{rec.body}&rdquo;</p>
-                    </div>
-                    <div className="flex gap-2">
-                      {rec.moderation_status !== 'removed' ? (
-                        <button
-                          type="button"
-                          onClick={() => moderateRecommendation(rec.id, 'removed')}
-                          className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
-                        >
-                          Remove
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => moderateRecommendation(rec.id, 'active')}
-                          className="rounded-full bg-blu-charcoal px-3 py-1.5 font-semibold text-white"
-                        >
-                          Restore
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AdminRecommendationsPanel
+            recommendations={recommendations}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            reviewNote={reviewNote}
+            onModerate={moderateRecommendation}
+          />
         )}
 
         {tab === 'employers' && (
-          <div className="rounded-2xl border border-blu-border bg-white p-6">
-            <h2 className="font-display text-base font-bold text-blu-ink">
-              Employer &amp; Vocational Institute Inquiries ({inquiries.length})
-            </h2>
-            <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
-              {inquiries.length === 0 ? (
-                <p className="py-6 text-blu-inkMuted">No employer inquiries yet.</p>
-              ) : (
-                inquiries.map((inq) => (
-                  <div key={inq.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                    <div>
-                      <p className="font-bold text-blu-ink">
-                        {inq.organization_name}{' '}
-                        <span className="font-normal text-blu-inkSecondary">({inq.organization_type})</span>
-                      </p>
-                      <p className="text-blu-inkSecondary">
-                        {inq.contact_name} · {inq.email} · {inq.district} · {inq.hiring_volume} ·{' '}
-                        <strong>{inq.status}</strong>
-                      </p>
-                      {issuedInvites[inq.id] && (
-                        <p className="mt-1 font-mono text-[11px] text-blu-electric">
-                          Onboarding Link: {issuedInvites[inq.id]}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => convertInquiryToInvite(inq.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-1.5 font-semibold text-white hover:bg-blu-electric"
-                    >
-                      <Send className="h-3 w-3" />
-                      Issue Onboarding Invite
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AdminEmployerInquiriesPanel
+            inquiries={inquiries}
+            issuedInvites={issuedInvites}
+            mutatingKey={mutatingKey}
+            runMutation={runAdminMutation}
+            setFlash={setFlash}
+            onConvertInvite={convertInquiryToInvite}
+          />
         )}
 
         {tab === 'hardware' && (
@@ -1483,7 +1064,14 @@ export default function AdminModerationConsolePage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowAddHardware((v) => !v)}
+                  onClick={() => {
+                    if (showAddHardware) {
+                      resetHardwareForm();
+                    } else {
+                      setEditingHwId(null);
+                      setShowAddHardware(true);
+                    }
+                  }}
                   className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -1493,9 +1081,14 @@ export default function AdminModerationConsolePage() {
 
               {showAddHardware && (
                 <form
-                  onSubmit={createAdminHardwareStore}
+                  onSubmit={saveAdminHardwareStore}
                   className="mt-5 grid gap-3 rounded-2xl border border-blu-border bg-blu-warm p-5 text-xs sm:grid-cols-2"
                 >
+                  {editingHwId && (
+                    <div className="font-display text-sm font-bold text-blu-ink sm:col-span-2">
+                      Editing Hardware Store #{editingHwId}
+                    </div>
+                  )}
                   <label className="block">
                     <span className="font-semibold text-blu-ink">Store Name *</span>
                     <input
@@ -1634,10 +1227,14 @@ export default function AdminModerationConsolePage() {
                     </label>
                     <button
                       type="submit"
-                      disabled={mutatingKey === 'hw-create'}
+                      disabled={mutatingKey === 'hw-create' || mutatingKey === `hw-edit-${editingHwId}`}
                       className="rounded-full bg-blu-charcoal px-5 py-2 font-semibold text-white hover:bg-blu-electric disabled:opacity-60"
                     >
-                      {mutatingKey === 'hw-create' ? 'Publishing...' : 'Publish Verified Store'}
+                      {mutatingKey === 'hw-create' || mutatingKey === `hw-edit-${editingHwId}`
+                        ? 'Saving...'
+                        : editingHwId
+                          ? 'Save Store Changes'
+                          : 'Publish Verified Store'}
                     </button>
                   </div>
                 </form>
@@ -1778,6 +1375,14 @@ export default function AdminModerationConsolePage() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => startEditHardware(hw)}
+                            className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
+                          >
+                            <Edit3 className="h-3 w-3" />
+                            Edit
+                          </button>
                           {hw.status !== 'approved' && (
                             <button
                               type="button"

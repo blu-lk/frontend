@@ -22,6 +22,10 @@ interface AdminPostRow {
 export function AdminPostsPanel({ note, onDone }: { note: string; onDone: () => void }) {
   const [posts, setPosts] = useState<AdminPostRow[] | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editBody, setEditBody] = useState('');
+  const [editVisibility, setEditVisibility] = useState('public');
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -36,6 +40,34 @@ export function AdminPostsPanel({ note, onDone }: { note: string; onDone: () => 
   useEffect(() => {
     load();
   }, [load]);
+
+  function startEdit(post: AdminPostRow) {
+    setEditingId(post.id);
+    setEditTitle(post.title || '');
+    setEditBody(post.body || '');
+    setEditVisibility(post.visibility || 'public');
+  }
+
+  async function saveEdit(id: number) {
+    setBusyId(id);
+    setError('');
+    try {
+      await apiFetch(`/api/v1/admin/posts/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: editTitle.trim() || null,
+          body: editBody.trim() || null,
+          visibility: editVisibility,
+        }),
+      });
+      setEditingId(null);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to update this post.');
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function moderate(id: number, action: 'hide' | 'restore') {
     setBusyId(id);
@@ -105,8 +137,59 @@ export function AdminPostsPanel({ note, onDone }: { note: string; onDone: () => 
                     ))}
                   </div>
                 )}
+                {editingId === post.id && (
+                  <div className="mt-3 space-y-2 rounded-xl border border-blu-border bg-blu-warm p-3">
+                    <input
+                      type="text"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      placeholder="Title (optional)"
+                      className="w-full rounded-lg border border-blu-borderStrong bg-white px-3 py-1.5 text-xs"
+                    />
+                    <textarea
+                      rows={3}
+                      value={editBody}
+                      onChange={(e) => setEditBody(e.target.value)}
+                      placeholder="Post body"
+                      className="w-full rounded-lg border border-blu-borderStrong bg-white px-3 py-1.5 text-xs"
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={editVisibility}
+                        onChange={(e) => setEditVisibility(e.target.value)}
+                        className="rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1 text-xs"
+                      >
+                        <option value="public">Public</option>
+                        <option value="connections">Connections</option>
+                        <option value="private">Private</option>
+                      </select>
+                      <button
+                        type="button"
+                        disabled={busyId === post.id}
+                        onClick={() => saveEdit(post.id)}
+                        className="rounded-full bg-blu-electric px-3.5 py-1 font-semibold text-white disabled:opacity-50"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="rounded-full border border-blu-borderStrong bg-white px-3 py-1 font-semibold text-blu-ink"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => (editingId === post.id ? setEditingId(null) : startEdit(post))}
+                  className="rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
+                >
+                  Edit
+                </button>
                 {['published', 'hidden'].includes(post.moderation_status) && (
                   <button
                     type="button"

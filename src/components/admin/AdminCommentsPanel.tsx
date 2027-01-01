@@ -17,6 +17,8 @@ interface AdminCommentRow {
 export function AdminCommentsPanel({ note, onDone }: { note: string; onDone: () => void }) {
   const [comments, setComments] = useState<AdminCommentRow[] | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editBody, setEditBody] = useState('');
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -30,6 +32,24 @@ export function AdminCommentsPanel({ note, onDone }: { note: string; onDone: () 
   useEffect(() => {
     load();
   }, [load]);
+
+  async function saveEdit(id: number) {
+    if (!editBody.trim()) return;
+    setBusyId(id);
+    setError('');
+    try {
+      await apiFetch(`/api/v1/admin/comments/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ body: editBody.trim() }),
+      });
+      setEditingId(null);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to update this comment.');
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function moderate(comment: AdminCommentRow) {
     const action = comment.moderation_status === 'hidden' ? 'restore' : 'hide';
@@ -74,8 +94,49 @@ export function AdminCommentsPanel({ note, onDone }: { note: string; onDone: () 
               </p>
               <p className="mt-1 whitespace-pre-line break-words text-blu-inkSecondary">{comment.body}</p>
               {comment.moderation_note && <p className="mt-1 text-rose-700">{comment.moderation_note}</p>}
+              {editingId === comment.id && (
+                <div className="mt-2 space-y-2 rounded-xl border border-blu-border bg-blu-warm p-3">
+                  <textarea
+                    rows={2}
+                    value={editBody}
+                    onChange={(e) => setEditBody(e.target.value)}
+                    className="w-full rounded-lg border border-blu-borderStrong bg-white px-3 py-1.5 text-xs"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id}
+                      onClick={() => saveEdit(comment.id)}
+                      className="rounded-full bg-blu-electric px-3.5 py-1 font-semibold text-white disabled:opacity-50"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="rounded-full border border-blu-borderStrong bg-white px-3 py-1 font-semibold text-blu-ink"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (editingId === comment.id) {
+                    setEditingId(null);
+                  } else {
+                    setEditingId(comment.id);
+                    setEditBody(comment.body);
+                  }
+                }}
+                className="rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
+              >
+                Edit
+              </button>
               <button
                 type="button"
                 disabled={busyId === comment.id}
