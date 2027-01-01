@@ -154,9 +154,6 @@ export default async function PublicProfessionalProfilePage({
                 addressCountry: 'LK',
               }
             : undefined,
-          areaServed: profile.district
-            ? { '@type': 'AdministrativeArea', name: `${profile.district}, Sri Lanka` }
-            : { '@type': 'Country', name: 'Sri Lanka' },
           knowsAbout: profile.skills.map((s) => s.name),
           knowsLanguage: profile.languages.length > 0 ? profile.languages : undefined,
           hasOccupation: profile.primary_category

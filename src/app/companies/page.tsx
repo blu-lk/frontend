@@ -237,6 +237,18 @@ export default async function CompaniesDirectoryPage({
             </div>
           )}
         </section>
+
+        <section className="rounded-2xl border border-blu-border bg-white p-6 sm:p-8">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blu-electric">
+            {tx('Employer Registration FAQ')}
+          </p>
+          <h2 className="mt-1.5 font-display text-xl font-extrabold text-blu-ink">
+            {tx('How can an engineering company or contractor register on Blu Sri Lanka?')}
+          </h2>
+          <p className="mt-2.5 text-sm leading-relaxed text-blu-inkSecondary">
+            {tx('Any Sri Lankan employer, MEP contractor, solar EPC, or technical workshop can create an account and submit a Company Profile at blu.lk/companies/register. After business registration review, verified companies can publish domestic vacancies and confirm employee affiliations.')}
+          </p>
+        </section>
       </div>
     </div>
   );

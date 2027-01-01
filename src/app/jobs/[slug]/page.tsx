@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { apiFetch, orMissing } from '@/lib/api';
+import { readCurrentSession } from '@/lib/bff-session';
 import { OneTapApplyPanel } from '@/components/careers/OneTapApplyPanel';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { JobOpportunityItem } from '@/types/pro';
@@ -48,9 +49,10 @@ const SALARY_UNIT_MAP: Record<string, 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'
 };
 
 const fetchJob = cache(async (slug: string): Promise<JobOpportunityItem | null> => {
+  const session = await readCurrentSession();
   const res = await orMissing(
     apiFetch<{ opportunity?: JobOpportunityItem }>(`/api/v1/jobs/${encodeURIComponent(slug)}`, {
-      token: null,
+      token: session?.token ?? null,
       cache: 'no-store',
     })
   );
@@ -145,10 +147,6 @@ export default async function JobDetailPage({
         directApply: true,
         occupationalCategory: job.trade_category?.name || undefined,
         qualifications: job.min_nvq_level ? `NVQ ${job.min_nvq_level}` : undefined,
-        applicantLocationRequirements: {
-          '@type': 'Country',
-          name: 'Sri Lanka',
-        },
         hiringOrganization: job.company
           ? {
               '@type': 'Organization',

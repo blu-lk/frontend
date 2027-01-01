@@ -169,7 +169,16 @@ export default async function JobsByCategoryPage({
           />
         </div>
 
-        <section className="mt-12 border-t border-blu-border pt-8">
+        <section className="mt-10 rounded-2xl border border-blu-border bg-white p-6">
+          <h2 className="font-display text-lg font-extrabold text-blu-ink">
+            {tx('How do I apply for {0} in Sri Lanka on Blu?', [categoryTitle.toLowerCase()])}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-blu-inkSecondary">
+            {tx('Create a free Blu Profile with your work history, project photos, and NVQ credentials, then apply in one tap to verified domestic {0} across all 25 Sri Lankan districts.', [categoryTitle.toLowerCase()])}
+          </p>
+        </section>
+
+        <section className="mt-10 border-t border-blu-border pt-8">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-blu-inkSecondary">
             {tx('Other Blue-Collar & Technical Job Categories in Sri Lanka')}
           </p>

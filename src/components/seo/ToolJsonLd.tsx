@@ -26,7 +26,6 @@ export function ToolJsonLd({
         operatingSystem: 'Web Browser',
         isAccessibleForFree: true,
         inLanguage: ['en-LK', 'si-LK', 'ta-LK'],
-        areaServed: { '@type': 'Country', name: 'Sri Lanka' },
         isPartOf: { '@id': `${SITE_URL}/#website` },
         offers: {
           '@type': 'Offer',

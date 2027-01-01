@@ -69,7 +69,6 @@ const hardwareJsonLd = {
       operatingSystem: 'All',
       url: `${SITE_URL}/hardware`,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'LKR' },
-      areaServed: { '@type': 'Country', name: 'Sri Lanka' },
     },
     {
       '@type': 'BreadcrumbList',

@@ -44,11 +44,12 @@ export async function generateMetadata({
     ? `Find ${seo.workerPlural.toLowerCase()} in ${districtLabel} (${districtMeta?.hubHint || 'Sri Lanka'}). View real project portfolios, NVQ qualifications, and digital Blu Cards on Blu.`
     : `Explore ${workerTitle.toLowerCase()} professionals, proof-of-work portfolios, and NVQ credentials in ${districtLabel}, Sri Lanka on Blu.`;
 
+  const districtSlug = districtMeta?.slug || district.toLowerCase();
   const filled = await filledProfessionalPages();
 
   return {
     title,
-    ...indexWhen(filled && filled.has(`${trade}/${districtMeta?.slug || district.toLowerCase()}`)),
+    ...indexWhen(filled && filled.has(`${trade}/${districtSlug}`)),
     description,
     keywords: [
       ...(seo?.searchAliases.map((a) => `${a} in ${districtLabel}`) || []),
@@ -57,10 +58,10 @@ export async function generateMetadata({
       `blue collar workers ${districtLabel} Sri Lanka`,
       `Blu ${districtLabel}`,
     ],
-    alternates: { canonical: `/professionals/${trade}/${district}` },
+    alternates: { canonical: `/professionals/${trade}/${districtSlug}` },
     openGraph: {
       type: 'website',
-      url: `${SITE_URL}/professionals/${trade}/${district}`,
+      url: `${SITE_URL}/professionals/${trade}/${districtSlug}`,
       title: `${title} | Blu`,
       description,
     },

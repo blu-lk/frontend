@@ -51,6 +51,16 @@ export function ProDashboardSettingsTab({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (!profile) return;
+    setVisibility(profile.visibility || 'private');
+    setIndexable(Boolean(profile.indexable));
+    setShowWhatsapp(Boolean(profile.contact_preferences?.show_whatsapp ?? false));
+    setShowPhone(Boolean(profile.contact_preferences?.show_phone));
+    setShowEmail(Boolean(profile.contact_preferences?.show_email));
+    setAllowEmployer(Boolean(profile.contact_preferences?.allow_employer_contact ?? true));
+  }, [profile]);
+
+  useEffect(() => {
     apiFetch<{ data?: typeof legacyArchive }>('/api/v1/me/legacy-archive')
       .then((res) => {
         if (res.data) setLegacyArchive(res.data);

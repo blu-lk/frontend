@@ -112,7 +112,6 @@ export default async function TradeDirectoryLandingPage({
         description:
           seo?.summary ||
           `${title}, work portfolios, and NVQ credentials across Sri Lanka on Blu.`,
-        areaServed: { '@type': 'Country', name: 'Sri Lanka' },
         speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.blu-trade-faq'] },
       },
       {

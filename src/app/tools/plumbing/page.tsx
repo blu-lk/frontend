@@ -33,14 +33,18 @@ export default function PlumbingPumpSizerPage() {
     const flowM3s = peakFlowLpm / 60000;
 
     // Hydraulic Total Dynamic Head (m): static lift + friction (~12% of total run) + outlet pressure head (1 bar = 10.2m)
-    const staticHeadM = Math.max(3, floors * 3.3);
-    const frictionHeadM = Math.max(1.5, pipeRunM * 0.12);
-    const pressureHeadM = targetBar * 10.2;
+    const safePipeRunM = Math.max(1, Number.isFinite(pipeRunM) ? pipeRunM : 1);
+    const staticHeadM = Math.max(3, Math.max(1, floors) * 3.3);
+    const frictionHeadM = Math.max(1.5, safePipeRunM * 0.12);
+    const pressureHeadM = Math.max(0.5, targetBar) * 10.2;
     const totalHeadM = staticHeadM + frictionHeadM + pressureHeadM;
 
     // Hydraulic shaft power P = (rho * g * Q * H) / (eta * 745.7) with ~52% pump+motor efficiency
     const rawHp = (1000 * 9.81 * flowM3s * totalHeadM) / (0.52 * 745.7);
-    const recommendedHp = PUMP_HP_STEPS.find((hp) => hp >= rawHp * 1.15) ?? 3.0;
+    const requiredHp = rawHp * 1.15;
+    const matchedDomesticHp = PUMP_HP_STEPS.find((hp) => hp >= requiredHp) ?? null;
+    const exceedsDomesticPump = matchedDomesticHp === null;
+    const recommendedHp = matchedDomesticHp ?? Math.ceil(requiredHp * 2) / 2;
 
     // Pipe sizing (uPVC SL Type 1000 / PPR PN20)
     const mainRiser = peakFlowLpm > 45 ? '32 mm (1 1/4")' : peakFlowLpm > 25 ? '25 mm (1")' : '20 mm (3/4")';
@@ -55,6 +59,7 @@ export default function PlumbingPumpSizerPage() {
       staticHeadM,
       totalHeadM,
       recommendedHp,
+      exceedsDomesticPump,
       mainRiser,
       branchLine,
       fixtureDrop,
@@ -265,7 +270,12 @@ export default function PlumbingPumpSizerPage() {
                   <span className="ml-1 text-lg text-blu-sky">HP</span>
                 </p>
                 <p className="mt-1 text-xs text-blu-darkSecondary tabular-nums">
-                  {tx('{0} L/min · {1}m TDH', [calc.peakFlowLpm, calc.totalHeadM.toFixed(1)])}
+                  {calc.exceedsDomesticPump
+                    ? tx('Commercial / twin booster required · {0} L/min @ {1}m TDH', [
+                        calc.peakFlowLpm,
+                        calc.totalHeadM.toFixed(1),
+                      ])
+                    : tx('{0} L/min · {1}m TDH', [calc.peakFlowLpm, calc.totalHeadM.toFixed(1)])}
                 </p>
               </div>
 

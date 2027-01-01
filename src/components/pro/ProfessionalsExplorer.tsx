@@ -424,7 +424,7 @@ export function ProfessionalsExplorer({
   return (
     <div className="space-y-6">
       {/* Architectural Command Search & Precision Filter Bar */}
-      <div className="overflow-hidden rounded-2xl border border-blu-border bg-white">
+      <div className="rounded-2xl border border-blu-border bg-white">
         <form
           onSubmit={(e) => {
             e.preventDefault();

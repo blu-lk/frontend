@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import {
@@ -235,9 +236,11 @@ export function ProfileInteractiveActions({
         </div>
       )}
 
-      {/* Report Profile Modal */}
-      {reportOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      {/* Report Profile Modal (portaled to body so parent z-index/transform never traps it) */}
+      {reportOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-blu-border pb-3">
               <h3 className="font-display text-base font-bold text-blu-ink">
@@ -317,8 +320,9 @@ export function ProfileInteractiveActions({
               </form>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 }

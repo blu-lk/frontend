@@ -194,7 +194,11 @@ const CALCS: CalcDef[] = [
     ],
     compute: (v) => {
       const cols = Math.ceil(v.length / Math.max(0.5, v.effWidth));
-      const rows = Math.ceil(v.slope / Math.max(1, v.sheetLen - 0.75)); // 9-inch end lap
+      const sheetLen = Math.max(2, v.sheetLen);
+      const rows =
+        v.slope <= sheetLen
+          ? 1
+          : 1 + Math.ceil((v.slope - sheetLen) / Math.max(1, sheetLen - 0.75)); // First course full length, subsequent courses 9-inch end lap
       const totalSheets = cols * rows;
       const screws = totalSheets * 16;
       return {

@@ -675,18 +675,20 @@ export default function BluStudioPage() {
       const meta = [compareWorker, jobDistrict, comparePhone].filter(Boolean).join('  ·  ');
       ctx.fillText(meta.slice(0, 74), 34, fy + 92);
 
-      // Right: Official BLU Twin-Peak Mark + URL
-      drawBluMark(ctx, photoW - 260, fy + 32, 44, '#DAEAFE');
+      // Right: Official BLU Twin-Peak Mark + Right-Aligned URL (never clips off right edge)
+      const slugLabel = myProfile?.slug ? `blu.lk/in/${myProfile.slug}` : 'blu.lk';
+      ctx.font = '600 17px system-ui, sans-serif';
+      const clippedUrl = wrapCanvasText(ctx, slugLabel, 300, 1)[0] || 'blu.lk';
+      const rightX = photoW - 34;
+      ctx.textAlign = 'right';
       ctx.fillStyle = '#DAEAFE';
       ctx.font = '800 26px system-ui, sans-serif';
-      ctx.fillText('BLU', photoW - 200, fy + 64);
+      ctx.fillText('BLU', rightX, fy + 56);
+      drawBluMark(ctx, rightX - 96, fy + 26, 36, '#DAEAFE');
       ctx.fillStyle = '#8CB7EE';
       ctx.font = '600 17px system-ui, sans-serif';
-      ctx.fillText(
-        myProfile?.slug ? `blu.lk/in/${myProfile.slug}` : 'blu.lk',
-        photoW - 200,
-        fy + 92
-      );
+      ctx.fillText(clippedUrl, rightX, fy + 92);
+      ctx.textAlign = 'left';
     }
 
     return canvas;
@@ -851,43 +853,46 @@ export default function BluStudioPage() {
       ctx.fillText((workerLabel || 'BLU SKILLED PROFESSIONAL').slice(0, 42), padX, contentTop + 18);
     }
 
-    // Wrapped Headline (no abrupt mid-word cutoffs!)
-    const headlineSize =
-      hasPhoto && posterFormat === 'square' ? 54 : posterFormat === 'wide' ? 56 : 68;
+    // Wrapped Headline (no abrupt mid-word cutoffs or footer overlap on 1:1 photo posters!)
+    const compactSquare = hasPhoto && posterFormat === 'square';
+    const headlineSize = compactSquare ? 48 : posterFormat === 'wide' ? 56 : 68;
     ctx.fillStyle = isWhite ? '#19345F' : '#FFFFFF';
     ctx.font = `800 ${headlineSize}px system-ui, sans-serif`;
-    const headLines = wrapCanvasText(ctx, headline || 'Skilled Trade Services', textMaxW, 3);
-    let y = contentTop + (hasPhoto && posterFormat === 'square' ? 84 : 112);
+    const headLines = wrapCanvasText(ctx, headline || 'Skilled Trade Services', textMaxW, compactSquare ? 2 : 3);
+    let y = contentTop + (compactSquare ? 74 : 112);
     for (const line of headLines) {
       ctx.fillText(line, padX, y);
-      y += headlineSize + 10;
+      y += headlineSize + 8;
     }
 
     // Wrapped Subline
     ctx.fillStyle = isWhite ? '#4A5D7A' : '#DAEAFE';
-    ctx.font = '500 26px system-ui, sans-serif';
+    ctx.font = '500 25px system-ui, sans-serif';
     const subLines = wrapCanvasText(ctx, subline, textMaxW, 2);
-    y += 6;
+    y += 4;
     for (const line of subLines) {
       ctx.fillText(line, padX, y);
-      y += 36;
+      y += 33;
     }
 
-    // Price / Offer Pill
+    // Bottom Contact Footer Strip Y coordinate
+    const footY = H - 72;
+
+    // Price / Offer Pill (clamped above footer divider)
     if (price.trim()) {
-      y += 18;
-      ctx.font = '800 34px system-ui, sans-serif';
+      const pillH = compactSquare ? 64 : 74;
+      const pillY = Math.min(y + 12, footY - 48 - pillH);
+      ctx.font = `800 ${compactSquare ? 30 : 34}px system-ui, sans-serif`;
       const pillText = price.trim().slice(0, 32);
       const pillW = Math.min(textMaxW, Math.max(220, ctx.measureText(pillText).width + 60));
-      drawRoundedRect(ctx, padX, y, pillW, 74, 16);
+      drawRoundedRect(ctx, padX, pillY, pillW, pillH, 16);
       ctx.fillStyle = isWhite ? '#19345F' : '#FFFFFF';
       ctx.fill();
       ctx.fillStyle = isWhite ? '#FFFFFF' : '#19345F';
-      ctx.fillText(pillText, padX + 30, y + 48);
+      ctx.fillText(pillText, padX + 30, pillY + (compactSquare ? 42 : 48));
     }
 
     // Bottom Contact Footer Strip
-    const footY = H - 72;
     ctx.fillStyle = isWhite ? '#D4E2F7' : 'rgba(218, 234, 254, 0.22)';
     ctx.fillRect(padX, footY - 38, textMaxW, 2);
 
