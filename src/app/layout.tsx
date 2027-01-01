@@ -71,6 +71,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_LK',
+    alternateLocale: ['si_LK', 'ta_LK'],
     url: SITE_URL,
     siteName: 'Blu Sri Lanka',
     title: 'Blu Sri Lanka | Find Skilled Workers, Technicians & Trade Jobs',
@@ -86,6 +87,8 @@ export const metadata: Metadata = {
   other: {
     'geo.region': 'LK',
     'geo.placename': 'Colombo',
+    'geo.position': '6.9271;79.8612',
+    ICBM: '6.9271, 79.8612',
   },
   icons: {
     icon: [
@@ -127,8 +130,10 @@ const orgJsonLd = {
         'NVQ Levels 1-7 qualifications',
         'BS 7671 electrical wiring and switchgear',
         'Sri Lanka CEB rooftop solar PV net metering',
-        'Commercial HVAC and VRF refrigeration',
-        'Plumbing and MEP engineering',
+        'Commercial HVAC, AC BTU sizing and VRF refrigeration',
+        'Plumbing, booster pumps and MEP engineering',
+        'Concrete BOQ, masonry and construction estimating',
+        'Commission-free skilled trade job matching (BLU Match)',
         'Sri Lanka hardware stores and trade suppliers',
       ],
       foundingLocation: {

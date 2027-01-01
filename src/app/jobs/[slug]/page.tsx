@@ -33,6 +33,20 @@ const EMP_MAP: Record<string, { label: string; schema: string }> = {
   internship: { label: 'Vocational Internship', schema: 'INTERN' },
 };
 
+const SALARY_UNIT_MAP: Record<string, 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'> = {
+  hourly: 'HOUR',
+  hour: 'HOUR',
+  daily: 'DAY',
+  day: 'DAY',
+  weekly: 'WEEK',
+  week: 'WEEK',
+  monthly: 'MONTH',
+  month: 'MONTH',
+  yearly: 'YEAR',
+  annual: 'YEAR',
+  year: 'YEAR',
+};
+
 const fetchJob = cache(async (slug: string): Promise<JobOpportunityItem | null> => {
   const res = await orMissing(
     apiFetch<{ opportunity?: JobOpportunityItem }>(`/api/v1/jobs/${encodeURIComponent(slug)}`, {
@@ -54,15 +68,29 @@ export async function generateMetadata({
     return { title: 'Opportunity Not Found', robots: { index: false, follow: false } };
   }
 
+  const jobTitle = `${job.title} at ${job.company?.name || 'Employer'} (${job.district})`;
+  const jobDesc =
+    job.description?.slice(0, 155) ||
+    `${job.title} in ${job.district}, Sri Lanka. Apply using your BLU Professional Profile.`;
+
   return {
-    title: `${job.title} at ${job.company?.name || 'Employer'} (${job.district})`,
-    description:
-      job.description?.slice(0, 155) ||
-      `${job.title} in ${job.district}, Sri Lanka. Apply using your Blu Professional Profile.`,
+    title: jobTitle,
+    description: jobDesc,
     alternates: { canonical: `/jobs/${job.slug}` },
     robots: job.is_indexable
       ? { index: true, follow: true }
       : { index: false, follow: true },
+    openGraph: {
+      type: 'website',
+      url: `${SITE_URL}/jobs/${job.slug}`,
+      title: `${jobTitle} | BLU Careers`,
+      description: jobDesc,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${jobTitle} | BLU Careers`,
+      description: jobDesc,
+    },
   };
 }
 
@@ -86,15 +114,41 @@ export default async function JobDetailPage({
       ? `${job.salary_currency || 'LKR'} ${job.salary_min?.toLocaleString() || ''}${job.salary_min && job.salary_max ? ' - ' : ''}${job.salary_max?.toLocaleString() || ''} / ${job.salary_period || 'monthly'}`
       : null;
 
+  const salaryUnit = SALARY_UNIT_MAP[(job.salary_period || 'monthly').toLowerCase()] || 'MONTH';
+  const jobUrl = `${SITE_URL}/jobs/${job.slug}`;
+
+  const jobBreadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Careers', item: `${SITE_URL}/jobs` },
+      { '@type': 'ListItem', position: 3, name: job.title, item: jobUrl },
+    ],
+  };
+
   const jobPostingSchema = job.accepting_applications
     ? {
         '@context': 'https://schema.org',
         '@type': 'JobPosting',
+        url: jobUrl,
+        identifier: {
+          '@type': 'PropertyValue',
+          name: 'BLU Sri Lanka',
+          value: job.slug,
+        },
         title: job.title,
         description: job.description,
         datePosted: job.published_at || new Date().toISOString(),
         validThrough: job.expires_at || undefined,
         employmentType: empInfo.schema,
+        directApply: true,
+        occupationalCategory: job.trade_category?.name || undefined,
+        qualifications: job.min_nvq_level ? `NVQ ${job.min_nvq_level}` : undefined,
+        applicantLocationRequirements: {
+          '@type': 'Country',
+          name: 'Sri Lanka',
+        },
         hiringOrganization: job.company
           ? {
               '@type': 'Organization',
@@ -121,7 +175,7 @@ export default async function JobDetailPage({
                   '@type': 'QuantitativeValue',
                   minValue: job.salary_min || undefined,
                   maxValue: job.salary_max || undefined,
-                  unitText: (job.salary_period || 'MONTH').toUpperCase(),
+                  unitText: salaryUnit,
                 },
               }
             : undefined,
@@ -130,6 +184,7 @@ export default async function JobDetailPage({
 
   return (
     <div className="bg-blu-warm pb-24 text-blu-ink lg:pb-0">
+      <JsonLd data={jobBreadcrumbSchema} />
       {jobPostingSchema && <JsonLd data={jobPostingSchema} />}
 
       {/* Premium Deep Charcoal Job Header Banner */}

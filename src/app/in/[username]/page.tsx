@@ -77,7 +77,12 @@ export async function generateMetadata({
     openGraph: {
       type: 'profile',
       url: `${SITE_URL}/in/${profile.slug}`,
-      title: `${title} | Blu`,
+      title: `${title} | BLU`,
+      description,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | BLU`,
       description,
     },
   };
@@ -111,25 +116,67 @@ export default async function PublicProfessionalProfilePage({
       .sort()
       .pop() || null;
 
+  const verifiedCredentials = profile.qualifications
+    .filter((q) => q.verification_status === 'verified')
+    .map((q) => ({
+      '@type': 'EducationalOccupationalCredential',
+      name: q.nvq_level ? `${q.title} (NVQ ${q.nvq_level})` : q.title,
+      credentialCategory: q.qualification_type,
+      recognizedBy: { '@type': 'Organization', name: q.issuer },
+    }));
+
+  const verifiedCurrentEmployer = profile.experiences.find(
+    (e) => e.is_current && e.affiliation_status === 'verified'
+  );
+
   const personJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Person',
-        name: profile.name,
+        '@type': 'ProfilePage',
+        '@id': `${canonicalUrl}#profilepage`,
         url: canonicalUrl,
-        jobTitle: profile.headline || profile.primary_category?.name || 'Skilled Professional',
-        description: profile.bio || profile.headline,
-        image: avatarSrc || undefined,
-        address: profile.district
-          ? {
-              '@type': 'PostalAddress',
-              addressLocality: profile.sub_location || profile.district,
-              addressRegion: profile.district,
-              addressCountry: 'LK',
-            }
-          : undefined,
-        knowsAbout: profile.skills.map((s) => s.name),
+        name: `${profile.name} | BLU Sri Lanka`,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        mainEntity: {
+          '@type': 'Person',
+          '@id': `${canonicalUrl}#person`,
+          name: profile.name,
+          url: canonicalUrl,
+          jobTitle: profile.headline || profile.primary_category?.name || 'Skilled Professional',
+          description: profile.bio || profile.headline,
+          image: avatarSrc || undefined,
+          address: profile.district
+            ? {
+                '@type': 'PostalAddress',
+                addressLocality: profile.sub_location || profile.district,
+                addressRegion: profile.district,
+                addressCountry: 'LK',
+              }
+            : undefined,
+          areaServed: profile.district
+            ? { '@type': 'AdministrativeArea', name: `${profile.district}, Sri Lanka` }
+            : { '@type': 'Country', name: 'Sri Lanka' },
+          knowsAbout: profile.skills.map((s) => s.name),
+          knowsLanguage: profile.languages.length > 0 ? profile.languages : undefined,
+          hasOccupation: profile.primary_category
+            ? {
+                '@type': 'Occupation',
+                name: profile.primary_category.name,
+                occupationLocation: { '@type': 'Country', name: 'Sri Lanka' },
+              }
+            : undefined,
+          hasCredential: verifiedCredentials.length > 0 ? verifiedCredentials : undefined,
+          worksFor: verifiedCurrentEmployer
+            ? {
+                '@type': 'Organization',
+                name: verifiedCurrentEmployer.company_name,
+                url: verifiedCurrentEmployer.company_slug
+                  ? `${SITE_URL}/company/${verifiedCurrentEmployer.company_slug}`
+                  : undefined,
+              }
+            : undefined,
+        },
       },
       {
         '@type': 'BreadcrumbList',

@@ -6,9 +6,12 @@ import type { Metadata } from 'next';
 import { ArrowLeft, BadgeCheck, Calendar, MapPin, Wrench } from 'lucide-react';
 import { apiFetch, orMissing, resolveMediaUrl } from '@/lib/api';
 import { BeforeAfterSlider } from '@/components/pro/BeforeAfterSlider';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { PortfolioProjectItem } from '@/types/pro';
 
 export const dynamic = 'force-dynamic';
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
 const loadProject = cache(async (slug: string): Promise<PortfolioProjectItem | null> => {
   const res = await orMissing(
@@ -28,11 +31,32 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await loadProject(slug);
   if (!project) return { title: 'Project Not Found', robots: { index: false, follow: false } };
+  const projTitle = `${project.title}${project.professional ? ` by ${project.professional.name}` : ''}`;
+  const projDesc =
+    project.description?.slice(0, 155) ||
+    `${project.title} completed in ${project.district || 'Sri Lanka'} on BLU.`;
+  const leadImage =
+    resolveMediaUrl(project.after_media?.url || project.cover_url || project.media[0]?.url) ||
+    undefined;
+
   return {
     robots: { index: Boolean(project.is_indexable), follow: Boolean(project.is_indexable) },
-    title: `${project.title}${project.professional ? ` by ${project.professional.name}` : ''}`,
-    description: project.description || `${project.title} completed in ${project.district || 'Sri Lanka'}.`,
+    title: projTitle,
+    description: projDesc,
     alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      type: 'article',
+      url: `${SITE_URL}/projects/${project.slug}`,
+      title: `${projTitle} | BLU Portfolio`,
+      description: projDesc,
+      images: leadImage ? [{ url: leadImage, alt: project.title }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${projTitle} | BLU Portfolio`,
+      description: projDesc,
+      images: leadImage ? [leadImage] : undefined,
+    },
   };
 }
 
@@ -47,9 +71,63 @@ export default async function PublicPortfolioProjectPage({
   if (!project) notFound();
 
   const galleryPhotos = project.media.filter((m) => m.role !== 'before' && m.role !== 'after');
+  const projectUrl = `${SITE_URL}/projects/${project.slug}`;
+  const projectImages = [
+    project.after_media?.url,
+    project.cover_url,
+    ...project.media.map((m) => m.url),
+  ]
+    .map((u) => (u ? resolveMediaUrl(u) : null))
+    .filter((u): u is string => Boolean(u));
+
+  const projectJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CreativeWork',
+        '@id': `${projectUrl}#project`,
+        name: project.title,
+        description: project.description || `${project.title} completed in ${project.district || 'Sri Lanka'}.`,
+        url: projectUrl,
+        image: projectImages.length > 0 ? Array.from(new Set(projectImages)).slice(0, 6) : undefined,
+        dateCreated: project.completed_year ? String(project.completed_year) : undefined,
+        keywords: [...project.skills_used, ...project.tools_materials].join(', ') || undefined,
+        contentLocation: project.district
+          ? { '@type': 'Place', name: `${project.district}, Sri Lanka` }
+          : { '@type': 'Country', name: 'Sri Lanka' },
+        creator: project.professional
+          ? {
+              '@type': 'Person',
+              name: project.professional.name,
+              url: `${SITE_URL}/in/${project.professional.slug}`,
+            }
+          : undefined,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Professionals', item: `${SITE_URL}/professionals` },
+          ...(project.professional
+            ? [
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: project.professional.name,
+                  item: `${SITE_URL}/in/${project.professional.slug}`,
+                },
+                { '@type': 'ListItem', position: 4, name: project.title, item: projectUrl },
+              ]
+            : [{ '@type': 'ListItem', position: 3, name: project.title, item: projectUrl }]),
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="bg-blu-warm py-10 lg:py-16">
+      {project.is_indexable && <JsonLd data={projectJsonLd} />}
       <div className="blu-container max-w-4xl space-y-6">
         {project.professional && (
           <Link

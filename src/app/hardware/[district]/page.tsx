@@ -47,6 +47,11 @@ export async function generateMetadata({
       title: `${title} | BLU Sri Lanka`,
       description,
     },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | BLU Sri Lanka`,
+      description,
+    },
   };
 }
 
@@ -60,6 +65,17 @@ export default async function DistrictHardwarePage({
   const meta = findDistrictBySlugOrName(district);
   if (!meta) notFound();
 
+  const districtFaqs = [
+    {
+      q: `Where are the main hardware and trade supply areas in ${meta.name} District?`,
+      a: `Key hardware and trade supply corridors in ${meta.name} District (${meta.province} Province) include ${meta.hubHint}. Filter BLU's approved supplier directory by town and trade category to call or WhatsApp local electrical, plumbing, HVAC, solar, and building supply counters directly.`,
+    },
+    {
+      q: `Can I find skilled technicians in ${meta.name} alongside hardware stores?`,
+      a: `Yes. BLU lists consenting electricians, HVAC technicians, solar PV installers, plumbers, and NVQ graduates working across ${meta.name} District alongside domestic trade job opportunities.`,
+    },
+  ];
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -68,6 +84,11 @@ export default async function DistrictHardwarePage({
         name: `Hardware Stores & Trade Suppliers in ${meta.name}, Sri Lanka`,
         url: `${SITE_URL}/hardware/${meta.slug}`,
         description: `Approved hardware store, electrical switchgear, plumbing, HVAC, and solar supply directory for ${meta.name} District (${meta.province} Province), Sri Lanka.`,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', '.blu-district-hw-faq'],
+        },
         about: {
           '@type': 'Place',
           name: `${meta.name} District, Sri Lanka`,
@@ -93,24 +114,11 @@ export default async function DistrictHardwarePage({
       },
       {
         '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: `Where are the main hardware and trade supply areas in ${meta.name} District?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `Key hardware and trade supply corridors in ${meta.name} District (${meta.province} Province) include ${meta.hubHint}. Use Blu's live map and category filters to locate open electrical, plumbing, HVAC, solar, and building supply stores nearby.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `Can I find skilled technicians in ${meta.name} alongside hardware stores?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `Yes. Blu lists consenting electricians, HVAC technicians, solar PV installers, plumbers, and NVQ graduates working in ${meta.name} District alongside local trade job opportunities.`,
-            },
-          },
-        ],
+        mainEntity: districtFaqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
       },
     ],
   };
@@ -160,8 +168,23 @@ export default async function DistrictHardwarePage({
         </div>
       </section>
 
-      <div className="blu-container pt-8 lg:pt-10">
+      <div className="blu-container pt-8 lg:pt-10 space-y-12">
         <HardwareFinderClient initialDistrict={meta.name} />
+
+        <section className="blu-district-hw-faq rounded-panel border border-blu-border bg-white p-6 sm:p-8">
+          <p className="blu-eyebrow">{tx('{0} Sourcing Answers', [tx(meta.name)])}</p>
+          <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
+            {tx('Hardware & Trade Supply Questions in {0}', [tx(meta.name)])}
+          </h2>
+          <dl className="mt-5 grid gap-5 md:grid-cols-2">
+            {districtFaqs.map((item) => (
+              <div key={item.q} className="rounded-card border border-blu-border/80 bg-blu-warm/50 p-5">
+                <dt className="font-display text-sm font-bold text-blu-ink">{item.q}</dt>
+                <dd className="mt-2 text-xs leading-relaxed text-blu-inkSecondary">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
     </div>
   );

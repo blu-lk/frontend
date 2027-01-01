@@ -35,7 +35,7 @@ export const ALL_TRADE_SEO_PROFILES: TradeSeoProfile[] = [
     summary: 'Inverter split air conditioning installation, gas refilling (R32/R410A), commercial VRF/VRV systems, chillers, ducting, and cold-room maintenance.',
     typicalWork: ['Inverter split & cassette AC installation', 'Deep chemical servicing & R32/R410A recharging', 'Commercial VRF/VRV & chiller commissioning', 'Cold-room & industrial refrigeration repair'],
     credentials: 'NVQ Levels 3 to 5 in Refrigeration & Air Conditioning, VTA, NAITA, CGTTI, and manufacturer VRF certifications',
-    recommendedTool: { href: '/tools/electricity', label: 'Sri Lanka AC & CEB Electricity Calculator' },
+    recommendedTool: { href: '/tools/hvac', label: 'Sri Lanka AC BTU, Copper Pipe & Breaker Sizer' },
     hardwareCategory: 'hvac',
   },
   {
@@ -59,7 +59,7 @@ export const ALL_TRADE_SEO_PROFILES: TradeSeoProfile[] = [
     summary: 'PPR and CPVC pressurized piping, water booster pumps, solar hot-water geysers, drainage, fire-fighting MEP, and modern sanitaryware installation.',
     typicalWork: ['PPR/CPVC hot & cold water manifolds', 'Pressure pump & overhead tank systems', 'Bathroom fitting & concealed cisterns', 'Commercial drainage & MEP risers'],
     credentials: 'NVQ Levels 3 to 4 in Plumbing, NAITA, VTA, DTET, and commercial MEP site certifications',
-    recommendedTool: { href: '/tools/estimate', label: 'Plumbing & MEP Material Estimator' },
+    recommendedTool: { href: '/tools/plumbing', label: 'Plumbing Pipe, Tank & Booster Pump Sizer' },
     hardwareCategory: 'plumbing',
   },
   {
@@ -179,7 +179,7 @@ export const ALL_TRADE_SEO_PROFILES: TradeSeoProfile[] = [
     summary: 'Multi-trade renovation contractors, residential & commercial project leads, MEP sub-contracting crews, and technical supervisors.',
     typicalWork: ['Turnkey home & office renovations', 'Multi-trade MEP subcontract execution', 'BOQ estimation & project supervision', 'Commercial fit-outs & handovers'],
     credentials: 'CIDA contractor registrations, NVQ/NCT technical qualifications, and documented completed project portfolios',
-    recommendedTool: { href: '/tools/business', label: 'LKR Contractor Invoice & Quote Builder' },
+    recommendedTool: { href: '/tools/crew', label: 'Crew Daily Wage & Job Profit Tracker' },
     hardwareCategory: 'all',
   },
   {

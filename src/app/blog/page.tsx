@@ -4,14 +4,30 @@ import type { Metadata } from 'next';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { JOURNAL_TOPICS, toJournalItem } from '@/lib/journal';
 import { JournalExplorer } from '@/components/blog/JournalExplorer';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { BluBlog } from '@/types/blu';
 import type { WorkPostPage } from '@/types/pro';
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
 export const metadata: Metadata = {
-  title: 'Blu Journal',
+  title: 'BLU Journal | Sri Lanka Skilled Trade & Home Care Guides',
   description:
-    'Home care guides, repair advice and tips for skilled workers in Sri Lanka.',
+    'Practical home maintenance checklists, electrical and AC safety guides, and career advice for skilled tradespeople and homeowners in Sri Lanka.',
   alternates: { canonical: '/blog' },
+  openGraph: {
+    type: 'website',
+    url: `${SITE_URL}/blog`,
+    title: 'BLU Journal | Sri Lanka Skilled Trade & Home Care Guides',
+    description:
+      'Practical home maintenance checklists, electrical and AC safety guides, and career advice for skilled tradespeople and homeowners in Sri Lanka.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'BLU Journal | Sri Lanka Trade & Home Care Guides',
+    description:
+      'Home care checklists, repair advice, and practical guides for Sri Lankan skilled workers.',
+  },
 };
 
 export const dynamic = 'force-dynamic';
@@ -74,8 +90,45 @@ export default async function BlogListPage({ searchParams }: { searchParams: Pro
     </section>
   );
 
+  const blogHubJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Blog',
+        '@id': `${SITE_URL}/blog#blog`,
+        name: 'BLU Journal',
+        url: `${SITE_URL}/blog`,
+        description: 'Home care guides, repair advice and tips for skilled workers in Sri Lanka.',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      },
+      ...(blogs.length > 0
+        ? [
+            {
+              '@type': 'ItemList',
+              numberOfItems: blogs.length,
+              itemListElement: blogs.slice(0, 20).map((b, idx) => ({
+                '@type': 'ListItem',
+                position: idx + 1,
+                name: b.title,
+                url: `${SITE_URL}/blog/${b.id}`,
+              })),
+            },
+          ]
+        : []),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'BLU Journal', item: `${SITE_URL}/blog` },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="bg-white text-blu-ink">
+      <JsonLd data={blogHubJsonLd} />
       <header className="border-b border-blu-border bg-blu-warm py-7 lg:py-12">
         <div className="blu-container">
           <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] text-blu-ink sm:text-6xl">{tx('Blu Journal')}</h1>
