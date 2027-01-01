@@ -167,6 +167,7 @@ export default async function JobsDirectoryPage({
           </div>
 
           <JobsExplorer
+            key={qs.toString()}
             initialJobs={jobs}
             total={total}
             taxonomies={taxonomies}

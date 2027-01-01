@@ -202,7 +202,7 @@ function RegisterCompanyInner() {
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-blu-ink">{tx('Recruitment / Contact Email')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Recruitment / Contact Email (Optional, shown publicly)')}</span>
               <input
                 type="email"
                 value={contactEmail}
@@ -213,7 +213,7 @@ function RegisterCompanyInner() {
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-blu-ink">{tx('Phone / Hotline')}</span>
+              <span className="text-xs font-semibold text-blu-ink">{tx('Phone / Hotline (Optional, shown publicly)')}</span>
               <input
                 type="tel"
                 value={contactPhone}

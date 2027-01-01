@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -63,6 +63,22 @@ export function JobsExplorer({
   const [minNvq, setMinNvq] = useState(initialFilters.min_nvq || '');
   const [verifiedOnly, setVerifiedOnly] = useState(Boolean(initialFilters.verified_company_only));
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+
+  // The list is the same for every visitor, so the member's own saved jobs are marked here.
+  useEffect(() => {
+    if (!authenticated) return;
+    let current = true;
+    apiFetch<{ saved_opportunities?: { id: number }[] }>('/api/v1/me/saved-jobs')
+      .then((res) => {
+        if (!current) return;
+        const saved = new Set((res.saved_opportunities || []).map((job) => job.id));
+        setJobs((prev) => prev.map((job) => ({ ...job, is_saved: saved.has(job.id) })));
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [authenticated]);
 
   const activeFilterCount = [trade, district, empType, minNvq, verifiedOnly].filter(Boolean).length;
 

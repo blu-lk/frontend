@@ -675,8 +675,7 @@ export default async function PublicProfessionalProfilePage({
                         </div>
                         <Badge
                           variant={
-                            rec.evidence_level === 'verified_employer_affiliation' ||
-                            rec.evidence_level === 'verified_project_document'
+                            rec.evidence_level === 'verified_employer_affiliation'
                               ? 'qualification'
                               : 'selfDeclared'
                           }
