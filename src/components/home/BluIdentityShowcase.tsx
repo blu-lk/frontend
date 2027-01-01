@@ -231,11 +231,13 @@ export function BluIdentityShowcase() {
 
         <div className="mt-8 flex flex-wrap items-center gap-3.5">
           <Link
-            href={`/sign-up?handle=${encodeURIComponent(normalizedSlug)}`}
-            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-blu-electric px-7 py-3.5 text-base font-semibold text-white transition hover:bg-blu-electricHover"
+            href={presetMatch ? '/sign-up' : `/sign-up?handle=${encodeURIComponent(normalizedSlug)}`}
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-blu-electric px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-blu-electricHover"
           >
-            {tx('Claim blu.lk/in/{0}', [normalizedSlug])}
-            <ArrowRight className="h-4 w-4" />
+            {presetMatch
+              ? tx('Create your own')
+              : tx('Create your own · blu.lk/in/{0}', [normalizedSlug])}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

@@ -587,6 +587,8 @@
  "Circuit directory printed & fixed inside DB door": "පරිපථ ලැයිස්තුව මුද්‍රණය කර DB දොර ඇතුළත සවි කළා",
  "City / Area": "නගරය / ප්‍රදේශය",
  "Claim blu.lk/in/{0}": "blu.lk/in/{0} ලබාගන්න",
+ "Create your own": "ඔබේම එකක් සාදන්න",
+ "Create your own · blu.lk/in/{0}": "ඔබේම එකක් සාදන්න · blu.lk/in/{0}",
  "Clean Filters": "පෙරහන් පිරිසිදු කරන්න",
  "Clean writing & note-taking workspace with instant local persistence, Markdown export, and Blu Cloud sync.": "සටහන් ලිවීමට පිරිසිදු වැඩබිමක්. ස්වයංක්‍රීයව සුරැකේ, Markdown ලෙස බාගත හැක, Blu Cloud සමඟ සමමුහුර්ත වේ.",
  "Cleaning Cost Estimator": "පිරිසිදු කිරීමේ වියදම",
