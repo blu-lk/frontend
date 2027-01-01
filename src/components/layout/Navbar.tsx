@@ -23,6 +23,7 @@ export function Navbar() {
     pathname === '/jobs' ||
     pathname === '/companies' ||
     pathname === '/hardware' ||
+    pathname === '/open-source' ||
     (pathname.startsWith('/jobs/') &&
       !pathname.startsWith('/jobs/category/') &&
       !pathname.startsWith('/jobs/location/'));
@@ -47,6 +48,7 @@ export function Navbar() {
 
   const utilityNavLinks = [
     { href: '/tools', label: dict.nav.tradeTools },
+    { href: '/open-source', label: tx('Open Source') },
     { href: '/hardware', label: dict.nav.hardware },
     { href: '/blog', label: dict.nav.journal },
     { href: '/contact', label: dict.nav.contact || 'Contact' },

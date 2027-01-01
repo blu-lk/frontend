@@ -10,6 +10,7 @@ import {
   Building2,
   CheckCircle2,
   ClipboardList,
+  Code2,
   ExternalLink,
   Eye,
   EyeOff,
@@ -46,6 +47,10 @@ import {
 import { AdminBlogReviews } from '@/components/admin/AdminBlogReviews';
 import { AdminPostsPanel } from '@/components/admin/AdminPostsPanel';
 import {
+  AdminOpenSourceRequestsPanel,
+  type AdminOpenSourceRequestRow,
+} from '@/components/admin/AdminOpenSourceRequestsPanel';
+import {
   AdminAudiencePanel,
   AdminBlogsPanel,
   AdminMatchRequestsPanel,
@@ -78,6 +83,7 @@ type AdminTab =
   | 'hardware'
   | 'match'
   | 'tools'
+  | 'opensource'
   | 'taxonomy'
   | 'audience'
   | 'recommendations'
@@ -123,6 +129,7 @@ interface AdminMetrics {
   new_employer_inquiries: number;
   pending_hardware_stores?: number;
   approved_hardware_stores?: number;
+  new_open_source_requests?: number;
 }
 
 interface AdminCompanyRow {
@@ -279,6 +286,7 @@ export default function AdminModerationConsolePage() {
   const [projectsList, setProjectsList] = useState<AdminProjectRow[]>([]);
   const [blogsList, setBlogsList] = useState<AdminBlogRow[]>([]);
   const [toolsList, setToolsList] = useState<AdminToolRow[]>([]);
+  const [openSourceRequests, setOpenSourceRequests] = useState<AdminOpenSourceRequestRow[]>([]);
   const [subscribersList, setSubscribersList] = useState<AdminSubscriberRow[]>([]);
   const [contactsList, setContactsList] = useState<AdminContactRow[]>([]);
   const [taxCategories, setTaxCategories] = useState<AdminTradeCategoryRow[]>([]);
@@ -346,6 +354,7 @@ export default function AdminModerationConsolePage() {
         subs,
         ctcs,
         tax,
+        osReqs,
       ] = await Promise.allSettled([
         apiFetch<{ metrics?: AdminMetrics }>('/api/v1/admin/overview'),
         apiFetch<AdminInsightsPayload>('/api/v1/admin/insights'),
@@ -366,6 +375,7 @@ export default function AdminModerationConsolePage() {
         apiFetch<{ data?: AdminSubscriberRow[] }>('/api/v1/admin/subscribers'),
         apiFetch<{ data?: AdminContactRow[] }>('/api/v1/admin/contact-messages'),
         apiFetch<{ categories?: AdminTradeCategoryRow[]; skills?: AdminSkillRow[] }>('/api/v1/admin/taxonomies'),
+        apiFetch<{ data?: AdminOpenSourceRequestRow[] }>('/api/v1/admin/open-source-requests'),
       ]);
       if (ov.status === 'fulfilled' && ov.value.metrics) setMetrics(ov.value.metrics);
       if (ins.status === 'fulfilled' && ins.value.summary) setInsights(ins.value);
@@ -388,6 +398,9 @@ export default function AdminModerationConsolePage() {
       if (tax.status === 'fulfilled') {
         setTaxCategories(tax.value.categories ?? []);
         setTaxSkills(tax.value.skills ?? []);
+      }
+      if (osReqs.status === 'fulfilled') {
+        setOpenSourceRequests(extractList<AdminOpenSourceRequestRow>(osReqs.value));
       }
     } finally {
       setBusy(false);
@@ -806,6 +819,16 @@ export default function AdminModerationConsolePage() {
     },
     { id: 'match', label: 'Blu Match Requests', icon: Layers, group: 'Content & Supply' },
     { id: 'tools', label: 'Trade Toolkit', icon: Wrench, group: 'Content & Supply' },
+    {
+      id: 'opensource',
+      label: 'Open Source Requests',
+      icon: Code2,
+      badge:
+        metrics?.new_open_source_requests ||
+        openSourceRequests.filter((r) => r.status === 'new').length ||
+        undefined,
+      group: 'Content & Supply',
+    },
     { id: 'taxonomy', label: 'Trades & Skills', icon: Tags, group: 'Content & Supply' },
     {
       id: 'audience',
@@ -835,6 +858,7 @@ export default function AdminModerationConsolePage() {
     tab !== 'audit' &&
     tab !== 'blogs' &&
     tab !== 'tools' &&
+    tab !== 'opensource' &&
     tab !== 'audience' &&
     tab !== 'taxonomy';
 
@@ -946,6 +970,15 @@ export default function AdminModerationConsolePage() {
             mutatingKey={mutatingKey}
             runMutation={runAdminMutation}
             setFlash={setFlash}
+          />
+        )}
+
+        {tab === 'opensource' && (
+          <AdminOpenSourceRequestsPanel
+            rows={openSourceRequests}
+            onChanged={loadAdminData}
+            onFlash={setFlash}
+            onError={setActionError}
           />
         )}
 

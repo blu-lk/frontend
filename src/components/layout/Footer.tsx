@@ -197,6 +197,11 @@ export function Footer() {
                     </Link>
                   </li>
                   <li>
+                    <Link href="/open-source" className="transition hover:text-white">
+                      {tx('Open Source Tools')}
+                    </Link>
+                  </li>
+                  <li>
                     <Link href="/blog" className="transition hover:text-white">
                       {tx('Blu Journal')}
                     </Link>
