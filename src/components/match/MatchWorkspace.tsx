@@ -50,13 +50,6 @@ export function MatchWorkspace({ taxonomies: initial }: { taxonomies: Taxonomies
   const chosen = MODES.find((m) => m.id === requested)?.id;
   const mode: Mode | null = chosen ?? (isPro === null ? null : isPro ? 'swipe' : 'post');
 
-  useEffect(() => {
-    // Scrolls the tab row only. scrollIntoView could move the whole page.
-    const row = tabsRef.current;
-    const tab = row?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (row && tab) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.clientWidth) / 2 });
-  }, [mode]);
-
   function open(next: Mode) {
     window.history.replaceState(null, '', `/match?mode=${next}`);
   }
@@ -74,42 +67,57 @@ export function MatchWorkspace({ taxonomies: initial }: { taxonomies: Taxonomies
   }
 
   return (
-    <div data-mode={mode ?? undefined}>
+    <div data-mode={mode ?? undefined} className="space-y-5 sm:space-y-6">
+      {/* 2x2 grid on mobile (zero clipping/horizontal overflow), single 4-col pill bar on sm+ */}
       <div
         ref={tabsRef}
         role="tablist"
         aria-label={tx('Blu Match sections')}
         onKeyDown={onTabKey}
-        className="blu-no-scrollbar relative mx-auto flex max-w-2xl gap-1 overflow-x-auto rounded-full border border-blu-border bg-white p-1"
+        className="relative z-10 mx-auto grid max-w-2xl grid-cols-2 gap-1.5 rounded-2xl border border-blu-border bg-white p-1.5 shadow-sm sm:grid-cols-4 sm:gap-1 sm:rounded-full sm:p-1"
       >
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            id={`match-tab-${m.id}`}
-            type="button"
-            role="tab"
-            aria-selected={mode === m.id}
-            aria-controls="match-panel"
-            tabIndex={mode === m.id || (!mode && m.id === 'swipe') ? 0 : -1}
-            onClick={() => open(m.id)}
-            className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
-              mode === m.id ? 'bg-blu-ink text-white' : 'text-blu-inkSecondary hover:text-blu-ink'
-            }`}
-          >
-            {tx(m.label)}
-          </button>
-        ))}
+        {MODES.map((m) => {
+          const active = mode === m.id;
+          return (
+            <button
+              key={m.id}
+              id={`match-tab-${m.id}`}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-controls="match-panel"
+              tabIndex={active || (!mode && m.id === 'swipe') ? 0 : -1}
+              onClick={() => open(m.id)}
+              className={`min-h-[44px] w-full rounded-xl px-2.5 py-2 text-center text-[13px] font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric sm:rounded-full sm:px-3 sm:text-sm ${
+                active
+                  ? 'bg-blu-charcoal text-white shadow-sm'
+                  : 'text-blu-inkSecondary hover:bg-blu-warm hover:text-blu-ink'
+              }`}
+            >
+              {tx(m.label)}
+            </button>
+          );
+        })}
       </div>
 
-      <div id="match-panel" role="tabpanel" aria-labelledby={mode ? `match-tab-${mode}` : undefined} className="mt-4 sm:mt-6">
-        {!mode && <Loader2 className="mx-auto my-24 h-6 w-6 animate-spin text-blu-inkMuted" aria-label={tx('Loading')} />}
+      <div
+        id="match-panel"
+        role="tabpanel"
+        aria-labelledby={mode ? `match-tab-${mode}` : undefined}
+        className="relative z-0 isolate"
+      >
+        {!mode && (
+          <div className="mx-auto flex min-h-[320px] max-w-[460px] items-center justify-center rounded-panel border border-blu-border bg-white">
+            <Loader2 className="h-6 w-6 animate-spin text-blu-inkMuted" aria-label={tx('Loading')} />
+          </div>
+        )}
         {mode === 'swipe' && <SwipeJobDeck taxonomies={taxonomies} onPostJob={() => open('post')} />}
         {mode === 'post' && <PostMatchJobForm taxonomies={taxonomies} />}
         {mode === 'matches' &&
           (user ? (
             <MyMatches onFindJobs={() => open('swipe')} />
           ) : loading ? null : (
-            <div className="mx-auto max-w-2xl rounded-panel border border-blu-border bg-white px-6 py-12 text-center">
+            <div className="mx-auto max-w-2xl rounded-panel border border-blu-border bg-white px-6 py-12 text-center shadow-sm">
               <h2 className="type-title text-blu-ink">{tx('Sign in to see your matches')}</h2>
               <LinkButton href={`/sign-in?next=${encodeURIComponent('/match?mode=matches')}`} className="mt-6">
                 {tx('Sign in')}

@@ -195,7 +195,7 @@ export function SwipeJobDeck({ taxonomies, onPostJob }: { taxonomies: Taxonomies
   return (
     <section aria-label={tx('Open jobs')} className="mx-auto w-full max-w-[460px]">
       {signedIn && state !== 'needs_profile' && (
-        <>
+        <div className="mb-4">
         <button
           type="button"
           aria-expanded={showFilters}
@@ -232,19 +232,21 @@ export function SwipeJobDeck({ taxonomies, onPostJob }: { taxonomies: Taxonomies
             ]}
           />
         </div>
-        </>
+        </div>
       )}
 
-      <p role="status" className={notice ? 'mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900' : 'sr-only'}>
-        {notice}
-      </p>
+      {notice && (
+        <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+          {notice}
+        </p>
+      )}
 
       {state === 'loading' || authLoading ? (
-        <div className="mt-4 flex h-[480px] items-center justify-center rounded-panel border border-blu-border bg-white text-blu-inkMuted">
+        <div className="flex h-[360px] items-center justify-center rounded-panel border border-blu-border bg-white text-blu-inkMuted shadow-sm sm:h-[460px]">
           <Loader2 className="h-6 w-6 animate-spin" aria-label={tx('Loading jobs')} />
         </div>
       ) : state === 'error' ? (
-        <div className="mt-4 rounded-panel border border-blu-border bg-white p-8 text-center">
+        <div className="rounded-panel border border-blu-border bg-white p-8 text-center shadow-sm">
           <Button variant="outline" onClick={load}>
             {tx('Try again')}
           </Button>
@@ -252,7 +254,7 @@ export function SwipeJobDeck({ taxonomies, onPostJob }: { taxonomies: Taxonomies
       ) : (
         <>
           {jobs.length > 0 && (
-            <div className="relative mt-3 h-[clamp(330px,calc(100svh-420px),480px)] sm:mt-4 sm:h-[clamp(400px,calc(100svh-506px),480px)]">
+            <div className="relative h-[clamp(340px,calc(100svh-420px),480px)] sm:h-[clamp(400px,calc(100svh-506px),480px)]">
               {jobs
                 .slice(0, 2)
                 .reverse()
@@ -302,14 +304,14 @@ export function SwipeJobDeck({ taxonomies, onPostJob }: { taxonomies: Taxonomies
           )}
 
           {preview ? (
-            <div className="mt-6 rounded-panel border border-blu-border bg-white p-6 text-center">
+            <div className={`${jobs.length > 0 ? 'mt-6' : ''} rounded-panel border border-blu-border bg-white p-6 text-center shadow-sm`}>
               <h2 className="type-title text-blu-ink">{tx('Want this kind of work?')}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-blu-inkSecondary">
                 {tx('Swipe right to get the client’s WhatsApp number and send your quote. Blu takes no commission.')}
               </p>
               <LinkButton
                 href={signedIn ? '/onboarding' : `/sign-in?next=${encodeURIComponent('/match?mode=swipe')}`}
-                className="mt-5 w-full sm:!whitespace-normal"
+                className="mt-5 w-full !whitespace-normal text-center leading-snug"
               >
                 {signedIn ? tx('Create Your Free Blu Profile to Match & Quote') : tx('Sign in or Create Your Free Blu Profile to Match & Quote')}
               </LinkButton>

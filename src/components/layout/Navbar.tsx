@@ -20,6 +20,7 @@ export function Navbar() {
   const isDarkHero =
     pathname === '/' ||
     pathname === '/professionals' ||
+    pathname === '/match' ||
     pathname === '/jobs' ||
     pathname === '/companies' ||
     pathname === '/hardware' ||
