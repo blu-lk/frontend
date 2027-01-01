@@ -16,7 +16,8 @@ async function handleProxy(
   const joined = (path || []).join('/');
 
   // Strict allowlist: only Laravel /api/* endpoints may be proxied.
-  if (!joined.startsWith('api/') || joined.includes('..')) {
+  // Encoded dots and slashes are refused too: fetch() would turn "%2e%2e" back into "..".
+  if (!joined.startsWith('api/') || joined.includes('..') || /%2e|%2f|%5c|\\/i.test(joined)) {
     return NextResponse.json({ status: false, message: 'Forbidden proxy target.' }, { status: 403 });
   }
 
@@ -66,6 +67,11 @@ async function handleProxy(
 
   if (isMutation) {
     init.body = await request.arrayBuffer();
+    // The new session must last only as long as the person chose when signing in.
+    if (joined === 'api/v1/me/change-password' && session?.remember === false) {
+      const body = await new Response(init.body).json().catch(() => null);
+      if (body && typeof body === 'object') init.body = JSON.stringify({ ...body, remember: false });
+    }
   }
 
   const upstream = await fetch(targetUrl, init);
@@ -94,7 +100,7 @@ async function handleProxy(
     const response = NextResponse.json(json, { status: upstream.status });
 
     if (rotatedToken) {
-      await attachSessionCookies(response, rotatedToken, rotatedExpiresAt, Boolean(session?.isPrivileged));
+      await attachSessionCookies(response, rotatedToken, rotatedExpiresAt, Boolean(session?.isPrivileged), session?.remember);
     } else if (
       (joined === 'api/v1/me/close-account' || joined === 'api/delete-account' || joined === 'api/delete-user-account') &&
       upstream.ok

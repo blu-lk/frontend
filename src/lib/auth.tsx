@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useT } from '@/lib/i18n';
-import { apiFetch, BFF_SESSION_SENTINEL } from './api';
+import { apiFetch, ApiError, BFF_SESSION_SENTINEL } from './api';
 import type { BluUser } from '@/types/blu';
 
 interface AuthContextValue {
@@ -30,6 +30,8 @@ interface AuthContextValue {
   refreshUser: () => Promise<void>;
 }
 
+const RETRY_DELAYS_MS = [1000, 3000];
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -38,21 +40,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
-    try {
-      const res = await apiFetch<{ authenticated: boolean; user: BluUser | null }>(
-        '/api/bff/auth/me',
-        { cache: 'no-store' }
-      );
-      if (res.authenticated && res.user) {
-        setUser(res.user);
-      } else {
-        setUser(null);
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const res = await apiFetch<{ authenticated: boolean; user: BluUser | null }>(
+          '/api/bff/auth/me',
+          { cache: 'no-store' }
+        );
+        setUser(res.authenticated && res.user ? res.user : null);
+        break;
+      } catch (e) {
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          setUser(null);
+          break;
+        }
+        // The server is busy or the connection dropped. The session is still valid, so try again
+        // and never sign out someone who is already signed in.
+        if (attempt >= RETRY_DELAYS_MS.length) break;
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
       }
-    } catch {
-      setUser(null);
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {

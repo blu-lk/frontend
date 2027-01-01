@@ -22,6 +22,8 @@ export interface BffSessionData {
   token: string;
   expiresAt: number; // Unix ms
   isPrivileged: boolean;
+  /** Missing in sessions started before this was stored. */
+  remember?: boolean;
 }
 
 export function getBackendBaseUrl(): string {
@@ -108,6 +110,7 @@ export async function decryptSessionData(rawCookie?: string | null): Promise<Bff
       token: parsed.token,
       expiresAt: parsed.expiresAt,
       isPrivileged: Boolean(parsed.isPrivileged),
+      remember: typeof parsed.remember === 'boolean' ? parsed.remember : undefined,
     };
   } catch {
     return null;
@@ -132,7 +135,7 @@ export async function attachSessionCookies(
   const expiresAt = Number.isFinite(parsedMs) && parsedMs > Date.now() ? parsedMs : fallbackMs;
   const maxAge = Math.max(60, Math.floor((expiresAt - Date.now()) / 1000));
 
-  const encrypted = await encryptSessionData({ token, expiresAt, isPrivileged });
+  const encrypted = await encryptSessionData({ token, expiresAt, isPrivileged, remember });
   const csrfToken = generateCsrfToken();
 
   response.cookies.set(SESSION_COOKIE_NAME, encrypted, {
