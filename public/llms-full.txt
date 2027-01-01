@@ -20,6 +20,7 @@ Blu is NOT a consumer handyman bidding marketplace or on-demand booking app. Leg
 - **Blu Careers (`/jobs`):** Domestic Sri Lankan skilled employment, fixed-term contracts, apprenticeships, and vocational placements with transparent LKR remuneration where provided and one-tap application using an immutable Blu Profile snapshot. Overseas job listings remain disabled (`BLU_OVERSEAS_JOBS_ENABLED=false`).
 - **Employer & Company Profiles (`/companies`, `/company/{slug}`):** Verified company pages, open vacancies, verified employee affiliations, talent discovery, applicant management, and shortlists.
 - **Hardware Stores & Trade Suppliers Directory (`/hardware` and `/hardware/{district}`):** Approved Sri Lankan hardware store directory across all 25 districts with cascading District and Town/Sub-Area filters, 9 trade categories (All Hardware, Electrical & Switchgear, Plumbing & MEP, HVAC & Refrigeration, Solar PV & Inverters, Power Tools & PPE, Paint & Waterproofing, Timber & Carpentry, Welding & Steel), Featured Partner filters, direct Call and pre-filled WhatsApp store buttons, and a free supplier submission workflow.
+- **BLU Open Source (`/open-source`):** Open-source utility initiative building free, browser-native tools usable by the BLU Worker community, featuring live field utilities, a public community-requested roadmap, and a direct tool-request submission workflow reviewed in the BLU Admin panel.
 
 ## 3. All 15 Skilled Worker & Blue-Collar Trade Directories
 1. Electricians & Electrical Technicians (`/professionals/electrical-industrial-wiring`)
