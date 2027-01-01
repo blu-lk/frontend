@@ -107,127 +107,136 @@ export default async function CompaniesDirectoryPage({
         </div>
       </section>
 
-      <div className="blu-container pt-8 lg:pt-10">
-        <CompaniesFilterBar
-          initialQuery={sp.q || ''}
-          initialDistrict={sp.district || ''}
-          initialVerifiedOnly={sp.verified_only === '1'}
-        />
+      <div className="blu-container pt-8 lg:pt-10 space-y-12">
+        <CompaniesBenefitsAndDemoSection hasLiveCompanies={companies.length > 0} />
 
-        <div className="mt-7 text-sm font-medium text-blu-inkSecondary">
-          <strong className="text-blu-ink">{total}</strong>{' '}
-          {total === 1 ? tx('registered company') : tx('registered companies')}
-        </div>
-
-        {companies.length === 0 ? (
-          <div className="mt-6 rounded-3xl border border-blu-border bg-white p-12 text-center">
-            <Building2 className="mx-auto h-12 w-12 text-blu-darkMuted" />
-            <h2 className="mt-4 font-display text-2xl font-bold text-blu-ink">
-              {tx('Be among the founding employers on Blu')}
+        <section id="registered-companies" className="scroll-mt-24 border-t border-blu-border pt-10">
+          <div className="mb-6">
+            <p className="blu-eyebrow">{tx('Live Employer Directory')}</p>
+            <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-3xl">
+              {tx('Registered Companies in Sri Lanka')}
             </h2>
-            <p className="mx-auto mt-3 max-w-lg text-base text-blu-inkSecondary">
-              {tx('No companies match your current filter yet. Register your organization to publish domestic skilled vacancies, verify employee affiliations, and discover NVQ talent.')}
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link
-                href="/companies/register"
-                className="inline-flex min-h-[48px] items-center rounded-full bg-blu-electric px-7 py-3 text-sm font-semibold text-white hover:bg-blu-electricHover"
-              >
-                {tx('Register Company Free')}
-              </Link>
-              <Link
-                href="/jobs"
-                className="inline-flex min-h-[48px] items-center rounded-full border border-blu-borderStrong bg-white px-7 py-3 text-sm font-semibold text-blu-ink hover:border-blu-ink"
-              >
-                {tx('Browse Open Opportunities')}
-              </Link>
-            </div>
           </div>
-        ) : (
-          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {companies.map((company) => (
-              <Link
-                key={company.id}
-                href={`/company/${company.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-blu-border bg-white p-6 sm:p-7 transition duration-200 hover:-translate-y-0.5 hover:border-blu-charcoal3 hover:shadow-[0_18px_40px_-20px_rgba(17,19,24,0.18)]"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3.5">
-                      {company.logo_url ? (
-                        <img
-                          src={company.logo_url}
-                          alt={company.name}
-                          className="h-14 w-14 shrink-0 rounded-xl border border-blu-border object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blu-charcoal2 font-display text-base font-bold text-white">
-                          {company.name.slice(0, 2).toUpperCase()}
+
+          <CompaniesFilterBar
+            initialQuery={sp.q || ''}
+            initialDistrict={sp.district || ''}
+            initialVerifiedOnly={sp.verified_only === '1'}
+          />
+
+          <div className="mt-7 text-sm font-medium text-blu-inkSecondary">
+            <strong className="text-blu-ink">{total}</strong>{' '}
+            {total === 1 ? tx('registered company') : tx('registered companies')}
+          </div>
+
+          {companies.length === 0 ? (
+            <div className="mt-6 rounded-3xl border border-blu-border bg-white p-8 text-center shadow-sm sm:p-12">
+              <Building2 className="mx-auto h-12 w-12 text-blu-darkMuted" />
+              <h3 className="mt-4 font-display text-2xl font-bold text-blu-ink">
+                {tx('Be among the founding employers on Blu')}
+              </h3>
+              <p className="mx-auto mt-3 max-w-lg text-base text-blu-inkSecondary">
+                {tx('No companies match your current filter yet. Register your organization to publish domestic skilled vacancies, verify employee affiliations, and discover NVQ talent.')}
+              </p>
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/companies/register"
+                  className="inline-flex min-h-[48px] items-center rounded-full bg-blu-electric px-7 py-3 text-sm font-semibold text-white hover:bg-blu-electricHover"
+                >
+                  {tx('Register Company Free')}
+                </Link>
+                <Link
+                  href="/jobs"
+                  className="inline-flex min-h-[48px] items-center rounded-full border border-blu-borderStrong bg-white px-7 py-3 text-sm font-semibold text-blu-ink hover:border-blu-ink"
+                >
+                  {tx('Browse Open Opportunities')}
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {companies.map((company) => (
+                <Link
+                  key={company.id}
+                  href={`/company/${company.slug}`}
+                  className="group flex flex-col justify-between rounded-2xl border border-blu-border bg-white p-6 sm:p-7 transition duration-200 hover:-translate-y-0.5 hover:border-blu-charcoal3 hover:shadow-[0_18px_40px_-20px_rgba(17,19,24,0.18)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3.5">
+                        {company.logo_url ? (
+                          <img
+                            src={company.logo_url}
+                            alt={company.name}
+                            className="h-14 w-14 shrink-0 rounded-xl border border-blu-border object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blu-charcoal2 font-display text-base font-bold text-white">
+                            {company.name.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <h3 className="truncate font-display text-lg font-bold text-blu-ink group-hover:text-blu-electric">
+                              {company.name}
+                            </h3>
+                            {company.is_verified && (
+                              <BadgeCheck
+                                className="h-[18px] w-[18px] shrink-0 text-blu-electric"
+                                aria-label={tx('Verified Employer')}
+                              />
+                            )}
+                          </div>
+                          <p className="truncate text-sm text-blu-inkSecondary">
+                            {company.industry || tx('Skilled Industry Employer')}
+                          </p>
                         </div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="truncate font-display text-lg font-bold text-blu-ink group-hover:text-blu-electric">
-                            {company.name}
-                          </h2>
-                          {company.is_verified && (
-                            <BadgeCheck
-                              className="h-[18px] w-[18px] shrink-0 text-blu-electric"
-                              aria-label={tx('Verified Employer')}
-                            />
-                          )}
-                        </div>
-                        <p className="truncate text-sm text-blu-inkSecondary">
-                          {company.industry || tx('Skilled Industry Employer')}
-                        </p>
                       </div>
+                    </div>
+
+                    {company.tagline && (
+                      <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-blu-inkSecondary">
+                        {company.tagline}
+                      </p>
+                    )}
+
+                    <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-blu-inkSecondary">
+                      {company.district && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5">
+                          <MapPin className="h-3.5 w-3.5" />
+                          {tx(company.district)}
+                        </span>
+                      )}
+                      {company.company_size && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5">
+                          <Users className="h-3.5 w-3.5" />
+                          {tx('{0} staff', [company.company_size])}
+                        </span>
+                      )}
+                      <span
+                        className={`rounded-full px-3 py-1.5 font-semibold ${
+                          company.is_verified
+                            ? 'bg-blu-electric/10 text-blu-electric'
+                            : 'bg-blu-iceSubtle text-blu-inkMuted'
+                        }`}
+                      >
+                        {company.is_verified ? tx('Verified Employer') : tx('Self-Declared')}
+                      </span>
                     </div>
                   </div>
 
-                  {company.tagline && (
-                    <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-blu-inkSecondary">
-                      {company.tagline}
-                    </p>
-                  )}
-
-                  <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-blu-inkSecondary">
-                    {company.district && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5">
-                        <MapPin className="h-3.5 w-3.5" />
-                        {tx(company.district)}
-                      </span>
-                    )}
-                    {company.company_size && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5">
-                        <Users className="h-3.5 w-3.5" />
-                        {tx('{0} staff', [company.company_size])}
-                      </span>
-                    )}
-                    <span
-                      className={`rounded-full px-3 py-1.5 font-semibold ${
-                        company.is_verified
-                          ? 'bg-blu-electric/10 text-blu-electric'
-                          : 'bg-blu-iceSubtle text-blu-inkMuted'
-                      }`}
-                    >
-                      {company.is_verified ? tx('Verified Employer') : tx('Self-Declared')}
+                  <div className="mt-6 flex items-center justify-between border-t border-blu-iceSubtle pt-4 text-sm">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-blu-ink">
+                      <Briefcase className="h-4 w-4 text-blu-electric" />
+                      {company.active_jobs_count === 1 ? tx('1 open role') : tx('{0} open roles', [company.active_jobs_count])}
                     </span>
+                    <span className="font-semibold text-blu-electric">{tx('View Company →')}</span>
                   </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-blu-iceSubtle pt-4 text-sm">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-blu-ink">
-                    <Briefcase className="h-4 w-4 text-blu-electric" />
-                    {company.active_jobs_count === 1 ? tx('1 open role') : tx('{0} open roles', [company.active_jobs_count])}
-                  </span>
-                  <span className="font-semibold text-blu-electric">{tx('View Company →')}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        <CompaniesBenefitsAndDemoSection hasLiveCompanies={companies.length > 0} />
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

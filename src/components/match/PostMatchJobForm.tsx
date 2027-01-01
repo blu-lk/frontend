@@ -174,7 +174,21 @@ export function PostMatchJobForm({ taxonomies }: { taxonomies: TaxonomiesBootstr
     ) : null;
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="mx-auto w-full max-w-2xl space-y-6 rounded-panel border border-blu-border bg-white p-5 sm:p-8">
+    <form ref={formRef} onSubmit={submit} noValidate className="mx-auto w-full max-w-2xl space-y-6 rounded-panel border border-blu-border bg-white p-5 shadow-sm sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blu-border pb-4">
+        <div>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-blu-electric">
+            {tx('30-Second Job Request · Free & Zero Commission')}
+          </p>
+          <h3 className="mt-1 font-display text-lg font-extrabold text-blu-ink">
+            {tx('Tell Nearby BLU Pros What You Need Done')}
+          </h3>
+        </div>
+        <span className="rounded-full bg-blu-ice px-3 py-1 text-[11px] font-bold text-blu-electric">
+          {tx('No account needed')}
+        </span>
+      </div>
+
       <div data-field="photo">
         {photoUrl ? (
           <div className="relative">

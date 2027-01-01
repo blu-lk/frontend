@@ -88,7 +88,7 @@ export function JournalExplorer({
             ref={chips}
             role="group"
             aria-label={tx('Topics')}
-            className="flex gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden"
+            className="flex flex-wrap gap-2 py-0.5"
           >
             <button type="button" aria-pressed={!topic} onClick={() => choose('')} className={chip(!topic)}>
               {tx('All Topics')}

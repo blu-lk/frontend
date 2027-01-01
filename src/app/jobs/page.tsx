@@ -7,6 +7,7 @@ import { JobsExplorer } from '@/components/careers/JobsExplorer';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SriLankaDirectoryIndex } from '@/components/seo/SriLankaDirectoryIndex';
+import { OpportunitiesDemoPreviewSection } from '@/components/showcase/SectionDemoPreviews';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
@@ -154,22 +155,33 @@ export default async function JobsDirectoryPage({
         </div>
       </section>
 
-      <div className="blu-container pt-8 lg:pt-10">
-        <JobsExplorer
-          initialJobs={jobs}
-          total={total}
-          taxonomies={taxonomies}
-          initialFilters={{
-            q: sp.q,
-            trade: sp.trade,
-            district: sp.district,
-            employment_type: sp.employment_type,
-            min_nvq: sp.min_nvq,
-            verified_company_only: sp.verified_company_only === '1',
-          }}
-        />
+      <div className="blu-container pt-8 lg:pt-10 space-y-12">
+        <OpportunitiesDemoPreviewSection showJumpLink />
 
-        <section className="blu-jobs-faq mt-12 rounded-panel border border-blu-border bg-white p-6 sm:p-8">
+        <section id="open-opportunities" className="scroll-mt-24 border-t border-blu-border pt-10">
+          <div className="mb-6">
+            <p className="blu-eyebrow">{tx('Live Career Openings')}</p>
+            <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-3xl">
+              {tx('Open Skilled Trade Roles Across Sri Lanka')}
+            </h2>
+          </div>
+
+          <JobsExplorer
+            initialJobs={jobs}
+            total={total}
+            taxonomies={taxonomies}
+            initialFilters={{
+              q: sp.q,
+              trade: sp.trade,
+              district: sp.district,
+              employment_type: sp.employment_type,
+              min_nvq: sp.min_nvq,
+              verified_company_only: sp.verified_company_only === '1',
+            }}
+          />
+        </section>
+
+        <section className="blu-jobs-faq rounded-panel border border-blu-border bg-white p-6 sm:p-8">
           <p className="blu-eyebrow">{tx('Careers Quick Answers')}</p>
           <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
             {tx('Applying for Skilled Trade Jobs in Sri Lanka')}

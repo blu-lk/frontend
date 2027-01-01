@@ -5,6 +5,7 @@ import { ProfessionalsExplorer } from '@/components/pro/ProfessionalsExplorer';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SriLankaDirectoryIndex } from '@/components/seo/SriLankaDirectoryIndex';
+import { ProfessionalsSupportAndDemoSection } from '@/components/showcase/SectionDemoPreviews';
 import type { ProfessionalSummary, TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
@@ -136,15 +137,26 @@ export default async function ProfessionalsDirectoryPage({
         </div>
       </section>
 
-      <div className="blu-container pt-8 lg:pt-10">
-        <ProfessionalsExplorer
-          initialProfessionals={initialPros}
-          initialMeta={initialMeta}
-          taxonomies={taxonomies}
-          initialFilters={{ q, category, district, skill, nvq_level: nvq, verified }}
-        />
+      <div className="blu-container pt-8 lg:pt-10 space-y-12">
+        <ProfessionalsSupportAndDemoSection hasLivePros={initialPros.length > 0} />
 
-        <section className="blu-pros-faq mt-12 rounded-panel border border-blu-border bg-white p-6 sm:p-8">
+        <section id="live-professionals" className="scroll-mt-24 border-t border-blu-border pt-10">
+          <div className="mb-6">
+            <p className="blu-eyebrow">{tx('Live Skilled Talent Directory')}</p>
+            <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-3xl">
+              {tx('Published Skilled Workers & Technicians in Sri Lanka')}
+            </h2>
+          </div>
+
+          <ProfessionalsExplorer
+            initialProfessionals={initialPros}
+            initialMeta={initialMeta}
+            taxonomies={taxonomies}
+            initialFilters={{ q, category, district, skill, nvq_level: nvq, verified }}
+          />
+        </section>
+
+        <section className="blu-pros-faq rounded-panel border border-blu-border bg-white p-6 sm:p-8">
           <p className="blu-eyebrow">{tx('Directory Answers')}</p>
           <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
             {tx('Finding Skilled Workers & Technicians on BLU')}
