@@ -664,7 +664,7 @@ export function WorkerBlogsDemoPreviewSection({
         {DEMO_WORKER_BLOGS.map((article) => (
           <article
             key={article.title}
-            className="flex flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-blu-borderStrong bg-blu-warm/40"
+            className="flex flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-blu-borderStrong bg-white shadow-sm"
           >
             <div>
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-blu-charcoal">
