@@ -27,12 +27,14 @@ const PRIMARY_TOOL_LIST = [
 
 export const metadata: Metadata = {
   title: {
-    default: 'BLU Trade Toolkit | 19 Free Sri Lankan Technician Calculators & Tools',
+    default: 'BLU Open Source & Trade Toolkit | 19 Free Sri Lankan Technician Calculators & Tool Requests',
     template: '%s | BLU Trade Toolkit',
   },
   description:
-    '19 free browser-native utilities for Sri Lankan electricians, AC technicians, plumbers, masons, welders, and contractors: Before & After studio, A4 LKR invoices, crew wage tracker, AC BTU sizer, pump sizer, concrete cubes, wire gauge, and solar sizers.',
+    '19 free, open-source browser-native utilities for Sri Lankan electricians, AC technicians, plumbers, masons, welders, and contractors plus community tool requests.',
   keywords: [
+    'open source trade tools Sri Lanka',
+    'BluWorker community tools',
     'trade calculators Sri Lanka',
     'wire gauge calculator Sri Lanka',
     'BS 7671 cable size MCB calculator',
@@ -119,6 +121,14 @@ const toolsJsonLd = {
           acceptedAnswer: {
             '@type': 'Answer',
             text: 'Yes. All PDF signing, photo comparisons, image optimization, and wage calculations run locally inside your browser memory without uploading sensitive files unless you explicitly choose Cloud Save while signed in.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How can a tradesperson request a new open-source tool on BLU?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Use the Open Source Tool Request form above on blu.lk/tools to describe your trade, job-site problem, and preferred calculator or PDF/WhatsApp output. Every request goes straight to the BLU engineering review queue.',
           },
         },
       ],

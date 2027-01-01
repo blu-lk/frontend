@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n';
 import Link from 'next/link';
-import { ArrowRight, IdCard, Search } from 'lucide-react';
+import { ArrowRight, Code2, IdCard, Search } from 'lucide-react';
 import { TOOL_SUITES } from '@/components/tools/ToolShell';
+import { OpenSourceCommunitySection } from '@/components/open-source/OpenSourceClient';
 import { apiFetch } from '@/lib/api';
 
 export default function TradeToolkitHubPage() {
@@ -55,15 +56,26 @@ export default function TradeToolkitHubPage() {
       <div className="blu-container">
         <div className="flex flex-col justify-between gap-6 border-b border-blu-border pb-8 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blu-electric">
-              {tx('Free Field Utility Suite · Browser-Native & Mobile Ready')}
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-blu-electric">
+              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {tx('Free & Open Source Trade Suite · Built for the BLU Worker Community')}
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-blu-ink sm:text-5xl">
-              {tx('BLU Trade Toolkit')}
+              {tx('BLU Open Source & Trade Toolkit')}
             </h1>
             <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-blu-inkSecondary">
-              {tx('Daily utilities built for Sri Lankan skilled tradespeople and crews: Before & After photo cards, A4 LKR quotations, crew wage & advance sheets, AC BTU & plumbing pump sizers, concrete & masonry estimators, signed warranties, and CEB bill audits.')}
+              {tx('Daily open-source utilities built for Sri Lankan skilled tradespeople and crews: Before & After photo cards, A4 LKR quotations, crew wage & advance sheets, AC BTU & plumbing pump sizers, concrete & masonry estimators, signed warranties, and CEB bill audits.')}
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <a
+                href="#request-tool"
+                className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blu-electric"
+              >
+                <Code2 className="h-3.5 w-3.5 text-blu-sky" aria-hidden="true" />
+                {tx('Request an Open Source Tool')}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           <div className="w-full max-w-md space-y-3">
@@ -215,15 +227,18 @@ export default function TradeToolkitHubPage() {
           </section>
         )}
 
+        {/* Merged BLU Open Source Community Mission, Live Roadmap & Tool Request Form */}
+        <OpenSourceCommunitySection />
+
         {/* Visible AEO FAQ Section matching ToolsLayout FAQPage JSON-LD 1:1 */}
         <section className="blu-tools-faq mt-14 rounded-2xl border border-blu-border bg-blu-warm/70 p-6 sm:p-8">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blu-electric">
-            {tx('Toolkit Quick Answers')}
+            {tx('Toolkit & Open Source Quick Answers')}
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
-            {tx('Frequently Asked Questions About BLU Trade Tools')}
+            {tx('Frequently Asked Questions About BLU Open Source & Trade Tools')}
           </h2>
-          <dl className="mt-5 grid gap-5 md:grid-cols-3">
+          <dl className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 q: tx('Are all 19 BLU Trade Toolkit calculators free to use on mobile phones?'),
@@ -236,6 +251,10 @@ export default function TradeToolkitHubPage() {
               {
                 q: tx('Are my site photos, PDFs, and crew wage sheets kept private?'),
                 a: tx('Yes. All PDF signing, photo comparisons, image optimization, and wage calculations run locally inside your browser memory without uploading sensitive files unless you explicitly choose Cloud Save while signed in.'),
+              },
+              {
+                q: tx('How can a tradesperson request a new open-source tool on BLU?'),
+                a: tx('Use the Open Source Tool Request form above on blu.lk/tools to describe your trade, job-site problem, and preferred calculator or PDF/WhatsApp output. Every request goes straight to the BLU engineering review queue.'),
               },
             ].map((item) => (
               <div key={item.q} className="rounded-xl border border-blu-border bg-white p-5">

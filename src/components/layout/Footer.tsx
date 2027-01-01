@@ -193,12 +193,12 @@ export function Footer() {
                   </li>
                   <li>
                     <Link href="/tools" className="transition hover:text-white">
-                      {tx('Blu Trade Toolkit')}
+                      {tx('Open Source & Trade Tools')}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/open-source" className="transition hover:text-white">
-                      {tx('Open Source Tools')}
+                    <Link href="/tools#request-tool" className="transition hover:text-white">
+                      {tx('Request an Open Source Tool')}
                     </Link>
                   </li>
                   <li>

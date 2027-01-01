@@ -4,24 +4,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useT } from '@/lib/i18n';
 import {
-  ArrowRight,
   ArrowUpRight,
-  Cable,
-  Calculator,
   CheckCircle2,
-  ClipboardCheck,
   Code2,
-  Droplets,
   GitBranch,
-  Layers,
   Loader2,
-  Receipt,
   Send,
-  ShieldCheck,
-  Snowflake,
-  Sun,
-  Users,
-  Wrench,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -35,79 +23,6 @@ export interface PublicRoadmapItem {
   tool_url?: string | null;
   created_at?: string | null;
 }
-
-const OPEN_SOURCE_LIVE_TOOLS = [
-  {
-    href: '/tools/studio',
-    name: 'Before & After Visual Studio',
-    trade: 'All Trades',
-    desc: 'Interactive touch slider, Side-by-Side & Stacked HD proof-of-work exports, and WhatsApp trade promo posters.',
-    icon: Layers,
-  },
-  {
-    href: '/tools/business',
-    name: 'LKR Invoices & Quotations',
-    trade: 'Contractors & Crews',
-    desc: 'Downloadable A4 quotation and invoice PDFs with Sri Lankan bank details, line units, and WhatsApp quote share.',
-    icon: Receipt,
-  },
-  {
-    href: '/tools/crew',
-    name: 'Crew Daily Wage & Job Profit Tracker',
-    trade: 'Baas & Site Leads',
-    desc: 'Track daily attendance (0.5-day steps), cash advances paid, site costs, net wages due, and job profit.',
-    icon: Users,
-  },
-  {
-    href: '/tools/estimate',
-    name: '16 Sri Lankan Trade Estimators',
-    trade: 'Masonry, Tiling, Welding, Roofing',
-    desc: 'Concrete 1:2:4 (50kg cement bags + 100 cu.ft sand & metal cubes), plaster, blocks, roofing sheets & steel bars.',
-    icon: Calculator,
-  },
-  {
-    href: '/tools/hvac',
-    name: 'AC BTU, Copper Pipe & Breaker Sizer',
-    trade: 'HVAC & AC Techs',
-    desc: 'Sri Lankan tropical BTU load, Inverter AC sizing, liquid/suction copper lines, MCB spec & CEB monthly cost.',
-    icon: Snowflake,
-  },
-  {
-    href: '/tools/plumbing',
-    name: 'Plumbing Pipe, Tank & Pump Sizer',
-    trade: 'Plumbing & MEP',
-    desc: 'Standard Sri Lankan PE overhead tank size, booster pump HP, Total Dynamic Head, and PPR/uPVC pipe sizing.',
-    icon: Droplets,
-  },
-  {
-    href: '/tools/wire-sizing',
-    name: 'BS 7671 Wire Gauge & MCB Sizer',
-    trade: 'Electrical',
-    desc: '230V 1-Phase and 400V 3-Phase copper cable ampacity, breaker rating, conduit size, and voltage drop.',
-    icon: Cable,
-  },
-  {
-    href: '/tools/solar',
-    name: 'Solar PV & CEB Net-Metering Sizer',
-    trade: 'Solar PV',
-    desc: 'Rooftop solar kWp sizing, panel count, inverter phase check, roof area, and Sri Lanka LKR budget band.',
-    icon: Sun,
-  },
-  {
-    href: '/tools/warranty',
-    name: 'Signed Job Warranty Certificate',
-    trade: 'All Trades',
-    desc: 'Dual touch-signature A4 completion and warranty PDF ready to send to clients directly on WhatsApp.',
-    icon: ShieldCheck,
-  },
-  {
-    href: '/tools/handover',
-    name: 'Site Inspection & Handover Checklists',
-    trade: 'Electrical, HVAC, Solar, Plumbing, Masonry, Welding',
-    desc: 'Commissioning checklists with test readings, client sign-off, and A4 print / WhatsApp export.',
-    icon: ClipboardCheck,
-  },
-];
 
 const TRADE_OPTIONS = [
   'All Trades / General Workers',
@@ -131,10 +46,11 @@ const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   shipped: { label: 'Live & Open', cls: 'border-emerald-200 bg-emerald-50 text-emerald-800' },
 };
 
-export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) {
+export function OpenSourceCommunitySection() {
   const tx = useT();
   const { user } = useAuth();
 
+  const [roadmap, setRoadmap] = useState<PublicRoadmapItem[]>([]);
   const [requesterName, setRequesterName] = useState('');
   const [requesterPhone, setRequesterPhone] = useState('');
   const [requesterEmail, setRequesterEmail] = useState('');
@@ -145,6 +61,26 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedRef, setSubmittedRef] = useState<{ id: number; title: string } | null>(null);
+
+  // Load community roadmap in the background so /tools renders instantaneously.
+  useEffect(() => {
+    let active = true;
+    apiFetch<{ data?: PublicRoadmapItem[] }>(
+      '/api/v1/open-source/tool-requests/public-roadmap',
+      { token: null }
+    )
+      .then((res) => {
+        if (active && Array.isArray(res.data)) {
+          setRoadmap(res.data);
+        }
+      })
+      .catch(() => {
+        // Non-blocking fallback if roadmap endpoint is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -209,72 +145,18 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
   }
 
   return (
-    <div className="space-y-16">
-      {/* SECTION 1: Live Open-Source Community Tools Grid */}
-      <section>
-        <div className="flex flex-col justify-between gap-4 border-b border-blu-border pb-6 sm:flex-row sm:items-end">
-          <div>
-            <p className="blu-eyebrow blu-peak-rule">{tx('Live & Usable Today')}</p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-3xl">
-              {tx('Open Tools Built for the BLU Worker Community')}
-            </h2>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-blu-inkSecondary">
-              {tx('Every utility runs directly in your phone or desktop browser, supports Sri Lankan LKR and local site standards, and stays free for skilled workers.')}
-            </p>
-          </div>
-          <Link
-            href="/tools"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-4 py-2 text-xs font-semibold text-blu-ink transition-colors hover:border-blu-electric hover:text-blu-electric"
-          >
-            <Wrench className="h-3.5 w-3.5 text-blu-electric" aria-hidden="true" />
-            {tx('Open Full 19-Tool Suite')}
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {OPEN_SOURCE_LIVE_TOOLS.map((tool) => (
-            <Link
-              key={tool.href}
-              href={tool.href}
-              className="group flex flex-col justify-between rounded-2xl border border-blu-border bg-white p-5 transition-[border-color,transform] duration-150 hover:border-blu-electric active:scale-[0.99]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blu-charcoal text-white transition-colors group-hover:bg-blu-electric">
-                    <tool.icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <span className="rounded-full bg-blu-ice px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-electric">
-                    {tx(tool.trade)}
-                  </span>
-                </div>
-                <h3 className="mt-4 font-display text-base font-bold text-blu-ink group-hover:text-blu-electric">
-                  {tx(tool.name)}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">
-                  {tx(tool.desc)}
-                </p>
-              </div>
-              <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blu-electric">
-                {tx('Launch tool free')}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 2: Community Roadmap (Only populated from real admin-promoted requests) */}
+    <section id="open-source" className="mt-14 scroll-mt-24 space-y-8 border-t border-blu-border pt-12">
+      {/* Live Community Roadmap (when admin has promoted items to planned/building/shipped) */}
       {roadmap.length > 0 && (
-        <section className="rounded-panel border border-blu-border bg-white p-6 sm:p-8">
+        <div className="rounded-panel border border-blu-border bg-blu-warm/60 p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="blu-eyebrow">{tx('Community-Requested Roadmap')}</p>
+              <p className="blu-eyebrow">{tx('Open Source Community Roadmap')}</p>
               <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
                 {tx('Tools Requested by BLU Workers')}
               </h2>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blu-ice px-3 py-1 text-xs font-semibold text-blu-electric">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-blu-electric ring-1 ring-blu-border">
               <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
               {tx('{0} active community items', [roadmap.length])}
             </span>
@@ -286,11 +168,13 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between rounded-card border border-blu-border bg-blu-warm/50 p-4"
+                  className="flex flex-col justify-between rounded-card border border-blu-border bg-white p-4"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badge.cls}`}>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badge.cls}`}
+                      >
                         {tx(badge.label)}
                       </span>
                       {item.trade_category && (
@@ -332,11 +216,11 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
               );
             })}
           </div>
-        </section>
+        </div>
       )}
 
-      {/* SECTION 3: Request an Open Source Tool Form */}
-      <section
+      {/* Request an Open Source Tool Form */}
+      <div
         id="request-tool"
         className="scroll-mt-24 overflow-hidden rounded-panel border border-blu-border bg-white shadow-blu-soft"
       >
@@ -346,13 +230,13 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
             <div>
               <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-blu-sky">
                 <Code2 className="h-4 w-4 text-blu-sky" aria-hidden="true" />
-                {tx('Community Tool Request')}
+                {tx('BLU Open Source · Built With the Community')}
               </p>
               <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-3xl">
-                {tx('Need a specific tool built for your trade?')}
+                {tx('Need an open-source tool built for your trade?')}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-blu-darkSecondary">
-                {tx('Tell us what slows you down on site. Whether it is a specialized calculator, a Sinhala/Tamil PDF form, a material sheet, or a workshop utility, our team reviews every request directly and builds the highest-value tools openly for the whole BLU Worker community.')}
+                {tx('We are building open-source tools usable for free by the entire BLU Worker community. Send us a message with any calculator, PDF form, or field utility you need and our team will review it directly in the BLU admin queue.')}
               </p>
 
               <ul className="mt-6 space-y-3 text-xs text-blu-darkInk">
@@ -362,11 +246,11 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blu-sky" aria-hidden="true" />
-                  <span>{tx('Built mobile-first for phones on Sri Lankan job sites with WhatsApp & PDF exports')}</span>
+                  <span>{tx('Built mobile-first for Sri Lankan job sites with WhatsApp & PDF exports')}</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blu-sky" aria-hidden="true" />
-                  <span>{tx('Goes straight to the BLU engineering review queue so nothing gets lost')}</span>
+                  <span>{tx('Reviewed directly by the BLU engineering team so top worker ideas ship fast')}</span>
                 </li>
               </ul>
             </div>
@@ -405,9 +289,6 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
                   >
                     {tx('Request Another Tool')}
                   </button>
-                  <Link href="/tools" className="blu-btn-outline">
-                    {tx('Browse 19 Live Tools')}
-                  </Link>
                 </div>
               </div>
             ) : (
@@ -535,7 +416,10 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
                 </div>
 
                 {error && (
-                  <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+                  >
                     {error}
                   </p>
                 )}
@@ -556,7 +440,7 @@ export function OpenSourceClient({ roadmap }: { roadmap: PublicRoadmapItem[] }) 
             )}
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

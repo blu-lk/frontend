@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/Badge';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button, LinkButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Skeleton';
+import { OpportunitiesDemoPreviewSection } from '@/components/showcase/SectionDemoPreviews';
 import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
 
 const EMP_LABELS: Record<string, string> = {
@@ -292,6 +293,7 @@ export function JobsExplorer({
               </>
             }
           />
+          <OpportunitiesDemoPreviewSection />
         </div>
       ) : (
         <div className="mt-5 overflow-hidden rounded-panel border border-blu-border bg-blu-surface divide-y divide-blu-border shadow-sm">

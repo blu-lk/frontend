@@ -21,6 +21,7 @@ import { BluSelect } from '@/components/ui/BluSelect';
 import { Badge } from '@/components/ui/Badge';
 import { Button, LinkButton } from '@/components/ui/Button';
 import { BluIdentityShowcase } from '@/components/home/BluIdentityShowcase';
+import { OpportunitiesDemoPreviewSection } from '@/components/showcase/SectionDemoPreviews';
 import type { PublicHomeV1Payload } from '@/types/pro';
 
 const PRIORITY_DISTRICTS = [
@@ -526,7 +527,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
           </div>
 
           {/* Swiss Architectural Hairline List (Scales cleanly from 1 opening to 20 with zero empty voids) */}
-          {featuredOpportunities.length > 0 && (
+          {featuredOpportunities.length > 0 ? (
             <div className="overflow-hidden rounded-panel border border-blu-border bg-blu-surface divide-y divide-blu-border">
               {featuredOpportunities.slice(0, 6).map((job) => (
                 <Link
@@ -584,6 +585,8 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 </Link>
               ))}
             </div>
+          ) : (
+            <OpportunitiesDemoPreviewSection />
           )}
 
           {/* Adaptive Verified Employers Row */}
