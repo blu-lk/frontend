@@ -163,68 +163,72 @@ export default async function BlogDetailPage({
   };
 
   return (
-    <article className="bg-white text-blu-ink">
+    <article className="bg-blu-warm pb-20 text-blu-ink">
       <ReadingProgress />
       <JsonLd data={articleJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
 
-      {/* Editorial Story Header on Warm White */}
-      <div className="border-b border-blu-border bg-blu-warm py-6 lg:py-12">
+      {/* Deep Navy Architectural Story Header */}
+      <div className="border-b border-white/[0.08] bg-blu-charcoal py-10 text-white lg:py-16">
         <div className="blu-container">
           <Link
             href="/blog"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-blu-inkSecondary transition hover:text-blu-ink"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-blu-sky transition-colors hover:text-white"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />{' '}{tx('Blu Journal')}
+            <ArrowLeft className="h-4 w-4" />{' '}{tx('Back to BLU Journal')}
           </Link>
 
           <header className="mt-3 max-w-4xl">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-blu-inkMuted">
-              <Link href={`/blog?topic=${topic.id}`} className="py-1 font-semibold text-blu-electric hover:underline">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-blu-darkSecondary">
+              <Link
+                href={`/blog?topic=${topic.id}`}
+                className="rounded-full border border-blu-sky/30 bg-blu-electric/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blu-sky transition-colors hover:bg-blu-electric/35 hover:text-white"
+              >
                 {tx(topic.label)}
               </Link>
               <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />{' '}{tx('{0} min read', [mins])}
+                <Clock className="h-3.5 w-3.5 text-blu-sky" />{' '}{tx('{0} min read', [mins])}
               </span>
               <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5" /> {tx(publishedDate)}
+                <Calendar className="h-3.5 w-3.5 text-blu-sky" /> {tx(publishedDate)}
               </span>
             </div>
 
-            <h1 className="mt-2 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-blu-ink sm:text-5xl lg:text-[54px]">
+            <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl lg:text-[52px]">
               {blog.title}
             </h1>
 
-            <div className="mt-5 flex items-center justify-between gap-4 border-t border-blu-border pt-4 sm:mt-8 sm:pt-5">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 sm:mt-8">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blu-charcoal">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-blu-charcoal3">
                   <BluMarkSvg theme="dark" className="h-5 w-auto" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-blu-ink">
+                  <div className="text-sm font-semibold text-white">
                     {author || tx('Blu Editorial')}
                   </div>
-                  <div className="text-xs text-blu-inkMuted">{tx('Colombo, Sri Lanka')}</div>
+                  <div className="text-xs text-blu-darkSecondary">{tx('Colombo, Sri Lanka')}</div>
                 </div>
               </div>
 
-              <ShareBar title={blog.title} path={`/blog/${blog.id}`} />
+              <ShareBar title={blog.title} path={`/blog/${blog.id}`} dark />
             </div>
           </header>
         </div>
       </div>
 
       {/* Full-Bleed Architectural Cover Image */}
-      <div className="blu-container pt-6 lg:pt-10">
-        <div className="aspect-[16/9] max-h-[460px] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl bg-blu-warm">
+      <div className="blu-container pt-8 lg:pt-10">
+        <div className="aspect-[16/9] max-h-[460px] sm:aspect-[21/9] w-full overflow-hidden rounded-panel border border-blu-border bg-blu-charcoal shadow-sm">
           <img src={cover.src} alt="" className="h-full w-full object-cover" />
         </div>
       </div>
 
-      {/* 12-Column Reading Grid: Comfortable 68ch Measure + TOC & Related Sidebar */}
-      <div className="blu-container py-8 lg:py-14">
-        <div className="grid gap-12 lg:grid-cols-12">
+      {/* 12-Column Reading Grid: Elevated White Story Sheet + Sticky Architectural Sidebar */}
+      <div className="blu-container pt-8 lg:pt-10">
+        <div className="grid gap-8 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-8">
+            <div className="rounded-panel border border-blu-border bg-white p-6 shadow-sm sm:p-10">
             {answer && (
               <div className="blu-quick-answer mb-8 max-w-[680px] rounded-2xl border border-blu-borderStrong bg-blu-ice p-5 sm:p-6">
                 <p className="flex items-center gap-2 text-sm font-semibold text-blu-electric">
@@ -309,14 +313,15 @@ export default async function BlogDetailPage({
                 <ShareBar title={blog.title} path={`/blog/${blog.id}`} />
               </div>
             </div>
+            </div>
           </div>
 
-          {/* Sticky Editorial Sidebar: Table of Contents + Book CTA + Related Stories */}
+          {/* Sticky Editorial Sidebar: Table of Contents + Related Stories */}
           <aside className="space-y-6 lg:col-span-4">
             <div className="sticky top-24 space-y-6">
               {toc.length > 1 && (
-                <div className="hidden rounded-2xl border border-blu-border bg-blu-warm p-6 lg:block">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blu-inkMuted">
+                <div className="hidden rounded-2xl border border-blu-border bg-white p-6 shadow-sm lg:block">
+                  <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-blu-electric">
                     {tx('In This Story')}
                   </div>
                   <ul className="mt-4 space-y-2.5 text-sm">
@@ -324,7 +329,7 @@ export default async function BlogDetailPage({
                       <li key={heading.id}>
                         <a
                           href={`#${heading.id}`}
-                          className="block text-blu-inkSecondary transition hover:text-blu-electric"
+                          className="block text-blu-inkSecondary transition-colors hover:text-blu-electric"
                         >
                           {heading.text}
                         </a>
@@ -335,19 +340,19 @@ export default async function BlogDetailPage({
               )}
 
               {related.length > 0 && (
-                <div>
-                  <h2 className="font-display text-lg font-semibold text-blu-ink">{tx('Related Stories')}</h2>
+                <div className="rounded-2xl border border-blu-border bg-white p-6 shadow-sm">
+                  <h2 className="font-display text-lg font-bold text-blu-ink">{tx('Related Stories')}</h2>
                   <div className="mt-2 divide-y divide-blu-border">
                     {related.map((item) => (
-                      <Link key={item.id} href={`/blog/${item.id}`} className="group flex items-center gap-4 py-4">
+                      <Link key={item.id} href={`/blog/${item.id}`} className="group flex items-center gap-4 py-4 last:pb-0">
                         <img
                           src={journalPhoto(item).small}
                           alt=""
                           loading="lazy"
-                          className="h-20 w-20 shrink-0 rounded-xl bg-blu-warm object-cover"
+                          className="h-[72px] w-[72px] shrink-0 rounded-xl bg-blu-warm object-cover"
                         />
                         <span className="min-w-0">
-                          <span className="block font-display text-[15px] font-semibold leading-snug text-blu-ink transition group-hover:text-blu-electric">
+                          <span className="block font-display text-[15px] font-semibold leading-snug text-blu-ink transition-colors group-hover:text-blu-electric">
                             {item.title}
                           </span>
                           <span className="mt-1 block text-[13px] text-blu-inkMuted">

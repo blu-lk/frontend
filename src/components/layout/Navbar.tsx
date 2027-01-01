@@ -23,6 +23,8 @@ export function Navbar() {
     pathname === '/jobs' ||
     pathname === '/companies' ||
     pathname === '/hardware' ||
+    pathname === '/blog' ||
+    pathname.startsWith('/blog/') ||
     (pathname.startsWith('/jobs/') &&
       !pathname.startsWith('/jobs/category/') &&
       !pathname.startsWith('/jobs/location/'));

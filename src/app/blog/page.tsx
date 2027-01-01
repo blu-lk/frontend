@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
+import { ArrowRight, BookOpen, Clock } from 'lucide-react';
 import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { JOURNAL_TOPICS, toJournalItem } from '@/lib/journal';
 import { JournalExplorer } from '@/components/blog/JournalExplorer';
@@ -33,7 +34,11 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function BlogListPage({ searchParams }: { searchParams: Promise<{ before?: string | string[]; topic?: string | string[] }> }) {
+export default async function BlogListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ before?: string | string[]; topic?: string | string[] }>;
+}) {
   const tx = await getT();
   const { before: requested, topic } = await searchParams;
   const before = typeof requested === 'string' && /^[1-9]\d{0,17}$/.test(requested) ? requested : '';
@@ -52,38 +57,90 @@ export default async function BlogListPage({ searchParams }: { searchParams: Pro
 
   // Written by members and approved by an administrator.
   const workerSection = (workerBlogs.length > 0 || before) && (
-    <section id="worker-blogs" className={`scroll-mt-28 ${blogs.length ? 'mt-16 border-t border-blu-border pt-12' : ''}`}>
-      <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-blu-ink">{tx('Blogs by skilled workers')}</h2>
-      <p className="mt-2 text-sm text-blu-inkSecondary">{tx('Tips and stories from people who do the work.')}</p>
-      <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+    <section
+      id="worker-blogs"
+      className={`scroll-mt-28 ${blogs.length ? 'mt-14 border-t border-blu-border pt-12' : ''}`}
+    >
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="blu-eyebrow blu-peak-rule">{tx('Community Field Guides')}</p>
+          <h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-3xl">
+            {tx('Blogs by Skilled Workers')}
+          </h2>
+          <p className="mt-1.5 text-sm text-blu-inkSecondary">
+            {tx('Practical tips, checklists, and site lessons written by Sri Lankan tradespeople.')}
+          </p>
+        </div>
+        <Link
+          href="/dashboard?tab=posts"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blu-charcoal px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blu-electric"
+        >
+          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+          {tx('Write a Field Blog')}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+
+      <div className="mt-7 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {workerBlogs.map((post) => {
           const cover = resolveMediaUrl(post.media.find((m) => m.url)?.url);
           return (
-            <Link key={post.id} href={`/updates/${post.id}`} className="group flex flex-col border-t border-blu-border pt-6">
-              {cover && (
-                <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-blu-warm">
-                  <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <Link
+              key={post.id}
+              href={`/updates/${post.id}`}
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-blu-border bg-white shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-blu-electric hover:shadow-blu-soft"
+            >
+              <div>
+                {cover && (
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-blu-charcoal">
+                    <img
+                      src={cover}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                  </div>
+                )}
+                <div className="p-5 sm:p-6">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-inkMuted">
+                    <span className="text-blu-electric">{post.author.name}</span>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {tx('{0} min read', [post.read_minutes || 1])}
+                    </span>
+                  </p>
+                  <h3 className="mt-2 break-words font-display text-lg font-bold leading-snug text-blu-ink transition-colors group-hover:text-blu-electric">
+                    {post.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-3 break-words text-sm leading-relaxed text-blu-inkSecondary">
+                    {post.body}
+                  </p>
                 </div>
-              )}
-              <p className="text-xs font-semibold text-blu-inkMuted">
-                {post.author.name} · {tx('{0} min read', [post.read_minutes || 1])}
-              </p>
-              <h3 className="mt-2 break-words font-display text-xl font-semibold leading-snug text-blu-ink transition group-hover:text-blu-electric">
-                {post.title}
-              </h3>
-              <p className="mt-2.5 line-clamp-3 break-words text-sm leading-relaxed text-blu-inkSecondary">{post.body}</p>
+              </div>
+              <div className="flex items-center justify-between border-t border-blu-border/70 px-5 py-3.5 text-xs font-semibold text-blu-electric sm:px-6">
+                <span>{tx('Read article')}</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </div>
             </Link>
           );
         })}
       </div>
-      <div className="mt-8 flex flex-wrap gap-5 text-sm font-semibold text-blu-electric">
+
+      <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
         {before && (
-          <Link href="/blog#worker-blogs" className="hover:underline">
+          <Link
+            href="/blog#worker-blogs"
+            className="inline-flex items-center rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-blu-ink transition-colors hover:border-blu-electric hover:text-blu-electric"
+          >
             {tx('Newest blogs')}
           </Link>
         )}
         {workers?.next_before && workerBlogs.length > 0 && (
-          <Link href={`/blog?before=${workers.next_before}#worker-blogs`} className="hover:underline">
+          <Link
+            href={`/blog?before=${workers.next_before}#worker-blogs`}
+            className="inline-flex items-center rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-blu-ink transition-colors hover:border-blu-electric hover:text-blu-electric"
+          >
             {tx('Older blogs')}
           </Link>
         )}
@@ -128,19 +185,49 @@ export default async function BlogListPage({ searchParams }: { searchParams: Pro
   };
 
   return (
-    <div className="bg-white text-blu-ink">
+    <div className="bg-blu-warm pb-20 text-blu-ink">
       <JsonLd data={blogHubJsonLd} />
-      <header className="border-b border-blu-border bg-blu-warm py-7 lg:py-12">
-        <div className="blu-container">
-          <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] text-blu-ink sm:text-6xl">{tx('Blu Journal')}</h1>
-          <p className="mt-2 max-w-2xl text-base leading-relaxed text-blu-inkSecondary sm:text-lg">
-            {tx('Home care guides, repair advice and tips for skilled workers in Sri Lanka.')}
-          </p>
-        </div>
-      </header>
 
-      <div className="blu-container py-6 lg:py-10">
-        {blogs.length > 0 && <JournalExplorer items={blogs.map(toJournalItem)} initialTopic={initialTopic} />}
+      {/* Deep Navy Architectural Blueprint Header */}
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-blu-charcoal py-14 text-white lg:py-20">
+        <div className="blu-container relative">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
+              <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-blu-sky">
+                <BookOpen className="h-4 w-4 text-blu-sky" aria-hidden="true" />
+                {tx('BLU Journal · Sri Lanka Skilled Trade & Home Care Guides')}
+              </p>
+              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.035em] text-white sm:text-5xl">
+                {tx('Field Guides, Safety Checklists & Trade Insights.')}
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-blu-darkSecondary sm:text-lg">
+                {tx('Practical home maintenance checklists, electrical and AC safety guides, and career advice written for skilled tradespeople and homeowners across Sri Lanka.')}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/dashboard?tab=posts"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blu-electricHover"
+              >
+                {tx('Write a Field Blog')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/professionals"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-blu-charcoal3 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/10"
+              >
+                {tx('Explore Skilled Pros')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="blu-container pt-8 lg:pt-10">
+        {blogs.length > 0 && (
+          <JournalExplorer items={blogs.map(toJournalItem)} initialTopic={initialTopic} />
+        )}
         {workerSection || (blogs.length > 0 && !before ? <WorkerBlogsDemoPreviewSection /> : null)}
         {!blogs.length && !workerSection && <WorkerBlogsDemoPreviewSection isEditorialFallback />}
       </div>
