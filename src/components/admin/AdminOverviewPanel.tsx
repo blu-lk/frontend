@@ -15,6 +15,7 @@ import {
   Mail,
   ShieldCheck,
   Store,
+  Trash2,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -62,6 +63,7 @@ export interface AdminInsightsPayload {
     user_type: string;
     account_intent?: string | null;
     status: number;
+    is_admin?: boolean;
     created_at?: string | null;
   }[];
 }
@@ -115,10 +117,18 @@ export function AdminOverviewPanel({
   metrics,
   insights,
   onNavigate,
+  currentAdminId,
+  mutatingKey,
+  onToggleRecentUserStatus,
+  onDeleteRecentUser,
 }: {
   metrics: AdminOverviewMetrics | null;
   insights: AdminInsightsPayload | null;
   onNavigate: (tab: string) => void;
+  currentAdminId?: number;
+  mutatingKey?: string | null;
+  onToggleRecentUserStatus?: (u: AdminInsightsPayload['recent_users'][number]) => void;
+  onDeleteRecentUser?: (u: AdminInsightsPayload['recent_users'][number]) => void;
 }) {
   const pendingItems = [
     {
@@ -408,28 +418,52 @@ export function AdminOverviewPanel({
             {(insights?.recent_users || []).length === 0 ? (
               <p className="py-4 text-blu-inkMuted">No recent user registrations found.</p>
             ) : (
-              (insights?.recent_users || []).map((u) => (
-                <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                  <div>
-                    <p className="font-bold text-blu-ink">{u.name}</p>
-                    <p className="text-blu-inkSecondary">{u.email}</p>
+              (insights?.recent_users || []).map((u) => {
+                const locked = u.id === currentAdminId || u.is_admin || u.user_type === 'admin';
+                return (
+                  <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                    <div className="min-w-0">
+                      <p className="font-bold text-blu-ink">{u.name}</p>
+                      <p className="truncate text-blu-inkSecondary">{u.email}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-blu-warm px-2.5 py-0.5 text-[11px] font-semibold capitalize text-blu-inkSecondary">
+                        {u.account_intent || u.user_type}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          u.status === 1
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {u.status === 1 ? 'Active' : 'Suspended'}
+                      </span>
+                      {!locked && onToggleRecentUserStatus && (
+                        <button
+                          type="button"
+                          disabled={mutatingKey === `recent-usr-${u.id}`}
+                          onClick={() => onToggleRecentUserStatus(u)}
+                          className="rounded-full border border-blu-borderStrong bg-white px-2.5 py-1 text-[11px] font-semibold text-blu-ink hover:border-blu-ink disabled:opacity-50"
+                        >
+                          {u.status === 1 ? 'Suspend' : 'Reinstate'}
+                        </button>
+                      )}
+                      {!locked && onDeleteRecentUser && (
+                        <button
+                          type="button"
+                          disabled={mutatingKey === `recent-usr-del-${u.id}`}
+                          onClick={() => onDeleteRecentUser(u)}
+                          className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-blu-warm px-2.5 py-0.5 text-[11px] font-semibold capitalize text-blu-inkSecondary">
-                      {u.account_intent || u.user_type}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                        u.status === 1
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-rose-50 text-rose-700'
-                      }`}
-                    >
-                      {u.status === 1 ? 'Active' : 'Suspended'}
-                    </span>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

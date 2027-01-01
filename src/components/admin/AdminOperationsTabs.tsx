@@ -39,12 +39,15 @@ export interface AdminBlogRow {
 
 export interface AdminUserRow {
   id: number;
+  first_name?: string;
+  last_name?: string;
   name: string;
   email: string;
   phone?: string | null;
   user_type: string;
   account_intent?: string | null;
   status: number;
+  is_admin?: boolean;
   is_email_verified: boolean;
   is_identity_verified: boolean;
   profile_slug?: string | null;
@@ -58,9 +61,12 @@ export interface AdminProjectRow {
   id: number;
   slug: string;
   title: string;
+  description?: string | null;
   summary?: string | null;
   district?: string | null;
+  trade_category_id?: number | null;
   trade?: string | null;
+  completed_year?: number | null;
   is_published: boolean;
   moderation_status: string;
   media_count: number;
@@ -465,6 +471,92 @@ export function AdminUsersPanel({
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'worker' | 'user' | 'admin'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
+  const [showCreate, setShowCreate] = useState(false);
+  const [newUser, setNewUser] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+    contact_number: '',
+    user_type: 'worker' as 'worker' | 'user',
+    password: '',
+    verify_email: true,
+  });
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editUser, setEditUser] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+    contact_number: '',
+    user_type: 'worker' as 'worker' | 'user',
+    password: '',
+  });
+
+  function startEdit(u: AdminUserRow) {
+    const parts = u.name.trim().split(/\s+/);
+    setEditingId(u.id);
+    setEditUser({
+      first_name: u.first_name || parts[0] || '',
+      last_name: u.last_name || parts.slice(1).join(' ') || '',
+      email: u.email,
+      contact_number: u.phone || '',
+      user_type: u.user_type === 'user' ? 'user' : 'worker',
+      password: '',
+    });
+  }
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    await runMutation('usr-create', async () => {
+      await apiFetch('/api/v1/admin/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          first_name: newUser.first_name.trim(),
+          last_name: newUser.last_name.trim(),
+          email: newUser.email.trim(),
+          contact_number: newUser.contact_number.trim() || null,
+          user_type: newUser.user_type,
+          password: newUser.password,
+          verify_email: newUser.verify_email,
+        }),
+      });
+      setFlash(`Account ${newUser.email.trim()} created.`);
+      setNewUser({
+        first_name: '',
+        last_name: '',
+        email: '',
+        contact_number: '',
+        user_type: 'worker',
+        password: '',
+        verify_email: true,
+      });
+      setShowCreate(false);
+    });
+  }
+
+  async function handleSaveEdit(e: React.FormEvent, u: AdminUserRow) {
+    e.preventDefault();
+    await runMutation(`usr-edit-${u.id}`, async () => {
+      const payload: Record<string, unknown> = {
+        first_name: editUser.first_name.trim(),
+        last_name: editUser.last_name.trim(),
+        email: editUser.email.trim(),
+        contact_number: editUser.contact_number.trim() || null,
+        reason: reviewNote.trim() || undefined,
+      };
+      if (!u.is_admin && u.user_type !== 'admin') {
+        payload.user_type = editUser.user_type;
+      }
+      if (editUser.password.trim()) {
+        payload.password = editUser.password.trim();
+      }
+      await apiFetch(`/api/v1/admin/users/${u.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      setFlash(`Updated account ${editUser.email.trim()}.`);
+      setEditingId(null);
+    });
+  }
 
   async function actOnUser(
     u: AdminUserRow,
@@ -483,6 +575,25 @@ export function AdminUsersPanel({
         body: JSON.stringify({ action, reason: reviewNote.trim() || undefined }),
       });
       setFlash(`Account ${u.email}: ${action.replace('_', ' ')} completed.`);
+    });
+  }
+
+  async function deleteUser(u: AdminUserRow) {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(
+        `Permanently delete user "${u.name}" (${u.email})? This deletes their Blu Profile, KYC scans, posts, and closes any sole-owned company.`
+      )
+    ) {
+      return;
+    }
+    await runMutation(`usr-del-${u.id}`, async () => {
+      await apiFetch(`/api/v1/admin/users/${u.id}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ reason: reviewNote.trim() || undefined }),
+      });
+      setFlash(`User ${u.email} permanently deleted.`);
+      if (editingId === u.id) setEditingId(null);
     });
   }
 
@@ -509,11 +620,106 @@ export function AdminUsersPanel({
             User Accounts Directory ({filtered.length} of {users.length})
           </h2>
           <p className="mt-0.5 text-xs text-blu-inkSecondary">
-            Search registered professionals, employers, and administrators; verify emails, force
-            sign-out, or suspend accounts.
+            Create, edit, verify, suspend, force sign-out, or permanently delete registered user
+            accounts.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => setShowCreate((v) => !v)}
+          className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          {showCreate ? 'Close Form' : 'Create User'}
+        </button>
       </div>
+
+      {showCreate && (
+        <form
+          onSubmit={handleCreate}
+          className="mt-4 grid gap-3 rounded-2xl border border-blu-border bg-blu-warm p-5 text-xs sm:grid-cols-2"
+        >
+          <label className="block">
+            <span className="font-semibold text-blu-ink">First Name *</span>
+            <input
+              type="text"
+              required
+              value={newUser.first_name}
+              onChange={(e) => setNewUser((p) => ({ ...p, first_name: e.target.value }))}
+              className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
+            />
+          </label>
+          <label className="block">
+            <span className="font-semibold text-blu-ink">Last Name *</span>
+            <input
+              type="text"
+              required
+              value={newUser.last_name}
+              onChange={(e) => setNewUser((p) => ({ ...p, last_name: e.target.value }))}
+              className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
+            />
+          </label>
+          <label className="block">
+            <span className="font-semibold text-blu-ink">Email *</span>
+            <input
+              type="email"
+              required
+              value={newUser.email}
+              onChange={(e) => setNewUser((p) => ({ ...p, email: e.target.value }))}
+              className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
+            />
+          </label>
+          <label className="block">
+            <span className="font-semibold text-blu-ink">Phone / WhatsApp</span>
+            <input
+              type="text"
+              value={newUser.contact_number}
+              onChange={(e) => setNewUser((p) => ({ ...p, contact_number: e.target.value }))}
+              placeholder="077 123 4567"
+              className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
+            />
+          </label>
+          <label className="block">
+            <span className="font-semibold text-blu-ink">Account Role *</span>
+            <select
+              value={newUser.user_type}
+              onChange={(e) => setNewUser((p) => ({ ...p, user_type: e.target.value as 'worker' | 'user' }))}
+              className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
+            >
+              <option value="worker">Skilled Professional (worker)</option>
+              <option value="user">Employer / Client (user)</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="font-semibold text-blu-ink">Initial Password (min 8 chars) *</span>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={newUser.password}
+              onChange={(e) => setNewUser((p) => ({ ...p, password: e.target.value }))}
+              className="mt-1 w-full rounded-xl border border-blu-borderStrong bg-white px-3 py-2 text-xs"
+            />
+          </label>
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+            <label className="inline-flex items-center gap-2 font-semibold text-blu-ink">
+              <input
+                type="checkbox"
+                checked={newUser.verify_email}
+                onChange={(e) => setNewUser((p) => ({ ...p, verify_email: e.target.checked }))}
+              />
+              Mark email verified immediately
+            </label>
+            <button
+              type="submit"
+              disabled={mutatingKey === 'usr-create'}
+              className="rounded-full bg-blu-charcoal px-5 py-2 font-semibold text-white hover:bg-blu-electric disabled:opacity-60"
+            >
+              {mutatingKey === 'usr-create' ? 'Creating...' : 'Create Account'}
+            </button>
+          </div>
+        </form>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
         <div className="relative flex-1 min-w-[220px]">
@@ -566,98 +772,206 @@ export function AdminUsersPanel({
         ) : (
           filtered.map((u) => {
             const isSelf = u.id === currentAdminId;
+            const isProtectedAdmin = Boolean(u.is_admin || u.user_type === 'admin');
             return (
-              <div
-                key={u.id}
-                className="flex flex-col justify-between gap-3 py-3.5 lg:flex-row lg:items-center"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-bold text-blu-ink">{u.name}</p>
-                    <span className="rounded-full bg-blu-warm px-2 py-0.5 text-[10px] font-bold uppercase text-blu-inkSecondary">
-                      {u.user_type}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                        u.status === 1
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-rose-100 text-rose-800'
-                      }`}
-                    >
-                      {u.status === 1 ? 'Active' : 'Suspended'}
-                    </span>
-                    {u.is_identity_verified && (
-                      <span className="rounded-full bg-blu-electric/10 px-2 py-0.5 text-[10px] font-bold text-blu-electric">
-                        KYC Verified
+              <div key={u.id} className="py-3.5">
+                <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-bold text-blu-ink">{u.name}</p>
+                      <span className="rounded-full bg-blu-warm px-2 py-0.5 text-[10px] font-bold uppercase text-blu-inkSecondary">
+                        {u.user_type}
                       </span>
-                    )}
-                    {!u.is_email_verified && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                        Unverified Email
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          u.status === 1
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-rose-100 text-rose-800'
+                        }`}
+                      >
+                        {u.status === 1 ? 'Active' : 'Suspended'}
                       </span>
+                      {u.is_identity_verified && (
+                        <span className="rounded-full bg-blu-electric/10 px-2 py-0.5 text-[10px] font-bold text-blu-electric">
+                          KYC Verified
+                        </span>
+                      )}
+                      {!u.is_email_verified && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                          Unverified Email
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-blu-inkSecondary">
+                      {u.email}
+                      {u.phone ? ` · ${u.phone}` : ''}
+                      {u.district ? ` · ${u.district}` : ''} · {u.active_sessions} active session
+                      {u.active_sessions === 1 ? '' : 's'}
+                    </p>
+                    {u.profile_slug && (
+                      <Link
+                        href={`/in/${u.profile_slug}`}
+                        target="_blank"
+                        className="mt-0.5 inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
+                      >
+                        blu.lk/in/{u.profile_slug} ({u.profile_published ? 'Published' : 'Draft'})
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
                     )}
                   </div>
-                  <p className="mt-0.5 text-blu-inkSecondary">
-                    {u.email}
-                    {u.phone ? ` · ${u.phone}` : ''}
-                    {u.district ? ` · ${u.district}` : ''} · {u.active_sessions} active session
-                    {u.active_sessions === 1 ? '' : 's'}
-                  </p>
-                  {u.profile_slug && (
-                    <Link
-                      href={`/in/${u.profile_slug}`}
-                      target="_blank"
-                      className="mt-0.5 inline-flex items-center gap-1 font-semibold text-blu-electric hover:underline"
-                    >
-                      blu.lk/in/{u.profile_slug}{' '}
-                      ({u.profile_published ? 'Published' : 'Draft'})
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
-                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(!isProtectedAdmin || isSelf) && (
+                      <button
+                        type="button"
+                        onClick={() => (editingId === u.id ? setEditingId(null) : startEdit(u))}
+                        className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
+                      >
+                        <Edit3 className="h-3 w-3" /> Edit
+                      </button>
+                    )}
+                    {!u.is_email_verified && (
+                      <button
+                        type="button"
+                        disabled={mutatingKey === `usr-${u.id}-verify_email`}
+                        onClick={() => actOnUser(u, 'verify_email')}
+                        className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-100"
+                      >
+                        <UserCheck className="h-3 w-3" /> Verify Email
+                      </button>
+                    )}
+                    {!isSelf && u.active_sessions > 0 && (
+                      <button
+                        type="button"
+                        disabled={mutatingKey === `usr-${u.id}-revoke_sessions`}
+                        onClick={() => actOnUser(u, 'revoke_sessions')}
+                        className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
+                      >
+                        <LogOut className="h-3 w-3" /> Force Sign-Out
+                      </button>
+                    )}
+                    {!isSelf &&
+                      !isProtectedAdmin &&
+                      (u.status === 1 ? (
+                        <button
+                          type="button"
+                          disabled={mutatingKey === `usr-${u.id}-suspend`}
+                          onClick={() => actOnUser(u, 'suspend')}
+                          className="rounded-full bg-amber-600 px-3 py-1.5 font-semibold text-white hover:bg-amber-700"
+                        >
+                          Suspend
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={mutatingKey === `usr-${u.id}-reinstate`}
+                          onClick={() => actOnUser(u, 'reinstate')}
+                          className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+                        >
+                          Reinstate
+                        </button>
+                      ))}
+                    {!isSelf && !isProtectedAdmin && (
+                      <button
+                        type="button"
+                        disabled={mutatingKey === `usr-del-${u.id}`}
+                        onClick={() => deleteUser(u)}
+                        className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {!u.is_email_verified && (
-                    <button
-                      type="button"
-                      disabled={mutatingKey === `usr-${u.id}-verify_email`}
-                      onClick={() => actOnUser(u, 'verify_email')}
-                      className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-100"
-                    >
-                      <UserCheck className="h-3 w-3" /> Verify Email
-                    </button>
-                  )}
-                  {!isSelf && u.active_sessions > 0 && (
-                    <button
-                      type="button"
-                      disabled={mutatingKey === `usr-${u.id}-revoke_sessions`}
-                      onClick={() => actOnUser(u, 'revoke_sessions')}
-                      className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
-                    >
-                      <LogOut className="h-3 w-3" /> Force Sign-Out
-                    </button>
-                  )}
-                  {!isSelf &&
-                    (u.status === 1 ? (
+                {editingId === u.id && (
+                  <form
+                    onSubmit={(e) => handleSaveEdit(e, u)}
+                    className="mt-3 grid gap-3 rounded-xl border border-blu-border bg-blu-warm p-4 sm:grid-cols-3"
+                  >
+                    <label className="block">
+                      <span className="font-semibold text-blu-ink">First Name</span>
+                      <input
+                        type="text"
+                        required
+                        value={editUser.first_name}
+                        onChange={(e) => setEditUser((p) => ({ ...p, first_name: e.target.value }))}
+                        className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="font-semibold text-blu-ink">Last Name</span>
+                      <input
+                        type="text"
+                        required
+                        value={editUser.last_name}
+                        onChange={(e) => setEditUser((p) => ({ ...p, last_name: e.target.value }))}
+                        className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="font-semibold text-blu-ink">Email</span>
+                      <input
+                        type="email"
+                        required
+                        value={editUser.email}
+                        onChange={(e) => setEditUser((p) => ({ ...p, email: e.target.value }))}
+                        className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="font-semibold text-blu-ink">Phone</span>
+                      <input
+                        type="text"
+                        value={editUser.contact_number}
+                        onChange={(e) => setEditUser((p) => ({ ...p, contact_number: e.target.value }))}
+                        className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                      />
+                    </label>
+                    {!isProtectedAdmin && (
+                      <label className="block">
+                        <span className="font-semibold text-blu-ink">Role</span>
+                        <select
+                          value={editUser.user_type}
+                          onChange={(e) =>
+                            setEditUser((p) => ({ ...p, user_type: e.target.value as 'worker' | 'user' }))
+                          }
+                          className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                        >
+                          <option value="worker">Professional (worker)</option>
+                          <option value="user">Employer / Client (user)</option>
+                        </select>
+                      </label>
+                    )}
+                    <label className="block">
+                      <span className="font-semibold text-blu-ink">Reset Password (optional)</span>
+                      <input
+                        type="password"
+                        minLength={8}
+                        placeholder="Leave blank to keep current"
+                        value={editUser.password}
+                        onChange={(e) => setEditUser((p) => ({ ...p, password: e.target.value }))}
+                        className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                      />
+                    </label>
+                    <div className="flex items-center gap-2 sm:col-span-3">
+                      <button
+                        type="submit"
+                        disabled={mutatingKey === `usr-edit-${u.id}`}
+                        className="rounded-full bg-blu-electric px-4 py-1.5 font-semibold text-white disabled:opacity-50"
+                      >
+                        Save User
+                      </button>
                       <button
                         type="button"
-                        disabled={mutatingKey === `usr-${u.id}-suspend`}
-                        onClick={() => actOnUser(u, 'suspend')}
-                        className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white hover:bg-rose-700"
+                        onClick={() => setEditingId(null)}
+                        className="rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 font-semibold text-blu-ink"
                       >
-                        Suspend
+                        Cancel
                       </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={mutatingKey === `usr-${u.id}-reinstate`}
-                        onClick={() => actOnUser(u, 'reinstate')}
-                        className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
-                      >
-                        Reinstate
-                      </button>
-                    ))}
-                </div>
+                    </div>
+                  </form>
+                )}
               </div>
             );
           })
@@ -668,7 +982,7 @@ export function AdminUsersPanel({
 }
 
 // ---------------------------------------------------------------------------
-// 3. PORTFOLIO PROJECTS MODERATION
+// 3. PORTFOLIO PROJECTS MODERATION & CRUD
 // ---------------------------------------------------------------------------
 
 export function AdminProjectsPanel({
@@ -684,7 +998,45 @@ export function AdminProjectsPanel({
   setFlash: (msg: string) => void;
   reviewNote: string;
 }) {
-  async function moderateProject(id: number, action: 'restrict' | 'restore') {
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editProj, setEditProj] = useState({
+    title: '',
+    description: '',
+    district: '',
+    completed_year: '',
+    is_published: true,
+  });
+
+  function startEdit(p: AdminProjectRow) {
+    setEditingId(p.id);
+    setEditProj({
+      title: p.title,
+      description: p.description ?? p.summary ?? '',
+      district: p.district || '',
+      completed_year: p.completed_year ? String(p.completed_year) : '',
+      is_published: p.is_published,
+    });
+  }
+
+  async function saveEdit(e: React.FormEvent, id: number) {
+    e.preventDefault();
+    await runMutation(`proj-edit-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/projects/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: editProj.title.trim(),
+          description: editProj.description.trim() || null,
+          district: editProj.district.trim() || null,
+          completed_year: editProj.completed_year ? Number(editProj.completed_year) : null,
+          is_published: editProj.is_published,
+        }),
+      });
+      setFlash(`Portfolio project #${id} updated.`);
+      setEditingId(null);
+    });
+  }
+
+  async function moderateProject(id: number, action: 'hide' | 'restore') {
     await runMutation(`proj-${id}`, async () => {
       await apiFetch(`/api/v1/admin/projects/${id}/moderate`, {
         method: 'POST',
@@ -692,12 +1044,29 @@ export function AdminProjectsPanel({
           action,
           reason:
             reviewNote.trim() ||
-            (action === 'restrict'
-              ? 'Restricted by administrator pending review.'
+            (action === 'hide'
+              ? 'Hidden by administrator pending review.'
               : 'Restored by administrator.'),
         }),
       });
-      setFlash(`Portfolio project #${id} ${action === 'restrict' ? 'restricted' : 'restored'}.`);
+      setFlash(`Portfolio project #${id} ${action === 'hide' ? 'hidden' : 'restored'}.`);
+    });
+  }
+
+  async function deleteProject(p: AdminProjectRow) {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Permanently delete portfolio project "${p.title}" and its media?`)
+    ) {
+      return;
+    }
+    await runMutation(`proj-del-${p.id}`, async () => {
+      await apiFetch(`/api/v1/admin/projects/${p.id}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ reason: reviewNote.trim() || undefined }),
+      });
+      setFlash(`Portfolio project "${p.title}" deleted.`);
+      if (editingId === p.id) setEditingId(null);
     });
   }
 
@@ -707,64 +1076,155 @@ export function AdminProjectsPanel({
         Portfolio Projects Moderation ({projects.length})
       </h2>
       <p className="mt-0.5 text-xs text-blu-inkSecondary">
-        Inspect Before &amp; After proof-of-work showcases uploaded by professionals.
+        Inspect, edit, hide/restore, or permanently delete proof-of-work showcases uploaded by
+        professionals.
       </p>
       <div className="mt-4 divide-y divide-blu-iceSubtle text-xs">
         {projects.length === 0 ? (
           <p className="py-8 text-center text-blu-inkMuted">No portfolio projects uploaded yet.</p>
         ) : (
           projects.map((p) => (
-            <div key={p.id} className="flex flex-wrap items-center justify-between gap-4 py-3.5">
-              <div className="flex items-start gap-3">
-                {p.cover_url ? (
-                  <img
-                    src={p.cover_url}
-                    alt={p.title}
-                    className="h-14 w-20 shrink-0 rounded-xl border border-blu-border object-cover"
-                  />
-                ) : (
-                  <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-blu-warm text-[10px] font-bold text-blu-inkMuted">
-                    {p.media_count} photos
+            <div key={p.id} className="py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  {p.cover_url ? (
+                    <img
+                      src={p.cover_url}
+                      alt={p.title}
+                      className="h-14 w-20 shrink-0 rounded-xl border border-blu-border object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-blu-warm text-[10px] font-bold text-blu-inkMuted">
+                      {p.media_count} photos
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-bold text-blu-ink">{p.title}</p>
+                    <p className="text-blu-inkSecondary">
+                      By {p.profile?.name || 'Professional'} · {p.trade || 'Skilled Trade'} ·{' '}
+                      {p.district || 'Sri Lanka'} · Moderation: <strong>{p.moderation_status}</strong>
+                    </p>
+                    {p.summary && <p className="mt-0.5 line-clamp-1 text-blu-inkMuted">{p.summary}</p>}
                   </div>
-                )}
-                <div>
-                  <p className="font-bold text-blu-ink">{p.title}</p>
-                  <p className="text-blu-inkSecondary">
-                    By {p.profile?.name || 'Professional'} · {p.trade || 'Skilled Trade'} ·{' '}
-                    {p.district || 'Sri Lanka'} · Moderation: <strong>{p.moderation_status}</strong>
-                  </p>
-                  {p.summary && <p className="mt-0.5 line-clamp-1 text-blu-inkMuted">{p.summary}</p>}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/projects/${p.slug}`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-electric"
+                  >
+                    View <ExternalLink className="h-3 w-3" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => (editingId === p.id ? setEditingId(null) : startEdit(p))}
+                    className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-ink hover:border-blu-ink"
+                  >
+                    <Edit3 className="h-3 w-3" /> Edit
+                  </button>
+                  {p.moderation_status !== 'hidden' ? (
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `proj-${p.id}`}
+                      onClick={() => moderateProject(p.id, 'hide')}
+                      className="rounded-full bg-amber-600 px-3 py-1.5 font-semibold text-white"
+                    >
+                      Hide
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `proj-${p.id}`}
+                      onClick={() => moderateProject(p.id, 'restore')}
+                      className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
+                    >
+                      Restore
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={mutatingKey === `proj-del-${p.id}`}
+                    onClick={() => deleteProject(p)}
+                    className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100"
+                  >
+                    <Trash2 className="h-3 w-3" /> Delete
+                  </button>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/projects/${p.slug}`}
-                  target="_blank"
-                  className="inline-flex items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3 py-1.5 font-semibold text-blu-electric"
+              {editingId === p.id && (
+                <form
+                  onSubmit={(e) => saveEdit(e, p.id)}
+                  className="mt-3 grid gap-3 rounded-xl border border-blu-border bg-blu-warm p-4 sm:grid-cols-3"
                 >
-                  View <ExternalLink className="h-3 w-3" />
-                </Link>
-                {p.moderation_status !== 'restricted' ? (
-                  <button
-                    type="button"
-                    disabled={mutatingKey === `proj-${p.id}`}
-                    onClick={() => moderateProject(p.id, 'restrict')}
-                    className="rounded-full bg-rose-600 px-3 py-1.5 font-semibold text-white"
-                  >
-                    Restrict
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={mutatingKey === `proj-${p.id}`}
-                    onClick={() => moderateProject(p.id, 'restore')}
-                    className="rounded-full bg-emerald-600 px-3 py-1.5 font-semibold text-white"
-                  >
-                    Restore
-                  </button>
-                )}
-              </div>
+                  <label className="block sm:col-span-2">
+                    <span className="font-semibold text-blu-ink">Project Title</span>
+                    <input
+                      type="text"
+                      required
+                      value={editProj.title}
+                      onChange={(e) => setEditProj((prev) => ({ ...prev, title: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-blu-ink">District</span>
+                    <input
+                      type="text"
+                      value={editProj.district}
+                      onChange={(e) => setEditProj((prev) => ({ ...prev, district: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="font-semibold text-blu-ink">Description</span>
+                    <textarea
+                      rows={2}
+                      value={editProj.description}
+                      onChange={(e) => setEditProj((prev) => ({ ...prev, description: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-blu-ink">Completed Year</span>
+                    <input
+                      type="number"
+                      min={1970}
+                      max={2035}
+                      value={editProj.completed_year}
+                      onChange={(e) => setEditProj((prev) => ({ ...prev, completed_year: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    />
+                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
+                    <label className="inline-flex items-center gap-2 font-semibold text-blu-ink">
+                      <input
+                        type="checkbox"
+                        checked={editProj.is_published}
+                        onChange={(e) => setEditProj((prev) => ({ ...prev, is_published: e.target.checked }))}
+                      />
+                      Published
+                    </label>
+                    <div className="flex gap-2">
+                      <button
+                        type="submit"
+                        disabled={mutatingKey === `proj-edit-${p.id}`}
+                        className="rounded-full bg-blu-electric px-4 py-1.5 font-semibold text-white"
+                      >
+                        Save Project
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 font-semibold text-blu-ink"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              )}
             </div>
           ))
         )}
@@ -917,6 +1377,14 @@ export function AdminAudiencePanel({
     });
   }
 
+  async function deleteContactMessage(id: number) {
+    if (typeof window !== 'undefined' && !window.confirm(`Delete contact message #${id}?`)) return;
+    await runMutation(`contact-del-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/contact-messages/${id}`, { method: 'DELETE' });
+      setFlash(`Contact message #${id} deleted.`);
+    });
+  }
+
   return (
     <div className="rounded-2xl border border-blu-border bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1015,6 +1483,14 @@ export function AdminAudiencePanel({
                       <CheckCircle2 className="h-3 w-3" /> Resolve
                     </button>
                   )}
+                  <button
+                    type="button"
+                    disabled={mutatingKey === `contact-del-${c.id}`}
+                    onClick={() => deleteContactMessage(c.id)}
+                    className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100"
+                  >
+                    <Trash2 className="h-3 w-3" /> Delete
+                  </button>
                 </div>
               </div>
             ))
@@ -1072,8 +1548,12 @@ export function AdminTaxonomyPanel({
   const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
   const [catTier, setCatTier] = useState('2');
+  const [editingCatId, setEditingCatId] = useState<number | null>(null);
+  const [editCat, setEditCat] = useState({ name_en: '', description_en: '', tier: '2' });
   const [skillName, setSkillName] = useState('');
   const [skillCatId, setSkillCatId] = useState('');
+  const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
+  const [editSkillName, setEditSkillName] = useState('');
 
   async function addCategory(e: React.FormEvent) {
     e.preventDefault();
@@ -1092,6 +1572,22 @@ export function AdminTaxonomyPanel({
     });
   }
 
+  async function saveCategoryEdit(e: React.FormEvent, id: number) {
+    e.preventDefault();
+    await runMutation(`tax-cat-edit-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/trade-categories/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name_en: editCat.name_en.trim(),
+          description_en: editCat.description_en.trim() || null,
+          tier: Number(editCat.tier),
+        }),
+      });
+      setFlash(`Trade category #${id} updated.`);
+      setEditingCatId(null);
+    });
+  }
+
   async function toggleCategory(c: AdminTradeCategoryRow) {
     const next = !Boolean(c.is_active);
     await runMutation(`tax-cat-${c.id}`, async () => {
@@ -1100,6 +1596,19 @@ export function AdminTaxonomyPanel({
         body: JSON.stringify({ is_active: next }),
       });
       setFlash(`Category "${c.name_en}" ${next ? 'activated' : 'hidden'}.`);
+    });
+  }
+
+  async function deleteCategory(c: AdminTradeCategoryRow) {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Delete trade category "${c.name_en}"? (Categories in use by profiles or jobs must be hidden instead.)`)
+    ) {
+      return;
+    }
+    await runMutation(`tax-cat-del-${c.id}`, async () => {
+      await apiFetch(`/api/v1/admin/trade-categories/${c.id}`, { method: 'DELETE' });
+      setFlash(`Trade category "${c.name_en}" deleted.`);
     });
   }
 
@@ -1118,6 +1627,18 @@ export function AdminTaxonomyPanel({
     });
   }
 
+  async function saveSkillEdit(id: number) {
+    if (!editSkillName.trim()) return;
+    await runMutation(`tax-skill-edit-${id}`, async () => {
+      await apiFetch(`/api/v1/admin/skills/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name_en: editSkillName.trim() }),
+      });
+      setFlash(`Skill #${id} renamed.`);
+      setEditingSkillId(null);
+    });
+  }
+
   async function toggleSkill(s: AdminSkillRow) {
     const next = !Boolean(s.is_active);
     await runMutation(`tax-skill-${s.id}`, async () => {
@@ -1126,6 +1647,16 @@ export function AdminTaxonomyPanel({
         body: JSON.stringify({ is_active: next }),
       });
       setFlash(`Skill "${s.name_en}" ${next ? 'enabled' : 'disabled'}.`);
+    });
+  }
+
+  async function deleteSkill(s: AdminSkillRow) {
+    if (typeof window !== 'undefined' && !window.confirm(`Delete skill "${s.name_en}" permanently?`)) {
+      return;
+    }
+    await runMutation(`tax-skill-del-${s.id}`, async () => {
+      await apiFetch(`/api/v1/admin/skills/${s.id}`, { method: 'DELETE' });
+      setFlash(`Skill "${s.name_en}" deleted.`);
     });
   }
 
@@ -1174,29 +1705,106 @@ export function AdminTaxonomyPanel({
           {categories.map((c) => {
             const active = Boolean(c.is_active);
             return (
-              <div key={c.id} className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <p className="font-bold text-blu-ink">
-                    {c.name_en}{' '}
-                    <span className="font-normal text-blu-inkSecondary">(Tier {c.tier})</span>
-                  </p>
-                  {c.description_en && (
-                    <p className="line-clamp-1 text-[11px] text-blu-inkMuted">{c.description_en}</p>
-                  )}
+              <div key={c.id} className="py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-blu-ink">
+                      {c.name_en}{' '}
+                      <span className="font-normal text-blu-inkSecondary">(Tier {c.tier})</span>
+                    </p>
+                    {c.description_en && (
+                      <p className="line-clamp-1 text-[11px] text-blu-inkMuted">{c.description_en}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (editingCatId === c.id) {
+                          setEditingCatId(null);
+                        } else {
+                          setEditingCatId(c.id);
+                          setEditCat({
+                            name_en: c.name_en,
+                            description_en: c.description_en || '',
+                            tier: String(c.tier),
+                          });
+                        }
+                      }}
+                      className="rounded-full border border-blu-borderStrong bg-white px-2.5 py-1 font-semibold text-blu-ink"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `tax-cat-${c.id}`}
+                      onClick={() => toggleCategory(c)}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${
+                        active
+                          ? 'bg-emerald-50 text-emerald-700 hover:bg-rose-50 hover:text-rose-700'
+                          : 'bg-rose-50 text-rose-700 hover:bg-emerald-50 hover:text-emerald-700'
+                      }`}
+                    >
+                      {active ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+                      {active ? 'Active' : 'Hidden'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `tax-cat-del-${c.id}`}
+                      onClick={() => deleteCategory(c)}
+                      className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 hover:bg-rose-100"
+                      aria-label={`Delete ${c.name_en}`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={mutatingKey === `tax-cat-${c.id}`}
-                  onClick={() => toggleCategory(c)}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${
-                    active
-                      ? 'bg-emerald-50 text-emerald-700 hover:bg-rose-50 hover:text-rose-700'
-                      : 'bg-rose-50 text-rose-700 hover:bg-emerald-50 hover:text-emerald-700'
-                  }`}
-                >
-                  {active ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
-                  {active ? 'Active' : 'Hidden'}
-                </button>
+                {editingCatId === c.id && (
+                  <form
+                    onSubmit={(e) => saveCategoryEdit(e, c.id)}
+                    className="mt-2 grid gap-2 rounded-xl bg-blu-warm p-3 sm:grid-cols-12"
+                  >
+                    <input
+                      type="text"
+                      required
+                      value={editCat.name_en}
+                      onChange={(e) => setEditCat((p) => ({ ...p, name_en: e.target.value }))}
+                      className="rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5 sm:col-span-5"
+                    />
+                    <input
+                      type="text"
+                      value={editCat.description_en}
+                      onChange={(e) => setEditCat((p) => ({ ...p, description_en: e.target.value }))}
+                      placeholder="Description"
+                      className="rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5 sm:col-span-5"
+                    />
+                    <select
+                      value={editCat.tier}
+                      onChange={(e) => setEditCat((p) => ({ ...p, tier: e.target.value }))}
+                      className="rounded-lg border border-blu-borderStrong bg-white px-2 py-1.5 sm:col-span-2"
+                    >
+                      <option value="1">T1</option>
+                      <option value="2">T2</option>
+                      <option value="3">T3</option>
+                    </select>
+                    <div className="flex gap-2 sm:col-span-12">
+                      <button
+                        type="submit"
+                        disabled={mutatingKey === `tax-cat-edit-${c.id}`}
+                        className="rounded-full bg-blu-electric px-3.5 py-1 font-semibold text-white"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingCatId(null)}
+                        className="rounded-full border border-blu-borderStrong bg-white px-3 py-1 font-semibold"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             );
           })}
@@ -1238,23 +1846,70 @@ export function AdminTaxonomyPanel({
           </button>
         </form>
 
-        <div className="mt-4 flex max-h-[460px] flex-wrap gap-1.5 overflow-y-auto">
+        <div className="mt-4 max-h-[460px] divide-y divide-blu-iceSubtle overflow-y-auto">
           {skills.map((s) => {
             const active = Boolean(s.is_active);
             return (
-              <button
-                key={s.id}
-                type="button"
-                disabled={mutatingKey === `tax-skill-${s.id}`}
-                onClick={() => toggleSkill(s)}
-                className={`rounded-full border px-3 py-1 font-semibold transition ${
-                  active
-                    ? 'border-blu-border bg-blu-warm text-blu-ink hover:border-rose-300'
-                    : 'border-rose-200 bg-rose-50 text-rose-600 line-through'
-                }`}
-              >
-                {s.name_en}
-              </button>
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                {editingSkillId === s.id ? (
+                  <div className="flex w-full items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={editSkillName}
+                      onChange={(e) => setEditSkillName(e.target.value)}
+                      className="flex-1 rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => saveSkillEdit(s.id)}
+                      className="rounded-full bg-blu-electric px-2.5 py-1 font-semibold text-white"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingSkillId(null)}
+                      className="rounded-full border border-blu-borderStrong px-2 py-1 font-semibold"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={mutatingKey === `tax-skill-${s.id}`}
+                      onClick={() => toggleSkill(s)}
+                      className={`text-left font-semibold ${
+                        active ? 'text-blu-ink' : 'text-rose-600 line-through'
+                      }`}
+                    >
+                      {s.name_en}
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingSkillId(s.id);
+                          setEditSkillName(s.name_en);
+                        }}
+                        className="rounded-full border border-blu-borderStrong bg-white px-2 py-0.5 text-[11px] font-semibold text-blu-ink"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        disabled={mutatingKey === `tax-skill-del-${s.id}`}
+                        onClick={() => deleteSkill(s)}
+                        className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
+                        aria-label={`Delete ${s.name_en}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             );
           })}
         </div>
@@ -1293,6 +1948,15 @@ export function AdminMatchRequestsPanel({
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [district, setDistrict] = useState('');
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editMatch, setEditMatch] = useState({
+    title: '',
+    description: '',
+    district: 'Colombo',
+    area: '',
+    urgency: 'this_week',
+    status: 'open',
+  });
 
   const load = useCallback(() => {
     const query = new URLSearchParams(Object.entries({ status, district }).filter(([, v]) => v));
@@ -1311,6 +1975,57 @@ export function AdminMatchRequestsPanel({
     };
   }, [status, district]);
   useEffect(load, [load]);
+
+  function startEdit(row: AdminMatchRow) {
+    setEditingId(row.id);
+    setEditMatch({
+      title: row.title,
+      description: row.description || '',
+      district: row.district || 'Colombo',
+      area: row.area || '',
+      urgency: row.urgency || 'this_week',
+      status: row.status || 'open',
+    });
+  }
+
+  async function saveMatchEdit(e: React.FormEvent, row: AdminMatchRow) {
+    e.preventDefault();
+    await runMutation(`match-edit-${row.id}`, async () => {
+      await apiFetch(`/api/v1/admin/match-requests/${row.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: editMatch.title.trim(),
+          description: editMatch.description.trim() || null,
+          district: editMatch.district,
+          area: editMatch.area.trim() || null,
+          urgency: editMatch.urgency,
+          status: editMatch.status,
+          reason: reviewNote.trim() || undefined,
+        }),
+      });
+      setFlash(`${row.reference_code} updated.`);
+      setEditingId(null);
+      load();
+    });
+  }
+
+  async function deleteMatch(row: AdminMatchRow) {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Permanently delete Blu Match request ${row.reference_code} ("${row.title}")?`)
+    ) {
+      return;
+    }
+    await runMutation(`match-del-${row.id}`, async () => {
+      await apiFetch(`/api/v1/admin/match-requests/${row.id}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ reason: reviewNote.trim() || undefined }),
+      });
+      setFlash(`${row.reference_code} permanently deleted.`);
+      if (editingId === row.id) setEditingId(null);
+      load();
+    });
+  }
 
   async function moderate(row: AdminMatchRow) {
     const hide = row.status !== 'moderated_hidden';
@@ -1355,33 +2070,143 @@ export function AdminMatchRequestsPanel({
         {rows?.map((row) => {
           const hidden = row.status === 'moderated_hidden';
           return (
-            <div key={row.id} className="flex flex-wrap items-center justify-between gap-4 py-3.5">
-              <div className="flex min-w-0 flex-1 basis-72 items-start gap-3">
-                {row.photo_url && (
-                  <img src={row.photo_url} alt="" className="h-14 w-20 shrink-0 rounded-xl border border-blu-border object-cover" />
-                )}
-                <div className="min-w-0">
-                  <p className="break-words font-bold text-blu-ink">{row.title}</p>
-                  <p className="text-blu-inkSecondary">
-                    {row.reference_code} · {row.trade_category?.name || 'Skilled Trade'} · {row.district} ·{' '}
-                    {row.matches_count}/{row.max_matches} matched ·{' '}
-                    <strong>{MATCH_STATUSES.find(([value]) => value === row.status)?.[1]}</strong>
-                    {row.is_expired && ' · Expired'}
-                  </p>
-                  <p className="text-blu-inkSecondary">
-                    {row.client_name} · {row.client_whatsapp} · {row.is_guest ? 'Guest' : 'Member'}
-                  </p>
-                  {row.description && <p className="mt-0.5 line-clamp-2 break-words text-blu-inkMuted">{row.description}</p>}
+            <div key={row.id} className="py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 flex-1 basis-72 items-start gap-3">
+                  {row.photo_url && (
+                    <img src={row.photo_url} alt="" className="h-14 w-20 shrink-0 rounded-xl border border-blu-border object-cover" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="break-words font-bold text-blu-ink">{row.title}</p>
+                    <p className="text-blu-inkSecondary">
+                      {row.reference_code} · {row.trade_category?.name || 'Skilled Trade'} · {row.district} ·{' '}
+                      {row.matches_count}/{row.max_matches} matched ·{' '}
+                      <strong>{MATCH_STATUSES.find(([value]) => value === row.status)?.[1]}</strong>
+                      {row.is_expired && ' · Expired'}
+                    </p>
+                    <p className="text-blu-inkSecondary">
+                      {row.client_name} · {row.client_whatsapp} · {row.is_guest ? 'Guest' : 'Member'}
+                    </p>
+                    {row.description && <p className="mt-0.5 line-clamp-2 break-words text-blu-inkMuted">{row.description}</p>}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => (editingId === row.id ? setEditingId(null) : startEdit(row))}
+                    className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-blu-borderStrong bg-white px-3.5 font-semibold text-blu-ink hover:border-blu-ink"
+                  >
+                    <Edit3 className="h-3 w-3" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={mutatingKey === `match-${row.id}`}
+                    onClick={() => moderate(row)}
+                    className={`min-h-[38px] rounded-full px-4 font-semibold text-white disabled:opacity-60 ${hidden ? 'bg-emerald-700' : 'bg-amber-600'}`}
+                  >
+                    {hidden ? 'Restore' : 'Hide'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={mutatingKey === `match-del-${row.id}`}
+                    onClick={() => deleteMatch(row)}
+                    className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3.5 font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3 w-3" /> Delete
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                disabled={mutatingKey === `match-${row.id}`}
-                onClick={() => moderate(row)}
-                className={`min-h-[44px] rounded-full px-5 font-semibold text-white disabled:opacity-60 ${hidden ? 'bg-emerald-700' : 'bg-rose-600'}`}
-              >
-                {hidden ? 'Restore' : 'Hide'}
-              </button>
+              {editingId === row.id && (
+                <form
+                  onSubmit={(e) => saveMatchEdit(e, row)}
+                  className="mt-3 grid gap-3 rounded-xl border border-blu-border bg-blu-warm p-4 sm:grid-cols-3"
+                >
+                  <label className="block sm:col-span-2">
+                    <span className="font-semibold text-blu-ink">Job Title</span>
+                    <input
+                      type="text"
+                      required
+                      value={editMatch.title}
+                      onChange={(e) => setEditMatch((p) => ({ ...p, title: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-blu-ink">District</span>
+                    <select
+                      value={editMatch.district}
+                      onChange={(e) => setEditMatch((p) => ({ ...p, district: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    >
+                      {SRI_LANKA_DISTRICTS_GEO.map((d) => (
+                        <option key={d.name} value={d.name}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-blu-ink">Area / Town</span>
+                    <input
+                      type="text"
+                      value={editMatch.area}
+                      onChange={(e) => setEditMatch((p) => ({ ...p, area: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-blu-ink">Urgency</span>
+                    <select
+                      value={editMatch.urgency}
+                      onChange={(e) => setEditMatch((p) => ({ ...p, urgency: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    >
+                      <option value="urgent">Urgent</option>
+                      <option value="this_week">This Week</option>
+                      <option value="flexible">Flexible</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold text-blu-ink">Status</span>
+                    <select
+                      value={editMatch.status}
+                      onChange={(e) => setEditMatch((p) => ({ ...p, status: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    >
+                      {MATCH_STATUSES.filter(([v]) => v !== '').map(([v, label]) => (
+                        <option key={v} value={v}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block sm:col-span-3">
+                    <span className="font-semibold text-blu-ink">Description</span>
+                    <textarea
+                      rows={2}
+                      value={editMatch.description}
+                      onChange={(e) => setEditMatch((p) => ({ ...p, description: e.target.value }))}
+                      className="mt-1 w-full rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5"
+                    />
+                  </label>
+                  <div className="flex gap-2 sm:col-span-3">
+                    <button
+                      type="submit"
+                      disabled={mutatingKey === `match-edit-${row.id}`}
+                      className="rounded-full bg-blu-electric px-4 py-1.5 font-semibold text-white"
+                    >
+                      Save Request
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 font-semibold text-blu-ink"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           );
         })}

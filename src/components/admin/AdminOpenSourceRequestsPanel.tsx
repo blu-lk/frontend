@@ -248,7 +248,8 @@ export function AdminOpenSourceRequestsPanel({
           {filtered.map((row) => {
             const draft = getDraft(row);
             const busy = savingId === row.id;
-            const waDigits = (row.requester_phone || '').replace(/[^\d]/g, '');
+            const rawDigits = (row.requester_phone || '').replace(/[^\d]/g, '');
+            const waDigits = /^0\d{9}$/.test(rawDigits) ? `94${rawDigits.slice(1)}` : rawDigits;
             return (
               <article
                 key={row.id}
