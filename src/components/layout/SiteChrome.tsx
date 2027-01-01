@@ -8,7 +8,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { MobileBottomNav } from './MobileBottomNav';
-import { LanguageSwitcher } from './LanguageSwitcher';
 import { BluLogo } from '@/components/brand/BluLogo';
 import { withNext } from '@/lib/safe-next';
 
@@ -69,7 +68,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             </Link>
 
             <div className="flex items-center gap-2.5 sm:gap-4">
-              <LanguageSwitcher />
               <Suspense fallback={<AuthSwitchLink next={null} />}>
                 <AuthSwitchLinkWithNext />
               </Suspense>

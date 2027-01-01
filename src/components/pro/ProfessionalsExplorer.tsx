@@ -484,19 +484,19 @@ export function ProfessionalsExplorer({
         </form>
 
         {/* Architectural Hairline Trade Tabs + Restrained Status Controls */}
-        <div className="flex flex-col justify-between gap-3 border-t border-[#ECEEF2] px-3.5 py-2.5 lg:flex-row lg:items-center">
+        <div className="flex flex-col justify-between gap-3 border-t border-blu-border px-3.5 py-3 lg:flex-row lg:items-center lg:py-2.5">
           {!lockedCategorySlug && priorityTrades.length > 0 ? (
             <div
               role="tablist"
               aria-label={tx('Filter by trade category')}
-              className="-mb-2.5 flex items-center gap-5 overflow-x-auto blu-no-scrollbar"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:-mb-2.5 lg:flex-nowrap lg:gap-5 lg:overflow-x-auto blu-no-scrollbar"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={category === ''}
                 onClick={() => setCategory('')}
-                className={`relative shrink-0 whitespace-nowrap pb-3 pt-1 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                className={`relative shrink-0 whitespace-nowrap pb-2.5 pt-1 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric lg:pb-3 ${
                   category === ''
                     ? 'border-b-2 border-blu-ink text-blu-ink'
                     : 'border-b-2 border-transparent text-blu-inkMuted hover:text-blu-ink'
@@ -513,7 +513,7 @@ export function ProfessionalsExplorer({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setCategory(t.slug)}
-                    className={`relative shrink-0 whitespace-nowrap pb-3 pt-1 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                    className={`relative shrink-0 whitespace-nowrap pb-2.5 pt-1 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric lg:pb-3 ${
                       active
                         ? 'border-b-2 border-blu-ink text-blu-ink'
                         : 'border-b-2 border-transparent text-blu-inkMuted hover:text-blu-ink'
@@ -529,7 +529,7 @@ export function ProfessionalsExplorer({
           )}
 
           {/* Crisp Monochrome Architectural Toggle Controls */}
-          <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto pb-0.5 blu-no-scrollbar lg:pb-0">
+          <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap lg:gap-1.5">
             <button
               type="button"
               onClick={() => setOpenToWork((v) => !v)}

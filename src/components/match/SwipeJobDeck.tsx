@@ -9,6 +9,7 @@ import { BluSelect } from '@/components/ui/BluSelect';
 import { Button, LinkButton } from '@/components/ui/Button';
 import { MatchCelebrationDrawer } from '@/components/match/MatchCelebrationDrawer';
 import { MatchJobCard } from '@/components/match/MatchJobCard';
+import { MatchSampleJobPreviewCard } from '@/components/showcase/SectionDemoPreviews';
 import type { TaxonomiesBootstrap } from '@/types/pro';
 import type { MatchJob, ProMatch } from '@/types/match';
 
@@ -304,18 +305,21 @@ export function SwipeJobDeck({ taxonomies, onPostJob }: { taxonomies: Taxonomies
           )}
 
           {preview ? (
-            <div className={`${jobs.length > 0 ? 'mt-6' : ''} rounded-panel border border-blu-border bg-white p-6 text-center shadow-sm`}>
-              <h2 className="type-title text-blu-ink">{tx('Want this kind of work?')}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-blu-inkSecondary">
-                {tx('Swipe right to get the client’s WhatsApp number and send your quote. Blu takes no commission.')}
-              </p>
-              <LinkButton
-                href={signedIn ? '/onboarding' : `/sign-in?next=${encodeURIComponent('/match?mode=swipe')}`}
-                className="mt-5 w-full !whitespace-normal text-center leading-snug"
-              >
-                {signedIn ? tx('Create Your Free Blu Profile to Match & Quote') : tx('Sign in or Create Your Free Blu Profile to Match & Quote')}
-              </LinkButton>
-            </div>
+            <>
+              {jobs.length === 0 && <MatchSampleJobPreviewCard />}
+              <div className={`${jobs.length > 0 ? 'mt-6' : ''} rounded-panel border border-blu-border bg-white p-6 text-center shadow-sm`}>
+                <h2 className="type-title text-blu-ink">{tx('Want this kind of work?')}</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-blu-inkSecondary">
+                  {tx('Swipe right to get the client’s WhatsApp number and send your quote. Blu takes no commission.')}
+                </p>
+                <LinkButton
+                  href={signedIn ? '/onboarding' : `/sign-in?next=${encodeURIComponent('/match?mode=swipe')}`}
+                  className="mt-5 w-full !whitespace-normal text-center leading-snug"
+                >
+                  {signedIn ? tx('Create Your Free Blu Profile to Match & Quote') : tx('Sign in or Create Your Free Blu Profile to Match & Quote')}
+                </LinkButton>
+              </div>
+            </>
           ) : jobs.length > 0 ? (
             <>
               <div className="sticky bottom-[calc(66px+env(safe-area-inset-bottom))] z-10 mt-3 grid grid-cols-2 gap-3 lg:bottom-5">

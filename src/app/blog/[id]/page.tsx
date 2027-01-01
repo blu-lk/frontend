@@ -258,13 +258,17 @@ export default async function BlogDetailPage({
             )}
 
             <div
-              className="max-w-[680px] text-[17.5px] leading-[1.85] text-blu-charcoal3 space-y-6
-                [&_h2]:!mt-11 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-[-0.025em] [&_h2]:text-blu-ink
-                [&_h3]:!mt-8 [&_h3]:scroll-mt-28 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-blu-ink
+              className="max-w-[680px] break-words text-[16.5px] leading-[1.82] text-blu-charcoal3 space-y-6 sm:text-[17.5px] sm:leading-[1.85]
+                [&_h2]:!mt-11 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-[-0.025em] [&_h2]:text-blu-ink
+                [&_h3]:!mt-8 [&_h3]:scroll-mt-28 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-blu-ink
                 [&_p]:text-blu-charcoal3
                 [&_ul]:list-disc [&_ul]:space-y-2.5 [&_ul]:pl-6
                 [&_ol]:list-decimal [&_ol]:space-y-2.5 [&_ol]:pl-6
-                [&_blockquote]:my-8 [&_blockquote]:border-l-2 [&_blockquote]:border-blu-electric [&_blockquote]:pl-6 [&_blockquote]:font-serif [&_blockquote]:text-2xl [&_blockquote]:italic [&_blockquote]:leading-snug [&_blockquote]:text-blu-ink
+                [&_blockquote]:my-8 [&_blockquote]:border-l-2 [&_blockquote]:border-blu-electric [&_blockquote]:bg-blu-ice/50 [&_blockquote]:py-3 [&_blockquote]:pl-5 [&_blockquote]:pr-4 [&_blockquote]:rounded-r-xl [&_blockquote]:text-base [&_blockquote]:font-medium [&_blockquote]:leading-relaxed [&_blockquote]:text-blu-ink
+                [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:rounded-xl [&_table]:border [&_table]:border-blu-border [&_table]:text-sm
+                [&_thead]:bg-blu-ice
+                [&_th]:whitespace-nowrap [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-blu-ink
+                [&_td]:border-t [&_td]:border-blu-border [&_td]:px-3.5 [&_td]:py-2.5 [&_td]:align-top [&_td]:text-blu-inkSecondary
                 [&_a]:font-semibold [&_a]:text-blu-electric [&_a]:underline [&_a]:underline-offset-4"
               dangerouslySetInnerHTML={{ __html: processedHtml }}
             />

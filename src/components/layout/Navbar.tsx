@@ -8,7 +8,6 @@ import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
 import { BLU_FEATURES } from '@/lib/features';
 import { useLocale } from '@/lib/i18n';
 import { BluLogo } from '@/components/brand/BluLogo';
-import { LanguageSwitcher } from './LanguageSwitcher';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -132,7 +131,6 @@ export function Navbar() {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
-          <LanguageSwitcher dark={isDarkHero} />
           {!loading && user ? (
             <>
               <Link
@@ -219,9 +217,6 @@ export function Navbar() {
               : 'border-blu-border bg-blu-surface text-blu-ink'
           }`}
         >
-          <div className="mb-4">
-            <LanguageSwitcher dark={isDarkHero} fullNames />
-          </div>
           <div
             className={`flex flex-col divide-y ${
               isDarkHero ? 'divide-white/[0.08]' : 'divide-blu-border'

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { apiFetch } from '@/lib/api';
 import { getT } from '@/lib/i18n-server';
 import { MatchWorkspace } from '@/components/match/MatchWorkspace';
+import { MatchStepsAndSupportSection } from '@/components/showcase/SectionDemoPreviews';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { TaxonomiesBootstrap } from '@/types/pro';
 
@@ -132,52 +133,32 @@ export default async function MatchPage() {
         </div>
       </section>
 
-      <div className="blu-container pt-6 sm:pt-8">
-        <div>
-          <Suspense fallback={<div className="min-h-[560px]" />}>
+      <div className="blu-container pt-6 sm:pt-8 space-y-10">
+        {/* TOP: 3-Step Guide & How BLU Supports Clients and Tradespeople */}
+        <MatchStepsAndSupportSection />
+
+        {/* INTERACTIVE WORKSPACE */}
+        <section id="match-workspace" className="scroll-mt-24 border-t border-blu-border pt-8">
+          <div className="mb-5 text-center">
+            <p className="blu-eyebrow">{tx('Interactive BLU Match Workspace')}</p>
+            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink sm:text-3xl">
+              {tx('Post a Job in 30 Seconds or Swipe Open Requests')}
+            </h2>
+          </div>
+          <Suspense fallback={<div className="min-h-[420px]" />}>
             <MatchWorkspace taxonomies={taxonomies} />
           </Suspense>
-        </div>
+        </section>
 
-        {/* Server-rendered AEO HowTo & FAQ Section */}
-        <section className="blu-match-faq mt-14 rounded-panel border border-blu-border bg-white p-6 sm:p-8">
-          <p className="blu-eyebrow">{tx('How BLU Match Works')}</p>
+        {/* Server-rendered AEO FAQ Section */}
+        <section className="blu-match-faq rounded-panel border border-blu-border bg-white p-6 shadow-sm sm:p-8">
+          <p className="blu-eyebrow">{tx('BLU Match Quick Answers')}</p>
           <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
-            {tx('3 Steps to Hire a Skilled Tradesperson Without Commission')}
+            {tx('Frequently Asked Questions About BLU Match')}
           </h2>
-          <ol className="mt-5 grid gap-4 md:grid-cols-3">
-            <li className="rounded-card border border-blu-border bg-blu-warm/60 p-5">
-              <span className="font-mono text-xs font-bold text-blu-electric">01</span>
-              <h3 className="mt-1.5 font-display text-base font-bold text-blu-ink">
-                {tx('Post your job in 30 seconds')}
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">
-                {tx('Select the trade category, Sri Lankan district, approximate budget, and optional job photo.')}
-              </p>
-            </li>
-            <li className="rounded-card border border-blu-border bg-blu-warm/60 p-5">
-              <span className="font-mono text-xs font-bold text-blu-electric">02</span>
-              <h3 className="mt-1.5 font-display text-base font-bold text-blu-ink">
-                {tx('Up to 5 BLU professionals match')}
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">
-                {tx('Nearby tradespeople review your job card and accept if they are available and qualified.')}
-              </p>
-            </li>
-            <li className="rounded-card border border-blu-border bg-blu-warm/60 p-5">
-              <span className="font-mono text-xs font-bold text-blu-electric">03</span>
-              <h3 className="mt-1.5 font-display text-base font-bold text-blu-ink">
-                {tx('Quote on WhatsApp & get signed warranty')}
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">
-                {tx('Compare verified credentials and portfolios, agree directly on WhatsApp, and receive a signed warranty certificate PDF.')}
-              </p>
-            </li>
-          </ol>
-
-          <dl className="mt-8 grid gap-5 border-t border-blu-border pt-7 md:grid-cols-3">
+          <dl className="mt-5 grid gap-5 md:grid-cols-3">
             {MATCH_FAQS.map((item) => (
-              <div key={item.q}>
+              <div key={item.q} className="rounded-card border border-blu-border/80 bg-blu-warm/50 p-5">
                 <dt className="font-display text-sm font-bold text-blu-ink">{tx(item.q)}</dt>
                 <dd className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">{tx(item.a)}</dd>
               </div>

@@ -13,7 +13,6 @@ import {
   X,
 } from 'lucide-react';
 import type { BluUser } from '@/types/blu';
-import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 
 export interface DashboardNavItem {
   id: string;
@@ -53,7 +52,6 @@ export function DashboardShell({
   onSelect,
   onLogout,
   topAction,
-  showLanguage = true,
   footerLinks = [
     { label: 'Discover Professionals', href: '/professionals' },
     { label: 'Blu Trade Toolkit', href: '/tools' },
@@ -166,11 +164,6 @@ export function DashboardShell({
 
       {/* Bottom Quick Destinations + User Sign Out */}
       <div className="border-t border-blu-charcoal3 p-4 space-y-3">
-        {showLanguage && (
-          <div className="sm:hidden">
-            <LanguageSwitcher dark />
-          </div>
-        )}
         <div className="space-y-1">
           {footerLinks.map((lnk) =>
             lnk.external ? (
@@ -269,11 +262,6 @@ export function DashboardShell({
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3 whitespace-nowrap">
-            {showLanguage && (
-              <div className="hidden sm:block">
-                <LanguageSwitcher />
-              </div>
-            )}
             {topAction}
             <button
               type="button"

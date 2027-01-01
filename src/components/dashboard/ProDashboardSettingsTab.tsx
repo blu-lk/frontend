@@ -3,10 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Globe, Lock, ShieldAlert } from 'lucide-react';
+import { Eye, EyeOff, Lock, ShieldAlert } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import type { ProfessionalProfileDetail } from '@/types/pro';
 
 export function ProDashboardSettingsTab({
@@ -290,14 +289,6 @@ export function ProDashboardSettingsTab({
           </button>
         </div>
       )}
-
-      <div className="rounded-2xl border border-blu-border bg-white p-6">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-blu-ink">
-          <Globe className="h-4 w-4 text-blu-electric" />
-          {tx('Language')}
-        </h2>
-        <LanguageSwitcher fullNames />
-      </div>
 
       {/* Password Rotation */}
       <form

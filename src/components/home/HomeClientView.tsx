@@ -252,8 +252,8 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
             </Link>
           </div>
 
-          {/* Architectural Underline Trade Tabs */}
-          <div className="mt-8 flex items-center gap-6 overflow-x-auto border-b border-blu-border blu-no-scrollbar">
+          {/* Architectural Trade Filter Pills (wraps cleanly on mobile, hairline underline on lg+) */}
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-blu-border pb-2 lg:flex-nowrap lg:gap-6 lg:pb-0">
             <button
               type="button"
               onClick={() => setActiveTradeFilter('')}
@@ -703,7 +703,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
               </Link>
             </div>
 
-            <div className="mt-6 flex gap-2.5 overflow-x-auto pb-1 blu-no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <div className="mt-6 flex flex-wrap gap-2.5">
               {CURATED_TOOLKIT.map((tool) => (
                 <Link
                   key={tool.href}
