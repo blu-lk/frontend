@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getT } from '@/lib/i18n-server';
 import { apiFetch } from '@/lib/api';
 import { ProfessionalsExplorer } from '@/components/pro/ProfessionalsExplorer';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
@@ -7,6 +8,21 @@ import { SriLankaDirectoryIndex } from '@/components/seo/SriLankaDirectoryIndex'
 import type { ProfessionalSummary, TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
+
+const PROFESSIONALS_FAQS = [
+  {
+    q: 'How does BLU verify skilled technicians in Sri Lanka?',
+    a: 'BLU clearly separates Identity Verified (private Sri Lankan NIC and live selfie review), Qualification Verified (NVQ Levels 1-7, NAITA, TVEC, CGTTI, or VTA certificate review), and Verified Employer Affiliations from self-declared profile items.',
+  },
+  {
+    q: 'Can I filter Sri Lankan technicians who are Open to Work?',
+    a: 'Yes. Use the Open to Work toggle on the BLU Professional Directory to filter consenting professionals across all 25 districts by trade, NVQ level, and experience, then sort by Most Experienced or Most Complete before contacting them directly.',
+  },
+  {
+    q: 'Does BLU charge workers or customers a commission?',
+    a: 'No. Creating a BLU Profile, publishing completed work portfolios, sharing a digital BLU Card, and discovering or contacting skilled technicians directly on BLU are completely free with zero booking commission.',
+  },
+];
 
 const professionalsJsonLd = {
   '@context': 'https://schema.org',
@@ -17,6 +33,11 @@ const professionalsJsonLd = {
       url: `${SITE_URL}/professionals`,
       description:
         'Search electricians, HVAC technicians, solar specialists, plumbers, mechanics, welders, and NVQ vocational graduates across all 25 districts of Sri Lanka.',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '.blu-pros-faq'],
+      },
     },
     {
       '@type': 'BreadcrumbList',
@@ -27,24 +48,11 @@ const professionalsJsonLd = {
     },
     {
       '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'How does Blu verify skilled technicians in Sri Lanka?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Blu separates Identity Verification (NIC and selfie review), Qualification Verification (NVQ Levels 1-7, NAITA, TVEC, CGTTI, or VTA certificates), and Verified Employer Affiliations clearly from self-declared profile items.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Can I filter Sri Lankan technicians who are Open to Work?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. Use the Open to Work toggle on the Blu Professional Directory to filter consenting professionals across all 25 districts by trade, NVQ level, experience, and sort by Most Experienced or Most Complete.',
-          },
-        },
-      ],
+      mainEntity: PROFESSIONALS_FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
     },
   ],
 };
@@ -56,6 +64,19 @@ export const metadata: Metadata = {
   description:
     'Search electricians, HVAC technicians, solar specialists, plumbers, mechanics, welders, and NVQ vocational graduates across all 25 districts of Sri Lanka.',
   alternates: { canonical: '/professionals' },
+  openGraph: {
+    type: 'website',
+    url: `${SITE_URL}/professionals`,
+    title: 'Discover Skilled Professionals in Sri Lanka | BLU',
+    description:
+      'Search electricians, HVAC technicians, solar specialists, plumbers, mechanics, welders, and NVQ vocational graduates across all 25 districts of Sri Lanka.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Discover Skilled Professionals in Sri Lanka | BLU',
+    description:
+      'Search electricians, HVAC technicians, solar specialists, plumbers, mechanics, welders, and NVQ graduates across all 25 districts of Sri Lanka.',
+  },
 };
 
 export default async function ProfessionalsDirectoryPage({
@@ -63,6 +84,7 @@ export default async function ProfessionalsDirectoryPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const tx = await getT();
   const sp = await searchParams;
   const q = typeof sp.q === 'string' ? sp.q : '';
   const category = typeof sp.category === 'string' ? sp.category : '';
@@ -121,6 +143,22 @@ export default async function ProfessionalsDirectoryPage({
           taxonomies={taxonomies}
           initialFilters={{ q, category, district, skill, nvq_level: nvq, verified }}
         />
+
+        <section className="blu-pros-faq mt-12 rounded-panel border border-blu-border bg-white p-6 sm:p-8">
+          <p className="blu-eyebrow">{tx('Directory Answers')}</p>
+          <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
+            {tx('Finding Skilled Workers & Technicians on BLU')}
+          </h2>
+          <dl className="mt-5 grid gap-5 md:grid-cols-3">
+            {PROFESSIONALS_FAQS.map((item) => (
+              <div key={item.q} className="rounded-card border border-blu-border/80 bg-blu-warm/50 p-5">
+                <dt className="font-display text-sm font-bold text-blu-ink">{tx(item.q)}</dt>
+                <dd className="mt-2 text-xs leading-relaxed text-blu-inkSecondary">{tx(item.a)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         <SriLankaDirectoryIndex mode="professionals" />
       </div>
     </div>

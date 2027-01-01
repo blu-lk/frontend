@@ -48,16 +48,20 @@ const DEFAULT_PRIORITY_TRADES = [
 
 const CURATED_TOOLKIT = [
   { href: '/tools/warranty', label: 'Signed Warranty Certificate' },
-  { href: '/tools/handover', label: 'Site Handover Checklist' },
+  { href: '/tools/studio', label: 'Before & After Studio' },
   { href: '/tools/business', label: 'LKR Invoices & Quotes' },
+  { href: '/tools/warranty', label: 'Signed Job Warranty' },
+  { href: '/tools/crew', label: 'Crew Wages & Profit' },
+  { href: '/tools/hvac', label: 'AC BTU & Pipe Sizer' },
+  { href: '/tools/plumbing', label: 'Plumbing & Pump Sizer' },
   { href: '/tools/wire-sizing', label: 'Wire Gauge & MCB Sizer' },
   { href: '/tools/solar', label: 'Solar PV & CEB Sizer' },
-  { href: '/hardware', label: 'Hardware Near Me' },
   { href: '/tools/estimate', label: '16 Trade Estimators' },
-  { href: '/tools/studio', label: 'Before & After Studio' },
-  { href: '/tools/sign', label: 'Visual PDF Signer' },
+  { href: '/tools/handover', label: 'Site Handover Checklist' },
   { href: '/tools/electricity', label: 'CEB Power & AC Calculator' },
+  { href: '/tools/sign', label: 'Visual PDF Signer' },
   { href: '/tools/qr', label: 'QR Code Studio' },
+  { href: '/hardware', label: 'Hardware Near Me' },
 ];
 
 function formatEmploymentType(type: string): string {
@@ -799,7 +803,11 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
             {[
               {
                 q: tx('What is BLU Sri Lanka?'),
-                a: tx('BLU (blu.lk), operated by Blu Innovations (Private) Limited in Colombo, is Sri Lanka\'s professional network, visual portfolio platform, domestic career hub, approved hardware supplier directory, and free 16-tool trade suite built for electricians, HVAC technicians, solar installers, plumbers, mechanics, contractors, and NVQ graduates.'),
+                a: tx('BLU (blu.lk), operated by Blu Innovations (Private) Limited in Colombo, is Sri Lanka\'s professional network, visual portfolio platform, commission-free job matcher (BLU Match), domestic career hub, approved hardware supplier directory, and free 19-tool trade suite built for electricians, HVAC technicians, solar installers, plumbers, mechanics, contractors, and NVQ graduates.'),
+              },
+              {
+                q: tx('How does BLU Match connect homeowners and businesses with tradespeople?'),
+                a: tx('On BLU Match (blu.lk/match), homeowners and businesses post a repair or installation job in 30 seconds with a photo, district, and budget. Up to 5 skilled professionals match and quote directly on WhatsApp with zero commission and optional signed warranty PDFs.'),
               },
               {
                 q: tx('How does BLU verify technician identity and NVQ qualifications?'),
@@ -811,15 +819,11 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
               },
               {
                 q: tx('Are BLU\'s trade calculators and hardware directory free to use?'),
-                a: tx('Yes. All 16 browser-native utilities in the BLU Trade Toolkit (including the BS 7671 Wire Gauge & MCB Sizer, Sri Lanka Solar PV & CEB Net-Metering Sizer, LKR Invoice Builder, and Signed Warranty Certificate) plus the 25-district Hardware Directory are free with no worker fees.'),
+                a: tx('Yes. All 19 browser-native utilities in the BLU Trade Toolkit (including the Before & After Studio, BS 7671 Wire Gauge & MCB Sizer, AC BTU & Pipe Sizer, Plumbing Pump Sizer, Crew Wage Tracker, Solar PV Sizer, LKR Invoice Builder, and Signed Warranty Certificate) plus the 25-district Hardware Directory are free with no worker fees.'),
               },
               {
-                q: tx('How can Sri Lankan employers and MEP contractors hire on BLU?'),
-                a: tx('Engineering companies, solar EPCs, workshops, and contractors register a Company Page on BLU, complete business registration verification, publish domestic full-time, contract, or apprenticeship vacancies, verify employee affiliations, and filter consenting NVQ-qualified technicians across all 25 districts.'),
-              },
-              {
-                q: tx('Does BLU cover all 25 districts of Sri Lanka?'),
-                a: tx('Yes. Skilled worker profiles, domestic job vacancies, company directories, and approved hardware store listings on BLU cover all 25 Sri Lankan districts from Colombo, Gampaha, and Kalutara to Kandy, Galle, Kurunegala, Matara, Jaffna, and Batticaloa.'),
+                q: tx('How can Sri Lankan employers hire across all 25 districts on BLU?'),
+                a: tx('Engineering companies, solar EPCs, workshops, and contractors register a Company Page on BLU, complete business registration verification, publish domestic full-time, contract, or apprenticeship roles, verify employee affiliations, and filter NVQ-qualified technicians across all 25 districts from Colombo and Kandy to Galle, Jaffna, and Batticaloa.'),
               },
             ].map((item) => (
               <div

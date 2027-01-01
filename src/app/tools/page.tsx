@@ -214,6 +214,37 @@ export default function TradeToolkitHubPage() {
             </div>
           </section>
         )}
+
+        {/* Visible AEO FAQ Section matching ToolsLayout FAQPage JSON-LD 1:1 */}
+        <section className="blu-tools-faq mt-14 rounded-2xl border border-blu-border bg-blu-warm/70 p-6 sm:p-8">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blu-electric">
+            {tx('Toolkit Quick Answers')}
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
+            {tx('Frequently Asked Questions About BLU Trade Tools')}
+          </h2>
+          <dl className="mt-5 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                q: tx('Are all 19 BLU Trade Toolkit calculators free to use on mobile phones?'),
+                a: tx('Yes. Every calculator, Before & After photo studio, LKR quotation generator, crew wage ledger, and PDF signer in the BLU Trade Toolkit runs free directly inside your phone or desktop browser with no mandatory paywall.'),
+              },
+              {
+                q: tx('Do the calculators support Sri Lankan units like LKR, 100 cu.ft cubes, and CEB tariffs?'),
+                a: tx('Yes. BLU calculators are calibrated specifically for Sri Lanka: LKR pricing, CEB domestic electricity slabs and net metering, 230V/400V BS 7671 cable tables, 100 cu.ft sand and metal cubes, 50kg cement bags, Sri Lankan perches, and tropical AC BTU cooling loads.'),
+              },
+              {
+                q: tx('Are my site photos, PDFs, and crew wage sheets kept private?'),
+                a: tx('Yes. All PDF signing, photo comparisons, image optimization, and wage calculations run locally inside your browser memory without uploading sensitive files unless you explicitly choose Cloud Save while signed in.'),
+              },
+            ].map((item) => (
+              <div key={item.q} className="rounded-xl border border-blu-border bg-white p-5">
+                <dt className="font-display text-sm font-bold text-blu-ink">{item.q}</dt>
+                <dd className="mt-2 text-xs leading-relaxed text-blu-inkSecondary">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
     </div>
   );

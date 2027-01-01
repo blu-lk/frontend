@@ -134,12 +134,16 @@ export default async function BlogDetailPage({
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    mainEntityOfPage: `${siteUrl}/blog/${blog.id}`,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `${siteUrl}/blog/${blog.id}` },
+    isPartOf: { '@id': `${siteUrl}/#website` },
+    inLanguage: locale === 'si' ? 'si-LK' : locale === 'ta' ? 'ta-LK' : 'en-LK',
+    articleSection: topic.label,
     description: previewOf(blog),
     headline: blog.title,
     image: new URL(cover.src, siteUrl).href,
-    author: { '@type': 'Organization', name: author || 'Blu' },
+    author: { '@type': 'Organization', name: author || 'BLU Editorial', url: siteUrl },
     publisher: {
+      '@id': `${siteUrl}/#organization`,
       '@type': 'Organization',
       name: 'Blu Innovations (Private) Limited',
       url: siteUrl,
@@ -151,6 +155,11 @@ export default async function BlogDetailPage({
       },
     },
     datePublished: blog.created_at || new Date().toISOString(),
+    dateModified: blog.created_at || new Date().toISOString(),
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', '.blu-quick-answer'],
+    },
   };
 
   return (
@@ -217,7 +226,7 @@ export default async function BlogDetailPage({
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-8">
             {answer && (
-              <div className="mb-8 max-w-[680px] rounded-2xl border border-blu-borderStrong bg-blu-ice p-5 sm:p-6">
+              <div className="blu-quick-answer mb-8 max-w-[680px] rounded-2xl border border-blu-borderStrong bg-blu-ice p-5 sm:p-6">
                 <p className="flex items-center gap-2 text-sm font-semibold text-blu-electric">
                   <Lightbulb className="h-4 w-4" aria-hidden="true" />
                   {tx('Quick answer')}

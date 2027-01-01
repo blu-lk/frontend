@@ -77,7 +77,12 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       url: `${SITE_URL}/company/${c.slug}`,
-      title: `${c.name} | Blu`,
+      title: `${c.name} | BLU`,
+      description: c.tagline || `${c.industry || 'Skilled Trade Employer'} · ${c.district || 'Sri Lanka'}`,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${c.name} | BLU`,
       description: c.tagline || `${c.industry || 'Skilled Trade Employer'} · ${c.district || 'Sri Lanka'}`,
     },
   };
@@ -98,21 +103,41 @@ export default async function PublicCompanyProfilePage({
 
   const { company, is_following, open_opportunities, verified_affiliations } = data;
 
+  const companyUrl = `${SITE_URL}/company/${company.slug}`;
   const orgSchema = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: company.name,
-    url: `${SITE_URL}/company/${company.slug}`,
-    description: company.description || company.tagline,
-    logo: company.logo_url || undefined,
-    sameAs: company.website ? [company.website] : undefined,
-    address: company.district
-      ? {
-          '@type': 'PostalAddress',
-          addressRegion: company.district,
-          addressCountry: 'LK',
-        }
-      : undefined,
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        url: companyUrl,
+        name: `${company.name} | BLU Sri Lanka`,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        mainEntity: {
+          '@type': 'Organization',
+          name: company.name,
+          url: companyUrl,
+          description: company.description || company.tagline,
+          logo: company.logo_url || undefined,
+          sameAs: company.website ? [company.website] : undefined,
+          areaServed: { '@type': 'Country', name: 'Sri Lanka' },
+          address: company.district
+            ? {
+                '@type': 'PostalAddress',
+                addressRegion: company.district,
+                addressCountry: 'LK',
+              }
+            : undefined,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Companies', item: `${SITE_URL}/companies` },
+          { '@type': 'ListItem', position: 3, name: company.name, item: companyUrl },
+        ],
+      },
+    ],
   };
 
   return (

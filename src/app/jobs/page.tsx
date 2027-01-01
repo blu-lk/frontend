@@ -11,6 +11,21 @@ import type { JobOpportunityItem, TaxonomiesBootstrap } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
 
+const JOBS_FAQS = [
+  {
+    q: 'How do technicians apply for jobs on BLU Careers?',
+    a: 'Technicians apply in one tap using their existing BLU Professional Profile. BLU captures an immutable application snapshot of their chosen experience, NVQ qualifications, and portfolio projects while keeping private NIC scans strictly protected.',
+  },
+  {
+    q: 'What types of skilled trade jobs are listed on BLU?',
+    a: 'BLU lists domestic Sri Lankan full-time employment, fixed-term contracts, technical apprenticeships, and vocational internships across Electrical, HVAC, Solar PV, Plumbing, Automotive, Welding, Carpentry, Masonry, and Facility Maintenance.',
+  },
+  {
+    q: 'Does BLU list overseas or foreign agency jobs?',
+    a: 'No. BLU focuses strictly on domestic Sri Lankan employment and verified local employers. Overseas job listings remain disabled to protect workers from unlicensed recruitment agencies.',
+  },
+];
+
 const jobsDirectoryJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -20,6 +35,11 @@ const jobsDirectoryJsonLd = {
       url: `${SITE_URL}/jobs`,
       description:
         'Full-time employment, fixed-term contracts, technical apprenticeships, and vocational placements for electricians, HVAC technicians, solar installers, plumbers, and NVQ graduates across Sri Lanka.',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '.blu-jobs-faq'],
+      },
     },
     {
       '@type': 'BreadcrumbList',
@@ -30,16 +50,11 @@ const jobsDirectoryJsonLd = {
     },
     {
       '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'How do technicians apply for jobs on Blu Careers?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Technicians apply in one tap using their existing Blu Professional Profile. Blu captures an immutable application snapshot of their chosen experience, NVQ qualifications, and portfolio projects while keeping private NIC scans strictly protected.',
-          },
-        },
-      ],
+      mainEntity: JOBS_FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
     },
   ],
 };
@@ -51,6 +66,19 @@ export const metadata: Metadata = {
   description:
     'Discover full-time, contract, and apprenticeship roles for electricians, HVAC technicians, solar installers, plumbers, mechanics, and NVQ graduates across Sri Lanka.',
   alternates: { canonical: '/jobs' },
+  openGraph: {
+    type: 'website',
+    url: `${SITE_URL}/jobs`,
+    title: 'Skilled Trade Opportunities & Careers in Sri Lanka | BLU',
+    description:
+      'Discover full-time, contract, and apprenticeship roles for electricians, HVAC technicians, solar installers, plumbers, mechanics, and NVQ graduates across Sri Lanka.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Skilled Trade Careers in Sri Lanka | BLU',
+    description:
+      'Domestic full-time, contract, and apprenticeship vacancies for skilled technicians and NVQ graduates across Sri Lanka.',
+  },
 };
 
 export default async function JobsDirectoryPage({
@@ -140,6 +168,22 @@ export default async function JobsDirectoryPage({
             verified_company_only: sp.verified_company_only === '1',
           }}
         />
+
+        <section className="blu-jobs-faq mt-12 rounded-panel border border-blu-border bg-white p-6 sm:p-8">
+          <p className="blu-eyebrow">{tx('Careers Quick Answers')}</p>
+          <h2 className="mt-1.5 font-display text-2xl font-extrabold text-blu-ink">
+            {tx('Applying for Skilled Trade Jobs in Sri Lanka')}
+          </h2>
+          <dl className="mt-5 grid gap-5 md:grid-cols-3">
+            {JOBS_FAQS.map((item) => (
+              <div key={item.q} className="rounded-card border border-blu-border/80 bg-blu-warm/50 p-5">
+                <dt className="font-display text-sm font-bold text-blu-ink">{tx(item.q)}</dt>
+                <dd className="mt-2 text-xs leading-relaxed text-blu-inkSecondary">{tx(item.a)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         <SriLankaDirectoryIndex mode="jobs" />
       </div>
     </div>
