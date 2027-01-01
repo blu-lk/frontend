@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api';
 import { CompaniesFilterBar } from '@/components/careers/CompaniesFilterBar';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { CompaniesBenefitsAndDemoSection } from '@/components/showcase/SectionDemoPreviews';
 import type { CompanySummary } from '@/types/pro';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://blu.lk').replace(/\/$/, '');
@@ -225,6 +226,8 @@ export default async function CompaniesDirectoryPage({
             ))}
           </div>
         )}
+
+        <CompaniesBenefitsAndDemoSection hasLiveCompanies={companies.length > 0} />
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { apiFetch, resolveMediaUrl } from '@/lib/api';
 import { JOURNAL_TOPICS, toJournalItem } from '@/lib/journal';
 import { JournalExplorer } from '@/components/blog/JournalExplorer';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { WorkerBlogsDemoPreviewSection } from '@/components/showcase/SectionDemoPreviews';
 import type { BluBlog } from '@/types/blu';
 import type { WorkPostPage } from '@/types/pro';
 
@@ -140,10 +141,8 @@ export default async function BlogListPage({ searchParams }: { searchParams: Pro
 
       <div className="blu-container py-6 lg:py-10">
         {blogs.length > 0 && <JournalExplorer items={blogs.map(toJournalItem)} initialTopic={initialTopic} />}
-        {workerSection}
-        {!blogs.length && !workerSection && (
-          <div className="py-20 text-center text-sm text-blu-inkMuted">{tx('No stories published yet.')}</div>
-        )}
+        {workerSection || (blogs.length > 0 && !before ? <WorkerBlogsDemoPreviewSection /> : null)}
+        {!blogs.length && !workerSection && <WorkerBlogsDemoPreviewSection isEditorialFallback />}
       </div>
     </div>
   );

@@ -197,8 +197,8 @@ export function DashboardShell({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-blu-charcoal3 bg-[#181B22] p-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="space-y-2.5 rounded-xl border border-blu-charcoal3 bg-[#181B22] p-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blu-electric text-xs font-bold text-white">
               {initials}
             </div>
@@ -211,12 +211,14 @@ export function DashboardShell({
           </div>
           <button
             type="button"
-            onClick={() => onLogout()}
-            title={tx('Sign out')}
-            aria-label={tx('Sign out')}
-            className="rounded-lg p-1.5 text-blu-darkMuted transition hover:bg-rose-500/15 hover:text-rose-400"
+            onClick={() => {
+              setMobileOpen(false);
+              onLogout();
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-blu-iceInk transition-colors hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-200"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{tx('Sign out')}</span>
           </button>
         </div>
       </div>
@@ -266,13 +268,21 @@ export function DashboardShell({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3 whitespace-nowrap">
             {showLanguage && (
               <div className="hidden sm:block">
                 <LanguageSwitcher />
               </div>
             )}
             {topAction}
+            <button
+              type="button"
+              onClick={() => onLogout()}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 text-xs font-semibold text-blu-inkSecondary transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{tx('Sign out')}</span>
+            </button>
           </div>
         </header>
 

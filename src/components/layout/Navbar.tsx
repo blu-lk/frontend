@@ -23,16 +23,16 @@ export function Navbar() {
     pathname === '/jobs' ||
     pathname === '/companies' ||
     pathname === '/hardware' ||
-    pathname === '/open-source' ||
     (pathname.startsWith('/jobs/') &&
       !pathname.startsWith('/jobs/category/') &&
       !pathname.startsWith('/jobs/location/'));
 
-  // Sinhala and Tamil labels are longer, so secondary links move into the menu until they fit.
-  const utilityClass = { en: '', si: 'hidden xl:inline-block', ta: 'hidden' }[locale];
-  // Contact is also in the footer, so it gives way first when the bar gets tight.
+  // Keep secondary utility links tucked into the menu drawer until xl (1280px+) so
+  // Hardware and Journal never collide with the language switcher on smaller laptops.
+  const utilityClass = { en: 'hidden xl:inline-block', si: 'hidden 2xl:inline-block', ta: 'hidden' }[locale];
+  // Contact is also in the footer and menu drawer, so it joins the bar at 2xl.
   const contactClass = locale === 'ta' ? 'hidden' : 'hidden 2xl:inline-block';
-  const menuHiddenFrom = { en: 'lg:hidden', si: 'xl:hidden', ta: '' }[locale];
+  const menuHiddenFrom = { en: 'xl:hidden', si: '2xl:hidden', ta: '' }[locale];
 
   const primaryNavLinks = [
     { href: '/professionals', label: dict.nav.professionals },
@@ -48,7 +48,6 @@ export function Navbar() {
 
   const utilityNavLinks = [
     { href: '/tools', label: dict.nav.tradeTools },
-    { href: '/open-source', label: tx('Open Source') },
     { href: '/hardware', label: dict.nav.hardware },
     { href: '/blog', label: dict.nav.journal },
     { href: '/contact', label: dict.nav.contact || 'Contact' },
@@ -78,7 +77,7 @@ export function Navbar() {
         </Link>
 
         <nav
-          className="hidden min-w-0 items-center gap-2.5 xl:gap-5 lg:flex"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-3 overflow-hidden px-2 xl:gap-4 2xl:gap-5 lg:flex"
           aria-label={tx('Main navigation')}
         >
           {primaryNavLinks.map((link) => {
@@ -87,7 +86,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-150 xl:text-[15px] ${
+                className={`whitespace-nowrap text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-150 xl:text-[14px] ${
                   active
                     ? isDarkHero
                       ? 'text-blu-sky'
@@ -113,7 +112,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`${link.href === '/contact' ? contactClass : utilityClass} whitespace-nowrap text-[12.5px] font-medium tracking-[-0.01em] transition-colors xl:text-[14.5px] ${
+                className={`${link.href === '/contact' ? contactClass : utilityClass} whitespace-nowrap text-[13px] font-medium tracking-[-0.01em] transition-colors duration-150 xl:text-[14px] ${
                   active
                     ? isDarkHero
                       ? 'text-blu-sky'
@@ -129,40 +128,39 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-1.5 xl:gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <LanguageSwitcher dark={isDarkHero} />
           {!loading && user ? (
             <>
               <Link
                 href={dashboardHref}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition xl:px-5 xl:py-2.5 xl:text-[14.5px] ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors duration-150 xl:px-4 xl:text-[13.5px] ${
                   isDarkHero
-                    ? 'border border-white/15 bg-blu-charcoal3 text-white hover:bg-blu-charcoal3'
+                    ? 'border border-white/15 bg-blu-charcoal3 text-white hover:border-white/30'
                     : 'bg-blu-iceSubtle text-blu-ink hover:bg-blu-border'
                 }`}
               >
-                <LayoutDashboard className="h-4 w-4 text-blu-electric" />
+                <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-blu-electric" aria-hidden="true" />
                 <span>{dict.nav.dashboard}</span>
               </Link>
               <button
                 type="button"
                 onClick={() => logout()}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition xl:h-10 xl:w-10 ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-[13px] font-semibold transition-colors duration-150 xl:px-3.5 xl:text-[13.5px] ${
                   isDarkHero
-                    ? 'text-blu-darkSecondary hover:bg-white/10 hover:text-rose-400'
-                    : 'text-blu-inkSecondary hover:bg-blu-iceSubtle hover:text-rose-600'
+                    ? 'border-white/20 bg-white/[0.06] text-blu-iceInk hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-200'
+                    : 'border-blu-borderStrong bg-white text-blu-inkSecondary hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'
                 }`}
-                title={tx('Sign out')}
-                aria-label={tx('Sign out')}
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{dict.nav.signOut || tx('Sign out')}</span>
               </button>
             </>
           ) : (
             <>
               <Link
                 href="/sign-in"
-                className={`whitespace-nowrap px-1.5 py-2 text-[13px] font-semibold transition xl:px-3 xl:text-[15px] ${
+                className={`whitespace-nowrap px-2 py-2 text-[13px] font-semibold transition-colors duration-150 xl:text-[14px] ${
                   isDarkHero
                     ? 'text-blu-darkSecondary hover:text-white'
                     : 'text-blu-charcoal3 hover:text-blu-electric'
@@ -172,7 +170,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/sign-up"
-                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] xl:px-5 xl:py-2.5 xl:text-[15px] ${
+                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] xl:px-4 xl:py-2 xl:text-[14px] ${
                   isDarkHero
                     ? 'bg-blu-iceInk text-blu-charcoal hover:bg-white'
                     : 'bg-blu-electric text-white hover:bg-blu-electricHover'
@@ -269,13 +267,14 @@ export function Navbar() {
                     setMobileOpen(false);
                     logout();
                   }}
-                  className={`inline-flex min-h-[48px] w-full items-center justify-center rounded-full border py-3.5 text-base font-semibold ${
+                  className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border py-3.5 text-base font-semibold ${
                     isDarkHero
-                      ? 'border-white/20 text-white'
-                      : 'border-blu-borderStrong text-blu-ink'
+                      ? 'border-white/20 text-white hover:border-rose-400/50 hover:text-rose-200'
+                      : 'border-blu-borderStrong text-blu-ink hover:border-rose-300 hover:text-rose-700'
                   }`}
                 >
-                  {dict.nav.signOut || 'Sign Out'}
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>{dict.nav.signOut || tx('Sign out')}</span>
                 </button>
               </>
             ) : (

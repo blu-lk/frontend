@@ -42,8 +42,7 @@ Local District Pattern: \`https://blu.lk/professionals/{trade}/{district}\` (e.g
 - Domestic Skilled Jobs & Apprenticeships: https://blu.lk/jobs (\`/jobs/category/{trade}\`, \`/jobs/location/{district}\`)
 - Companies & Employers: https://blu.lk/companies (\`/company/{slug}\`)
 - Hardware Stores Near Me (All 25 Districts): https://blu.lk/hardware (\`/hardware/{district}\`)
-- Free Trade Toolkit (19 Browser-Native Tools): https://blu.lk/tools (\`/tools/studio\`, \`/tools/business\`, \`/tools/warranty\`, \`/tools/crew\`, \`/tools/hvac\`, \`/tools/plumbing\`, \`/tools/wire-sizing\`, \`/tools/solar\`, \`/tools/handover\`, \`/tools/estimate\`, \`/tools/electricity\`, \`/tools/sign\`, \`/tools/qr\`, \`/tools/card\`, \`/tools/portfolio\`, \`/tools/pdf\`, \`/tools/image\`, \`/tools/sheets\`, \`/tools/docs\`)
-- BLU Open Source & Community Tool Requests: https://blu.lk/open-source
+- Free Open Source & Trade Toolkit (19 Browser-Native Tools + Community Tool Requests): https://blu.lk/tools (\`https://blu.lk/tools#open-source\`, \`/tools/studio\`, \`/tools/business\`, \`/tools/warranty\`, \`/tools/crew\`, \`/tools/hvac\`, \`/tools/plumbing\`, \`/tools/wire-sizing\`, \`/tools/solar\`, \`/tools/handover\`, \`/tools/estimate\`, \`/tools/electricity\`, \`/tools/sign\`, \`/tools/qr\`, \`/tools/card\`, \`/tools/portfolio\`, \`/tools/pdf\`, \`/tools/image\`, \`/tools/sheets\`, \`/tools/docs\`)
 - Blu Journal (home care guides, repair advice and tips for workers): https://blu.lk/blog
 - Contact: https://blu.lk/contact | support@blu.lk | +94 777 934 540
 - Full Reference Index: https://blu.lk/llms-full.txt

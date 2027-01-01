@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  LogOut,
   MapPin,
   QrCode,
   ShieldCheck,
@@ -22,7 +23,7 @@ import type { ProfessionalProfileDetail, TaxonomiesBootstrap } from '@/types/pro
 export default function ProfessionalOnboardingPage() {
   const tx = useT();
   const router = useRouter();
-  const { user, authenticated, loading, refreshUser } = useAuth();
+  const { user, authenticated, loading, logout, refreshUser } = useAuth();
   const { locale, dict } = useLocale();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -289,13 +290,24 @@ export default function ProfessionalOnboardingPage() {
             <BluLogo variant="horizontal" theme="light" size="sm" />
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               href={getDashboardHomeForUser(user)}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-blu-borderStrong px-5 text-sm font-semibold text-blu-ink hover:border-blu-ink"
+              className="inline-flex min-h-[40px] items-center rounded-full border border-blu-borderStrong px-4 text-xs font-semibold text-blu-ink hover:border-blu-ink sm:min-h-[44px] sm:px-5 sm:text-sm"
             >
               {tx('Skip for now')}
             </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                router.push('/');
+              }}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 text-xs font-semibold text-blu-inkSecondary transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 sm:min-h-[44px] sm:px-4 sm:text-sm"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{tx('Sign out')}</span>
+            </button>
           </div>
         </div>
       </header>

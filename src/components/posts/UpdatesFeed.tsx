@@ -7,6 +7,7 @@ import { useT } from '@/lib/i18n';
 import { feedEndpoint, feedHref, type FeedFilters } from '@/lib/post-helpers';
 import { PostComposer } from '@/components/posts/PostComposer';
 import { PostFeed } from '@/components/posts/PostFeed';
+import { WorkUpdatesDemoPreviewSection } from '@/components/showcase/SectionDemoPreviews';
 import type { WorkPostPage } from '@/types/pro';
 
 export function UpdatesFeed({
@@ -73,6 +74,7 @@ export function UpdatesFeed({
                 : tx('No work updates yet. Be the first to share your work.')
         }
         emptyLink={filtered ? { href: feedHref({ q: '', kind: '', category: '' }), label: tx('Show all posts') } : undefined}
+        emptyExtra={!filters.q ? <WorkUpdatesDemoPreviewSection /> : undefined}
       />
     </div>
   );

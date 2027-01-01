@@ -16,6 +16,7 @@ export function PostFeed({
   reloadKey = 0,
   emptyText,
   emptyLink,
+  emptyExtra,
 }: {
   endpoint: string;
   initial?: WorkPostPage;
@@ -24,6 +25,7 @@ export function PostFeed({
   reloadKey?: number;
   emptyText: string;
   emptyLink?: { href: string; label: string };
+  emptyExtra?: React.ReactNode;
 }) {
   const tx = useT();
   const [posts, setPosts] = useState<WorkPost[]>(initial?.posts ?? []);
@@ -69,18 +71,21 @@ export function PostFeed({
         />
       ))}
       {!loading && !failed && posts.length === 0 && (
-        <div className="rounded-2xl border border-blu-border bg-white px-6 py-12 text-center">
-          <Newspaper className="mx-auto h-8 w-8 text-blu-darkMuted" aria-hidden="true" />
-          <p className="mt-3 text-base text-blu-inkSecondary">{emptyText}</p>
-          {emptyLink && (
-            <Link
-              href={emptyLink.href}
-              scroll={false}
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-blu-borderStrong px-5 text-sm font-semibold text-blu-ink hover:border-blu-ink"
-            >
-              {emptyLink.label}
-            </Link>
-          )}
+        <div className="space-y-5">
+          <div className="rounded-2xl border border-blu-border bg-white px-6 py-10 text-center">
+            <Newspaper className="mx-auto h-8 w-8 text-blu-darkMuted" aria-hidden="true" />
+            <p className="mt-3 text-base text-blu-inkSecondary">{emptyText}</p>
+            {emptyLink && (
+              <Link
+                href={emptyLink.href}
+                scroll={false}
+                className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-blu-borderStrong px-5 text-sm font-semibold text-blu-ink hover:border-blu-ink"
+              >
+                {emptyLink.label}
+              </Link>
+            )}
+          </div>
+          {emptyExtra}
         </div>
       )}
       {failed && (
