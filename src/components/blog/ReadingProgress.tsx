@@ -28,7 +28,7 @@ export function ReadingProgress() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-x-0 top-[68px] z-40 h-[2px] bg-transparent print:hidden"
+      className="fixed inset-x-0 top-[76px] z-40 h-[2px] bg-transparent print:hidden"
     >
       <div
         className="h-full bg-blu-electric transition-[width] duration-75"

@@ -145,17 +145,37 @@ export function BluCardView({
           {/* Clear Verified vs Self-Declared Status */}
           <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-semibold">
             {card.verification.identity_verified && (
-              <span className="rounded-full bg-blu-electric/20 px-2.5 py-1 text-blu-sky">
+              <span
+                className={`rounded-full px-2.5 py-1 ${
+                  theme === 'alabaster'
+                    ? 'bg-blu-electric/12 text-blu-electricHover'
+                    : 'bg-blu-electric/20 text-blu-sky'
+                }`}
+              >
                 {tx('Identity Verified')}
               </span>
             )}
             {card.verification.qualification_verified && (
-              <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-emerald-300">
+              <span
+                className={`rounded-full px-2.5 py-1 ${
+                  theme === 'alabaster'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-emerald-500/20 text-emerald-300'
+                }`}
+              >
                 {tx('Qualification Verified')}
               </span>
             )}
             {card.open_to_work && (
-              <span className="rounded-full bg-white/15 px-2.5 py-1">{tx('Open to Work')}</span>
+              <span
+                className={`rounded-full px-2.5 py-1 ${
+                  theme === 'alabaster'
+                    ? 'border border-blu-borderStrong bg-white text-blu-ink'
+                    : 'bg-white/15 text-white'
+                }`}
+              >
+                {tx('Open to Work')}
+              </span>
             )}
           </div>
 
@@ -169,7 +189,9 @@ export function BluCardView({
                   rel="noreferrer"
                   className="flex items-center gap-2 font-medium hover:underline"
                 >
-                  <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
+                  <MessageCircle
+                    className={`h-3.5 w-3.5 ${theme === 'alabaster' ? 'text-emerald-700' : 'text-emerald-400'}`}
+                  />
                   {tx('WhatsApp: {0}', [card.contact.whatsapp])}
                 </a>
               )}

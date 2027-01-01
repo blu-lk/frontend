@@ -72,6 +72,7 @@ function evalCell(
     for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
       for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
         const key = `${COLS[c]}${r}`;
+        if (visited.has(key)) continue;
         const rawCell = (grid[key] ?? '').trim();
         if (!rawCell) continue;
         const evaluated = rawCell.startsWith('=') ? evalCell(rawCell, grid, new Set([...visited, key])) : rawCell;
@@ -263,7 +264,7 @@ export default function FormulaSheetsPage() {
     for (let r = 1; r <= sheet.rows; r++) {
       for (const c of COLS) {
         const key = `${c}${r}`;
-        out[key] = evalCell(sheet.grid[key] || '', sheet.grid);
+        out[key] = evalCell(sheet.grid[key] || '', sheet.grid, new Set([key]));
       }
     }
     return out;
@@ -276,8 +277,9 @@ export default function FormulaSheetsPage() {
     const col = match[1];
     const nums: number[] = [];
     for (let r = 2; r <= sheet.rows; r++) {
-      const raw = sheet.grid[`${col}${r}`] || '';
-      if (raw.trim().startsWith('=')) continue;
+      const raw = (sheet.grid[`${col}${r}`] || '').trim();
+      // Count plain numbers AND row-level formulas (e.g. =B2*C2), while excluding range aggregates
+      if (/^=\s*(SUM|AVG|AVERAGE|MIN|MAX|COUNT)\s*\(/i.test(raw)) continue;
       const n = parseFloat(computed[`${col}${r}`] || '');
       if (!Number.isNaN(n)) nums.push(n);
     }
@@ -288,8 +290,13 @@ export default function FormulaSheetsPage() {
   function insertQuickFormula(fn: 'SUM' | 'AVG' | 'MIN' | 'MAX') {
     const m = activeCell.match(/^([A-Z]+)(\d+)$/);
     const col = m ? m[1] : 'D';
-    const row = m ? Math.max(2, parseInt(m[2], 10) - 1) : 4;
-    setCell(activeCell, `=${fn}(${col}2:${col}${row})`);
+    const currentRow = m ? parseInt(m[2], 10) : 6;
+    if (currentRow <= 2) {
+      // Avoid self-reference when inserting on Row 1 or Row 2
+      setCell(activeCell, `=${fn}(${col}${currentRow + 1}:${col}${Math.min(sheet.rows, currentRow + 3)})`);
+      return;
+    }
+    setCell(activeCell, `=${fn}(${col}2:${col}${currentRow - 1})`);
   }
 
   function addSheet() {

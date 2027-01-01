@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { apiFetch, orMissing } from '@/lib/api';
+import { readCurrentSession } from '@/lib/bff-session';
 import { CompanyFollowButton } from '@/components/network/CompanyFollowButton';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { CompanySummary, JobOpportunityItem } from '@/types/pro';
@@ -47,9 +48,10 @@ interface CompanyDetailResponse {
 }
 
 const fetchCompany = cache(async (slug: string): Promise<CompanyDetailResponse | null> => {
+  const session = await readCurrentSession();
   const res = await orMissing(
     apiFetch<CompanyDetailResponse>(`/api/v1/companies/${encodeURIComponent(slug)}`, {
-      token: null,
+      token: session?.token ?? null,
       cache: 'no-store',
     })
   );

@@ -278,7 +278,7 @@ export default async function BlogDetailPage({
               <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">
                 {tx(topicId === 'workers' ? 'Do you work in a skilled trade?' : 'Need someone for this job?')}
               </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-blu-darkInkMuted">
+              <p className="mt-2 text-[15px] leading-relaxed text-blu-darkSecondary">
                 {tx(
                   topicId === 'workers'
                     ? 'Create a free Blu profile and show customers and employers your work.'

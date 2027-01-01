@@ -55,17 +55,17 @@ export function EmployerTalentAndShortlistsTab({
       );
       const lists = res.shortlists || [];
       setShortlists(lists);
-      if (lists.length && !selectedShortlistId) {
-        setSelectedShortlistId(lists[0].id);
-      }
+      setSelectedShortlistId((prev) =>
+        prev && lists.some((l) => l.id === prev) ? prev : lists[0]?.id ?? ''
+      );
     } catch {
       setShortlists([]);
     }
-  }, [companyId, selectedShortlistId]);
+  }, [companyId]);
 
-  const searchTalent = useCallback(async () => {
+  const searchTalent = useCallback(async (queryValue: string) => {
     const qs = new URLSearchParams();
-    if (q.trim()) qs.set('q', q.trim());
+    if (queryValue.trim()) qs.set('q', queryValue.trim());
     if (trade) qs.set('trade', trade);
     if (district) qs.set('district', district);
     if (nvq) qs.set('nvq_level', nvq);
@@ -80,14 +80,19 @@ export function EmployerTalentAndShortlistsTab({
     } catch {
       setTalent([]);
     }
-  }, [companyId, q, trade, district, nvq, openOnly, verifiedOnly]);
+  }, [companyId, trade, district, nvq, openOnly, verifiedOnly]);
 
   useEffect(() => {
     loadShortlists();
-    if (mode === 'talent') {
-      searchTalent();
-    }
-  }, [mode, loadShortlists, searchTalent]);
+  }, [loadShortlists]);
+
+  useEffect(() => {
+    if (mode !== 'talent') return;
+    const timer = setTimeout(() => {
+      void searchTalent(q);
+    }, q.trim() ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [mode, q, searchTalent]);
 
   async function createShortlist(e: React.FormEvent) {
     e.preventDefault();
@@ -204,7 +209,7 @@ export function EmployerTalentAndShortlistsTab({
               </select>
               <button
                 type="button"
-                onClick={searchTalent}
+                onClick={() => void searchTalent(q)}
                 className="rounded-xl bg-blu-charcoal px-3 py-2 text-xs font-semibold text-white hover:bg-blu-electric md:col-span-2"
               >
                 {tx('Search Talent')}

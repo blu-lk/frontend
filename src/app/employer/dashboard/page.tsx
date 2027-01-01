@@ -582,6 +582,7 @@ export default function EmployerDashboardPage() {
       {/* 3 & 4. OPPORTUNITIES & APPLICANTS */}
       {(tab === 'opportunities' || tab === 'applicants') && activeCompanyId && (
         <EmployerJobsAndApplicantsTab
+          key={activeCompanyId}
           mode={tab}
           companyId={activeCompanyId}
           canRecruit={Boolean(membership?.can_recruit)}
@@ -595,6 +596,7 @@ export default function EmployerDashboardPage() {
       {/* 5 & 6. TALENT DISCOVERY & SHORTLISTS */}
       {(tab === 'talent' || tab === 'shortlists') && activeCompanyId && (
         <EmployerTalentAndShortlistsTab
+          key={activeCompanyId}
           mode={tab}
           companyId={activeCompanyId}
           canRecruit={Boolean(membership?.can_recruit)}

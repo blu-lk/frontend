@@ -3,6 +3,7 @@ import { getT } from '@/lib/i18n-server';
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { readCurrentSession } from '@/lib/bff-session';
 import { JobsExplorer } from '@/components/careers/JobsExplorer';
 import { LocalizedHeroCopy } from '@/components/i18n/LocalizedHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -115,10 +116,11 @@ export default async function JobsDirectoryPage({
   };
 
   try {
+    const session = await readCurrentSession();
     const [jobsRes, taxRes] = await Promise.all([
       apiFetch<{ data?: JobOpportunityItem[]; meta?: { total: number } }>(
         `/api/v1/jobs${qs.toString() ? `?${qs.toString()}` : ''}`,
-        { token: null, cache: 'no-store' }
+        { token: session?.token ?? null, cache: 'no-store' }
       ),
       apiFetch<TaxonomiesBootstrap>('/api/v1/taxonomies/bootstrap', {
         token: null,

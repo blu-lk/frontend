@@ -30,12 +30,16 @@ export function CompanyFollowButton({
     }
     setBusy(true);
     try {
-      await apiFetch('/api/v1/network/follows', {
+      const res = await apiFetch<{ followers_count?: number }>('/api/v1/network/follows', {
         method: following ? 'DELETE' : 'POST',
         body: JSON.stringify({ followable_type: 'company', followable_id: companyId }),
       });
       setFollowing(!following);
-      setCount((c) => Math.max(0, c + (following ? -1 : 1)));
+      if (typeof res.followers_count === 'number') {
+        setCount(res.followers_count);
+      } else {
+        setCount((c) => Math.max(0, c + (following ? -1 : 1)));
+      }
     } finally {
       setBusy(false);
     }

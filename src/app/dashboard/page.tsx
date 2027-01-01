@@ -353,7 +353,11 @@ export default function ProfessionalDashboardPage() {
             : null,
           whatsapp_url:
             profile.contact_preferences?.show_whatsapp && (profile.whatsapp_number || profile.phone)
-              ? `https://wa.me/${(profile.whatsapp_number || profile.phone || '').replace(/[^\d]/g, '')}`
+              ? (() => {
+                  const digits = (profile.whatsapp_number || profile.phone || '').replace(/[^\d]/g, '');
+                  const e164 = /^0\d{9}$/.test(digits) ? `94${digits.slice(1)}` : digits;
+                  return e164 ? `https://wa.me/${e164}` : null;
+                })()
               : null,
           email: profile.contact_preferences?.show_email ? profile.email : null,
         },
@@ -1031,14 +1035,28 @@ export default function ProfessionalDashboardPage() {
                 ) : (
                   <div className="mt-3 divide-y divide-blu-iceSubtle text-xs">
                     {savedTools.map((item) => {
-                      const toolHref =
-                        item.kind === 'business'
-                          ? '/tools/business'
-                          : item.kind === 'sheets'
-                            ? '/tools/sheets'
-                            : item.kind === 'docs'
-                              ? '/tools/docs'
-                              : '/tools';
+                      const VALID_TOOL_ROUTES = new Set([
+                        'business',
+                        'warranty',
+                        'sheets',
+                        'docs',
+                        'studio',
+                        'crew',
+                        'hvac',
+                        'plumbing',
+                        'wire-sizing',
+                        'solar',
+                        'handover',
+                        'electricity',
+                        'estimate',
+                        'sign',
+                        'qr',
+                        'card',
+                        'portfolio',
+                        'pdf',
+                        'image',
+                      ]);
+                      const toolHref = VALID_TOOL_ROUTES.has(item.kind) ? `/tools/${item.kind}` : '/tools';
                       return (
                         <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                           <div className="min-w-0">

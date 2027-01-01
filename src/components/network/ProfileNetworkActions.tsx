@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useT } from '@/lib/i18n';
 import { Award, Ban, Bell, Check, Clock, UserCheck, UserPlus } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -234,8 +235,10 @@ export function ProfileNetworkActions({
 
       {notice && <p className="text-xs font-semibold text-blu-electric">{notice}</p>}
 
-      {recOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      {recOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
           <form onSubmit={submitRec} className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div>
               <h3 className="font-display text-lg font-bold text-blu-ink">
@@ -305,8 +308,9 @@ export function ProfileNetworkActions({
               </button>
             </div>
           </form>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 }

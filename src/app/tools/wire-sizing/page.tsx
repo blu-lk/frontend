@@ -142,7 +142,13 @@ export default function WireSizingToolPage() {
       dropOk,
       pass,
       failReason,
-      earthMm2: chosen.mm2 <= 16 ? chosen.mm2 : Math.max(16, Math.ceil(chosen.mm2 / 2)),
+      // BS 7671 Table 54.7: S <= 16 -> S; 16 < S <= 35 -> 16; S > 35 -> next standard conductor >= S/2
+      earthMm2:
+        chosen.mm2 <= 16
+          ? chosen.mm2
+          : chosen.mm2 <= 35
+            ? 16
+            : (COPPER_CABLES.find((c) => c.mm2 >= chosen.mm2 / 2)?.mm2 ?? Math.ceil(chosen.mm2 / 2)),
     };
   }, [phase, inputMode, loadWatts, loadAmps, lengthM, method, circuitType, powerFactor]);
 
