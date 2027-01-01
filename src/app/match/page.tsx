@@ -112,17 +112,28 @@ export default async function MatchPage() {
   }
 
   return (
-    <div className="bg-blu-warm pb-16">
+    <div className="bg-blu-warm pb-20 text-blu-ink">
       <JsonLd data={matchJsonLd} />
-      <div className="blu-container group pt-5 lg:pt-12">
-        <header className="mx-auto max-w-2xl text-center">
-          <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-blu-ink sm:text-[44px]">{tx('Blu Match')}</h1>
-          {/* On phones the job card needs this space. */}
-          <p className="mx-auto mt-2 max-w-xl max-sm:group-has-[[data-mode=swipe]]:hidden text-[15px] leading-relaxed text-blu-inkSecondary sm:text-[17px]">
-            {tx('Post a job and up to 5 Blu pros match with it, then quote on WhatsApp. Free for everyone, no commission.')}
-          </p>
-        </header>
-        <div className="mt-4 sm:mt-6">
+
+      {/* Compact Deep Navy Architectural Header (constant height across tabs so iOS Safari never shifts/overlaps) */}
+      <section className="border-b border-white/[0.08] bg-blu-charcoal py-8 text-white sm:py-12">
+        <div className="blu-container">
+          <header className="mx-auto max-w-2xl text-center">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-blu-sky">
+              {tx('Commission-Free Trade Matching · Sri Lanka')}
+            </p>
+            <h1 className="mt-2 font-display text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-white sm:text-[44px]">
+              {tx('Blu Match')}
+            </h1>
+            <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-blu-darkSecondary sm:text-base">
+              {tx('Post a job and up to 5 Blu pros match with it, then quote on WhatsApp. Free for everyone, no commission.')}
+            </p>
+          </header>
+        </div>
+      </section>
+
+      <div className="blu-container pt-6 sm:pt-8">
+        <div>
           <Suspense fallback={<div className="min-h-[560px]" />}>
             <MatchWorkspace taxonomies={taxonomies} />
           </Suspense>
