@@ -59,13 +59,15 @@ export function CompaniesFilterBar({
       className="grid gap-3.5 rounded-2xl border border-blu-border bg-white p-5 shadow-sm sm:grid-cols-12 sm:items-center"
     >
       <div className="relative sm:col-span-5">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" aria-hidden="true" />
         <input
           type="text"
+          name="q"
+          autoComplete="off"
           aria-label={tx('Search companies and employers')}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={tx('Search company name, industry, or district...')}
+          placeholder={tx('Search company name, industry, or district…')}
           className="blu-input pl-11"
         />
       </div>
@@ -93,7 +95,7 @@ export function CompaniesFilterBar({
 
       <button
         type="submit"
-        className="min-h-[48px] rounded-xl bg-blu-charcoal2 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-blu-electric sm:col-span-2"
+        className="min-h-[48px] rounded-xl bg-blu-charcoal2 px-5 py-3 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 sm:col-span-2"
       >
         {tx('Filter')}
       </button>

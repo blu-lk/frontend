@@ -16,22 +16,22 @@ function SignInInner() {
   const { dict } = useLocale();
   const nextPath = safeNextPath(params.get('next'));
 
-  useEffect(() => {
-    if (!loading && authenticated && user) {
-      if (nextPath) {
-        router.replace(nextPath);
-      } else {
-        router.replace(getDashboardHomeForUser(user));
-      }
-    }
-  }, [loading, authenticated, user, nextPath, router]);
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!loading && authenticated && user && !submitting) {
+      if (nextPath) {
+        router.replace(nextPath);
+      } else {
+        router.replace(getDashboardHomeForUser(user));
+      }
+    }
+  }, [loading, authenticated, user, submitting, nextPath, router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -69,7 +69,7 @@ function SignInInner() {
           </p>
 
           {error && (
-            <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+            <div role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
               {error}
             </div>
           )}
@@ -78,11 +78,13 @@ function SignInInner() {
             <label className="block">
               <span className="text-xs font-semibold text-blu-ink">{tx('Email address')}</span>
               <div className="relative mt-1.5">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" aria-hidden="true" />
                 <input
                   type="email"
+                  name="email"
                   required
                   autoComplete="email"
+                  spellCheck={false}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
@@ -94,9 +96,10 @@ function SignInInner() {
             <label className="block">
               <span className="text-xs font-semibold text-blu-ink">{tx('Password')}</span>
               <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" aria-hidden="true" />
                 <input
                   type={showPw ? 'text' : 'password'}
+                  name="password"
                   required
                   autoComplete="current-password"
                   value={password}
@@ -109,9 +112,9 @@ function SignInInner() {
                   onClick={() => setShowPw((v) => !v)}
                   aria-label={showPw ? tx('Hide password') : tx('Show password')}
                   aria-pressed={showPw}
-                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-blu-inkSecondary transition hover:bg-blu-iceSubtle hover:text-blu-ink"
+                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-blu-inkSecondary transition-colors duration-150 hover:bg-blu-iceSubtle hover:text-blu-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
                 >
-                  {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  {showPw ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
                   <span>{showPw ? tx('Hide') : tx('Show')}</span>
                 </button>
               </div>
@@ -130,10 +133,10 @@ function SignInInner() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-blu-charcoal px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blu-electric disabled:opacity-60"
+              className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-blu-charcoal px-6 py-3.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 disabled:opacity-60"
             >
-              {submitting ? tx('Signing in...') : tx('Sign In')}
-              <ArrowRight className="h-4 w-4" />
+              {submitting ? tx('Signing in…') : tx('Sign In')}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
 
@@ -141,7 +144,7 @@ function SignInInner() {
             {tx('New to Blu?')}{' '}
             <Link
               href={withNext('/sign-up', nextPath)}
-              className="font-semibold text-blu-electric hover:underline"
+              className="rounded-sm font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
             >
               {tx('Create a free professional profile')}
             </Link>
@@ -155,6 +158,8 @@ function SignInInner() {
           <img
             src="/images/workforce/electrical-craft.jpg"
             alt={tx('Sri Lankan electrical technician testing a modern three-phase distribution switchboard')}
+            width={960}
+            height={600}
             className="aspect-[16/10] w-full object-cover"
           />
         </div>
@@ -175,14 +180,14 @@ function SignInInner() {
               'Privacy-controlled contacts',
             ].map((item) => (
               <li key={item} className="flex items-center gap-2">
-                <Check className="h-4 w-4 shrink-0 text-blu-electric" />
+                <Check className="h-4 w-4 shrink-0 text-blu-electric" aria-hidden="true" />
                 <span>{tx(item)}</span>
               </li>
             ))}
           </ul>
 
           <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-blu-darkMuted">
-            <ShieldCheck className="h-4 w-4 text-blu-electric" />
+            <ShieldCheck className="h-4 w-4 text-blu-electric" aria-hidden="true" />
             {tx('Protected by HttpOnly encrypted session cookies & CSRF validation')}
           </div>
         </div>

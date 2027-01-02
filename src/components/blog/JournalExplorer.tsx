@@ -46,7 +46,7 @@ export function JournalExplorer({
   }
 
   const chip = (active: boolean) =>
-    `inline-flex min-h-[40px] shrink-0 items-center rounded-full border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 sm:text-sm ${
+    `inline-flex min-h-[40px] shrink-0 items-center rounded-full border px-4 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 sm:text-sm ${
       active
         ? 'border-blu-charcoal bg-blu-charcoal text-white'
         : 'border-blu-border bg-blu-warm/60 text-blu-inkSecondary hover:border-blu-ink hover:bg-white hover:text-blu-ink'
@@ -64,6 +64,8 @@ export function JournalExplorer({
             />
             <input
               type="text"
+              name="q"
+              autoComplete="off"
               inputMode="search"
               enterKeyHint="search"
               value={query}
@@ -77,7 +79,7 @@ export function JournalExplorer({
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label={tx('Clear search')}
-                className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-blu-inkMuted hover:text-blu-ink"
+                className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-blu-inkMuted transition-colors duration-150 hover:text-blu-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -108,7 +110,7 @@ export function JournalExplorer({
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm text-blu-inkSecondary" role="status">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm text-blu-inkSecondary" role="status" aria-live="polite">
         <span>
           <strong className="text-blu-ink tabular-nums">{results.length}</strong>{' '}
           {results.length === 1 ? tx('published guide') : tx('published guides')}
@@ -120,7 +122,7 @@ export function JournalExplorer({
               setQuery('');
               choose('');
             }}
-            className="text-xs font-semibold text-blu-electric hover:underline"
+            className="rounded-sm text-xs font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           >
             {tx('Reset filters')}
           </button>
@@ -153,13 +155,15 @@ export function JournalExplorer({
       {featured && (
         <Link
           href={`/blog/${featured.id}`}
-          className="group mt-6 grid overflow-hidden rounded-panel border border-blu-border bg-white shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-blu-electric hover:shadow-blu-soft lg:grid-cols-12"
+          className="blu-hover-lift group mt-6 grid overflow-hidden rounded-panel border border-blu-border bg-white shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 lg:grid-cols-12"
         >
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-blu-charcoal lg:col-span-7 lg:aspect-auto">
             <img
               src={featured.photo.src}
               alt=""
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] motion-reduce:transition-none"
+              width={960}
+              height={600}
+              className="blu-img-zoom h-full w-full object-cover"
             />
             <span className="absolute left-4 top-4 rounded-full bg-blu-charcoal/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
               {tx(topicInfo(featured.topic).label)}
@@ -172,13 +176,13 @@ export function JournalExplorer({
                 <span className="rounded-full bg-blu-ice px-2.5 py-0.5 text-[11px] font-bold text-blu-electric">
                   {tx('Featured Guide')}
                 </span>
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1 tabular-nums">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   {tx('{0} min read', [featured.minutes])}
                 </span>
               </div>
 
-              <h2 className="mt-3 font-display text-2xl font-extrabold leading-[1.15] tracking-[-0.03em] text-blu-ink transition-colors group-hover:text-blu-electric sm:text-3xl">
+              <h2 className="mt-3 font-display text-2xl font-extrabold leading-[1.15] tracking-[-0.03em] text-blu-ink transition-colors duration-150 group-hover:text-blu-electric sm:text-3xl">
                 {featured.title}
               </h2>
               <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-blu-inkSecondary sm:text-[15px]">
@@ -188,7 +192,7 @@ export function JournalExplorer({
 
             <div className="mt-6 flex items-center justify-between border-t border-blu-border/80 pt-4 text-sm font-semibold text-blu-electric">
               <span>{tx('Read full guide')}</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" />
             </div>
           </div>
         </Link>
@@ -201,7 +205,7 @@ export function JournalExplorer({
             <Link
               key={item.id}
               href={`/blog/${item.id}`}
-              className={`group flex-col justify-between overflow-hidden rounded-2xl border border-blu-border bg-white shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-blu-electric hover:shadow-blu-soft ${
+              className={`blu-hover-lift group flex-col justify-between overflow-hidden rounded-2xl border border-blu-border bg-white shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 ${
                 index < limit ? 'flex' : 'hidden'
               }`}
             >
@@ -210,8 +214,10 @@ export function JournalExplorer({
                   <img
                     src={item.photo.small}
                     alt=""
+                    width={640}
+                    height={400}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                    className="blu-img-zoom h-full w-full object-cover"
                   />
                   <span className="absolute left-3 top-3 rounded-full bg-blu-charcoal/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     {tx(topicInfo(item.topic).label)}
@@ -219,11 +225,11 @@ export function JournalExplorer({
                 </div>
 
                 <div className="p-5 sm:p-6">
-                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-inkMuted">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-blu-inkMuted">
                     <Clock className="h-3.5 w-3.5 text-blu-electric" aria-hidden="true" />
                     {tx('{0} min read', [item.minutes])}
                   </p>
-                  <h3 className="mt-2 line-clamp-3 break-words font-display text-lg font-bold leading-snug text-blu-ink transition-colors group-hover:text-blu-electric">
+                  <h3 className="mt-2 line-clamp-3 break-words font-display text-lg font-bold leading-snug text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                     {item.title}
                   </h3>
                   <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-blu-inkSecondary">
@@ -234,7 +240,7 @@ export function JournalExplorer({
 
               <div className="flex items-center justify-between border-t border-blu-border/70 px-5 py-3.5 text-xs font-semibold text-blu-electric sm:px-6">
                 <span>{tx('Read story')}</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" />
               </div>
             </Link>
           ))}
@@ -246,7 +252,7 @@ export function JournalExplorer({
           <button
             type="button"
             onClick={() => setShowAll(true)}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-blu-borderStrong bg-white px-6 py-2.5 text-sm font-semibold text-blu-ink shadow-sm transition-colors hover:border-blu-electric hover:text-blu-electric"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-blu-borderStrong bg-white px-6 py-2.5 text-sm font-semibold text-blu-ink shadow-sm transition-[border-color,color,transform] duration-150 hover:border-blu-electric hover:text-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
           >
             {tx('Show {0} more articles', [cards.length - limit])}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

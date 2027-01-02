@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '@/lib/i18n';
-import { Award, Ban, Bell, Check, Clock, UserCheck, UserPlus } from 'lucide-react';
+import { Award, Ban, Bell, Check, Clock, UserCheck, UserPlus, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
@@ -47,6 +47,15 @@ export function ProfileNetworkActions({
       .then((res) => setRel(res))
       .catch(() => setRel(null));
   }, [authenticated, slug]);
+
+  useEffect(() => {
+    if (!recOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setRecOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [recOpen]);
 
   if (!authenticated || !rel || rel.is_self) {
     return null;
@@ -167,9 +176,9 @@ export function ProfileNetworkActions({
             type="button"
             disabled={busy}
             onClick={removeConnect}
-            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 transition-[border-color,background-color,color,transform] duration-150 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           >
-            <UserCheck className="h-3.5 w-3.5" />
+            <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
             {tx('Connected')}
           </button>
         ) : rel.connection?.status === 'pending' && rel.connection.direction === 'incoming' ? (
@@ -177,14 +186,14 @@ export function ProfileNetworkActions({
             type="button"
             disabled={busy}
             onClick={acceptConnect}
-            className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blu-electricHover"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-blu-electric px-3.5 py-1.5 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
           >
-            <Check className="h-3.5 w-3.5" />
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
             {tx('Accept Connection')}
           </button>
         ) : rel.connection?.status === 'pending' ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-blu-warm px-3.5 py-1.5 text-xs font-semibold text-blu-inkSecondary">
-            <Clock className="h-3.5 w-3.5" />
+          <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-blu-border bg-blu-warm px-3.5 py-1.5 text-xs font-semibold text-blu-inkSecondary">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             {tx('Request Pending')}
           </span>
         ) : (
@@ -192,9 +201,9 @@ export function ProfileNetworkActions({
             type="button"
             disabled={busy}
             onClick={sendConnect}
-            className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blu-electricHover"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-blu-electric px-3.5 py-1.5 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
           >
-            <UserPlus className="h-3.5 w-3.5" />
+            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
             {tx('Connect')}
           </button>
         )}
@@ -202,23 +211,24 @@ export function ProfileNetworkActions({
         <button
           type="button"
           disabled={busy}
+          aria-pressed={rel.is_following}
           onClick={toggleFollow}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
             rel.is_following
               ? 'border-blu-ink bg-blu-charcoal text-white'
               : 'border-blu-borderStrong bg-white text-blu-ink hover:border-blu-ink'
           }`}
         >
-          <Bell className="h-3.5 w-3.5" />
+          <Bell className="h-3.5 w-3.5" aria-hidden="true" />
           {rel.is_following ? tx('Following') : tx('Follow')}
         </button>
 
         <button
           type="button"
           onClick={() => setRecOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 text-xs font-semibold text-blu-ink hover:border-blu-electric hover:text-blu-electric"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 text-xs font-semibold text-blu-ink transition-[border-color,color,transform] duration-150 hover:border-blu-electric hover:text-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
         >
-          <Award className="h-3.5 w-3.5" />
+          <Award className="h-3.5 w-3.5" aria-hidden="true" />
           {tx('Recommend')}
         </button>
 
@@ -226,89 +236,116 @@ export function ProfileNetworkActions({
           type="button"
           disabled={busy}
           onClick={blockPeer}
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-blu-inkMuted hover:bg-rose-50 hover:text-rose-700"
+          className="inline-flex min-h-[36px] items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-blu-inkMuted transition-colors duration-150 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
         >
-          <Ban className="h-3.5 w-3.5" />
+          <Ban className="h-3.5 w-3.5" aria-hidden="true" />
           {tx('Block')}
         </button>
       </div>
 
-      {notice && <p className="text-xs font-semibold text-blu-electric">{notice}</p>}
+      {notice && (
+        <p role="status" aria-live="polite" className="text-xs font-semibold text-blu-electric">
+          {notice}
+        </p>
+      )}
 
       {recOpen &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-          <form onSubmit={submitRec} className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
-            <div>
-              <h3 className="font-display text-lg font-bold text-blu-ink">
-                {tx('Recommend {0}', [profileName])}
-              </h3>
-              <p className="mt-1 text-xs text-blu-inkSecondary">
-                {tx('Recommendations appear only after {0} approves them. Verified Employer Affiliation labels apply automatically only when confirmed work history exists.', [profileName])}
-              </p>
-            </div>
-
-            {recErr && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
-                {recErr}
+          <div
+            className="blu-modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-blu-charcoal/60 p-4 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setRecOpen(false);
+            }}
+          >
+            <form
+              onSubmit={submitRec}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="recommend-pro-title"
+              className="blu-modal-surface w-full max-w-lg space-y-4 rounded-3xl bg-white p-6 shadow-blu-elevated"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 id="recommend-pro-title" className="font-display text-lg font-bold text-blu-ink">
+                    {tx('Recommend {0}', [profileName])}
+                  </h3>
+                  <p className="mt-1 text-xs text-blu-inkSecondary">
+                    {tx('Recommendations appear only after {0} approves them. Verified Employer Affiliation labels apply automatically only when confirmed work history exists.', [profileName])}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label={tx('Close dialog')}
+                  onClick={() => setRecOpen(false)}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-blu-inkMuted transition-[background-color,transform] duration-150 hover:bg-blu-iceSubtle active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-            )}
 
-            <label className="block">
-              <span className="text-xs font-semibold text-blu-ink">{tx('Working Relationship *')}</span>
-              <select value={relType} onChange={(e) => setRelType(e.target.value)} className="blu-input mt-1 text-xs">
-                <option value="current_employer">{tx('Current Employer')}</option>
-                <option value="former_employer">{tx('Former Employer')}</option>
-                <option value="supervisor">{tx('Site Supervisor / Engineer')}</option>
-                <option value="colleague">{tx('Trade Colleague')}</option>
-                <option value="client">{tx('Project Client')}</option>
-                <option value="training_instructor">{tx('Vocational Training Instructor')}</option>
-              </select>
-            </label>
+              {recErr && (
+                <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                  {recErr}
+                </div>
+              )}
 
-            <label className="block">
-              <span className="text-xs font-semibold text-blu-ink">{tx('Project or Workplace Context (Optional)')}</span>
-              <input
-                type="text"
-                value={relContext}
-                onChange={(e) => setRelContext(e.target.value)}
-                placeholder={tx('e.g. Colombo 03 Commercial Tower MEP Upgrade')}
-                className="blu-input mt-1 text-xs"
-              />
-            </label>
+              <label className="block">
+                <span className="text-xs font-semibold text-blu-ink">{tx('Working Relationship *')}</span>
+                <select name="relationship_type" value={relType} onChange={(e) => setRelType(e.target.value)} className="blu-input mt-1 text-xs">
+                  <option value="current_employer">{tx('Current Employer')}</option>
+                  <option value="former_employer">{tx('Former Employer')}</option>
+                  <option value="supervisor">{tx('Site Supervisor / Engineer')}</option>
+                  <option value="colleague">{tx('Trade Colleague')}</option>
+                  <option value="client">{tx('Project Client')}</option>
+                  <option value="training_instructor">{tx('Vocational Training Instructor')}</option>
+                </select>
+              </label>
 
-            <label className="block">
-              <span className="text-xs font-semibold text-blu-ink">{tx('Recommendation *')}</span>
-              <textarea
-                required
-                minLength={20}
-                rows={4}
-                value={recBody}
-                onChange={(e) => setRecBody(e.target.value)}
-                placeholder={tx('Describe technical workmanship, safety standards, punctuality, and reliability...')}
-                className="blu-input mt-1 text-xs"
-              />
-            </label>
+              <label className="block">
+                <span className="text-xs font-semibold text-blu-ink">{tx('Project or Workplace Context (Optional)')}</span>
+                <input
+                  type="text"
+                  name="relationship_context"
+                  value={relContext}
+                  onChange={(e) => setRelContext(e.target.value)}
+                  placeholder={tx('e.g. Colombo 03 Commercial Tower MEP Upgrade')}
+                  className="blu-input mt-1 text-xs"
+                />
+              </label>
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setRecOpen(false)}
-                className="rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold"
-              >
-                {tx('Cancel')}
-              </button>
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-full bg-blu-electric px-5 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
-              >
-                {tx('Submit Recommendation')}
-              </button>
-            </div>
-          </form>
-        </div>,
+              <label className="block">
+                <span className="text-xs font-semibold text-blu-ink">{tx('Recommendation *')}</span>
+                <textarea
+                  name="body"
+                  required
+                  minLength={20}
+                  rows={4}
+                  value={recBody}
+                  onChange={(e) => setRecBody(e.target.value)}
+                  placeholder={tx('Describe technical workmanship, safety standards, punctuality, and reliability…')}
+                  className="blu-input mt-1 text-xs"
+                />
+              </label>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRecOpen(false)}
+                  className="min-h-[40px] rounded-full border border-blu-borderStrong px-4 py-2 text-xs font-semibold text-blu-ink transition-[border-color,transform] duration-150 hover:border-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                >
+                  {tx('Cancel')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="min-h-[40px] rounded-full bg-blu-electric px-5 py-2 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 disabled:opacity-60"
+                >
+                  {busy ? tx('Submitting…') : tx('Submit Recommendation')}
+                </button>
+              </div>
+            </form>
+          </div>,
           document.body
         )}
     </div>

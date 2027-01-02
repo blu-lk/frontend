@@ -85,7 +85,7 @@ export function MatchCelebrationDrawer({
             onClick={badRange ? undefined : saveQuote}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 text-base font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 ${
+            className={`inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 text-base font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-emerald-800 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 ${
               badRange ? 'pointer-events-none opacity-45' : ''
             }`}
           >
@@ -95,7 +95,7 @@ export function MatchCelebrationDrawer({
           <div className="grid grid-cols-2 gap-2.5">
             <a
               href={`tel:${match.client_whatsapp}`}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-blu-borderStrong text-sm font-semibold text-blu-ink transition hover:border-blu-charcoal"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-blu-borderStrong text-sm font-semibold text-blu-ink transition-[border-color,transform] duration-150 hover:border-blu-charcoal active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
               {tx('Call Client')}
@@ -153,7 +153,7 @@ export function MatchCelebrationDrawer({
                 type="button"
                 aria-pressed={note === quick}
                 onClick={() => setNote(note === quick ? '' : quick)}
-                className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold transition ${
+                className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                   note === quick ? 'border-blu-electric bg-blu-electricTint text-blu-electricHover' : 'border-blu-borderStrong text-blu-ink hover:border-blu-charcoal'
                 }`}
               >

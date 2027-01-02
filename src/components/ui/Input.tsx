@@ -52,7 +52,7 @@ export function Input({
           id={inputId}
           aria-invalid={Boolean(error)}
           aria-describedby={[errorId, hintId].filter(Boolean).join(' ') || undefined}
-          className={`min-h-[48px] w-full rounded-control border px-4 py-3 text-[15.5px] transition focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`min-h-[48px] w-full rounded-control border px-4 py-3 text-[15.5px] transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60 ${
             leftIcon ? 'pl-11' : ''
           } ${
             error
@@ -98,6 +98,7 @@ export function Textarea({
   const autoId = useId();
   const inputId = id || autoId;
   const errorId = error ? `${inputId}-error` : undefined;
+  const hintId = hint ? `${inputId}-hint` : undefined;
 
   return (
     <div className="min-w-0">
@@ -109,8 +110,8 @@ export function Textarea({
       <textarea
         id={inputId}
         aria-invalid={Boolean(error)}
-        aria-describedby={errorId}
-        className={`w-full rounded-control border px-4 py-3 text-[15.5px] text-blu-ink placeholder:text-blu-inkMuted transition focus:outline-none focus:ring-4 disabled:opacity-60 ${
+        aria-describedby={[errorId, hintId].filter(Boolean).join(' ') || undefined}
+        className={`w-full rounded-control border px-4 py-3 text-[15.5px] text-blu-ink placeholder:text-blu-inkMuted transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus:ring-4 disabled:opacity-60 ${
           error
             ? 'border-blu-danger focus:border-blu-danger focus:ring-blu-danger/15'
             : 'border-blu-borderStrong bg-blu-surface focus:border-blu-electric focus:ring-blu-electric/15'
@@ -122,7 +123,11 @@ export function Textarea({
           {error}
         </p>
       )}
-      {hint && !error && <p className="mt-1.5 text-xs text-blu-inkMuted">{hint}</p>}
+      {hint && !error && (
+        <p id={hintId} className="mt-1.5 text-xs text-blu-inkMuted">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

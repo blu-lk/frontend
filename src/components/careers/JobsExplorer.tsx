@@ -171,13 +171,15 @@ export function JobsExplorer({
       >
         <div className="flex flex-col gap-3 md:grid md:grid-cols-12">
           <div className="relative md:col-span-5">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" aria-hidden="true" />
             <input
               type="text"
+              name="q"
+              autoComplete="off"
               aria-label={tx('Search career opportunities')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={tx('Search job title, skill, or employer...')}
+              placeholder={tx('Search job title, skill, or employer…')}
               className="blu-input pl-11"
             />
           </div>
@@ -225,12 +227,13 @@ export function JobsExplorer({
         </div>
 
         {/* Desktop Secondary Filter Row */}
-        <div className="mt-5 hidden flex-col gap-4 border-t border-[#ECEEF2] pt-4 md:flex lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-5 hidden flex-col gap-4 border-t border-blu-border pt-4 md:flex lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
+              aria-pressed={empType === ''}
               onClick={() => setEmpType('')}
-              className={`min-h-[36px] rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`min-h-[36px] rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 empType === ''
                   ? 'border-blu-ink bg-blu-charcoal text-white'
                   : 'border-blu-border bg-white text-blu-inkSecondary hover:border-blu-ink hover:text-blu-ink'
@@ -242,8 +245,9 @@ export function JobsExplorer({
               <button
                 key={key}
                 type="button"
+                aria-pressed={empType === key}
                 onClick={() => setEmpType(key)}
-                className={`min-h-[36px] rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                className={`min-h-[36px] rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                   empType === key
                     ? 'border-blu-ink bg-blu-charcoal text-white'
                     : 'border-blu-border bg-white text-blu-inkSecondary hover:border-blu-ink hover:text-blu-ink'
@@ -264,7 +268,7 @@ export function JobsExplorer({
                 placeholder={tx('Any NVQ Level')}
               />
             </div>
-            <label className="flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#DCE0E8] bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink transition hover:border-blu-ink">
+            <label className="flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-blu-borderStrong bg-white px-3 py-1.5 text-xs font-semibold text-blu-ink transition-colors duration-150 hover:border-blu-ink">
               <input
                 type="checkbox"
                 checked={verifiedOnly}
@@ -316,7 +320,7 @@ export function JobsExplorer({
             return (
               <article
                 key={job.id}
-                className="p-6 transition hover:bg-blu-warm/50 sm:px-8 sm:py-7"
+                className="p-6 transition-colors duration-150 hover:bg-blu-warm/50 sm:px-8 sm:py-7"
               >
                 <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                   <div className="min-w-0 flex-1">
@@ -324,9 +328,9 @@ export function JobsExplorer({
                       {job.company && (
                         <Link
                           href={`/company/${job.company.slug}`}
-                          className="inline-flex items-center gap-1.5 font-semibold text-blu-ink hover:text-blu-electric"
+                          className="inline-flex items-center gap-1.5 rounded-sm font-semibold text-blu-ink transition-colors duration-150 hover:text-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
                         >
-                          <Building2 className="h-4 w-4 text-blu-electric" />
+                          <Building2 className="h-4 w-4 text-blu-electric" aria-hidden="true" />
                           {job.company.name}
                           {job.company.is_verified && (
                             <BadgeCheck
@@ -336,15 +340,18 @@ export function JobsExplorer({
                           )}
                         </Link>
                       )}
-                      <span>·</span>
+                      <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-4 w-4 text-blu-inkMuted" />
+                        <MapPin className="h-4 w-4 text-blu-inkMuted" aria-hidden="true" />
                         {tx('{0}, Sri Lanka', [job.district])}
                       </span>
                     </div>
 
-                    <Link href={`/jobs/${job.slug}`} className="mt-2 block">
-                      <h2 className="font-display text-xl font-extrabold tracking-[-0.025em] text-blu-ink transition hover:text-blu-electric sm:text-2xl">
+                    <Link
+                      href={`/jobs/${job.slug}`}
+                      className="mt-2 block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                    >
+                      <h2 className="font-display text-xl font-extrabold tracking-[-0.025em] text-blu-ink transition-colors duration-150 hover:text-blu-electric sm:text-2xl">
                         {job.title}
                       </h2>
                     </Link>
@@ -372,17 +379,18 @@ export function JobsExplorer({
                     <button
                       type="button"
                       onClick={() => toggleSave(job)}
+                      aria-pressed={Boolean(job.is_saved)}
                       aria-label={job.is_saved ? tx('Unsave opportunity') : tx('Save opportunity')}
-                      className={`inline-flex h-12 w-12 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                      className={`inline-flex h-12 w-12 items-center justify-center rounded-full border transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                         job.is_saved
                           ? 'border-blu-electric bg-blu-electricTint text-blu-electric'
                           : 'border-blu-border bg-blu-surface text-blu-inkSecondary hover:border-blu-charcoal'
                       }`}
                     >
                       {job.is_saved ? (
-                        <BookmarkCheck className="h-5 w-5" />
+                        <BookmarkCheck className="h-5 w-5" aria-hidden="true" />
                       ) : (
-                        <Bookmark className="h-5 w-5" />
+                        <Bookmark className="h-5 w-5" aria-hidden="true" />
                       )}
                     </button>
                     <LinkButton
@@ -392,7 +400,7 @@ export function JobsExplorer({
                       className="flex-1 sm:flex-none"
                     >
                       {job.has_applied ? tx('View Application') : tx('Review & Apply')}
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </LinkButton>
                   </div>
                 </div>

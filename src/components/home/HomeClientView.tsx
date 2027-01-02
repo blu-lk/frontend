@@ -51,7 +51,6 @@ const CURATED_TOOLKIT = [
   { href: '/tools/warranty', label: 'Signed Warranty Certificate' },
   { href: '/tools/studio', label: 'Before & After Studio' },
   { href: '/tools/business', label: 'LKR Invoices & Quotes' },
-  { href: '/tools/warranty', label: 'Signed Job Warranty' },
   { href: '/tools/crew', label: 'Crew Wages & Profit' },
   { href: '/tools/hvac', label: 'AC BTU & Pipe Sizer' },
   { href: '/tools/plumbing', label: 'Plumbing & Pump Sizer' },
@@ -141,36 +140,36 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
 
         <div className="blu-container relative z-10 py-16 sm:py-24 lg:py-28">
           <div className="max-w-3xl">
-            <p className="blu-peak-rule font-mono text-xs font-bold uppercase tracking-[0.2em] text-blu-sky">
+            <p className="blu-peak-rule blu-stagger-1 font-mono text-xs font-bold uppercase tracking-[0.2em] text-blu-sky">
               {dict.home.kicker}
             </p>
 
-            <h1 className="mt-6 font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.04em] text-white sm:text-6xl lg:text-[72px]">
+            <h1 className="blu-stagger-2 mt-6 font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.04em] text-white sm:text-6xl lg:text-[72px]">
               {dict.home.heroLine1}{' '}
               <br />
               {dict.home.heroLine2}
               <span className="text-blu-electric">.</span>
             </h1>
 
-            <p className="mt-6 max-w-2xl text-[17.5px] leading-[1.7] text-blu-darkSecondary sm:text-[20px]">
+            <p className="blu-stagger-3 mt-6 max-w-2xl text-[17.5px] leading-[1.7] text-blu-darkSecondary sm:text-[20px]">
               {dict.home.heroSubtitle}
             </p>
 
             {/* Primary CTA Row */}
-            <div className="mt-9 flex flex-wrap items-center gap-3.5">
+            <div className="blu-stagger-4 mt-9 flex flex-wrap items-center gap-3.5">
               <LinkButton href="/sign-up" variant="primary" size="lg">
                 {dict.home.ctaPrimary}
-                <ArrowRight className="h-5 w-5" />
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </LinkButton>
               <LinkButton href="/professionals" variant="outlineDark" size="lg">
                 {dict.home.ctaSecondary}
               </LinkButton>
               <Link
                 href="/jobs"
-                className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-base font-semibold text-blu-actionDark transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-base font-semibold text-blu-actionDark transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky"
               >
                 {dict.home.ctaCareers}
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
@@ -180,15 +179,19 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
               className="mt-10 flex flex-col gap-3 rounded-panel border border-white/15 bg-blu-charcoal/85 p-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:flex-row sm:items-center"
             >
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-blu-darkMuted" />
+                <Search
+                  className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-blu-darkMuted"
+                  aria-hidden="true"
+                />
                 <input
                   type="text"
                   name="q"
+                  autoComplete="off"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={dict.home.searchPlaceholder}
+                  placeholder={`${dict.home.searchPlaceholder.replace(/\.\.\.$/, '')}…`}
                   aria-label={tx('Search skilled professionals')}
-                  className="min-h-[50px] w-full rounded-control bg-transparent py-3 pl-12 pr-3 text-base text-white placeholder:text-blu-darkMuted focus:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                  className="min-h-[50px] w-full rounded-control bg-transparent py-3 pl-12 pr-3 text-base text-white placeholder:text-blu-darkMuted focus:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky"
                 />
               </div>
 
@@ -245,10 +248,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
             </div>
             <Link
               href="/professionals"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-base font-semibold text-blu-ink transition hover:text-blu-electric"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg text-base font-semibold text-blu-ink transition-colors duration-150 hover:text-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
             >
               {dict.home.prosLink}
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -256,8 +259,9 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-blu-border pb-2 lg:flex-nowrap lg:gap-6 lg:pb-0">
             <button
               type="button"
+              aria-pressed={activeTradeFilter === ''}
               onClick={() => setActiveTradeFilter('')}
-              className={`shrink-0 whitespace-nowrap border-b-2 pb-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`shrink-0 whitespace-nowrap border-b-2 pb-3.5 text-sm font-semibold transition-[border-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 activeTradeFilter === ''
                   ? 'border-blu-ink text-blu-ink'
                   : 'border-transparent text-blu-inkMuted hover:text-blu-ink'
@@ -271,8 +275,9 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 <button
                   key={t.slug}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setActiveTradeFilter(active ? '' : t.slug)}
-                  className={`shrink-0 whitespace-nowrap border-b-2 pb-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                  className={`shrink-0 whitespace-nowrap border-b-2 pb-3.5 text-sm font-semibold transition-[border-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                     active
                       ? 'border-blu-ink text-blu-ink'
                       : 'border-transparent text-blu-inkMuted hover:text-blu-ink'
@@ -284,10 +289,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
             })}
             <Link
               href="/categories"
-              className="ml-auto hidden shrink-0 items-center gap-1 pb-3.5 text-sm font-semibold text-blu-electric hover:underline lg:inline-flex"
+              className="ml-auto hidden shrink-0 items-center gap-1 rounded-sm pb-3.5 text-sm font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric lg:inline-flex"
             >
               {dict.home.tradesAllLink}
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -298,7 +303,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 <Link
                   key={pro.slug}
                   href={`/in/${pro.slug}`}
-                  className="blu-hover-lift group flex flex-col justify-between overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-[transform,border-color,box-shadow] duration-200 hover:border-blu-electric hover:shadow-blu-soft"
+                  className="blu-hover-lift group flex flex-col justify-between overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-[border-color,box-shadow] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                 >
                   <div>
                     <div className="h-28 w-full overflow-hidden bg-blu-charcoal sm:h-32">
@@ -306,7 +311,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                         <img
                           src={resolveMediaUrl(pro.featured_project_cover || pro.cover_url) || ''}
                           alt={tx('{0} work showcase', [pro.name])}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                          width={640}
+                          height={256}
+                          loading="lazy"
+                          className="blu-img-zoom h-full w-full object-cover"
                         />
                       ) : (
                         <div className="flex h-full w-full items-end bg-gradient-to-br from-blu-charcoal to-blu-charcoal2 p-4">
@@ -324,6 +332,9 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                             <img
                               src={resolveMediaUrl(pro.avatar_url) || ''}
                               alt={pro.name}
+                              width={48}
+                              height={48}
+                              loading="lazy"
                               className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-blu-border"
                             />
                           ) : (
@@ -332,7 +343,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                             </div>
                           )}
                           <div className="min-w-0">
-                            <h3 className="type-title truncate text-blu-ink group-hover:text-blu-electric">
+                            <h3 className="type-title truncate text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                               {pro.name}
                             </h3>
                             <p className="mt-0.5 line-clamp-1 text-sm text-blu-inkSecondary">
@@ -351,7 +362,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-blu-inkSecondary">
                         {pro.district && (
                           <span className="inline-flex items-center gap-1.5 font-medium">
-                            <MapPin className="h-4 w-4 text-blu-inkMuted" />
+                            <MapPin className="h-4 w-4 text-blu-inkMuted" aria-hidden="true" />
                             {tx(pro.district)}
                           </span>
                         )}
@@ -367,12 +378,12 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   </div>
 
                   <div className="flex items-center justify-between border-t border-blu-border/70 px-5 py-3.5 text-sm">
-                    <span className="font-medium text-blu-inkMuted">
+                    <span className="font-medium tabular-nums text-blu-inkMuted">
                       {pro.projects_count === 1 ? tx('1 project') : tx('{0} projects', [pro.projects_count])}
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold text-blu-electric">
                       {tx('View Profile')}
-                      <ArrowUpRight className="h-4 w-4" />
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
                 </Link>
@@ -421,14 +432,17 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
               {featuredProjects.length === 1 ? (
                 <Link
                   href={`/projects/${featuredProjects[0].slug}`}
-                  className="group mt-5 grid overflow-hidden rounded-panel border border-blu-border bg-blu-warm transition hover:border-blu-charcoal lg:grid-cols-12"
+                  className="blu-hover-lift group mt-5 grid overflow-hidden rounded-panel border border-blu-border bg-blu-warm transition-[border-color] duration-150 hover:border-blu-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 lg:grid-cols-12"
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden bg-blu-charcoal lg:col-span-6 lg:aspect-auto">
                     {featuredProjects[0].cover_url && (
                       <img
                         src={resolveMediaUrl(featuredProjects[0].cover_url) || ''}
                         alt={featuredProjects[0].title}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                        width={800}
+                        height={500}
+                        loading="lazy"
+                        className="blu-img-zoom h-full w-full object-cover"
                       />
                     )}
                   </div>
@@ -442,7 +456,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                           {featuredProjects[0].district || tx('Sri Lanka')}
                         </Badge>
                       </div>
-                      <h3 className="mt-4 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink group-hover:text-blu-electric sm:text-3xl">
+                      <h3 className="mt-4 font-display text-2xl font-extrabold tracking-[-0.03em] text-blu-ink transition-colors duration-150 group-hover:text-blu-electric sm:text-3xl">
                         {featuredProjects[0].title}
                       </h3>
                       {featuredProjects[0].professional && (
@@ -453,7 +467,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     </div>
                     <div className="mt-8 inline-flex items-center gap-2 text-base font-semibold text-blu-electric">
                       {tx('Inspect Project Case Study')}
-                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transform-none"
+                        aria-hidden="true"
+                      />
                     </div>
                   </div>
                 </Link>
@@ -467,14 +484,17 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     <Link
                       key={project.slug}
                       href={`/projects/${project.slug}`}
-                      className="group overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition hover:border-blu-charcoal"
+                      className="blu-hover-lift group overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-[border-color] duration-150 hover:border-blu-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                     >
                       <div className="aspect-[16/10] w-full overflow-hidden bg-blu-charcoal">
                         {project.cover_url && (
                           <img
                             src={resolveMediaUrl(project.cover_url) || ''}
                             alt={project.title}
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                            width={640}
+                            height={400}
+                            loading="lazy"
+                            className="blu-img-zoom h-full w-full object-cover"
                           />
                         )}
                       </div>
@@ -483,7 +503,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                           {project.has_before_after ? tx('Before & After · ') : ''}
                           {tx(project.district) || tx('Sri Lanka')}
                         </p>
-                        <h4 className="mt-1.5 line-clamp-1 font-display text-lg font-extrabold text-blu-ink group-hover:text-blu-electric">
+                        <h4 className="mt-1.5 line-clamp-1 font-display text-lg font-extrabold text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                           {project.title}
                         </h4>
                         {project.professional && (
@@ -533,13 +553,13 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 <Link
                   key={job.slug}
                   href={`/jobs/${job.slug}`}
-                  className="group flex flex-col justify-between gap-5 p-6 transition hover:bg-blu-warm/60 sm:px-8 sm:py-7 lg:flex-row lg:items-center"
+                  className="group flex flex-col justify-between gap-5 p-6 transition-colors duration-150 hover:bg-blu-warm/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blu-electric sm:px-8 sm:py-7 lg:flex-row lg:items-center"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2.5 text-sm text-blu-inkSecondary">
                       {job.company && (
                         <span className="inline-flex items-center gap-1.5 font-semibold text-blu-ink">
-                          <Building2 className="h-4 w-4 text-blu-electric" />
+                          <Building2 className="h-4 w-4 text-blu-electric" aria-hidden="true" />
                           {job.company.name}
                           {job.company.is_verified && (
                             <BadgeCheck
@@ -549,14 +569,14 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                           )}
                         </span>
                       )}
-                      <span>·</span>
+                      <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-4 w-4 text-blu-inkMuted" />
+                        <MapPin className="h-4 w-4 text-blu-inkMuted" aria-hidden="true" />
                         {tx('{0}, Sri Lanka', [job.district])}
                       </span>
                     </div>
 
-                    <h3 className="mt-2 font-display text-xl font-extrabold tracking-[-0.025em] text-blu-ink transition group-hover:text-blu-electric sm:text-2xl">
+                    <h3 className="mt-2 font-display text-xl font-extrabold tracking-[-0.025em] text-blu-ink transition-colors duration-150 group-hover:text-blu-electric sm:text-2xl">
                       {job.title}
                     </h3>
 
@@ -579,7 +599,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-blu-electric">
                       {tx('Review & Apply')}
-                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                        aria-hidden="true"
+                      />
                     </span>
                   </div>
                 </Link>
@@ -615,7 +638,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                   <Link
                     key={comp.slug}
                     href={`/company/${comp.slug}`}
-                    className="group flex flex-col justify-between gap-4 rounded-panel border border-blu-border bg-blu-surface p-6 transition hover:border-blu-charcoal sm:flex-row sm:items-center"
+                    className="blu-hover-lift group flex flex-col justify-between gap-4 rounded-panel border border-blu-border bg-blu-surface p-6 transition-[border-color] duration-150 hover:border-blu-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 sm:flex-row sm:items-center"
                   >
                     <div className="flex min-w-0 items-center gap-4">
                       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-blu-charcoal font-display text-sm font-extrabold text-white">
@@ -623,11 +646,14 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h4 className="truncate font-display text-lg font-extrabold text-blu-ink group-hover:text-blu-electric">
+                          <h4 className="truncate font-display text-lg font-extrabold text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                             {comp.name}
                           </h4>
                           {comp.is_verified && (
-                            <BadgeCheck className="h-4 w-4 shrink-0 text-blu-electric" />
+                            <BadgeCheck
+                              className="h-4 w-4 shrink-0 text-blu-electric"
+                              aria-label={tx('Verified Employer')}
+                            />
                           )}
                         </div>
                         <p className="mt-0.5 text-sm text-blu-inkSecondary">
@@ -637,10 +663,13 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     </div>
                     <div className="flex shrink-0 items-center gap-3 text-sm font-bold text-blu-ink tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
-                        <Briefcase className="h-4 w-4 text-blu-electric" />
+                        <Briefcase className="h-4 w-4 text-blu-electric" aria-hidden="true" />
                         {comp.active_jobs_count === 1 ? tx('1 open role') : tx('{0} open roles', [comp.active_jobs_count])}
                       </span>
-                      <ArrowUpRight className="h-4 w-4 text-blu-inkMuted group-hover:text-blu-electric" />
+                      <ArrowUpRight
+                        className="h-4 w-4 text-blu-inkMuted transition-colors duration-150 group-hover:text-blu-electric"
+                        aria-hidden="true"
+                      />
                     </div>
                   </Link>
                 ))}
@@ -708,10 +737,10 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-blu-borderStrong bg-blu-surface px-5 py-2.5 text-sm font-semibold text-blu-ink transition hover:border-blu-charcoal hover:bg-blu-charcoal hover:text-white"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-blu-borderStrong bg-blu-surface px-5 py-2.5 text-sm font-semibold text-blu-ink transition-[border-color,background-color,color,transform] duration-150 hover:border-blu-charcoal hover:bg-blu-charcoal hover:text-white active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                 >
                   {tx(tool.label)}
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ))}
             </div>
@@ -727,30 +756,33 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                 </div>
                 <Link
                   href="/blog"
-                  className="inline-flex min-h-[44px] items-center gap-1 text-base font-semibold text-blu-electric hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-lg text-base font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
                 >
                   {dict.home.journalLink}
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
               </div>
 
               <div className="mt-8 grid gap-7 lg:grid-cols-12">
                 <Link
                   href={`/blog/${leadBlog.id}`}
-                  className="group overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition hover:border-blu-charcoal lg:col-span-7"
+                  className="blu-hover-lift group overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-[border-color] duration-150 hover:border-blu-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 lg:col-span-7"
                 >
                   <div className="aspect-[16/9] w-full overflow-hidden bg-blu-charcoal">
                     <img
                       src={journalPhoto(leadBlog).src}
                       alt={leadBlog.title}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      width={960}
+                      height={540}
+                      loading="lazy"
+                      className="blu-img-zoom h-full w-full object-cover"
                     />
                   </div>
                   <div className="p-7">
-                    <p className="text-sm font-bold text-blu-electric">
+                    <p className="text-sm font-bold tabular-nums text-blu-electric">
                       {tx('{0} min read', [readMinutes(leadBlog)])}
                     </p>
-                    <h3 className="mt-2 font-display text-2xl font-extrabold text-blu-ink group-hover:text-blu-electric">
+                    <h3 className="mt-2 font-display text-2xl font-extrabold text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                       {leadBlog.title}
                     </h3>
                     {previewOf(leadBlog) && (
@@ -766,20 +798,23 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
                     <Link
                       key={b.id}
                       href={`/blog/${b.id}`}
-                      className="group flex gap-4 rounded-panel border border-blu-border bg-blu-warm/70 p-5 transition hover:border-blu-charcoal hover:bg-blu-surface"
+                      className="blu-hover-lift group flex gap-4 rounded-panel border border-blu-border bg-blu-warm/70 p-5 transition-[border-color,background-color] duration-150 hover:border-blu-charcoal hover:bg-blu-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                     >
                       <div className="h-24 w-28 shrink-0 overflow-hidden rounded-card bg-blu-charcoal">
                         <img
                           src={journalPhoto(b).small}
                           alt={b.title}
-                          className="h-full w-full object-cover"
+                          width={112}
+                          height={96}
+                          loading="lazy"
+                          className="blu-img-zoom h-full w-full object-cover"
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-blu-inkMuted">
+                        <p className="text-xs font-bold tabular-nums text-blu-inkMuted">
                           {tx('{0} min read', [readMinutes(b)])}
                         </p>
-                        <h3 className="mt-1.5 line-clamp-2 font-display text-base font-extrabold text-blu-ink group-hover:text-blu-electric">
+                        <h3 className="mt-1.5 line-clamp-2 font-display text-base font-extrabold text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                           {b.title}
                         </h3>
                       </div>

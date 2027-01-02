@@ -88,7 +88,7 @@ export function MatchWorkspace({ taxonomies: initial }: { taxonomies: Taxonomies
               aria-controls="match-panel"
               tabIndex={active || (!mode && m.id === 'swipe') ? 0 : -1}
               onClick={() => open(m.id)}
-              className={`min-h-[44px] w-full rounded-xl px-2.5 py-2 text-center text-[13px] font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric sm:rounded-full sm:px-3 sm:text-sm ${
+              className={`min-h-[44px] w-full rounded-xl px-2.5 py-2 text-center text-[13px] font-semibold leading-tight transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric sm:rounded-full sm:px-3 sm:text-sm ${
                 active
                   ? 'bg-blu-charcoal text-white shadow-sm'
                   : 'text-blu-inkSecondary hover:bg-blu-warm hover:text-blu-ink'
@@ -102,9 +102,10 @@ export function MatchWorkspace({ taxonomies: initial }: { taxonomies: Taxonomies
 
       <div
         id="match-panel"
+        key={mode ?? 'loading'}
         role="tabpanel"
         aria-labelledby={mode ? `match-tab-${mode}` : undefined}
-        className="relative z-0 isolate"
+        className="blu-panel-swap relative z-0 isolate"
       >
         {!mode && (
           <div className="mx-auto flex min-h-[320px] max-w-[460px] items-center justify-center rounded-panel border border-blu-border bg-white">

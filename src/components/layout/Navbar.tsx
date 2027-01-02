@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { getDashboardHomeForUser, useAuth } from '@/lib/auth';
 import { BLU_FEATURES } from '@/lib/features';
@@ -14,6 +14,20 @@ export function Navbar() {
   const { user, logout, loading } = useAuth();
   const { dict, locale, tx } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Close mobile drawer cleanly on route navigation or Escape key
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMobileOpen(false);
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   const dashboardHref = getDashboardHomeForUser(user);
   const isDarkHero =
@@ -88,7 +102,8 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-150 xl:text-[14px] ${
+                aria-current={active ? 'page' : undefined}
+                className={`relative whitespace-nowrap rounded-md px-1 py-1.5 text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky xl:text-[14px] ${
                   active
                     ? isDarkHero
                       ? 'text-blu-sky'
@@ -99,6 +114,14 @@ export function Navbar() {
                 }`}
               >
                 {tx(link.label)}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-1 -bottom-0.5 h-[2px] rounded-full ${
+                      isDarkHero ? 'bg-blu-sky' : 'bg-blu-electric'
+                    }`}
+                  />
+                )}
               </Link>
             );
           })}
@@ -114,7 +137,8 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`${link.href === '/contact' ? contactClass : utilityClass} whitespace-nowrap text-[13px] font-medium tracking-[-0.01em] transition-colors duration-150 xl:text-[14px] ${
+                aria-current={active ? 'page' : undefined}
+                className={`${link.href === '/contact' ? contactClass : utilityClass} relative whitespace-nowrap rounded-md px-1 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky xl:text-[14px] ${
                   active
                     ? isDarkHero
                       ? 'text-blu-sky'
@@ -125,6 +149,14 @@ export function Navbar() {
                 }`}
               >
                 {tx(link.label)}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-1 -bottom-0.5 h-[2px] rounded-full ${
+                      isDarkHero ? 'bg-blu-sky' : 'bg-blu-electric'
+                    }`}
+                  />
+                )}
               </Link>
             );
           })}
@@ -188,7 +220,7 @@ export function Navbar() {
           {!loading && !user && (
             <Link
               href="/sign-up"
-              className="whitespace-nowrap rounded-full bg-blu-electric px-4 py-2 text-sm font-semibold text-white lg:hidden"
+              className="whitespace-nowrap rounded-full bg-blu-electric px-4 py-2 text-sm font-semibold text-white transition-[background-color,transform] duration-150 active:scale-[0.97] hover:bg-blu-electricHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky lg:hidden"
             >
               {dict.nav.joinBlu}
             </Link>
@@ -196,22 +228,26 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition ${
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky ${
               isDarkHero
-                ? 'border border-white/15 bg-blu-charcoal3 text-white'
-                : 'bg-blu-iceSubtle text-blu-ink'
+                ? 'border border-white/15 bg-blu-charcoal3 text-white hover:border-white/30'
+                : 'bg-blu-iceSubtle text-blu-ink hover:bg-blu-border'
             }`}
-            aria-label={tx('Toggle navigation')}
+            aria-label={mobileOpen ? tx('Close navigation menu') : tx('Open navigation menu')}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
         <div
-          className={`max-h-[calc(100vh-76px)] overflow-y-auto overscroll-contain border-b px-6 py-6 backdrop-blur-2xl ${menuHiddenFrom} ${
+          className={`blu-drawer-menu max-h-[calc(100vh-76px)] overflow-y-auto overscroll-contain border-b px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-2xl ${menuHiddenFrom} ${
             isDarkHero
               ? 'border-blu-sky/20 bg-blu-charcoal text-white'
               : 'border-blu-border bg-blu-surface text-blu-ink'

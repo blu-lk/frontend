@@ -95,7 +95,7 @@ export function InteractiveSpaceStage({ categories }: { categories: BluCategory[
                     aria-selected={active}
                     type="button"
                     onClick={() => setActiveId(trade.id)}
-                    className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${
+                    className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 ${
                       active
                         ? 'bg-blu-charcoal text-white shadow-sm'
                         : 'text-blu-ink/70 hover:text-blu-ink'
@@ -119,10 +119,10 @@ export function InteractiveSpaceStage({ categories }: { categories: BluCategory[
                   key={trade.id}
                   src={trade.image}
                   alt={trade.label}
-                  className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${
+                  className={`absolute inset-0 h-full w-full object-cover transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity ${
                     visible
                       ? 'scale-100 opacity-100'
-                      : 'pointer-events-none scale-[1.03] opacity-0'
+                      : 'pointer-events-none scale-[1.03] opacity-0 motion-reduce:scale-100'
                   }`}
                 />
               );

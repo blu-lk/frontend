@@ -199,13 +199,13 @@ function ContactInner() {
               </p>
 
               {done && (
-                <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
-                  <CheckCircle2 className="h-5 w-5 shrink-0" />
+                <div role="status" aria-live="polite" className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+                  <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
                   {tx('Message sent successfully. Our team will reply shortly.')}
                 </div>
               )}
               {error && (
-                <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+                <div role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
                   {error}
                 </div>
               )}
@@ -217,6 +217,8 @@ function ContactInner() {
                   </label>
                   <input
                     id="contact-first-name"
+                    name="first_name"
+                    autoComplete="given-name"
                     required
                     value={form.first_name}
                     onChange={(e) => setForm({ ...form, first_name: e.target.value })}
@@ -230,6 +232,8 @@ function ContactInner() {
                   </label>
                   <input
                     id="contact-last-name"
+                    name="last_name"
+                    autoComplete="family-name"
                     required
                     value={form.last_name}
                     onChange={(e) => setForm({ ...form, last_name: e.target.value })}
@@ -243,7 +247,10 @@ function ContactInner() {
                   </label>
                   <input
                     id="contact-email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
+                    spellCheck={false}
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -257,7 +264,10 @@ function ContactInner() {
                   </label>
                   <input
                     id="contact-phone"
+                    name="phone_no"
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     value={form.phone_no}
                     onChange={(e) => setForm({ ...form, phone_no: e.target.value })}
                     className="blu-input mt-1.5"
@@ -270,6 +280,7 @@ function ContactInner() {
                   </label>
                   <select
                     id="contact-topic"
+                    name="subject"
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                     className="blu-input mt-1.5"
@@ -289,18 +300,19 @@ function ContactInner() {
                   </label>
                   <textarea
                     id="contact-message"
+                    name="user_message"
                     required
                     rows={5}
                     value={form.user_message}
                     onChange={(e) => setForm({ ...form, user_message: e.target.value })}
                     className="blu-input mt-1.5"
-                    placeholder={tx('Tell us how we can help...')}
+                    placeholder={tx('Tell us how we can help…')}
                   />
                 </div>
                 <div className="pt-1 sm:col-span-2">
                   <button type="submit" disabled={submitting} className="blu-btn-primary w-full !py-3.5">
-                    <Send className="h-4 w-4" />
-                    {submitting ? tx('Sending Message...') : tx('Send Message')}
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    {submitting ? tx('Sending Message…') : tx('Send Message')}
                   </button>
                 </div>
               </form>

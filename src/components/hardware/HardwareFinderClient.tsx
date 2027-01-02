@@ -350,9 +350,9 @@ export function HardwareFinderClient({
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex items-center gap-1.5 self-start rounded-full border border-blu-border bg-blu-warm px-3.5 py-2 text-xs font-semibold text-blu-inkSecondary transition hover:border-blu-charcoal hover:text-blu-ink sm:self-auto"
+              className="inline-flex items-center gap-1.5 self-start rounded-full border border-blu-border bg-blu-warm px-3.5 py-2 text-xs font-semibold text-blu-inkSecondary transition-[border-color,color,transform] duration-150 hover:border-blu-charcoal hover:text-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric sm:self-auto"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               {tx('Reset Filters')}
             </button>
           )}
@@ -361,13 +361,15 @@ export function HardwareFinderClient({
         {/* Search + District + Sub-Area (Town) Filters */}
         <form onSubmit={handleSearchSubmit} className="mt-5 grid gap-3 md:grid-cols-12">
           <div className="relative md:col-span-4">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" aria-hidden="true" />
             <input
               type="text"
+              name="q"
+              autoComplete="off"
               aria-label={tx('Search store name, brand, or street')}
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder={tx('Store name, brand, or street...')}
+              placeholder={tx('Store name, brand, or street…')}
               className="blu-input pl-11"
             />
           </div>
@@ -406,8 +408,9 @@ export function HardwareFinderClient({
             </span>
             <button
               type="button"
+              aria-pressed={area === ''}
               onClick={() => setArea('')}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 area === ''
                   ? 'bg-blu-charcoal text-white'
                   : 'border border-blu-border bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
@@ -421,15 +424,16 @@ export function HardwareFinderClient({
                 <button
                   key={a.name}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setArea(active ? '' : a.name)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                     active
                       ? 'bg-blu-electric text-white'
                       : 'border border-blu-border bg-blu-warm text-blu-inkSecondary hover:border-blu-charcoal hover:text-blu-ink'
                   }`}
                 >
                   {a.name}{' '}
-                  <span className={active ? 'text-white/80' : 'text-blu-inkMuted'}>
+                  <span className={`tabular-nums ${active ? 'text-white/80' : 'text-blu-inkMuted'}`}>
                     ({a.count})
                   </span>
                 </button>
@@ -449,18 +453,18 @@ export function HardwareFinderClient({
                 type="button"
                 onClick={() => handleCategorySelect(cat.id)}
                 aria-pressed={active}
-                className={`flex items-start gap-3.5 rounded-card border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                className={`flex items-start gap-3.5 rounded-card border p-4 text-left transition-[border-color,background-color,transform] duration-150 active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                   active
                     ? 'border-blu-electric bg-blu-electricTint/65 shadow-sm'
                     : 'border-blu-border bg-blu-warm/60 hover:border-blu-charcoal hover:bg-blu-surface'
                 }`}
               >
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-control ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-control transition-colors duration-150 ${
                     active ? 'bg-blu-electric text-white' : 'bg-blu-charcoal text-white'
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <p className="font-display text-sm font-extrabold text-blu-ink">{tx(cat.label)}</p>
@@ -485,9 +489,9 @@ export function HardwareFinderClient({
                 {district ? ` · ${tx(district)}` : ` · ${tx('All Sri Lanka')}`}
                 {area ? ` · ${area}` : ''}
               </p>
-              <h2 className="mt-1 font-display text-xl font-extrabold text-blu-ink sm:text-2xl">
+              <h2 className="mt-1 font-display text-xl font-extrabold tabular-nums text-blu-ink sm:text-2xl" role="status" aria-live="polite">
                 {loading
-                  ? tx('Loading hardware directory...')
+                  ? tx('Loading hardware directory…')
                   : `${meta.total} ${meta.total === 1 ? tx('approved store') : tx('approved stores')}`}
               </h2>
               {activeDistrictMeta && (
@@ -596,7 +600,7 @@ export function HardwareFinderClient({
                   return (
                     <article
                       key={store.id}
-                      className="flex flex-col justify-between rounded-panel border border-blu-border bg-blu-surface p-5 transition hover:border-blu-charcoal hover:shadow-blu-soft"
+                      className="blu-hover-lift flex flex-col justify-between rounded-panel border border-blu-border bg-blu-surface p-5 transition-[border-color,box-shadow] duration-150 hover:border-blu-electric"
                     >
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -797,6 +801,8 @@ export function HardwareFinderClient({
                   </span>
                   <input
                     type="text"
+                    name="store_name"
+                    autoComplete="organization"
                     required
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
@@ -809,6 +815,8 @@ export function HardwareFinderClient({
                   <span className="text-xs font-semibold text-blu-ink">{tx('Contact Person Name *')}</span>
                   <input
                     type="text"
+                    name="contact_name"
+                    autoComplete="name"
                     required
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
@@ -825,6 +833,9 @@ export function HardwareFinderClient({
                   </span>
                   <input
                     type="tel"
+                    name="phone"
+                    inputMode="tel"
+                    autoComplete="tel"
                     required
                     value={storePhone}
                     onChange={(e) => setStorePhone(e.target.value)}
@@ -837,6 +848,9 @@ export function HardwareFinderClient({
                   <span className="text-xs font-semibold text-blu-ink">{tx('Email Address *')}</span>
                   <input
                     type="email"
+                    name="email"
+                    autoComplete="email"
+                    spellCheck={false}
                     required
                     value={storeEmail}
                     onChange={(e) => setStoreEmail(e.target.value)}
@@ -919,9 +933,11 @@ export function HardwareFinderClient({
                   </span>
                   <input
                     type="url"
+                    name="maps_url"
+                    spellCheck={false}
                     value={storeMapsLink}
                     onChange={(e) => setStoreMapsLink(e.target.value)}
-                    placeholder="https://maps.google.com/..."
+                    placeholder="https://maps.google.com/…"
                     className="blu-input mt-1.5"
                   />
                 </label>
@@ -932,6 +948,7 @@ export function HardwareFinderClient({
                   </span>
                   <input
                     type="text"
+                    name="notes"
                     value={storeNotes}
                     onChange={(e) => setStoreNotes(e.target.value)}
                     placeholder={tx('e.g. Kelani, ACL, S-Lon, Open Mon-Sat 8am-7pm')}
@@ -948,8 +965,8 @@ export function HardwareFinderClient({
                   loading={listingSubmitting}
                   className="w-full sm:w-auto"
                 >
-                  <Send className="h-4 w-4" />
-                  {listingSubmitting ? tx('Submitting to Blu...') : tx('Submit Hardware Store Details')}
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  {listingSubmitting ? tx('Submitting to Blu…') : tx('Submit Hardware Store Details')}
                 </Button>
               </div>
             </form>
