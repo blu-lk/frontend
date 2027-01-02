@@ -147,7 +147,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
               {tx('Real skills.')}{' '}
               <br />
               {tx('Built to be seen')}
-              <span className="text-blu-electric">.</span>
+              <span className="text-blu-sky">.</span>
             </h1>
 
             <p className="blu-stagger-3 mt-5 max-w-xl text-base leading-[1.7] text-blu-darkSecondary sm:text-[18.5px]">
@@ -620,7 +620,7 @@ export function HomeClientView({ data }: { data: PublicHomeV1Payload | null }) {
 
           {/* Clean 2-Card Bento Strip: Employers + Hardware Directory */}
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="blu-bento-card flex flex-col justify-between bg-blu-charcoal p-7 text-white sm:p-8">
+            <div className="blu-bento-card flex flex-col justify-between border-white/15 bg-blu-charcoal p-7 text-white sm:p-8">
               <div>
                 <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-blu-sky">
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />

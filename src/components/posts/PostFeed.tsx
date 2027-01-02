@@ -73,7 +73,7 @@ export function PostFeed({
       {!loading && !failed && posts.length === 0 && (
         <div className="space-y-5">
           <div className="rounded-2xl border border-blu-border bg-white px-6 py-10 text-center">
-            <Newspaper className="mx-auto h-8 w-8 text-blu-darkMuted" aria-hidden="true" />
+            <Newspaper className="mx-auto h-8 w-8 text-blu-inkMuted" aria-hidden="true" />
             <p className="mt-3 text-base text-blu-inkSecondary">{emptyText}</p>
             {emptyLink && (
               <Link

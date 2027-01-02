@@ -44,7 +44,7 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
           {/* LEFT 50%: BLU CUSTOMER APP */}
           <div
             onMouseMove={handlePointerMove}
-            className="blu-spotlight-dark flex flex-col justify-between rounded-2xl p-9 sm:p-12"
+            className="flex flex-col justify-between rounded-2xl border border-white/15 bg-blu-charcoal2 p-9 sm:p-12"
           >
             <div className="relative z-10">
               <div className="flex items-center justify-between gap-4">
@@ -70,15 +70,15 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
 
               <ul className="mt-7 space-y-3 border-t border-white/10 pt-6 text-sm text-blu-border">
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-blu-electric" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-sky" />
                   Plumbing, electrical, AC servicing, cleaning &amp; home care
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-blu-electric" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-sky" />
                   Verified technician profiles with clear rates
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="h-4 w-4 shrink-0 text-blu-electric" />
+                  <Check className="h-4 w-4 shrink-0 text-blu-sky" />
                   Built natively for Apple iOS and Google Android
                 </li>
               </ul>
@@ -125,7 +125,7 @@ export function MobileAppsShowcase({ appLinks }: { appLinks: AppLinks }) {
           {/* RIGHT 50%: BLU WORKER APP */}
           <div
             onMouseMove={handlePointerMove}
-            className="blu-spotlight-dark flex flex-col justify-between rounded-2xl p-9 sm:p-12"
+            className="flex flex-col justify-between rounded-2xl border border-white/15 bg-blu-charcoal2 p-9 sm:p-12"
           >
             <div className="relative z-10">
               <div className="flex items-center justify-between gap-4">

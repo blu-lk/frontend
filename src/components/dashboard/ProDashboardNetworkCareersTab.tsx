@@ -818,7 +818,7 @@ export function ProDashboardNetworkCareersTab({
                 <p className="text-xs text-blu-inkMuted">{tx('No saved opportunities yet.')}</p>
               ) : (
                 savedJobs.map((j) => (
-                  <Link key={j.id} href={`/jobs/${j.slug}`} className="flex items-center justify-between rounded-xl bg-blu-warm p-3 text-xs hover:bg-[#EFECE4]">
+                  <Link key={j.id} href={`/jobs/${j.slug}`} className="flex items-center justify-between rounded-xl bg-blu-warm p-3 text-xs hover:bg-blu-ice">
                     <div>
                       <p className="font-bold text-blu-ink">{j.title}</p>
                       <p className="text-blu-inkSecondary">{j.company_name} · {tx(j.district)}</p>

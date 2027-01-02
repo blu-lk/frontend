@@ -147,7 +147,7 @@ export default async function JobsDirectoryPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/companies/register"
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
               >
                 {tx('Hire Skilled Talent')}
                 <ArrowRight className="h-4 w-4" />

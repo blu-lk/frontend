@@ -258,7 +258,7 @@ export default function SolarSizerToolPage() {
           <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blu-sky">
-                <Sun className="h-4 w-4 text-blu-electric" />
+                <Sun className="h-4 w-4 text-blu-sky" />
                 {tx('Recommended Rooftop Solar Configuration')}
               </span>
               <Badge variant={calc.needsThreePhase ? 'identity' : 'qualification'}>
@@ -267,7 +267,7 @@ export default function SolarSizerToolPage() {
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Array Capacity')}
                 </p>
@@ -279,7 +279,7 @@ export default function SolarSizerToolPage() {
                 </p>
               </div>
 
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Est. Monthly Yield')}
                 </p>
@@ -289,7 +289,7 @@ export default function SolarSizerToolPage() {
                 <p className="mt-1 text-xs text-blu-darkSecondary">{tx('kWh units / month')}</p>
               </div>
 
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Inverter & Roof')}
                 </p>
@@ -305,7 +305,7 @@ export default function SolarSizerToolPage() {
             <div className="mt-5 rounded-card border border-white/10 bg-white/[0.04] p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blu-darkMuted">
-                  <BatteryCharging className="h-4 w-4 text-blu-electric" />
+                  <BatteryCharging className="h-4 w-4 text-blu-sky" />
                   {tx('Indicative Sri Lanka Installed Budget Band')}
                 </span>
                 <span className="font-mono text-xs text-blu-darkMuted">{tx('Non-binding estimate')}</span>

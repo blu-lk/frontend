@@ -311,14 +311,14 @@ export function BluIdentityShowcase() {
                         <p className="font-display text-2xl font-extrabold text-white">
                           {tx(displayName)}
                         </p>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blu-electric/25 px-3 py-1 text-xs font-bold text-blu-sky">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blu-electric/35 px-3 py-1 text-xs font-bold text-blu-iceInk">
                           <BadgeCheck className="h-3.5 w-3.5" />
                           {tx('Identity Verified')}
                         </span>
                       </div>
                       <p className="mt-1 text-base text-blu-darkSecondary">{tx(displayHeadline)}</p>
                       <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-blu-darkMuted">
-                        <MapPin className="h-4 w-4 text-blu-electric" />
+                        <MapPin className="h-4 w-4 text-blu-sky" />
                         {tx('{0} District · English, සිංහල & தமிழ்', [tx(displayDistrict)])}
                       </p>
                     </div>
@@ -384,15 +384,15 @@ export function BluIdentityShowcase() {
                     </p>
                     <ul className="mt-3.5 space-y-2.5 text-sm text-blu-darkSecondary">
                       <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-blu-electric" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-blu-sky" />
                         {tx('Before & After gallery (EXIF stripped)')}
                       </li>
                       <li className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 shrink-0 text-blu-electric" />
+                        <FileText className="h-4 w-4 shrink-0 text-blu-sky" />
                         {tx('Instant multilingual A4 PDF CV')}
                       </li>
                       <li className="flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 shrink-0 text-blu-electric" />
+                        <ShieldCheck className="h-4 w-4 shrink-0 text-blu-sky" />
                         {tx('Private until explicit opt-in')}
                       </li>
                     </ul>

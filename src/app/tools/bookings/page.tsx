@@ -16,21 +16,32 @@ interface SlotRow {
 
 const KEY = 'blu_appointments_planner_v1';
 
+const DEFAULT_DATE = '2026-01-15';
+
 export default function BookingsPlannerToolPage() {
   const [slots, setSlots] = useState<SlotRow[]>([
-    { id: '1', date: new Date().toISOString().slice(0, 10), time: '09:00', service: 'AC Service & Wash', client: 'Open slot', status: 'open' },
-    { id: '2', date: new Date().toISOString().slice(0, 10), time: '14:00', service: 'Electrical Inspection', client: 'Mr. Fernando (Colombo 05)', status: 'confirmed' },
+    { id: '1', date: DEFAULT_DATE, time: '09:00', service: 'AC Service & Wash', client: 'Open slot', status: 'open' },
+    { id: '2', date: DEFAULT_DATE, time: '14:00', service: 'Electrical Inspection', client: 'Mr. Fernando (Colombo 05)', status: 'confirmed' },
   ]);
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(DEFAULT_DATE);
   const [time, setTime] = useState('10:30');
   const [service, setService] = useState('Home Maintenance Visit');
   const [client, setClient] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    setDate(today);
     try {
       const saved = window.localStorage.getItem(KEY);
-      if (saved) setSlots(JSON.parse(saved));
+      if (saved) {
+        setSlots(JSON.parse(saved));
+      } else {
+        setSlots([
+          { id: '1', date: today, time: '09:00', service: 'AC Service & Wash', client: 'Open slot', status: 'open' },
+          { id: '2', date: today, time: '14:00', service: 'Electrical Inspection', client: 'Mr. Fernando (Colombo 05)', status: 'confirmed' },
+        ]);
+      }
     } catch {
       // ignore
     }
@@ -148,7 +159,7 @@ export default function BookingsPlannerToolPage() {
                         )
                       )
                     }
-                    className="rounded-lg border border-blu-darkSecondary bg-white px-2.5 py-1.5 text-xs font-semibold text-blu-charcoal"
+                    className="rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1.5 text-xs font-semibold text-blu-charcoal"
                   >
                     <option value="open">Open</option>
                     <option value="confirmed">Confirmed</option>

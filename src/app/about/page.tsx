@@ -107,13 +107,13 @@ export default async function AboutPage() {
               </div>
               <div className="mt-8 space-y-2.5 border-t border-white/10 pt-6 text-xs text-blu-darkSecondary">
                 <div className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 text-blu-electric" />{' '}{tx('Colombo, Sri Lanka')}
+                  <MapPin className="h-4 w-4 text-blu-sky" />{' '}{tx('Colombo, Sri Lanka')}
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 text-blu-electric" />{' '}{tx('support@blu.lk')}
+                  <Mail className="h-4 w-4 text-blu-sky" />{' '}{tx('support@blu.lk')}
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 text-blu-electric" /> +94 777 934 540
+                  <Phone className="h-4 w-4 text-blu-sky" /> +94 777 934 540
                 </div>
               </div>
             </div>
@@ -166,7 +166,7 @@ export default async function AboutPage() {
                 className="rounded-2xl border border-white/10 bg-blu-charcoal2 p-6"
               >
                 <div className="inline-flex items-center gap-2 text-xs font-semibold text-blu-sky">
-                  <ShieldCheck className="h-4 w-4 text-blu-electric" />
+                  <ShieldCheck className="h-4 w-4 text-blu-sky" />
                   {tx(item.tier)}
                 </div>
                 <h3 className="mt-3 font-display text-lg font-bold text-white">{tx(item.title)}</h3>

@@ -103,7 +103,7 @@ export function DashboardShell({
                   const cls = `flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                     active
                       ? 'bg-blu-electric text-white'
-                      : 'text-blu-darkSecondary hover:bg-[#1C2029] hover:text-white'
+                      : 'text-blu-darkSecondary hover:bg-blu-charcoal2 hover:text-white'
                   }`;
                   const inner = (
                     <>
@@ -120,7 +120,7 @@ export function DashboardShell({
                           className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                             active
                               ? 'bg-black/20 text-white'
-                              : 'bg-[#1F242D] text-blu-darkMuted'
+                              : 'bg-blu-charcoal2 text-blu-darkMuted'
                           }`}
                         >
                           {item.count ?? item.badge}
@@ -172,7 +172,7 @@ export function DashboardShell({
                 href={lnk.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-blu-darkMuted transition hover:bg-[#1C2029] hover:text-white"
+                className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-blu-darkMuted transition hover:bg-blu-charcoal2 hover:text-white"
               >
                 <span>{lnk.label}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -181,7 +181,7 @@ export function DashboardShell({
               <Link
                 key={lnk.label}
                 href={lnk.href}
-                className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-blu-darkMuted transition hover:bg-[#1C2029] hover:text-white"
+                className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-blu-darkMuted transition hover:bg-blu-charcoal2 hover:text-white"
               >
                 <span>{lnk.label}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -190,7 +190,7 @@ export function DashboardShell({
           )}
         </div>
 
-        <div className="space-y-2.5 rounded-xl border border-blu-charcoal3 bg-[#181B22] p-3">
+        <div className="space-y-2.5 rounded-xl border border-blu-charcoal3 bg-blu-charcoal2 p-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blu-electric text-xs font-bold text-white">
               {initials}

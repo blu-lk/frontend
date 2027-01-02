@@ -411,7 +411,7 @@ export default function FormulaSheetsPage() {
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="rounded-xl border border-blu-darkSecondary bg-white px-3.5 py-2 text-sm font-extrabold text-blu-charcoal focus:border-blu-electric focus:outline-none"
+              className="rounded-xl border border-blu-borderStrong bg-white px-3.5 py-2 text-sm font-extrabold text-blu-charcoal focus:border-blu-electric focus:outline-none"
             />
             <span className="rounded-xl bg-blu-charcoal px-3 py-2 font-mono text-xs font-extrabold text-blu-sky">
               {activeCell}
@@ -420,7 +420,7 @@ export default function FormulaSheetsPage() {
               value={sheet.grid[activeCell] || ''}
               onChange={(e) => setCell(activeCell, e.target.value)}
               placeholder={tx('Enter value or formula like =SUM(D2:D4) or =B2*C2')}
-              className="flex-1 min-w-[220px] rounded-xl border border-blu-darkSecondary bg-white px-4 py-2 font-mono text-sm text-blu-charcoal focus:border-blu-electric focus:outline-none"
+              className="flex-1 min-w-[220px] rounded-xl border border-blu-borderStrong bg-white px-4 py-2 font-mono text-sm text-blu-charcoal focus:border-blu-electric focus:outline-none"
             />
             <button
               type="button"
@@ -556,7 +556,7 @@ export default function FormulaSheetsPage() {
             <button
               type="button"
               onClick={addSheet}
-              className="inline-flex items-center gap-1 rounded-xl border border-dashed border-blu-darkSecondary bg-white px-3 py-1.5 text-xs font-bold text-blu-electric hover:border-blu-electric"
+              className="inline-flex items-center gap-1 rounded-xl border border-dashed border-blu-borderStrong bg-white px-3 py-1.5 text-xs font-bold text-blu-electric hover:border-blu-electric"
             >
               <Plus className="h-3.5 w-3.5" />{' '}{tx('New Sheet')}
             </button>

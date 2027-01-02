@@ -334,7 +334,7 @@ export default function BookServicePage({
                             !slot.available
                               ? 'cursor-not-allowed bg-blu-iceSubtle/60 text-blu-inkMuted line-through'
                               : active
-                              ? 'bg-blu-electric text-white shadow-blu-glow'
+                              ? 'bg-blu-electric text-white shadow-blu-soft'
                               : 'border border-blu-border bg-white text-blu-charcoal hover:border-blu-electric'
                           }`}
                         >
@@ -419,7 +419,7 @@ export default function BookServicePage({
               </div>
             )}
             <div className="p-6">
-              <span className="blu-badge">{service.category_name || 'Service'}</span>
+              <span className="inline-flex items-center rounded-full bg-blu-ice px-3 py-1 text-xs font-semibold text-blu-electric">{service.category_name || 'Service'}</span>
               <h3 className="mt-3 text-lg font-bold text-blu-charcoal">{service.name}</h3>
               <p className="mt-1 text-xs text-blu-inkMuted">
                 Pro: {service.worker_name || 'Verified Blu Professional'}

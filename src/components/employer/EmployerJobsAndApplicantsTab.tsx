@@ -567,7 +567,7 @@ export function EmployerJobsAndApplicantsTab({
 
       {filteredApps.length === 0 ? (
         <div className="rounded-2xl border border-blu-border bg-white p-10 text-center text-sm text-blu-inkSecondary">
-          <Briefcase className="mx-auto h-8 w-8 text-blu-darkMuted" />
+          <Briefcase className="mx-auto h-8 w-8 text-blu-inkMuted" />
           <p className="mt-3 font-semibold text-blu-ink">{tx('No applications in this view yet.')}</p>
         </div>
       ) : (

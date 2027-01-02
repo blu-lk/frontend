@@ -364,7 +364,7 @@ export function AdminOverviewPanel({
             </div>
             <form
               onSubmit={handleCommandSubmit}
-              className="flex items-center gap-2 rounded-xl border border-blu-border bg-white px-3.5 py-2 shadow-xs transition-[border-color] duration-150 focus-within:border-blu-electric"
+              className="flex items-center gap-2 rounded-xl border border-blu-border bg-white px-3.5 py-2 shadow-sm transition-[border-color] duration-150 focus-within:border-blu-electric"
             >
               <span className="hidden text-[12.5px] text-blu-inkMuted sm:inline">Jump to</span>
               <span className="blu-cmd-chip">{activeCmdPill}</span>
@@ -475,7 +475,7 @@ export function AdminOverviewPanel({
           </div>
 
           <div className="relative my-2">
-            <div className="absolute left-1/2 top-0 -translate-x-1/2 rounded-full border border-blu-border bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-blu-ink shadow-xs tabular-nums">
+            <div className="absolute left-1/2 top-0 -translate-x-1/2 rounded-full border border-blu-border bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-blu-ink shadow-sm tabular-nums">
               Last wk: {lastWeekContacted}
             </div>
             <svg viewBox="0 0 240 138" className="h-36 w-full overflow-visible" aria-hidden="true">

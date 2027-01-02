@@ -421,7 +421,7 @@ export default function VisualPdfSignerPage() {
                     top: `${posY}%`,
                     width: `${sigWidthPct}%`,
                   }}
-                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded border border-blu-electric bg-blu-electric/15 px-1 py-0.5 text-center text-[8px] font-bold text-blu-electric"
+                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded bg-blu-electric px-1.5 py-0.5 text-center text-[9px] font-bold text-white shadow-sm"
                 >
                   {tx('SIGN')}
                 </div>
@@ -548,7 +548,7 @@ export default function VisualPdfSignerPage() {
 
             <div className="flex items-center gap-2">
               {signedUrl && (
-                <div className="inline-flex rounded-full bg-[#E8E8ED] p-0.5 text-xs font-semibold">
+                <div className="inline-flex rounded-full bg-blu-warm p-0.5 text-xs font-semibold">
                   <button
                     type="button"
                     onClick={() => setViewerTab('source')}

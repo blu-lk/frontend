@@ -148,8 +148,8 @@ export function BluCardView({
               <span
                 className={`rounded-full px-2.5 py-1 ${
                   theme === 'alabaster'
-                    ? 'bg-blu-electric/12 text-blu-electricHover'
-                    : 'bg-blu-electric/20 text-blu-sky'
+                    ? 'bg-blu-electric/15 text-blu-electricHover'
+                    : 'bg-white/15 text-blu-iceInk'
                 }`}
               >
                 {tx('Identity Verified')}

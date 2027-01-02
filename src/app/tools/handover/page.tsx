@@ -307,7 +307,7 @@ export default function SiteHandoverToolPage() {
                             ? 'bg-emerald-600 text-white'
                             : st === 'na'
                               ? 'bg-blu-charcoal text-white'
-                              : 'bg-amber-500 text-white'
+                              : 'bg-amber-700 text-white'
                           : 'border border-blu-border bg-white text-blu-inkSecondary'
                       }`}
                     >
