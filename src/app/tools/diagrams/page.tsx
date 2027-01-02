@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import { useT } from '@/lib/i18n';
 import { Download, Link2, Plus, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
-import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 
 interface DiagramNode {
   id: string;
@@ -91,22 +90,19 @@ export default function DiagramCanvasPage() {
   return (
     <ToolShell
       title={tx('Blu Diagram Canvas')}
-      subtitle={tx('Drag nodes freely, connect workflows visually, export crisp vector SVG, or save to Blu Cloud.')}
+      subtitle={tx('Drag nodes freely, connect workflows visually, and export crisp vector SVG locally in your browser.')}
       actions={
-        <>
-          <CloudSaveButton kind="diagrams" title={title} payload={{ title, nodes, edges }} />
-          <button
-            onClick={exportSvg}
-            className="blu-btn-outline !py-1.5 !px-3 !text-xs"
-          >
-            <Download className="h-3.5 w-3.5" />{' '}{tx('Export SVG')}
-          </button>
-        </>
+        <button
+          onClick={exportSvg}
+          className="blu-btn-outline !py-1.5 !px-3 !text-xs"
+        >
+          <Download className="h-3.5 w-3.5" />{' '}{tx('Export SVG')}
+        </button>
       }
     >
       <div className="blu-card overflow-hidden">
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blu-border bg-blu-canvas/70 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blu-border bg-blu-warm/70 px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <input
               value={title}
@@ -119,10 +115,10 @@ export default function DiagramCanvasPage() {
             <button
               onClick={() => selectedId && setConnectFrom(connectFrom ? null : selectedId)}
               disabled={!selectedId}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
                 connectFrom
                   ? 'bg-blu-electric text-white'
-                  : 'border border-blu-border bg-white text-blu-graphite disabled:opacity-40'
+                  : 'border border-blu-border bg-white text-blu-ink disabled:opacity-40'
               }`}
             >
               <Link2 className="h-3.5 w-3.5" />

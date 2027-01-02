@@ -403,9 +403,9 @@ export function ProfessionalsSupportAndDemoSection({ hasLivePros }: { hasLivePro
       <section className="rounded-panel border border-blu-border bg-white p-5 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blu-ice px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blu-electric">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              {tx('Demo Preview · Example Skilled Profiles')}
+              {tx('Sample Preview · Skilled Profiles')}
             </div>
             <h2 className="mt-2.5 font-display text-xl font-extrabold tracking-[-0.025em] text-blu-ink sm:text-2xl">
               {hasLivePros
@@ -428,21 +428,23 @@ export function ProfessionalsSupportAndDemoSection({ hasLivePros }: { hasLivePro
           {DEMO_PROFESSIONALS.map((pro) => (
             <div
               key={pro.name}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-blu-borderStrong bg-blu-warm/40"
+              className="blu-bento-card blu-bento-card-interactive flex flex-col justify-between overflow-hidden"
             >
               <div>
                 <div className="relative h-28 w-full overflow-hidden bg-blu-charcoal">
                   <img
                     src={pro.coverImage}
                     alt={tx('{0} sample trade cover', [pro.trade])}
+                    width={640}
+                    height={224}
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="blu-img-zoom h-full w-full object-cover"
                   />
                   <span className="absolute left-3 top-3 rounded-full bg-blu-charcoal/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     {tx(pro.trade)}
                   </span>
-                  <span className="absolute right-3 top-3 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                    {tx('Demo')}
+                  <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-xs">
+                    {tx('Sample')}
                   </span>
                 </div>
 
@@ -574,9 +576,9 @@ export function CompaniesBenefitsAndDemoSection({ hasLiveCompanies }: { hasLiveC
       <section className="rounded-panel border border-blu-border bg-white p-5 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blu-ice px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blu-electric">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              {tx('Demo Preview · Sample Display')}
+              {tx('Sample Preview · Company Pages')}
             </div>
             <h2 className="mt-2.5 font-display text-xl font-extrabold tracking-[-0.025em] text-blu-ink sm:text-2xl">
               {hasLiveCompanies
@@ -599,7 +601,7 @@ export function CompaniesBenefitsAndDemoSection({ hasLiveCompanies }: { hasLiveC
           {DEMO_COMPANIES.map((company) => (
             <div
               key={company.name}
-              className="flex flex-col justify-between rounded-2xl border border-dashed border-blu-borderStrong bg-blu-warm/40 p-5 sm:p-6"
+              className="blu-bento-card blu-bento-card-interactive flex flex-col justify-between p-5 sm:p-6"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -620,8 +622,8 @@ export function CompaniesBenefitsAndDemoSection({ hasLiveCompanies }: { hasLiveC
                       <p className="truncate text-xs text-blu-inkSecondary">{tx(company.industry)}</p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                    {tx('Demo')}
+                  <span className="shrink-0 rounded-full bg-blu-warm px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-inkSecondary">
+                    {tx('Sample')}
                   </span>
                 </div>
 
@@ -730,9 +732,9 @@ export function OpportunitiesDemoPreviewSection({
       <section className="overflow-hidden rounded-panel border border-blu-border bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blu-border bg-blu-warm/60 px-5 py-4 sm:px-6">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blu-ice px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-electric">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              {tx('Demo Preview · Example Opportunities')}
+              {tx('Sample Preview · Skilled Careers')}
             </div>
             <h2 className="mt-1.5 font-display text-lg font-extrabold text-blu-ink">
               {tx('How Skilled Opportunities Are Displayed on BLU')}
@@ -753,8 +755,8 @@ export function OpportunitiesDemoPreviewSection({
               <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                      {tx('Demo')}
+                    <span className="rounded-full bg-blu-warm px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-inkSecondary">
+                      {tx('Sample')}
                     </span>
                     <span className="rounded-full bg-blu-ice px-2.5 py-0.5 text-[11px] font-semibold text-blu-electric">
                       {tx(job.employmentType)}
@@ -917,16 +919,18 @@ export function MatchSampleJobPreviewCard() {
   const tx = useT();
 
   return (
-    <article className="mb-5 overflow-hidden rounded-panel border border-dashed border-blu-borderStrong bg-white shadow-sm">
+    <article className="blu-bento-card mb-5 overflow-hidden">
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-blu-charcoal">
         <img
           src="/images/workforce/electrical-craft.jpg"
           alt={tx('Sample BLU Match job card preview')}
+          width={640}
+          height={360}
           loading="lazy"
           className="h-full w-full object-cover"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-          {tx('Demo Job Card Preview')}
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-xs">
+          {tx('Sample Job Card')}
         </span>
         <span className="absolute right-3 top-3 rounded-full bg-blu-charcoal/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
           {tx('Urgent · 24-48h')}
@@ -968,9 +972,9 @@ export function WorkUpdatesDemoPreviewSection() {
       <div className="rounded-2xl border border-blu-border bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blu-ice px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-electric">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              {tx('Demo Preview · Sample Feed')}
+              {tx('Sample Preview · Community Feed')}
             </div>
             <h3 className="mt-2 font-display text-lg font-extrabold text-blu-ink">
               {tx('How Work Updates, Before & Afters & Trade Blogs Look on BLU')}
@@ -999,7 +1003,7 @@ export function WorkUpdatesDemoPreviewSection() {
       {DEMO_UPDATES.map((post) => (
         <article
           key={post.title}
-          className="overflow-hidden rounded-2xl border border-dashed border-blu-borderStrong bg-white"
+          className="blu-bento-card overflow-hidden"
         >
           <div className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1029,8 +1033,8 @@ export function WorkUpdatesDemoPreviewSection() {
                 <span className="rounded-full bg-blu-ice px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-electric">
                   {tx(post.kindLabel)}
                 </span>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                  {tx('Demo')}
+                <span className="rounded-full bg-blu-warm px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-inkSecondary">
+                  {tx('Sample')}
                 </span>
               </div>
             </div>
@@ -1085,9 +1089,9 @@ export function WorkerBlogsDemoPreviewSection({
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-blu-ice px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blu-electric">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
-            {tx('Demo Preview · Worker Trade Articles')}
+            {tx('Sample Preview · Worker Trade Guides')}
           </div>
           <h2 className="mt-2.5 font-display text-2xl font-bold tracking-[-0.03em] text-blu-ink sm:text-3xl">
             {isEditorialFallback
@@ -1113,21 +1117,23 @@ export function WorkerBlogsDemoPreviewSection({
         {DEMO_WORKER_BLOGS.map((article) => (
           <article
             key={article.title}
-            className="flex flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-blu-borderStrong bg-white shadow-sm"
+            className="blu-bento-card blu-bento-card-interactive flex flex-col justify-between overflow-hidden"
           >
             <div>
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-blu-charcoal">
                 <img
                   src={article.image}
                   alt={tx(article.title)}
+                  width={640}
+                  height={400}
                   loading="lazy"
-                  className="h-full w-full object-cover"
+                  className="blu-img-zoom h-full w-full object-cover"
                 />
                 <span className="absolute left-3 top-3 rounded-full bg-blu-charcoal/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                   {tx(article.category)}
                 </span>
-                <span className="absolute right-3 top-3 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                  {tx('Demo')}
+                <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-xs">
+                  {tx('Sample')}
                 </span>
               </div>
 

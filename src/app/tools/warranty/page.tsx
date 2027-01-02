@@ -13,7 +13,6 @@ import {
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { ToolShell } from '@/components/tools/ToolShell';
-import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 import { SignaturePad } from '@/components/tools/SignaturePad';
 import type { ProfessionalProfileDetail } from '@/types/pro';
 
@@ -373,26 +372,6 @@ export default function WarrantyCertificatePage() {
               {tx('Add my blu.lk/in/{0} link', [myProfile.slug])}
             </label>
           )}
-          <CloudSaveButton
-            kind="business"
-            title={tx('Warranty: {0}', [certNo])}
-            payload={{
-              type: 'warranty_certificate',
-              certNo,
-              techName,
-              techPhone,
-              trade,
-              customerName,
-              customerAddress,
-              completedDate,
-              warrantyDays,
-              expiryDate,
-              laborFee,
-              parts,
-              workSummary,
-              terms,
-            }}
-          />
           <a
             href={whatsappShareUrl}
             target="_blank"

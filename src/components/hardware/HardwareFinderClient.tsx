@@ -334,7 +334,7 @@ export function HardwareFinderClient({
   return (
     <div className="space-y-10">
       {/* Backend-Driven Search, District, Sub-Area & Category Filter Console */}
-      <section className="rounded-panel border border-blu-border bg-blu-surface p-5 shadow-blu-soft sm:p-7">
+      <section className="blu-bento-card p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-3 border-b border-blu-border pb-5 sm:flex-row sm:items-center">
           <div>
             <p className="blu-eyebrow">{tx('Blu Hardware & Trade Supply Directory')}</p>
@@ -482,7 +482,7 @@ export function HardwareFinderClient({
       <div ref={resultsRef}>
         <section className="space-y-5">
           {/* Result Summary + Result Filter Toggles */}
-          <div className="flex flex-col justify-between gap-4 rounded-panel border border-blu-border bg-blu-surface p-5 sm:flex-row sm:items-center">
+          <div className="blu-bento-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
             <div>
               <p className="blu-eyebrow">
                 {tx(activeCategory.label)}
@@ -594,65 +594,89 @@ export function HardwareFinderClient({
             </div>
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {stores.map((store) => {
                   const cats = (store.categories || []).filter((c) => c && c !== 'general');
+                  const primaryCatId = cats[0] || 'all';
+                  const StoreIcon = CATEGORY_ICONS[primaryCatId] || Store;
                   return (
                     <article
                       key={store.id}
-                      className="blu-hover-lift flex flex-col justify-between rounded-panel border border-blu-border bg-blu-surface p-5 transition-[border-color,box-shadow] duration-150 hover:border-blu-electric"
+                      className="blu-bento-card blu-bento-card-interactive flex flex-col justify-between overflow-hidden"
                     >
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {store.is_featured && (
-                              <Badge variant="openToWork">{tx('Featured Partner')}</Badge>
-                            )}
-                            {cats.length > 0 ? (
-                              cats.slice(0, 2).map((catId) => (
-                                <Badge key={catId} variant="identity">
-                                  {findHardwareCategory(catId).shortLabel}
-                                </Badge>
-                              ))
-                            ) : (
-                              <Badge variant="identity">{tx('Hardware')}</Badge>
-                            )}
+                      <div className="p-5 sm:p-6">
+                        {/* Premium Card Header: Trade Icon Tile + Store Title + Location */}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-start gap-3">
+                            <span
+                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-xs ${
+                                store.is_featured
+                                  ? 'bg-blu-electric text-white'
+                                  : 'bg-blu-charcoal text-white'
+                              }`}
+                            >
+                              <StoreIcon className="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <h3 className="font-display text-base font-extrabold leading-snug text-blu-ink">
+                                {store.name}
+                              </h3>
+                              <p className="mt-0.5 truncate text-xs font-semibold text-blu-electric">
+                                {store.area ? `${store.area}, ${tx(store.district)}` : tx(store.district)}
+                              </p>
+                            </div>
                           </div>
-                          <span className="text-[11px] font-bold text-blu-inkMuted">
-                            {store.area ? `${store.area}, ${tx(store.district)}` : tx(store.district)}
-                          </span>
+                          {store.is_featured && (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10.5px] font-bold text-emerald-800 ring-1 ring-emerald-200/80">
+                              <Star className="h-3 w-3 fill-emerald-600 text-emerald-600" aria-hidden="true" />
+                              {tx('Featured')}
+                            </span>
+                          )}
                         </div>
 
-                        <h3 className="mt-3 font-display text-base font-extrabold leading-snug text-blu-ink">
-                          {store.name}
-                        </h3>
+                        {/* Category Chips */}
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {cats.length > 0 ? (
+                            cats.slice(0, 3).map((catId) => (
+                              <Badge key={catId} variant="identity">
+                                {findHardwareCategory(catId).shortLabel}
+                              </Badge>
+                            ))
+                          ) : (
+                            <Badge variant="neutral">{tx('General Hardware')}</Badge>
+                          )}
+                        </div>
 
-                        <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-blu-inkSecondary">
-                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-inkMuted" />
-                          <span>{store.address}</span>
-                        </p>
-
-                        {store.notes && (
-                          <p className="mt-2 line-clamp-2 text-xs text-blu-inkSecondary">
-                            {store.notes}
+                        {/* Structured Address & Hours Block */}
+                        <div className="mt-4 space-y-2 rounded-2xl border border-blu-border/60 bg-blu-warm/50 p-3.5 text-xs">
+                          <p className="flex items-start gap-2 leading-relaxed text-blu-inkSecondary">
+                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" aria-hidden="true" />
+                            <span>{store.address}</span>
                           </p>
-                        )}
 
-                        {store.opening_hours && (
-                          <p className="mt-2.5 inline-flex items-center gap-1 text-xs text-blu-inkMuted">
-                            <Clock className="h-3 w-3 shrink-0" />
-                            <span className="line-clamp-1">{store.opening_hours}</span>
-                          </p>
-                        )}
+                          {store.opening_hours && (
+                            <p className="flex items-center gap-2 text-blu-inkMuted">
+                              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span className="line-clamp-1">{store.opening_hours}</span>
+                            </p>
+                          )}
+
+                          {store.notes && (
+                            <p className="line-clamp-2 border-t border-blu-border/60 pt-2 text-blu-inkSecondary">
+                              {store.notes}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-blu-border/70 pt-3.5 text-xs font-semibold">
+                      {/* Elevated Bottom Action Footer */}
+                      <div className="flex flex-wrap items-center gap-2 border-t border-blu-border/70 bg-blu-warm/35 px-5 py-3.5 text-xs font-semibold sm:px-6">
                         {store.phone && (
                           <a
                             href={`tel:${store.phone.replace(/[^+\d]/g, '')}`}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-3.5 py-1.5 text-white transition hover:bg-blu-electric"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-1.5 text-white transition-[background-color,transform] duration-150 hover:bg-blu-electric active:scale-[0.97]"
                           >
-                            <Phone className="h-3 w-3" />
+                            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                             {tx('Call')}
                           </a>
                         )}
@@ -663,9 +687,9 @@ export function HardwareFinderClient({
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1.5 text-emerald-800 transition hover:bg-emerald-100"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3.5 py-1.5 text-emerald-800 transition-[background-color,transform] duration-150 hover:bg-emerald-100 active:scale-[0.97]"
                           >
-                            <MessageCircle className="h-3 w-3 text-emerald-600" />
+                            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                             {tx('WhatsApp')}
                           </a>
                         )}
@@ -674,9 +698,9 @@ export function HardwareFinderClient({
                             href={store.maps_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-ink transition hover:border-blu-charcoal"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 text-blu-ink transition-[border-color,transform] duration-150 hover:border-blu-electric active:scale-[0.97]"
                           >
-                            <Navigation className="h-3 w-3 text-blu-electric" />
+                            <Navigation className="h-3.5 w-3.5 text-blu-electric" aria-hidden="true" />
                             {tx('Directions')}
                           </a>
                         )}
@@ -685,10 +709,10 @@ export function HardwareFinderClient({
                             href={store.website}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-blu-inkSecondary transition hover:text-blu-ink"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-1.5 text-blu-inkSecondary transition-[border-color,color,transform] duration-150 hover:border-blu-ink hover:text-blu-ink active:scale-[0.97]"
                           >
-                            <Globe className="h-3 w-3" />
-                            {tx('Site')}
+                            <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                            {tx('Website')}
                           </a>
                         )}
                       </div>
@@ -731,50 +755,56 @@ export function HardwareFinderClient({
       {/* Inline "List Your Hardware Store" Form -> submits straight into Blu Admin queue */}
       <section
         id="list-hardware-store"
-        className="scroll-mt-24 rounded-panel border border-blu-border bg-blu-surface p-6 shadow-blu-soft sm:p-9"
+        className="blu-bento-card scroll-mt-24 overflow-hidden"
       >
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="blu-eyebrow">{tx('Free Supplier Directory Listing')}</p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-blu-ink sm:text-3xl">
-              {tx('List Your Hardware Store on Blu')}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-blu-inkSecondary sm:text-base">
-              {tx('Submit your hardware shop, electrical switchgear outlet, plumbing depot, HVAC spare parts counter, or solar PV distributorship. Submissions go directly to the Blu Admin moderation queue. Once approved, your store appears live in the directory.')}
-            </p>
+        <div className="grid lg:grid-cols-12">
+          <div className="flex flex-col justify-between bg-blu-charcoal p-6 text-white sm:p-9 lg:col-span-5">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-blu-sky">
+                {tx('Free Supplier Directory Listing')}
+              </p>
+              <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
+                {tx('List Your Hardware Store on BLU')}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-blu-darkSecondary">
+                {tx('Submit your hardware shop, electrical switchgear outlet, plumbing depot, HVAC spare parts counter, or solar PV store. Once reviewed by BLU Operations, your store appears live for technicians across your district.')}
+              </p>
 
-            <div className="mt-6 space-y-3 rounded-card border border-blu-border bg-blu-warm/70 p-5 text-sm text-blu-inkSecondary">
-              <p className="font-semibold text-blu-ink">{tx('What gets listed:')}</p>
-              <ul className="space-y-2 text-xs leading-relaxed">
-                <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
-                  {tx('Store name, district, town/sub-area & street address')}
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
-                  {tx('Direct Call & WhatsApp order counter buttons for contractors')}
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blu-electric" />
-                  {tx('Trade specialties (Electrical, Plumbing, HVAC, Solar, Tools, Paint, Timber, Steel)')}
-                </li>
-              </ul>
+              <div className="mt-6 space-y-3 rounded-2xl border border-white/12 bg-white/[0.05] p-5 text-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-blu-sky">
+                  {tx('What gets listed free')}
+                </p>
+                <ul className="space-y-2.5 text-xs leading-relaxed text-blu-darkSecondary">
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                    {tx('Store name, district, town/sub-area & street address')}
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                    {tx('Direct Call, WhatsApp order counter & Google Maps directions')}
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                    {tx('Trade categories (Electrical, Plumbing, HVAC, Solar, Tools, Paint & Timber)')}
+                  </li>
+                </ul>
+              </div>
             </div>
 
-            <div className="mt-5">
+            <div className="mt-6 pt-2">
               <a
                 href={supportWhatsAppHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-50 px-5 py-2.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-white/20 active:scale-[0.97]"
               >
-                <MessageCircle className="h-4 w-4 text-emerald-600" />
+                <MessageCircle className="h-4 w-4 text-emerald-400" aria-hidden="true" />
                 {tx('Prefer WhatsApp? Send Store Details to +94 777 934 540')}
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="p-6 sm:p-9 lg:col-span-7">
             {listingSuccess && (
               <div className="mb-5 flex items-start gap-3 rounded-card border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />

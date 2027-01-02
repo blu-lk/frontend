@@ -67,7 +67,7 @@ export function PostComposer({
     'flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-xs font-semibold text-blu-inkSecondary hover:bg-blu-iceSubtle sm:flex-row sm:gap-2 sm:text-sm';
 
   return (
-    <section aria-label={tx('New post')} className="rounded-2xl border border-blu-border bg-white">
+    <section aria-label={tx('New post')} className="blu-bento-card overflow-hidden">
       {!open && (
         <div className="p-4 sm:p-5">
           <div className="flex items-center gap-3">
@@ -75,23 +75,23 @@ export function PostComposer({
             <button
               type="button"
               onClick={() => start('update')}
-              className="min-h-[48px] min-w-0 flex-1 rounded-full border border-blu-borderStrong bg-blu-warm px-5 py-2 text-left text-base leading-snug text-blu-inkSecondary hover:border-blu-darkMuted hover:bg-white"
+              className="min-h-[48px] min-w-0 flex-1 rounded-full border border-blu-borderStrong bg-blu-warm px-5 py-2 text-left text-sm font-medium leading-snug text-blu-inkSecondary transition-colors hover:border-blu-electric hover:bg-white sm:text-[15px]"
             >
-              {asTeam ? tx('Post as Blu') : tx('What did you work on today?')}
+              {tx('Share a work update, before & after, or field guide…')}
             </button>
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-1">
+          <div className="mt-2.5 grid grid-cols-3 gap-1.5 border-t border-blu-border/60 pt-2.5">
             <button type="button" onClick={() => start('update')} className={shortcut}>
-              <ImagePlus className="h-5 w-5 text-blu-electric" aria-hidden="true" />
-              {tx('Photos')}
+              <ImagePlus className="h-4 w-4 text-blu-electric" aria-hidden="true" />
+              {tx('Work Update')}
             </button>
             <button type="button" onClick={() => start('before_after')} className={shortcut}>
-              <Columns2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
-              {tx('Before and after')}
+              <Columns2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+              {tx('Before & After')}
             </button>
             <button type="button" onClick={() => start('article')} className={shortcut}>
-              <PenLine className="h-5 w-5 text-amber-600" aria-hidden="true" />
-              {tx('Blog')}
+              <PenLine className="h-4 w-4 text-amber-600" aria-hidden="true" />
+              {tx('Field Blog')}
             </button>
           </div>
         </div>
@@ -102,16 +102,25 @@ export function PostComposer({
       <div className="mb-5 flex items-center gap-3">
         {avatar}
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-base font-bold text-blu-ink">{asTeam ? tx('Post as Blu') : tx('Share your work')}</h2>
-          <div className="mt-1 flex flex-wrap gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-base font-bold text-blu-ink">
+              {tx('Share your work')}
+            </h2>
+            {asTeam && (
+              <span className="rounded-full bg-blu-ice px-2.5 py-0.5 text-[11px] font-bold text-blu-electric">
+                {tx('BLU Editorial')}
+              </span>
+            )}
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
             {kinds.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 aria-pressed={kind === id}
                 onClick={() => choose(id)}
-                className={`min-h-[32px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  kind === id ? 'bg-blu-charcoal text-white' : 'bg-blu-iceSubtle text-blu-inkSecondary hover:bg-blu-border'
+                className={`min-h-[32px] rounded-full px-3 py-1.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
+                  kind === id ? 'bg-blu-charcoal text-white' : 'bg-blu-warm text-blu-inkSecondary hover:bg-blu-border'
                 }`}
               >
                 {label}

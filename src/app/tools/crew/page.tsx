@@ -13,7 +13,6 @@ import {
   Wallet,
 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
-import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 
 interface CrewMember {
   id: string;
@@ -267,11 +266,6 @@ export default function CrewWageTrackerPage() {
       subtitle={tx('Track Baas and helper attendance (including half-days), mid-week cash advances, site expenses, and your net profit per job in LKR.')}
       actions={
         <>
-          <CloudSaveButton
-            kind="business"
-            title={tx('Crew Sheet: {0}', [siteName])}
-            payload={{ type: 'crew_ledger', siteName, weekLabel, contractValue, crew, expenses }}
-          />
           <a
             href={whatsappUrl}
             target="_blank"

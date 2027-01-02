@@ -79,7 +79,7 @@ export default async function LegalPage({
       )}
       <div
         lang={page.locale || 'en'}
-        className="blu-card mt-8 p-8 text-sm leading-7 text-blu-graphite space-y-4"
+        className="blu-card mt-8 space-y-4 p-8 text-sm leading-7 text-blu-inkSecondary"
       >
         <div dangerouslySetInnerHTML={{ __html: page.content }} />
       </div>

@@ -165,10 +165,10 @@ export default function DeveloperWorkbenchPage() {
               <button
                 key={t.id}
                 onClick={() => selectTool(t.id)}
-                className={`w-full rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                className={`w-full rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition-colors ${
                   tool === t.id
                     ? 'bg-blu-ink text-white'
-                    : 'text-blu-graphite hover:bg-blu-cloud/70'
+                    : 'text-blu-inkSecondary hover:bg-blu-warm'
                 }`}
               >
                 {tx(t.label)}
@@ -181,7 +181,7 @@ export default function DeveloperWorkbenchPage() {
         <div className="space-y-4 lg:col-span-9">
           {tool === 'regex' && (
             <div className="blu-card p-4">
-              <label className="text-xs font-semibold text-blu-graphite">{tx('Regex Pattern (global flag)')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Regex Pattern (global flag)')}</label>
               <input
                 value={regexPattern}
                 onChange={(e) => setRegexPattern(e.target.value)}
@@ -193,12 +193,12 @@ export default function DeveloperWorkbenchPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="blu-card p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-blu-muted">{tx('Input')}</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-blu-inkMuted">{tx('Input')}</span>
                 <button onClick={() => run()} className="blu-btn-primary !py-1.5 !px-3.5 !text-xs">
                   {tool === 'uuid' || tool === 'password' ? (
-                    <RefreshCw className="h-3.5 w-3.5" />
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
-                    <Play className="h-3.5 w-3.5" />
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                   {tx('Run')}
                 </button>
@@ -207,14 +207,14 @@ export default function DeveloperWorkbenchPage() {
                 rows={15}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={tx('Paste your input here...')}
-                className="mt-3 w-full rounded-xl border border-blu-border bg-blu-canvas/60 p-4 font-mono text-xs text-blu-ink focus:border-blu-electric focus:bg-white focus:outline-none"
+                placeholder={tx('Paste your input here…')}
+                className="mt-3 w-full rounded-xl border border-blu-border bg-blu-warm/60 p-4 font-mono text-xs text-blu-ink focus:border-blu-electric focus:bg-white focus:outline-none"
               />
             </div>
 
-            <div className="blu-card bg-blu-ink p-5 text-white">
+            <div className="blu-card bg-blu-charcoal p-5 text-white">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-blu-actionDark">
+                <span className="text-xs font-bold uppercase tracking-wider text-blu-sky">
                   {tx('Output')}
                 </span>
                 <button
@@ -222,7 +222,7 @@ export default function DeveloperWorkbenchPage() {
                   disabled={!output}
                   className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-40"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                   {copied ? tx('Copied') : tx('Copy')}
                 </button>
               </div>
@@ -232,7 +232,7 @@ export default function DeveloperWorkbenchPage() {
                   {error}
                 </div>
               ) : (
-                <pre className="mt-3 h-[340px] overflow-auto rounded-xl border border-white/10 bg-blu-graphite p-4 font-mono text-xs leading-relaxed text-blu-inverseMuted whitespace-pre-wrap">
+                <pre className="mt-3 h-[340px] overflow-auto rounded-xl border border-white/10 bg-blu-charcoal2 p-4 font-mono text-xs leading-relaxed text-blu-iceInk whitespace-pre-wrap">
                   {output || 'Click Run to generate output.'}
                 </pre>
               )}

@@ -4,41 +4,20 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Award,
-  BookOpen,
-  Briefcase,
-  Building2,
   CheckCircle2,
-  ClipboardList,
-  Code2,
   Edit3,
   ExternalLink,
   Eye,
   EyeOff,
-  Flag,
-  FolderKanban,
-  LayoutDashboard,
-  Layers,
   Lock,
-  Mail,
-  MessageSquareQuote,
-  Newspaper,
   Plus,
-  RefreshCw,
-  Send,
-  ShieldAlert,
-  ShieldCheck,
   Star,
-  Store,
-  Tags,
   Trash2,
-  Users,
-  Wrench,
   XCircle,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { isAdminUser, useAuth } from '@/lib/auth';
-import { DashboardShell, type DashboardNavItem } from '@/components/dashboard/DashboardShell';
+import { AdminBentoShell, type AdminTopGroup } from '@/components/admin/AdminBentoShell';
 import { BluLogo } from '@/components/brand/BluLogo';
 import { HARDWARE_CATEGORIES, SRI_LANKA_DISTRICTS_GEO } from '@/lib/hardware-data';
 import {
@@ -220,6 +199,7 @@ export default function AdminModerationConsolePage() {
   const [issuedInvites, setIssuedInvites] = useState<Record<number, string>>({});
   const [auditLogs, setAuditLogs] = useState<AdminAuditRow[]>([]);
   const [busy, setBusy] = useState(false);
+  const [syncedLabel, setSyncedLabel] = useState('Synced just now');
   const [mutatingKey, setMutatingKey] = useState<string | null>(null);
   const [flash, setFlash] = useState('');
   const [actionError, setActionError] = useState('');
@@ -304,6 +284,7 @@ export default function AdminModerationConsolePage() {
       if (osReqs.status === 'fulfilled') {
         setOpenSourceRequests(extractList<AdminOpenSourceRequestRow>(osReqs.value));
       }
+      setSyncedLabel(`Synced ${new Date().toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' })}`);
     } finally {
       setBusy(false);
     }
@@ -707,94 +688,93 @@ export default function AdminModerationConsolePage() {
     );
   }
 
-  const navItems: DashboardNavItem[] = [
-    { id: 'overview', label: 'Command Overview', icon: LayoutDashboard, group: 'Command' },
-    { id: 'users', label: 'Users & Accounts', icon: Users, group: 'People & Trust' },
+  const newOsReqCount =
+    metrics?.new_open_source_requests ||
+    openSourceRequests.filter((r) => r.status === 'new').length ||
+    0;
+
+  const peopleBadge = insights?.summary.unread_contact_messages || 0;
+  const verificationBadge =
+    (metrics?.pending_kyc_documents || 0) +
+    (metrics?.pending_qualifications || 0) +
+    (metrics?.pending_company_verifications || 0) +
+    (metrics?.open_reports || 0);
+  const storesBadge = metrics?.pending_hardware_stores || 0;
+  const journalBadge = metrics?.pending_blogs || 0;
+  const workBadge = metrics?.new_employer_inquiries || 0;
+  const totalPending =
+    peopleBadge + verificationBadge + storesBadge + journalBadge + workBadge + newOsReqCount;
+
+  const topGroups: AdminTopGroup[] = [
     {
-      id: 'kyc',
-      label: 'Identity Verification',
-      icon: ShieldCheck,
-      badge: metrics?.pending_kyc_documents || undefined,
-      group: 'People & Trust',
+      id: 'overview',
+      label: 'Overview',
+      defaultTab: 'overview',
+      tabs: [{ id: 'overview', label: 'Command Overview' }],
     },
     {
-      id: 'qualifications',
-      label: 'NVQ & Qualifications',
-      icon: Award,
-      badge: metrics?.pending_qualifications || undefined,
-      group: 'People & Trust',
-    },
-    { id: 'profiles', label: 'Profile Moderation', icon: ShieldAlert, group: 'People & Trust' },
-    { id: 'projects', label: 'Portfolio Projects', icon: FolderKanban, group: 'People & Trust' },
-    { id: 'posts', label: 'Work Posts', icon: Newspaper, group: 'People & Trust' },
-    {
-      id: 'companies',
-      label: 'Companies & Verification',
-      icon: Building2,
-      badge: metrics?.pending_company_verifications || undefined,
-      group: 'Companies & Careers',
+      id: 'people',
+      label: 'People & Trust',
+      defaultTab: 'users',
+      badge: peopleBadge || undefined,
+      tabs: [
+        { id: 'users', label: 'Users & Accounts' },
+        { id: 'profiles', label: 'Profile Moderation' },
+        { id: 'recommendations', label: 'Recommendations' },
+        { id: 'audience', label: 'Inbox & Subscribers', badge: peopleBadge || undefined },
+      ],
     },
     {
-      id: 'opportunities',
-      label: 'Career Opportunities',
-      icon: Briefcase,
-      group: 'Companies & Careers',
+      id: 'verification',
+      label: 'Verification',
+      defaultTab: 'kyc',
+      badge: verificationBadge || undefined,
+      tabs: [
+        { id: 'kyc', label: 'Identity KYC', badge: metrics?.pending_kyc_documents || undefined },
+        { id: 'qualifications', label: 'NVQ & Credentials', badge: metrics?.pending_qualifications || undefined },
+        { id: 'companies', label: 'Companies & BR', badge: metrics?.pending_company_verifications || undefined },
+        { id: 'reports', label: 'Reported Content', badge: metrics?.open_reports || undefined },
+        { id: 'audit', label: 'Audit Trail' },
+      ],
     },
     {
-      id: 'employers',
-      label: 'Employer Inquiries',
-      icon: Send,
-      badge: metrics?.new_employer_inquiries || undefined,
-      group: 'Companies & Careers',
-    },
-    {
-      id: 'blogs',
-      label: 'Blu Journal / Blog',
-      icon: BookOpen,
-      group: 'Content & Supply',
-      badge: metrics?.pending_blogs || undefined,
-    },
-    {
-      id: 'hardware',
+      id: 'stores',
       label: 'Hardware Stores',
-      icon: Store,
-      badge: metrics?.pending_hardware_stores || undefined,
-      group: 'Content & Supply',
-    },
-    { id: 'match', label: 'Blu Match Requests', icon: Layers, group: 'Content & Supply' },
-    { id: 'tools', label: 'Trade Toolkit', icon: Wrench, group: 'Content & Supply' },
-    {
-      id: 'opensource',
-      label: 'Open Source Requests',
-      icon: Code2,
-      badge:
-        metrics?.new_open_source_requests ||
-        openSourceRequests.filter((r) => r.status === 'new').length ||
-        undefined,
-      group: 'Content & Supply',
-    },
-    { id: 'taxonomy', label: 'Trades & Skills', icon: Tags, group: 'Content & Supply' },
-    {
-      id: 'audience',
-      label: 'Inbox & Subscribers',
-      icon: Mail,
-      badge: insights?.summary.unread_contact_messages || undefined,
-      group: 'Community & Governance',
+      defaultTab: 'hardware',
+      badge: storesBadge || undefined,
+      tabs: [{ id: 'hardware', label: 'Hardware Stores', badge: storesBadge || undefined }],
     },
     {
-      id: 'recommendations',
-      label: 'Recommendations',
-      icon: MessageSquareQuote,
-      group: 'Community & Governance',
+      id: 'journal',
+      label: 'Journal',
+      defaultTab: 'blogs',
+      badge: journalBadge || undefined,
+      tabs: [{ id: 'blogs', label: 'BLU Journal & Worker Blogs', badge: journalBadge || undefined }],
     },
     {
-      id: 'reports',
-      label: 'Reported Content',
-      icon: Flag,
-      badge: metrics?.open_reports || undefined,
-      group: 'Community & Governance',
+      id: 'portfolio',
+      label: 'Portfolio & Work',
+      defaultTab: 'projects',
+      badge: workBadge || undefined,
+      tabs: [
+        { id: 'projects', label: 'Portfolio Projects' },
+        { id: 'posts', label: 'Work Posts' },
+        { id: 'opportunities', label: 'Career Opportunities' },
+        { id: 'employers', label: 'Employer Inquiries', badge: workBadge || undefined },
+        { id: 'match', label: 'BLU Match Requests' },
+      ],
     },
-    { id: 'audit', label: 'Audit History', icon: ClipboardList, group: 'Community & Governance' },
+    {
+      id: 'toolkit',
+      label: 'Toolkit',
+      defaultTab: 'tools',
+      badge: newOsReqCount || undefined,
+      tabs: [
+        { id: 'tools', label: 'Trade Toolkit' },
+        { id: 'opensource', label: 'Open Source Requests', badge: newOsReqCount || undefined },
+        { id: 'taxonomy', label: 'Trades & Skills' },
+      ],
+    },
   ];
 
   const showReviewNoteBar =
@@ -807,45 +787,34 @@ export default function AdminModerationConsolePage() {
     tab !== 'taxonomy';
 
   return (
-    <DashboardShell
-      brandBadge="Blu Operations"
-      showLanguage={false}
-      title={navItems.find((n) => n.id === tab)?.label || 'Admin'}
-      subtitle="Blu Sri Lanka operations, publishing, verification compliance & immutable audit trail"
+    <AdminBentoShell
       user={user!}
-      navItems={navItems}
-      activeId={tab}
-      onSelect={(id) => setTab(id as AdminTab)}
+      groups={topGroups}
+      activeTab={tab}
+      onSelectTab={(id) => setTab(id as AdminTab)}
+      onRefresh={() => loadAdminData()}
+      refreshing={busy}
+      totalPending={totalPending}
+      syncedLabel={syncedLabel}
       onLogout={async () => {
         await logout();
         router.push('/');
       }}
-      topAction={
-        <button
-          type="button"
-          onClick={() => loadAdminData()}
-          disabled={busy}
-          className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-4 py-2 text-xs font-semibold text-blu-ink hover:border-blu-ink"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
-      }
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         {flash && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+          <div role="status" aria-live="polite" className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
             {flash}
           </div>
         )}
         {actionError && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">
+          <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">
             {actionError}
           </div>
         )}
 
         {showReviewNoteBar && (
-          <div className="rounded-2xl border border-blu-border bg-white px-5 py-3.5">
+          <div className="blu-bento-card px-5 py-3.5">
             <label htmlFor="admin-review-note" className="block text-[11px] font-bold uppercase tracking-wider text-blu-inkSecondary">
               Optional Review / Rejection / Moderation Note (applies to your next action)
             </label>
@@ -854,8 +823,8 @@ export default function AdminModerationConsolePage() {
               type="text"
               value={reviewNote}
               onChange={(e) => setReviewNote(e.target.value)}
-              placeholder="Enter custom compliance reason (min 10 chars for KYC rejection)..."
-              className="mt-1.5 w-full rounded-xl border border-blu-border bg-blu-warm px-3.5 py-2 text-xs text-blu-ink focus:border-blu-electric focus:bg-white focus:outline-none"
+              placeholder="Enter custom compliance reason (min 10 chars for KYC rejection)…"
+              className="mt-1.5 w-full rounded-xl border border-blu-border bg-[#F8FAFC] px-3.5 py-2 text-xs text-blu-ink focus:border-blu-electric focus:bg-white focus:outline-none"
             />
           </div>
         )}
@@ -1459,6 +1428,6 @@ export default function AdminModerationConsolePage() {
           </div>
         )}
       </div>
-    </DashboardShell>
+    </AdminBentoShell>
   );
 }
