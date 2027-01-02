@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useT } from '@/lib/i18n';
 import { Download, Eraser, MessageCircle, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
-import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 
 const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 const SHEETS_STORAGE_KEY = 'blu_boq_sheets_v2';
@@ -378,7 +377,6 @@ export default function FormulaSheetsPage() {
       subtitle={tx('Auto-saved multi-sheet BOQ spreadsheet with =SUM, =AVG, =MIN, =MAX, =COUNT formulas, WhatsApp summary, and CSV import/export.')}
       actions={
         <>
-          <CloudSaveButton kind="sheets" title={title} payload={{ title, sheets }} />
           <a
             href={whatsappSummary}
             target="_blank"

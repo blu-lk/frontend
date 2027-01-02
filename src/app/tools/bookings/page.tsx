@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Check, Clock, Copy, Plus, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
-import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 import { ToolAuthGate } from '@/components/tools/ToolAuthGate';
 
 interface SlotRow {
@@ -77,13 +76,10 @@ export default function BookingsPlannerToolPage() {
       title="Blu Bookings & Appointment Slots"
       subtitle="Publish open appointment windows, track customer confirmations, and share available slots on WhatsApp."
       actions={
-        <>
-          <CloudSaveButton kind="business" title="Appointment Slots" payload={{ type: 'bookings', slots }} />
-          <button onClick={copyAvailability} className="blu-btn-outline !py-1.5 !px-3 !text-xs">
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? 'Copied Slots' : 'Copy Open Slots'}
-          </button>
-        </>
+        <button onClick={copyAvailability} className="blu-btn-outline !py-1.5 !px-3 !text-xs">
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? 'Copied Slots' : 'Copy Open Slots'}
+        </button>
       }
     >
       <ToolAuthGate

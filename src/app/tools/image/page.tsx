@@ -161,13 +161,13 @@ export default function ImageStudioPage() {
                 const dropped = e.dataTransfer.files?.[0];
                 if (dropped) loadFile(dropped);
               }}
-              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blu-electric/35 bg-blu-cloud/35 py-20 text-center transition hover:border-blu-electric hover:bg-blu-electric/5"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blu-electric/35 bg-blu-warm/60 py-20 text-center transition-colors hover:border-blu-electric hover:bg-blu-ice/60"
             >
-              <ImageIcon className="h-12 w-12 text-blu-electric" />
+              <ImageIcon className="h-12 w-12 text-blu-electric" aria-hidden="true" />
               <span className="mt-3 text-sm font-bold text-blu-ink">
                 {tx('Drop an image (PNG, JPG, WebP) or click to upload')}
               </span>
-              <span className="mt-1 text-xs text-blu-muted">
+              <span className="mt-1 text-xs text-blu-inkMuted">
                 {tx('Instant HTML5 Canvas rendering • Click image to pick any pixel color')}
               </span>
               <input
@@ -180,7 +180,7 @@ export default function ImageStudioPage() {
           ) : (
             <div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-blu-graphite">
+                <span className="font-semibold text-blu-inkSecondary">
                   {tx('Original: {0} KB ({1}×{2}) → Output:', [(origSize / 1024).toFixed(1), origDims.w, origDims.h])}{' '}
                   <strong className="text-blu-ink">{tx('{0} KB', [(outSize / 1024).toFixed(1)])}</strong>
                   {savingsPct > 0 && (
@@ -261,7 +261,7 @@ export default function ImageStudioPage() {
           )}
 
           <div>
-            <label className="text-xs font-semibold text-blu-graphite">{tx('Output Format')}</label>
+            <label className="text-xs font-semibold text-blu-ink">{tx('Output Format')}</label>
             <div className="mt-1.5 grid grid-cols-3 gap-2">
               {(
                 [
@@ -274,10 +274,10 @@ export default function ImageStudioPage() {
                   key={val}
                   type="button"
                   onClick={() => setFormat(val)}
-                  className={`rounded-xl py-2 text-xs font-bold ${
+                  className={`rounded-xl py-2 text-xs font-bold transition-colors ${
                     format === val
                       ? 'bg-blu-ink text-white'
-                      : 'border border-blu-border bg-white text-blu-graphite'
+                      : 'border border-blu-border bg-white text-blu-inkSecondary hover:border-blu-ink'
                   }`}
                 >
                   {tx(label)}
@@ -288,7 +288,7 @@ export default function ImageStudioPage() {
 
           {format !== 'image/png' && (
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">
+              <label className="text-xs font-semibold text-blu-ink">
                 {tx('Quality: {0}%', [Math.round(quality * 100)])}
               </label>
               <input
@@ -305,7 +305,7 @@ export default function ImageStudioPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">{tx('Width (px)')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Width (px)')}</label>
               <input
                 type="number"
                 min={1}
@@ -321,7 +321,7 @@ export default function ImageStudioPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-blu-graphite">{tx('Height (px)')}</label>
+              <label className="text-xs font-semibold text-blu-ink">{tx('Height (px)')}</label>
               <input
                 type="number"
                 min={1}
@@ -338,7 +338,7 @@ export default function ImageStudioPage() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-medium text-blu-graphite">
+          <label className="flex items-center gap-2 text-xs font-medium text-blu-ink">
             <input
               type="checkbox"
               checked={lockAspect}
@@ -354,19 +354,19 @@ export default function ImageStudioPage() {
               onClick={() => setRotation((r) => (r + 90) % 360)}
               className="blu-btn-outline !py-2.5 !text-xs"
             >
-              <RotateCw className="h-3.5 w-3.5" />{' '}{tx('Rotate 90°')}
+              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />{' '}{tx('Rotate 90°')}
             </button>
             <button
               type="button"
               onClick={() => setFlipH((f) => !f)}
               className="blu-btn-outline !py-2.5 !text-xs"
             >
-              <FlipHorizontal className="h-3.5 w-3.5" />{' '}{tx('Flip')}
+              <FlipHorizontal className="h-3.5 w-3.5" aria-hidden="true" />{' '}{tx('Flip')}
             </button>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-blu-graphite">{tx('Text Watermark (Optional)')}</label>
+            <label className="text-xs font-semibold text-blu-ink">{tx('Text Watermark (Optional)')}</label>
             <input
               value={watermark}
               onChange={(e) => setWatermark(e.target.value)}

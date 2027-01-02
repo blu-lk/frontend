@@ -14,7 +14,6 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
-import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 import { useAuth } from '@/lib/auth';
 import { apiFetch } from '@/lib/api';
 import type { ProfessionalProfileDetail } from '@/types/pro';
@@ -386,24 +385,6 @@ export default function BusinessStudioPage() {
       subtitle={tx('Create downloadable A4 LKR quotations and invoices with Sri Lankan bank details, WhatsApp sharing, and job margin calculators.')}
       actions={
         <>
-          <CloudSaveButton
-            kind="business"
-            title={`${docType} ${docNumber}: ${toName}`}
-            payload={{
-              docType,
-              docNumber,
-              currency,
-              fromName,
-              fromDetails,
-              toName,
-              toDetails,
-              paymentDetails,
-              taxRate: safeTaxRate,
-              discount: safeDiscount,
-              items,
-              notes,
-            }}
-          />
           {tab === 'invoice' && (
             <>
               <a

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { CheckSquare, Plus, Printer, Square, Trash2 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
-import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 import { ToolAuthGate } from '@/components/tools/ToolAuthGate';
 
 interface HomeAsset {
@@ -88,12 +87,9 @@ export default function HomeTrackerToolPage() {
       title="Blu Home Maintenance & Warranty Tracker"
       subtitle="Keep private records of home appliances, warranty expiry dates, servicing intervals, and inspection checklists."
       actions={
-        <>
-          <CloudSaveButton kind="home" title="My Home Maintenance Log" payload={{ assets, checklist }} />
-          <button onClick={() => window.print()} className="blu-btn-outline !py-1.5 !px-3 !text-xs">
-            <Printer className="h-3.5 w-3.5" /> Print Log
-          </button>
-        </>
+        <button onClick={() => window.print()} className="blu-btn-outline !py-1.5 !px-3 !text-xs">
+          <Printer className="h-3.5 w-3.5" /> Print Log
+        </button>
       }
     >
       <ToolAuthGate

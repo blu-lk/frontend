@@ -46,7 +46,7 @@ export default async function DisclaimerPage() {
       <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-blu-ink sm:text-4xl">
         {tx('Disclaimer')}
       </h1>
-      <div className="blu-card mt-8 space-y-7 p-8 text-base leading-7 text-blu-graphite">
+      <div className="blu-card mt-8 space-y-7 p-8 text-base leading-7 text-blu-inkSecondary">
         {SECTIONS.map((section) => (
           <section key={section.title}>
             <h2 className="font-display text-lg font-bold text-blu-ink">{tx(section.title)}</h2>

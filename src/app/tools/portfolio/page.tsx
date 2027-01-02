@@ -18,7 +18,6 @@ import {
   X,
 } from 'lucide-react';
 import { ToolShell } from '@/components/tools/ToolShell';
-import { CloudSaveButton } from '@/components/tools/CloudSaveButton';
 import { useAuth } from '@/lib/auth';
 import { apiFetch } from '@/lib/api';
 import type { ProfessionalProfileDetail } from '@/types/pro';
@@ -419,21 +418,6 @@ export default function PortfolioBuilderPage() {
               {tx('Fill from Profile')}
             </button>
           )}
-          <CloudSaveButton
-            kind="business"
-            title={tx('Portfolio: {0}', [name])}
-            payload={{
-              type: 'portfolio',
-              name,
-              headline,
-              city,
-              phone,
-              profilePhoto: showProfilePhoto ? profilePhoto : '',
-              bio,
-              services,
-              projects,
-            }}
-          />
           <a
             href={`https://wa.me/?text=${encodeURIComponent(
               `${name} · ${headline}\nArea: ${city}\nContact: ${phone}\n\nServices:\n${services.map((s) => `• ${s}`).join('\n')}${

@@ -1,63 +1,41 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Clock, Search, X } from 'lucide-react';
 import { useT } from '@/lib/i18n';
-import { JOURNAL_TOPICS, topicInfo, type JournalItem, type JournalTopic } from '@/lib/journal';
+import { topicInfo, type JournalItem, type JournalTopic } from '@/lib/journal';
 
 const FIRST_PAGE = 7;
 
 export function JournalExplorer({
   items,
-  initialTopic,
+  initialTopic: _initialTopic,
 }: {
   items: JournalItem[];
-  initialTopic: JournalTopic | '';
+  initialTopic?: JournalTopic | '';
 }) {
   const tx = useT();
-  const [topic, setTopic] = useState<JournalTopic | ''>(initialTopic);
   const [query, setQuery] = useState('');
   const [showAll, setShowAll] = useState(false);
-  const chips = useRef<HTMLDivElement>(null);
 
-  // On phones the topics scroll sideways, so a topic opened from a link may start out of sight.
-  useEffect(() => {
-    const row = chips.current;
-    const active = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (row && active) row.scrollLeft = active.offsetLeft - row.offsetLeft - 20;
-  }, []);
-
-  const topics = JOURNAL_TOPICS.filter(({ id }) => items.some((item) => item.topic === id));
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const results = items.filter((item) => {
-    if (topic && item.topic !== topic) return false;
+    if (words.length === 0) return true;
     const text = `${item.title} ${tx(topicInfo(item.topic).label)} ${item.text}`.toLowerCase();
     return words.every((word) => text.includes(word));
   });
-  const filtered = Boolean(topic || words.length);
+  const filtered = words.length > 0;
   const featured = filtered ? null : results[0];
   const cards = featured ? results.slice(1) : results;
   const limit = filtered || showAll ? cards.length : FIRST_PAGE - 1;
 
-  function choose(next: JournalTopic | '') {
-    setTopic(next);
-    window.history.replaceState(null, '', next ? `/blog?topic=${next}` : '/blog');
-  }
-
-  const chip = (active: boolean) =>
-    `inline-flex min-h-[40px] shrink-0 items-center rounded-full border px-4 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 sm:text-sm ${
-      active
-        ? 'border-blu-charcoal bg-blu-charcoal text-white'
-        : 'border-blu-border bg-blu-warm/60 text-blu-inkSecondary hover:border-blu-ink hover:bg-white hover:text-blu-ink'
-    }`;
-
   return (
     <>
-      {/* Elevated Architectural Filter Bar matching Companies & Careers */}
-      <div className="rounded-panel border border-blu-border bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row-reverse lg:items-center lg:justify-between">
-          <div className="relative w-full lg:w-80 lg:shrink-0">
+      {/* Clean Single Search Bar (No Cluttered Topic Filter Chips) */}
+      <div className="blu-bento-card p-3.5 sm:p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted"
               aria-hidden="true"
@@ -70,8 +48,8 @@ export function JournalExplorer({
               enterKeyHint="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              aria-label={tx('Search articles')}
-              placeholder={tx('Search guides, electrical, AC, quotes…')}
+              aria-label={tx('Search BLU Journal articles')}
+              placeholder={tx('Search guides by trade, topic, safety check, or keyword…')}
               className="blu-input pl-11 pr-11"
             />
             {query && (
@@ -79,7 +57,7 @@ export function JournalExplorer({
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label={tx('Clear search')}
-                className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-blu-inkMuted transition-colors duration-150 hover:text-blu-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-blu-inkMuted transition-colors duration-150 hover:bg-blu-warm hover:text-blu-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -87,65 +65,37 @@ export function JournalExplorer({
           </div>
 
           <div
-            ref={chips}
-            role="group"
-            aria-label={tx('Topics')}
-            className="flex flex-wrap gap-2 py-0.5"
+            className="flex shrink-0 items-center justify-between gap-3 px-2 text-xs font-semibold text-blu-inkSecondary sm:justify-end"
+            role="status"
+            aria-live="polite"
           >
-            <button type="button" aria-pressed={!topic} onClick={() => choose('')} className={chip(!topic)}>
-              {tx('All Topics')}
-            </button>
-            {topics.map(({ id, label }) => (
+            <span className="tabular-nums">
+              <strong className="text-blu-ink">{results.length}</strong>{' '}
+              {results.length === 1 ? tx('guide') : tx('guides')}
+            </span>
+            {filtered && (
               <button
-                key={id}
                 type="button"
-                aria-pressed={topic === id}
-                onClick={() => choose(id)}
-                className={chip(topic === id)}
+                onClick={() => setQuery('')}
+                className="rounded-sm text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
               >
-                {tx(label)}
+                {tx('Reset')}
               </button>
-            ))}
+            )}
           </div>
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm text-blu-inkSecondary" role="status" aria-live="polite">
-        <span>
-          <strong className="text-blu-ink tabular-nums">{results.length}</strong>{' '}
-          {results.length === 1 ? tx('published guide') : tx('published guides')}
-        </span>
-        {filtered && (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('');
-              choose('');
-            }}
-            className="rounded-sm text-xs font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
-          >
-            {tx('Reset filters')}
-          </button>
-        )}
-      </div>
-
       {results.length === 0 && (
-        <div className="mt-6 rounded-panel border border-blu-border bg-white p-12 text-center shadow-sm">
-          <BookOpen className="mx-auto h-10 w-10 text-blu-darkMuted" aria-hidden="true" />
+        <div className="blu-bento-card mt-6 p-12 text-center">
+          <BookOpen className="mx-auto h-10 w-10 text-blu-inkMuted" aria-hidden="true" />
           <p className="mt-4 font-display text-lg font-bold text-blu-ink">
             {tx('No articles match your search.')}
           </p>
           <p className="mt-1.5 text-sm text-blu-inkSecondary">
-            {tx('Try another keyword or switch back to all BLU Journal topics.')}
+            {tx('Try another keyword such as electrical, AC, solar, plumbing, or quotations.')}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('');
-              choose('');
-            }}
-            className="blu-btn-outline mt-5"
-          >
+          <button type="button" onClick={() => setQuery('')} className="blu-btn-outline mt-5">
             {tx('Show all articles')}
           </button>
         </div>
@@ -155,7 +105,7 @@ export function JournalExplorer({
       {featured && (
         <Link
           href={`/blog/${featured.id}`}
-          className="blu-hover-lift group mt-6 grid overflow-hidden rounded-panel border border-blu-border bg-white shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 lg:grid-cols-12"
+          className="blu-bento-card blu-bento-card-interactive group mt-6 grid overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 lg:grid-cols-12"
         >
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-blu-charcoal lg:col-span-7 lg:aspect-auto">
             <img
@@ -165,9 +115,6 @@ export function JournalExplorer({
               height={600}
               className="blu-img-zoom h-full w-full object-cover"
             />
-            <span className="absolute left-4 top-4 rounded-full bg-blu-charcoal/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-              {tx(topicInfo(featured.topic).label)}
-            </span>
           </div>
 
           <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5 lg:p-10">
@@ -192,20 +139,23 @@ export function JournalExplorer({
 
             <div className="mt-6 flex items-center justify-between border-t border-blu-border/80 pt-4 text-sm font-semibold text-blu-electric">
               <span>{tx('Read full guide')}</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                aria-hidden="true"
+              />
             </div>
           </div>
         </Link>
       )}
 
-      {/* Elevated Editorial Card Grid */}
+      {/* Elevated Editorial Bento Card Grid */}
       {cards.length > 0 && (
         <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((item, index) => (
             <Link
               key={item.id}
               href={`/blog/${item.id}`}
-              className={`blu-hover-lift group flex-col justify-between overflow-hidden rounded-2xl border border-blu-border bg-white shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 ${
+              className={`blu-bento-card blu-bento-card-interactive group flex-col justify-between overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 ${
                 index < limit ? 'flex' : 'hidden'
               }`}
             >
@@ -219,9 +169,6 @@ export function JournalExplorer({
                     loading="lazy"
                     className="blu-img-zoom h-full w-full object-cover"
                   />
-                  <span className="absolute left-3 top-3 rounded-full bg-blu-charcoal/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-                    {tx(topicInfo(item.topic).label)}
-                  </span>
                 </div>
 
                 <div className="p-5 sm:p-6">
@@ -240,7 +187,10 @@ export function JournalExplorer({
 
               <div className="flex items-center justify-between border-t border-blu-border/70 px-5 py-3.5 text-xs font-semibold text-blu-electric sm:px-6">
                 <span>{tx('Read story')}</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" />
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </div>
             </Link>
           ))}
