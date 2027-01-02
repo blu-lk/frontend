@@ -833,7 +833,7 @@ export default function SriLankaElectricityCalculatorPage() {
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
                           item.enabled
                             ? 'border-blu-electric bg-blu-electric text-white'
-                            : 'border-blu-darkSecondary bg-white'
+                            : 'border-blu-borderStrong bg-white'
                         }`}
                       >
                         {item.enabled && <Check className="h-3.5 w-3.5" />}
@@ -901,7 +901,7 @@ export default function SriLankaElectricityCalculatorPage() {
                         type="button"
                         onClick={() => removeAppliance(item.id)}
                         aria-label={tx('Remove {0}', [tx(item.name)])}
-                        className="rounded-lg p-1.5 text-blu-darkMuted transition hover:bg-red-50 hover:text-red-600"
+                        className="rounded-lg p-1.5 text-blu-inkMuted transition hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

@@ -129,13 +129,13 @@ export function ToolShell({
 
       <div className="blu-container pt-6">
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center print:hidden">
-          <div>
+          <div className="min-w-0">
             <h1 className="font-display text-xl font-extrabold tracking-[-0.025em] text-blu-ink sm:text-2xl">
               {title}
             </h1>
             <p className="mt-0.5 text-xs text-blu-inkSecondary">{subtitle}</p>
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+          {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
         </div>
 
         {children}

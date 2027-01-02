@@ -6,7 +6,7 @@ const VARIANT_CLASSES: Record<CardVariant, string> = {
   surface: 'rounded-panel border border-blu-border bg-blu-surface text-blu-ink',
   warm: 'rounded-panel border border-blu-border bg-blu-warm text-blu-ink',
   charcoal: 'rounded-panel border border-white/10 bg-blu-charcoal text-blu-darkInk',
-  charcoalElevated: 'rounded-panel border border-white/12 bg-blu-charcoal2 text-blu-darkInk',
+  charcoalElevated: 'rounded-panel border border-white/15 bg-blu-charcoal2 text-blu-darkInk',
   interactive:
     'blu-hover-lift rounded-panel border border-blu-border bg-blu-surface text-blu-ink transition-[transform,border-color,box-shadow] duration-200 hover:border-blu-electric hover:shadow-blu-soft',
 };

@@ -128,7 +128,7 @@ export function AdminBentoShell({
 
   return (
     <div className="min-h-screen bg-[#EEF0F3] p-3 text-blu-ink sm:p-5 lg:p-7">
-      <div className="blu-bento-shell mx-auto max-w-[1400px] overflow-hidden">
+      <div className="blu-bento-shell mx-auto max-w-[1400px] overflow-x-clip">
         {/* 1. TOP NAVIGATION BAR */}
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-blu-border/70 bg-white/65 px-5 pb-4 pt-5 backdrop-blur-sm sm:px-8">
           {/* Brand Mark */}
@@ -196,7 +196,7 @@ export function AdminBentoShell({
               onClick={() => setSearchOpen(true)}
               title="Quick Jump (⌘K)"
               aria-label="Quick search admin sections"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-blu-border bg-white text-blu-inkSecondary shadow-xs transition-[border-color,color,transform] duration-150 hover:border-blu-borderStrong hover:text-blu-ink active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-blu-border bg-white text-blu-inkSecondary shadow-sm transition-[border-color,color,transform] duration-150 hover:border-blu-borderStrong hover:text-blu-ink active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -207,7 +207,7 @@ export function AdminBentoShell({
               disabled={refreshing}
               title="Refresh Live Data"
               aria-label="Refresh live admin metrics"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-blu-border bg-white text-blu-inkSecondary shadow-xs transition-[border-color,color,transform] duration-150 hover:border-blu-borderStrong hover:text-blu-ink active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric disabled:opacity-60"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-blu-border bg-white text-blu-inkSecondary shadow-sm transition-[border-color,color,transform] duration-150 hover:border-blu-borderStrong hover:text-blu-ink active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -226,7 +226,7 @@ export function AdminBentoShell({
               }
               title="Live Production Status"
               aria-label="Live production queue status"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-blu-border bg-white text-blu-inkSecondary shadow-xs transition-[border-color,color,transform] duration-150 hover:border-blu-borderStrong hover:text-blu-ink active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-blu-border bg-white text-blu-inkSecondary shadow-sm transition-[border-color,color,transform] duration-150 hover:border-blu-borderStrong hover:text-blu-ink active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
               <span
@@ -244,7 +244,7 @@ export function AdminBentoShell({
                 onClick={() => setProfileMenuOpen((v) => !v)}
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-2 rounded-full border border-blu-border bg-white py-1 pl-1 pr-2.5 shadow-xs transition-[border-color,transform] duration-150 hover:border-blu-borderStrong active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                className="flex items-center gap-2 rounded-full border border-blu-border bg-white py-1 pl-1 pr-2.5 shadow-sm transition-[border-color,transform] duration-150 hover:border-blu-borderStrong active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-blu-electric to-blu-charcoal text-[11px] font-bold text-white">
                   {initials}
@@ -310,7 +310,7 @@ export function AdminBentoShell({
               <h1 className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-blu-ink sm:text-[30px]">
                 {activeTabItem?.label || 'Command Overview'}
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-[11.5px] font-semibold text-blu-inkSecondary shadow-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-blu-border bg-white px-3 py-1.5 text-[11.5px] font-semibold text-blu-inkSecondary shadow-sm">
                 <span
                   className={`h-2 w-2 rounded-full ${totalPending > 0 ? 'bg-amber-500' : 'bg-emerald-500'}`}
                   aria-hidden="true"
@@ -325,14 +325,14 @@ export function AdminBentoShell({
               <button
                 type="button"
                 onClick={() => onSelectTab('users')}
-                className="rounded-full border border-blu-border bg-white px-3.5 py-2 text-[12.5px] font-semibold text-blu-inkSecondary shadow-xs transition-[border-color,background-color,color,transform] duration-150 hover:border-blu-borderStrong hover:bg-blu-warm hover:text-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                className="rounded-full border border-blu-border bg-white px-3.5 py-2 text-[12.5px] font-semibold text-blu-inkSecondary shadow-sm transition-[border-color,background-color,color,transform] duration-150 hover:border-blu-borderStrong hover:bg-blu-warm hover:text-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
               >
                 Manage Users
               </button>
               <button
                 type="button"
                 onClick={() => onSelectTab('hardware')}
-                className="rounded-full border border-blu-border bg-white px-3.5 py-2 text-[12.5px] font-semibold text-blu-inkSecondary shadow-xs transition-[border-color,background-color,color,transform] duration-150 hover:border-blu-borderStrong hover:bg-blu-warm hover:text-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
+                className="rounded-full border border-blu-border bg-white px-3.5 py-2 text-[12.5px] font-semibold text-blu-inkSecondary shadow-sm transition-[border-color,background-color,color,transform] duration-150 hover:border-blu-borderStrong hover:bg-blu-warm hover:text-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
               >
                 Hardware Stores
               </button>
@@ -352,7 +352,7 @@ export function AdminBentoShell({
             <div
               role="tablist"
               aria-label={`${activeGroup.label} subsections`}
-              className="blu-no-scrollbar mb-6 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-blu-border/80 bg-white p-1.5 shadow-xs"
+              className="blu-no-scrollbar mb-6 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-blu-border/80 bg-white p-1.5 shadow-sm"
             >
               {activeGroup.tabs.map((sub) => {
                 const selected = sub.id === activeTab;
@@ -365,7 +365,7 @@ export function AdminBentoShell({
                     onClick={() => onSelectTab(sub.id)}
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                       selected
-                        ? 'bg-blu-electric text-white shadow-xs'
+                        ? 'bg-blu-electric text-white shadow-sm'
                         : 'text-blu-inkSecondary hover:bg-blu-warm hover:text-blu-ink'
                     }`}
                   >
@@ -392,7 +392,7 @@ export function AdminBentoShell({
       {/* Quick Search / Command Modal (⌘K) */}
       {searchOpen && (
         <div
-          className="blu-modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-blu-charcoal/40 p-4 pt-20 backdrop-blur-xs"
+          className="blu-modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-blu-charcoal/40 p-4 pt-20 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSearchOpen(false);
           }}

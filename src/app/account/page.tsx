@@ -671,7 +671,7 @@ export default function AccountWorkspacePage() {
               >
                 <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-blu-inkMuted">
                   <span>{kpi.label}</span>
-                  <ArrowUpRight className="h-4 w-4 text-blu-darkMuted transition group-hover:text-blu-electric" />
+                  <ArrowUpRight className="h-4 w-4 text-blu-inkMuted transition group-hover:text-blu-electric" />
                 </div>
                 <div className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-blu-ink tabular-nums">
                   {loadingData ? '...' : kpi.value}
@@ -700,7 +700,7 @@ export default function AccountWorkspacePage() {
                 <div className="p-10 text-center text-sm text-blu-inkMuted">Loading bookings...</div>
               ) : bookings.length === 0 ? (
                 <div className="p-12 text-center">
-                  <Calendar className="mx-auto h-7 w-7 text-blu-darkMuted" />
+                  <Calendar className="mx-auto h-7 w-7 text-blu-inkMuted" />
                   <p className="mt-3 text-sm font-semibold text-blu-ink">No service bookings yet</p>
                   <p className="mt-1 text-xs text-blu-inkMuted">
                     Browse verified home services across Colombo, Gampaha, Kandy, and Galle.
@@ -972,7 +972,7 @@ export default function AccountWorkspacePage() {
         <div className="rounded-2xl border border-blu-border bg-white p-6">
           {favourites.length === 0 ? (
             <div className="py-14 text-center">
-              <Heart className="mx-auto h-7 w-7 text-blu-darkMuted" />
+              <Heart className="mx-auto h-7 w-7 text-blu-inkMuted" />
               <p className="mt-3 text-sm font-semibold text-blu-ink">No saved services yet</p>
               <p className="mt-1 text-xs text-blu-inkMuted">
                 Save services you book often to access them quickly from your dashboard.
@@ -1155,7 +1155,7 @@ export default function AccountWorkspacePage() {
                     <div className="truncate text-xs text-blu-inkMuted">{tool.desc}</div>
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-blu-darkMuted" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-blu-inkMuted" />
               </Link>
             ))}
           </div>

@@ -11,7 +11,7 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={`animate-pulse rounded-control ${
-        theme === 'dark' ? 'bg-white/10' : 'bg-[#E9E7E1]'
+        theme === 'dark' ? 'bg-white/10' : 'bg-blu-ice'
       } ${className}`.trim()}
     />
   );

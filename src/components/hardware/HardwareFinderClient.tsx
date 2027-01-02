@@ -609,7 +609,7 @@ export function HardwareFinderClient({
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex min-w-0 items-start gap-3">
                             <span
-                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-xs ${
+                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-sm ${
                                 store.is_featured
                                   ? 'bg-blu-electric text-white'
                                   : 'bg-blu-charcoal text-white'
@@ -770,7 +770,7 @@ export function HardwareFinderClient({
                 {tx('Submit your hardware shop, electrical switchgear outlet, plumbing depot, HVAC spare parts counter, or solar PV store. Once reviewed by BLU Operations, your store appears live for technicians across your district.')}
               </p>
 
-              <div className="mt-6 space-y-3 rounded-2xl border border-white/12 bg-white/[0.05] p-5 text-sm">
+              <div className="mt-6 space-y-3 rounded-2xl border border-white/15 bg-white/[0.05] p-5 text-sm">
                 <p className="text-xs font-bold uppercase tracking-wider text-blu-sky">
                   {tx('What gets listed free')}
                 </p>

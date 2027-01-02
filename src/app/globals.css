@@ -299,6 +299,166 @@
     background-position: right 0.9rem center;
     background-size: 16px 16px;
   }
+
+  /* Elevated Light-Mode Bento System (Layered in @layer components so Tailwind background and border utilities always win) */
+  .blu-bento-shell {
+    background-color: #F7F8FA;
+    border-radius: 28px;
+    box-shadow:
+      0 20px 60px -15px rgba(25, 52, 95, 0.08),
+      0 0 0 1px rgba(255, 255, 255, 0.85) inset,
+      0 0 0 1px rgba(25, 52, 95, 0.06);
+  }
+
+  .blu-bento-card {
+    background-color: rgb(var(--blu-surface-rgb));
+    border-radius: 22px;
+    border: 1px solid rgba(25, 52, 95, 0.07);
+    box-shadow: 0 2px 12px rgba(25, 52, 95, 0.025);
+    transition: box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .blu-bento-card-interactive {
+      transition: transform 180ms var(--ease-out), box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .blu-bento-card-interactive:hover {
+      transform: translateY(-2px);
+      border-color: rgba(50, 104, 198, 0.35);
+      box-shadow: 0 10px 28px -8px rgba(25, 52, 95, 0.09);
+    }
+  }
+
+  .blu-hatched-blue-bar {
+    background-image:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.28) 0px,
+        rgba(255, 255, 255, 0.28) 2px,
+        transparent 2px,
+        transparent 6.5px
+      ),
+      linear-gradient(180deg, #3268C6 0%, #60A5FA 58%, #DAEAFE 100%);
+    border-radius: 6px 6px 0 0;
+    transition: box-shadow 220ms var(--ease-out), filter 220ms ease;
+  }
+
+  .blu-hatched-blue-bar-active {
+    background-image: linear-gradient(180deg, #19345F 0%, #3268C6 60%, #8CB7EE 100%);
+    border-radius: 6px 6px 0 0;
+    box-shadow: 0 10px 24px -6px rgba(50, 104, 198, 0.42);
+  }
+
+  .blu-funnel-spotlight {
+    background: linear-gradient(
+      180deg,
+      rgba(218, 234, 254, 0) 0%,
+      rgba(218, 234, 254, 0.5) 65%,
+      rgba(140, 183, 238, 0.28) 100%
+    );
+  }
+
+  .blu-striped-bar-mint {
+    background-image:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.32) 0px,
+        rgba(255, 255, 255, 0.32) 2.5px,
+        transparent 2.5px,
+        transparent 6px
+      ),
+      linear-gradient(90deg, #047857 0%, #35C48D 100%);
+  }
+
+  .blu-striped-bar-blue {
+    background-image:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.32) 0px,
+        rgba(255, 255, 255, 0.32) 2.5px,
+        transparent 2.5px,
+        transparent 6px
+      ),
+      linear-gradient(90deg, #3268C6 0%, #8CB7EE 100%);
+  }
+
+  .blu-striped-bar-rose {
+    background-image:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.35) 0px,
+        rgba(255, 255, 255, 0.35) 2.5px,
+        transparent 2.5px,
+        transparent 6px
+      ),
+      linear-gradient(90deg, #EC4899 0%, #F472B6 100%);
+  }
+
+  .blu-explorer-strip {
+    background: linear-gradient(180deg, rgba(218, 234, 254, 0.58) 0%, rgba(237, 243, 255, 0.88) 100%);
+    border-top: 1px solid rgba(50, 104, 198, 0.14);
+    backdrop-filter: blur(8px);
+  }
+
+  .blu-insights-mesh-card {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 14% 92%, #09152B 0%, transparent 46%),
+      radial-gradient(circle at 22% 52%, #1D4ED8 0%, transparent 56%),
+      radial-gradient(circle at 88% 12%, #FB923C 0%, transparent 52%),
+      radial-gradient(circle at 92% 72%, #FDE68A 0%, transparent 54%),
+      radial-gradient(circle at 52% 88%, #38BDF8 0%, transparent 52%),
+      linear-gradient(135deg, #19345F 0%, #3268C6 48%, #E07A5F 100%);
+    box-shadow: 0 12px 30px -10px rgba(25, 52, 95, 0.3);
+  }
+
+  .blu-insights-mesh-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.02) 38%,
+      rgba(255, 255, 255, 0.24) 64%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .blu-insights-glass-ribbon {
+    position: absolute;
+    top: -24px;
+    right: -18px;
+    width: 190px;
+    height: 190px;
+    border-radius: 32px;
+    border: 14px solid rgba(255, 255, 255, 0.22);
+    transform: rotate(22deg);
+    box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.25);
+    pointer-events: none;
+  }
+
+  .blu-cmd-chip {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid rgba(180, 83, 9, 0.22);
+    border-radius: 7px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms var(--ease-out);
+    white-space: nowrap;
+  }
+  .blu-cmd-chip:hover {
+    background: #FDE68A;
+    border-color: rgba(180, 83, 9, 0.42);
+  }
+  .blu-cmd-chip:active {
+    transform: scale(0.97);
+  }
 }
 
 .tabular-nums {
@@ -490,166 +650,6 @@
   .group:hover .blu-img-zoom {
     transform: none !important;
   }
-}
-
-/* Elevated Light-Mode Bento System (Shared by Admin Operations & Premium Public Bento Cards) */
-.blu-bento-shell {
-  background-color: #F7F8FA;
-  border-radius: 28px;
-  box-shadow:
-    0 20px 60px -15px rgba(25, 52, 95, 0.08),
-    0 0 0 1px rgba(255, 255, 255, 0.85) inset,
-    0 0 0 1px rgba(25, 52, 95, 0.06);
-}
-
-.blu-bento-card {
-  background: rgb(var(--blu-surface-rgb));
-  border-radius: 22px;
-  border: 1px solid rgba(25, 52, 95, 0.07);
-  box-shadow: 0 2px 12px rgba(25, 52, 95, 0.025);
-  transition: box-shadow 180ms ease, border-color 180ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .blu-bento-card-interactive {
-    transition: transform 180ms var(--ease-out), box-shadow 180ms ease, border-color 180ms ease;
-  }
-  .blu-bento-card-interactive:hover {
-    transform: translateY(-2px);
-    border-color: rgba(50, 104, 198, 0.35);
-    box-shadow: 0 10px 28px -8px rgba(25, 52, 95, 0.09);
-  }
-}
-
-.blu-hatched-blue-bar {
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.28) 0px,
-      rgba(255, 255, 255, 0.28) 2px,
-      transparent 2px,
-      transparent 6.5px
-    ),
-    linear-gradient(180deg, #3268C6 0%, #60A5FA 58%, #DAEAFE 100%);
-  border-radius: 6px 6px 0 0;
-  transition: box-shadow 220ms var(--ease-out), filter 220ms ease;
-}
-
-.blu-hatched-blue-bar-active {
-  background-image: linear-gradient(180deg, #19345F 0%, #3268C6 60%, #8CB7EE 100%);
-  border-radius: 6px 6px 0 0;
-  box-shadow: 0 10px 24px -6px rgba(50, 104, 198, 0.42);
-}
-
-.blu-funnel-spotlight {
-  background: linear-gradient(
-    180deg,
-    rgba(218, 234, 254, 0) 0%,
-    rgba(218, 234, 254, 0.5) 65%,
-    rgba(140, 183, 238, 0.28) 100%
-  );
-}
-
-.blu-striped-bar-mint {
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.32) 0px,
-      rgba(255, 255, 255, 0.32) 2.5px,
-      transparent 2.5px,
-      transparent 6px
-    ),
-    linear-gradient(90deg, #047857 0%, #35C48D 100%);
-}
-
-.blu-striped-bar-blue {
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.32) 0px,
-      rgba(255, 255, 255, 0.32) 2.5px,
-      transparent 2.5px,
-      transparent 6px
-    ),
-    linear-gradient(90deg, #3268C6 0%, #8CB7EE 100%);
-}
-
-.blu-striped-bar-rose {
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.35) 0px,
-      rgba(255, 255, 255, 0.35) 2.5px,
-      transparent 2.5px,
-      transparent 6px
-    ),
-    linear-gradient(90deg, #EC4899 0%, #F472B6 100%);
-}
-
-.blu-explorer-strip {
-  background: linear-gradient(180deg, rgba(218, 234, 254, 0.58) 0%, rgba(237, 243, 255, 0.88) 100%);
-  border-top: 1px solid rgba(50, 104, 198, 0.14);
-  backdrop-filter: blur(8px);
-}
-
-.blu-insights-mesh-card {
-  position: relative;
-  border-radius: 22px;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 14% 92%, #09152B 0%, transparent 46%),
-    radial-gradient(circle at 22% 52%, #1D4ED8 0%, transparent 56%),
-    radial-gradient(circle at 88% 12%, #FB923C 0%, transparent 52%),
-    radial-gradient(circle at 92% 72%, #FDE68A 0%, transparent 54%),
-    radial-gradient(circle at 52% 88%, #38BDF8 0%, transparent 52%),
-    linear-gradient(135deg, #19345F 0%, #3268C6 48%, #E07A5F 100%);
-  box-shadow: 0 12px 30px -10px rgba(25, 52, 95, 0.3);
-}
-
-.blu-insights-mesh-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    125deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(255, 255, 255, 0.02) 38%,
-    rgba(255, 255, 255, 0.24) 64%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  pointer-events: none;
-}
-
-.blu-insights-glass-ribbon {
-  position: absolute;
-  top: -24px;
-  right: -18px;
-  width: 190px;
-  height: 190px;
-  border-radius: 32px;
-  border: 14px solid rgba(255, 255, 255, 0.22);
-  transform: rotate(22deg);
-  box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.25);
-  pointer-events: none;
-}
-
-.blu-cmd-chip {
-  background: #FEF3C7;
-  color: #B45309;
-  border: 1px solid rgba(180, 83, 9, 0.22);
-  border-radius: 7px;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms var(--ease-out);
-  white-space: nowrap;
-}
-.blu-cmd-chip:hover {
-  background: #FDE68A;
-  border-color: rgba(180, 83, 9, 0.42);
-}
-.blu-cmd-chip:active {
-  transform: scale(0.97);
 }
 
 /* Letter spacing splits Sinhala and Tamil letters from their vowel signs */

@@ -321,7 +321,7 @@ export default function FieldMathToolPage() {
             </div>
           </div>
 
-          <div className="blu-bento-card flex flex-col justify-between bg-blu-charcoal p-6 text-white lg:col-span-6">
+          <div className="blu-bento-card flex flex-col justify-between border-white/15 bg-blu-charcoal p-6 text-white lg:col-span-6">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-blu-sky">
                 {tx('Required Fall / Drop')}
@@ -397,7 +397,7 @@ export default function FieldMathToolPage() {
             </div>
           </div>
 
-          <div className="blu-bento-card flex flex-col justify-between bg-blu-charcoal p-6 text-white lg:col-span-6">
+          <div className="blu-bento-card flex flex-col justify-between border-white/15 bg-blu-charcoal p-6 text-white lg:col-span-6">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-blu-sky">
                 {tx('Mark-to-Mark Distance Between Bends')}

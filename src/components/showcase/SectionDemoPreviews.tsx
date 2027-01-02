@@ -443,7 +443,7 @@ export function ProfessionalsSupportAndDemoSection({ hasLivePros }: { hasLivePro
                   <span className="absolute left-3 top-3 rounded-full bg-blu-charcoal/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     {tx(pro.trade)}
                   </span>
-                  <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-xs">
+                  <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-sm">
                     {tx('Sample')}
                   </span>
                 </div>
@@ -929,7 +929,7 @@ export function MatchSampleJobPreviewCard() {
           loading="lazy"
           className="h-full w-full object-cover"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-xs">
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-sm">
           {tx('Sample Job Card')}
         </span>
         <span className="absolute right-3 top-3 rounded-full bg-blu-charcoal/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
@@ -1132,7 +1132,7 @@ export function WorkerBlogsDemoPreviewSection({
                 <span className="absolute left-3 top-3 rounded-full bg-blu-charcoal/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                   {tx(article.category)}
                 </span>
-                <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-xs">
+                <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-blu-ink shadow-sm">
                   {tx('Sample')}
                 </span>
               </div>

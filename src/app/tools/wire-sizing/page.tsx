@@ -385,7 +385,7 @@ export default function WireSizingToolPage() {
           <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blu-sky">
-                <Cable className="h-4 w-4 text-blu-electric" />
+                <Cable className="h-4 w-4 text-blu-sky" />
                 {tx('Recommended Copper PVC Sizing ({0})', [phase === '1p' ? tx('2 Loaded Cores') : tx('3 Loaded Cores')])}
               </div>
               {calc.pass ? (
@@ -408,7 +408,7 @@ export default function WireSizingToolPage() {
             )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Copper Cable Size')}
                 </p>
@@ -425,7 +425,7 @@ export default function WireSizingToolPage() {
                 </p>
               </div>
 
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Breaker ({0})', [calc.breakerType])}
                 </p>
@@ -442,7 +442,7 @@ export default function WireSizingToolPage() {
                 </p>
               </div>
 
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Voltage Drop')}
                 </p>

@@ -146,7 +146,7 @@ export function ToolsHubClient() {
                     onClick={() => setCategory(tab.id)}
                     className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                       active
-                        ? 'bg-blu-charcoal text-white shadow-xs'
+                        ? 'bg-blu-charcoal text-white shadow-sm'
                         : 'bg-blu-warm text-blu-inkSecondary hover:bg-blu-ice hover:text-blu-ink'
                     }`}
                   >
@@ -196,7 +196,7 @@ export function ToolsHubClient() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blu-charcoal text-white shadow-xs transition-colors duration-150 group-hover:bg-blu-electric">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blu-charcoal text-white shadow-sm transition-colors duration-150 group-hover:bg-blu-electric">
                         <suite.icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <span className="rounded-full bg-blu-warm px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-blu-inkSecondary">

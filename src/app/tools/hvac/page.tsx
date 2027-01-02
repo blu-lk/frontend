@@ -313,7 +313,7 @@ export default function HvacSizerToolPage() {
           <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blu-sky">
-                <Snowflake className="h-4 w-4 text-blu-electric" aria-hidden="true" />
+                <Snowflake className="h-4 w-4 text-blu-sky" aria-hidden="true" />
                 {tx('Recommended Inverter AC Specification')}
               </span>
               <Badge variant="qualification">
@@ -322,7 +322,7 @@ export default function HvacSizerToolPage() {
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('AC Capacity')}
                 </p>
@@ -336,7 +336,7 @@ export default function HvacSizerToolPage() {
                 </p>
               </div>
 
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Copper Piping')}
                 </p>
@@ -348,7 +348,7 @@ export default function HvacSizerToolPage() {
                 </p>
               </div>
 
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Isolator & Wire')}
                 </p>

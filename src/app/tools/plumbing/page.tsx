@@ -239,7 +239,7 @@ export default function PlumbingPumpSizerPage() {
           <div className="rounded-panel border border-white/10 bg-blu-charcoal p-6 text-white sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blu-sky">
-                <Droplets className="h-4 w-4 text-blu-electric" aria-hidden="true" />
+                <Droplets className="h-4 w-4 text-blu-sky" aria-hidden="true" />
                 {tx('Recommended Plumbing & Pump Specification')}
               </span>
               <Badge variant="identity">
@@ -248,7 +248,7 @@ export default function PlumbingPumpSizerPage() {
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Overhead PE Tank')}
                 </p>
@@ -261,7 +261,7 @@ export default function PlumbingPumpSizerPage() {
                 </p>
               </div>
 
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Booster Pump')}
                 </p>
@@ -279,7 +279,7 @@ export default function PlumbingPumpSizerPage() {
                 </p>
               </div>
 
-              <div className="rounded-card border border-white/12 bg-blu-charcoal2 p-5">
+              <div className="rounded-card border border-white/15 bg-blu-charcoal2 p-5">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-blu-darkMuted">
                   {tx('Main Riser Pipe')}
                 </p>

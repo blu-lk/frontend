@@ -189,15 +189,15 @@ export default function HomeTrackerToolPage() {
                   {item.done ? (
                     <CheckSquare className="h-4 w-4 shrink-0 text-blu-electric" />
                   ) : (
-                    <Square className="h-4 w-4 shrink-0 text-blu-darkMuted" />
+                    <Square className="h-4 w-4 shrink-0 text-blu-inkMuted" />
                   )}
-                  <span className={item.done ? 'line-through text-blu-darkMuted' : 'text-blu-charcoal font-medium'}>
+                  <span className={item.done ? 'line-through text-blu-inkMuted' : 'text-blu-charcoal font-medium'}>
                     {item.label}
                   </span>
                 </button>
                 <button
                   onClick={() => setChecklist((p) => p.filter((x) => x.id !== item.id))}
-                  className="text-blu-darkMuted hover:text-rose-600 print:hidden"
+                  className="text-blu-inkMuted hover:text-rose-600 print:hidden"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

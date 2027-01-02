@@ -54,7 +54,7 @@ export function HeroSearch() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="AC servicing, plumbing, electrical, deep cleaning..."
-          className="mt-0.5 w-full bg-transparent text-[15px] font-medium text-blu-ink placeholder:text-blu-darkMuted focus:outline-none"
+          className="mt-0.5 w-full bg-transparent text-[15px] font-medium text-blu-ink placeholder:text-blu-inkMuted focus:outline-none"
         />
       </div>
 

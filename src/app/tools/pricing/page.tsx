@@ -223,7 +223,7 @@ export default function JobPricingToolPage() {
 
         {/* Right Result Breakdown Card */}
         <div className="flex flex-col gap-5 lg:col-span-5">
-          <div className="blu-bento-card flex flex-col justify-between bg-blu-charcoal p-6 text-white sm:p-7">
+          <div className="blu-bento-card flex flex-col justify-between border-white/15 bg-blu-charcoal p-6 text-white sm:p-7">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-blu-sky">
                 {tx('Recommended Client Quote')}

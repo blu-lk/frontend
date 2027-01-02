@@ -40,7 +40,7 @@ export function UpdatesFeed({
             </div>
             <Link
               href={user ? '/onboarding' : '/dashboard?tab=posts'}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-blu-electric px-5 text-sm font-semibold text-white hover:bg-[#1A68FF]"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-blu-electric px-5 text-sm font-semibold text-white hover:bg-blu-electricHover"
             >
               {tx('Share your work')}
             </Link>
