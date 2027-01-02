@@ -67,11 +67,11 @@ interface WeeklyPoint {
 }
 
 const QUICK_COMMANDS: { cmd: string; tab: string }[] = [
+  { cmd: '/newsletter', tab: 'newsletter' },
   { cmd: '/kyc-reviews', tab: 'kyc' },
   { cmd: '/hardware-stores', tab: 'hardware' },
   { cmd: '/write-article', tab: 'blogs' },
   { cmd: '/tool-requests', tab: 'opensource' },
-  { cmd: '/audit-trail', tab: 'audit' },
 ];
 
 export function AdminOverviewPanel({
@@ -249,7 +249,8 @@ export function AdminOverviewPanel({
   function runCommand(cmdRaw: string) {
     const clean = cmdRaw.trim().toLowerCase();
     setActiveCmdPill(clean.startsWith('/') ? clean : `/${clean}`);
-    if (clean.includes('kyc') || clean.includes('verif')) onNavigate('kyc');
+    if (clean.includes('news') || clean.includes('mail') || clean.includes('camp')) onNavigate('newsletter');
+    else if (clean.includes('kyc') || clean.includes('verif')) onNavigate('kyc');
     else if (clean.includes('hw') || clean.includes('hardware') || clean.includes('store')) onNavigate('hardware');
     else if (clean.includes('article') || clean.includes('blog') || clean.includes('journal')) onNavigate('blogs');
     else if (clean.includes('user') || clean.includes('account')) onNavigate('users');
@@ -726,14 +727,14 @@ export function AdminOverviewPanel({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('audience')}
+            onClick={() => onNavigate('newsletter')}
             className="rounded-xl border border-blu-border/60 bg-[#F8FAFC] px-3.5 py-2.5 text-left transition-colors hover:border-blu-electric hover:bg-white"
           >
-            <p className="text-[11px] font-medium text-blu-inkMuted">Newsletter Subscribers</p>
+            <p className="text-[11px] font-medium text-blu-inkMuted">Newsletter Studio</p>
             <p className="mt-0.5 font-display text-[16px] font-extrabold tabular-nums text-blu-ink">
               {insights?.summary.newsletter_subscribers ?? 0}{' '}
               <span className="text-[11px] font-normal text-blu-inkMuted">
-                · {insights?.summary.unread_contact_messages ?? 0} unread
+                subscribers · send →
               </span>
             </p>
           </button>
