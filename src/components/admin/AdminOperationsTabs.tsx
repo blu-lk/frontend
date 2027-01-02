@@ -1334,12 +1334,14 @@ export function AdminAudiencePanel({
   mutatingKey,
   runMutation,
   setFlash,
+  onOpenNewsletter,
 }: {
   subscribers: AdminSubscriberRow[];
   contacts: AdminContactRow[];
   mutatingKey: string | null;
   runMutation: (key: string, fn: () => Promise<void>) => Promise<void>;
   setFlash: (msg: string) => void;
+  onOpenNewsletter?: () => void;
 }) {
   const [subTab, setSubTab] = useState<'contacts' | 'subscribers'>('contacts');
 
@@ -1409,15 +1411,28 @@ export function AdminAudiencePanel({
           </button>
         </div>
 
-        {subTab === 'subscribers' && subscribers.length > 0 && (
-          <button
-            type="button"
-            onClick={exportSubscribersCsv}
-            className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </button>
+        {subTab === 'subscribers' && (
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenNewsletter && (
+              <button
+                type="button"
+                onClick={onOpenNewsletter}
+                className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
+              >
+                Open Newsletter Studio →
+              </button>
+            )}
+            {subscribers.length > 0 && (
+              <button
+                type="button"
+                onClick={exportSubscribersCsv}
+                className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electric"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </button>
+            )}
+          </div>
         )}
       </div>
 

@@ -25,6 +25,7 @@ import {
   type AdminInsightsPayload,
 } from '@/components/admin/AdminOverviewPanel';
 import { AdminBlogReviews } from '@/components/admin/AdminBlogReviews';
+import { AdminNewsletterPanel } from '@/components/admin/AdminNewsletterPanel';
 import { AdminPostsPanel } from '@/components/admin/AdminPostsPanel';
 import {
   AdminOpenSourceRequestsPanel,
@@ -78,6 +79,7 @@ type AdminTab =
   | 'opportunities'
   | 'employers'
   | 'blogs'
+  | 'newsletter'
   | 'hardware'
   | 'match'
   | 'tools'
@@ -746,10 +748,13 @@ export default function AdminModerationConsolePage() {
     },
     {
       id: 'journal',
-      label: 'Journal',
+      label: 'Journal & Mail',
       defaultTab: 'blogs',
       badge: journalBadge || undefined,
-      tabs: [{ id: 'blogs', label: 'BLU Journal & Worker Blogs', badge: journalBadge || undefined }],
+      tabs: [
+        { id: 'blogs', label: 'BLU Journal & Worker Blogs', badge: journalBadge || undefined },
+        { id: 'newsletter', label: 'Newsletter Studio' },
+      ],
     },
     {
       id: 'portfolio',
@@ -781,6 +786,7 @@ export default function AdminModerationConsolePage() {
     tab !== 'overview' &&
     tab !== 'audit' &&
     tab !== 'blogs' &&
+    tab !== 'newsletter' &&
     tab !== 'tools' &&
     tab !== 'opensource' &&
     tab !== 'audience' &&
@@ -899,6 +905,14 @@ export default function AdminModerationConsolePage() {
           />
         )}
 
+        {tab === 'newsletter' && (
+          <AdminNewsletterPanel
+            adminEmail={user?.email}
+            setFlash={setFlash}
+            setActionError={setActionError}
+          />
+        )}
+
         {tab === 'audience' && (
           <AdminAudiencePanel
             subscribers={subscribersList}
@@ -906,6 +920,7 @@ export default function AdminModerationConsolePage() {
             mutatingKey={mutatingKey}
             runMutation={runAdminMutation}
             setFlash={setFlash}
+            onOpenNewsletter={() => setTab('newsletter')}
           />
         )}
 
