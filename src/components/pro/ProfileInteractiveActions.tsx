@@ -47,6 +47,18 @@ export function ProfileInteractiveActions({
   useEffect(() => {
     setSiteUrl(window.location.origin);
   }, []);
+
+  useEffect(() => {
+    if (!reportOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setReportOpen(false);
+        setReportSent(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [reportOpen]);
   const canonicalUrl = `${siteUrl}/in/${profile.slug}`;
 
   const hasAnyContact =
@@ -138,9 +150,9 @@ export function ProfileInteractiveActions({
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href={`/in/${profile.slug}/card`}
-          className="inline-flex items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white transition hover:bg-blu-electricHover"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
         >
-          <QrCode className="h-3.5 w-3.5" />
+          <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
           {tx('Blu Card & QR')}
         </Link>
 
@@ -148,29 +160,29 @@ export function ProfileInteractiveActions({
           type="button"
           onClick={handleDownloadCv}
           disabled={exportingCv}
-          className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white transition hover:bg-black disabled:opacity-60"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-charcoal2 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 disabled:opacity-60"
         >
-          <Download className="h-3.5 w-3.5" />
-          {exportingCv ? tx('Preparing PDF CV...') : tx('Download PDF CV')}
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          {exportingCv ? tx('Preparing PDF CV…') : tx('Download PDF CV')}
         </button>
 
         <a
           href={whatsappShareUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2 text-xs font-semibold text-blu-ink transition hover:border-emerald-600 hover:text-emerald-700"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2 text-xs font-semibold text-blu-ink transition-[border-color,color,transform] duration-150 hover:border-emerald-600 hover:text-emerald-700 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
         >
-          <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+          <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
           {tx('Share on WhatsApp')}
         </a>
 
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2 text-xs font-semibold text-blu-ink transition hover:border-blu-ink"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-blu-borderStrong bg-white px-3.5 py-2 text-xs font-semibold text-blu-ink transition-[border-color,transform] duration-150 hover:border-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
         >
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? tx('Copied') : tx('Copy Link')}
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+          <span aria-live="polite">{copied ? tx('Copied') : tx('Copy Link')}</span>
         </button>
 
         {hasAnyContact && !contact && (
@@ -178,20 +190,20 @@ export function ProfileInteractiveActions({
             type="button"
             onClick={handleRevealContact}
             disabled={revealing}
-            className="inline-flex items-center gap-1.5 rounded-full border border-blu-electric bg-blu-electric/5 px-3.5 py-2 text-xs font-semibold text-blu-electric transition hover:bg-blu-electric hover:text-white"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-blu-electric bg-blu-electric/5 px-3.5 py-2 text-xs font-semibold text-blu-electric transition-[background-color,color,transform] duration-150 hover:bg-blu-electric hover:text-white active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           >
-            <Phone className="h-3.5 w-3.5" />
-            {revealing ? tx('Loading...') : tx('Show Contact')}
+            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+            {revealing ? tx('Loading…') : tx('Show Contact')}
           </button>
         )}
 
         <button
           type="button"
           onClick={() => setReportOpen(true)}
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-xs font-medium text-blu-inkMuted transition hover:bg-blu-iceSubtle hover:text-rose-600"
+          className="inline-flex min-h-[38px] items-center gap-1 rounded-full px-2.5 py-2 text-xs font-medium text-blu-inkMuted transition-colors duration-150 hover:bg-blu-iceSubtle hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           title={tx('Report profile')}
         >
-          <Flag className="h-3.5 w-3.5" />
+          <Flag className="h-3.5 w-3.5" aria-hidden="true" />
           {tx('Report')}
         </button>
       </div>
@@ -240,87 +252,106 @@ export function ProfileInteractiveActions({
       {reportOpen &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-blu-border pb-3">
-              <h3 className="font-display text-base font-bold text-blu-ink">
-                {tx('Report Professional Profile')}
-              </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setReportOpen(false);
-                  setReportSent(false);
-                }}
-                className="rounded-full p-1.5 text-blu-inkMuted hover:bg-blu-iceSubtle"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {reportSent ? (
-              <div className="py-6 text-center">
-                <p className="font-display text-base font-bold text-emerald-700">
-                  {tx('Report submitted to Blu moderation')}
-                </p>
-                <p className="mt-1.5 text-xs text-blu-inkSecondary">
-                  {tx('Our compliance team will review this profile and record any action taken.')}
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleReportSubmit} className="mt-4 space-y-3.5">
-                {reportError && (
-                  <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
-                    {reportError}
-                  </p>
-                )}
-                <label className="block">
-                  <span className="text-xs font-semibold text-blu-ink">{tx('Reason')}</span>
-                  <select
-                    value={reportReason}
-                    onChange={(e) => setReportReason(e.target.value)}
-                    className="blu-input mt-1 text-xs"
-                  >
-                    <option value="impersonation">{tx('Impersonation / Fake identity')}</option>
-                    <option value="stolen_photo">{tx('Stolen work photos / False portfolio')}</option>
-                    <option value="privacy_violation">{tx('Property or person privacy concern')}</option>
-                    <option value="fake_profile">{tx('Spam or fraudulent profile')}</option>
-                    <option value="inappropriate">{tx('Inappropriate content')}</option>
-                    <option value="other">{tx('Other')}</option>
-                  </select>
-                </label>
-                <label className="block">
-                  <span className="text-xs font-semibold text-blu-ink">{tx('Details')}</span>
-                  <textarea
-                    rows={3}
-                    value={reportDetails}
-                    onChange={(e) => setReportDetails(e.target.value)}
-                    placeholder={tx('Provide clear factual details for our review team...')}
-                    className="blu-input mt-1 text-xs"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-xs font-semibold text-blu-ink">
-                    {tx('Your Email (optional)')}
-                  </span>
-                  <input
-                    type="email"
-                    value={reportEmail}
-                    onChange={(e) => setReportEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    className="blu-input mt-1 text-xs"
-                  />
-                </label>
+          <div
+            className="blu-modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-blu-charcoal/60 p-4 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setReportOpen(false);
+                setReportSent(false);
+              }
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="report-profile-title"
+              className="blu-modal-surface w-full max-w-md rounded-2xl bg-white p-6 shadow-blu-elevated"
+            >
+              <div className="flex items-center justify-between border-b border-blu-border pb-3">
+                <h3 id="report-profile-title" className="font-display text-base font-bold text-blu-ink">
+                  {tx('Report Professional Profile')}
+                </h3>
                 <button
-                  type="submit"
-                  className="w-full rounded-full bg-blu-charcoal py-2.5 text-xs font-semibold text-white hover:bg-rose-600"
+                  type="button"
+                  aria-label={tx('Close dialog')}
+                  onClick={() => {
+                    setReportOpen(false);
+                    setReportSent(false);
+                  }}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-blu-inkMuted transition-[background-color,transform] duration-150 hover:bg-blu-iceSubtle active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
                 >
-                  {tx('Submit Report')}
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
-              </form>
-            )}
-          </div>
-        </div>,
+              </div>
+
+              {reportSent ? (
+                <div role="status" aria-live="polite" className="py-6 text-center">
+                  <p className="font-display text-base font-bold text-emerald-700">
+                    {tx('Report submitted to Blu moderation')}
+                  </p>
+                  <p className="mt-1.5 text-xs text-blu-inkSecondary">
+                    {tx('Our compliance team will review this profile and record any action taken.')}
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleReportSubmit} className="mt-4 space-y-3.5">
+                  {reportError && (
+                    <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                      {reportError}
+                    </p>
+                  )}
+                  <label className="block">
+                    <span className="text-xs font-semibold text-blu-ink">{tx('Reason')}</span>
+                    <select
+                      name="reason"
+                      value={reportReason}
+                      onChange={(e) => setReportReason(e.target.value)}
+                      className="blu-input mt-1 text-xs"
+                    >
+                      <option value="impersonation">{tx('Impersonation / Fake identity')}</option>
+                      <option value="stolen_photo">{tx('Stolen work photos / False portfolio')}</option>
+                      <option value="privacy_violation">{tx('Property or person privacy concern')}</option>
+                      <option value="fake_profile">{tx('Spam or fraudulent profile')}</option>
+                      <option value="inappropriate">{tx('Inappropriate content')}</option>
+                      <option value="other">{tx('Other')}</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-xs font-semibold text-blu-ink">{tx('Details')}</span>
+                    <textarea
+                      name="details"
+                      rows={3}
+                      value={reportDetails}
+                      onChange={(e) => setReportDetails(e.target.value)}
+                      placeholder={tx('Provide clear factual details for our review team…')}
+                      className="blu-input mt-1 text-xs"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-xs font-semibold text-blu-ink">
+                      {tx('Your Email (optional)')}
+                    </span>
+                    <input
+                      type="email"
+                      name="reporter_email"
+                      autoComplete="email"
+                      spellCheck={false}
+                      value={reportEmail}
+                      onChange={(e) => setReportEmail(e.target.value)}
+                      placeholder="name@example.com"
+                      className="blu-input mt-1 text-xs"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="min-h-[42px] w-full rounded-full bg-blu-charcoal py-2.5 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-rose-600 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
+                  >
+                    {tx('Submit Report')}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>,
           document.body
         )}
     </div>

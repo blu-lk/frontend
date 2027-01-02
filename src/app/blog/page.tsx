@@ -73,7 +73,7 @@ export default async function BlogListPage({
         </div>
         <Link
           href="/dashboard?tab=posts"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blu-charcoal px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blu-electric"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blu-charcoal px-5 py-2.5 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
         >
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           {tx('Write a Field Blog')}
@@ -88,7 +88,7 @@ export default async function BlogListPage({
             <Link
               key={post.id}
               href={`/updates/${post.id}`}
-              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-blu-border bg-white shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-blu-electric hover:shadow-blu-soft"
+              className="blu-hover-lift group flex flex-col justify-between overflow-hidden rounded-2xl border border-blu-border bg-white shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
             >
               <div>
                 {cover && (
@@ -96,21 +96,23 @@ export default async function BlogListPage({
                     <img
                       src={cover}
                       alt=""
+                      width={640}
+                      height={400}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                      className="blu-img-zoom h-full w-full object-cover"
                     />
                   </div>
                 )}
                 <div className="p-5 sm:p-6">
                   <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-blu-inkMuted">
                     <span className="text-blu-electric">{post.author.name}</span>
-                    <span>·</span>
-                    <span className="inline-flex items-center gap-1">
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1 tabular-nums">
                       <Clock className="h-3 w-3" aria-hidden="true" />
                       {tx('{0} min read', [post.read_minutes || 1])}
                     </span>
                   </p>
-                  <h3 className="mt-2 break-words font-display text-lg font-bold leading-snug text-blu-ink transition-colors group-hover:text-blu-electric">
+                  <h3 className="mt-2 break-words font-display text-lg font-bold leading-snug text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                     {post.title}
                   </h3>
                   <p className="mt-2 line-clamp-3 break-words text-sm leading-relaxed text-blu-inkSecondary">
@@ -120,7 +122,7 @@ export default async function BlogListPage({
               </div>
               <div className="flex items-center justify-between border-t border-blu-border/70 px-5 py-3.5 text-xs font-semibold text-blu-electric sm:px-6">
                 <span>{tx('Read article')}</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" />
               </div>
             </Link>
           );
@@ -131,7 +133,7 @@ export default async function BlogListPage({
         {before && (
           <Link
             href="/blog#worker-blogs"
-            className="inline-flex items-center rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-blu-ink transition-colors hover:border-blu-electric hover:text-blu-electric"
+            className="inline-flex items-center rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-blu-ink transition-[border-color,color,transform] duration-150 hover:border-blu-electric hover:text-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           >
             {tx('Newest blogs')}
           </Link>
@@ -139,7 +141,7 @@ export default async function BlogListPage({
         {workers?.next_before && workerBlogs.length > 0 && (
           <Link
             href={`/blog?before=${workers.next_before}#worker-blogs`}
-            className="inline-flex items-center rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-blu-ink transition-colors hover:border-blu-electric hover:text-blu-electric"
+            className="inline-flex items-center rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-blu-ink transition-[border-color,color,transform] duration-150 hover:border-blu-electric hover:text-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
           >
             {tx('Older blogs')}
           </Link>
@@ -208,14 +210,14 @@ export default async function BlogListPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/dashboard?tab=posts"
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blu-electricHover"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky focus-visible:ring-offset-2 focus-visible:ring-offset-blu-charcoal"
               >
                 {tx('Write a Field Blog')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/professionals"
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-blu-charcoal3 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/10"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-blu-charcoal3 px-6 py-3 text-sm font-semibold text-white transition-[border-color,background-color,transform] duration-150 hover:border-white/50 hover:bg-white/10 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky focus-visible:ring-offset-2 focus-visible:ring-offset-blu-charcoal"
               >
                 {tx('Explore Skilled Pros')}
               </Link>

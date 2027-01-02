@@ -96,14 +96,14 @@ export default function EmployersPage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/companies/register"
-                className="inline-flex items-center gap-2 rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-blu-electric px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
               >
                 {tx('Register Company Now')}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/employer/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-sm font-semibold text-blu-ink transition hover:border-blu-ink"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-blu-borderStrong bg-white px-5 py-2.5 text-sm font-semibold text-blu-ink transition-[border-color,transform] duration-150 hover:border-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
               >
                 {tx('Employer Dashboard')}
               </Link>
@@ -187,7 +187,7 @@ export default function EmployersPage() {
                   </div>
 
                   {error && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+                    <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
                       {error}
                     </div>
                   )}
@@ -197,6 +197,8 @@ export default function EmployersPage() {
                       <span className="text-xs font-semibold text-blu-ink">{tx('Organization Name *')}</span>
                       <input
                         type="text"
+                        name="organization_name"
+                        autoComplete="organization"
                         required
                         value={organizationName}
                         onChange={(e) => setOrganizationName(e.target.value)}
@@ -207,6 +209,7 @@ export default function EmployersPage() {
                     <label className="block">
                       <span className="text-xs font-semibold text-blu-ink">{tx('Organization Type *')}</span>
                       <select
+                        name="organization_type"
                         value={organizationType}
                         onChange={(e) => setOrganizationType(e.target.value as typeof organizationType)}
                         className="blu-input mt-1.5"
@@ -224,6 +227,8 @@ export default function EmployersPage() {
                       <span className="text-xs font-semibold text-blu-ink">{tx('Contact Person *')}</span>
                       <input
                         type="text"
+                        name="contact_name"
+                        autoComplete="name"
                         required
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
@@ -235,6 +240,9 @@ export default function EmployersPage() {
                       <span className="text-xs font-semibold text-blu-ink">{tx('Work Email *')}</span>
                       <input
                         type="email"
+                        name="email"
+                        autoComplete="email"
+                        spellCheck={false}
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -249,6 +257,9 @@ export default function EmployersPage() {
                       <span className="text-xs font-semibold text-blu-ink">{tx('Phone / WhatsApp')}</span>
                       <input
                         type="tel"
+                        name="phone"
+                        inputMode="tel"
+                        autoComplete="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+94 77 000 0000"
@@ -258,6 +269,7 @@ export default function EmployersPage() {
                     <label className="block">
                       <span className="text-xs font-semibold text-blu-ink">{tx('Primary District')}</span>
                       <select
+                        name="district"
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
                         className="blu-input mt-1.5"
@@ -272,6 +284,7 @@ export default function EmployersPage() {
                     <label className="block">
                       <span className="text-xs font-semibold text-blu-ink">{tx('Typical Hiring Need')}</span>
                       <select
+                        name="hiring_volume"
                         value={hiringVolume}
                         onChange={(e) => setHiringVolume(e.target.value)}
                         className="blu-input mt-1.5"
@@ -295,8 +308,9 @@ export default function EmployersPage() {
                           <button
                             key={t.slug}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => toggleTrade(t.slug)}
-                            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                               active
                                 ? 'border-blu-electric bg-blu-electric text-white'
                                 : 'border-blu-border bg-blu-warm text-blu-ink hover:border-blu-ink'
@@ -314,10 +328,11 @@ export default function EmployersPage() {
                       {tx('Requirements or Partnership Notes')}
                     </span>
                     <textarea
+                      name="notes"
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder={tx('Share NVQ levels, districts, or cohort dates you are planning for...')}
+                      placeholder={tx('Share NVQ levels, districts, or cohort dates you are planning for…')}
                       className="blu-input mt-1.5"
                     />
                   </label>
@@ -325,10 +340,10 @@ export default function EmployersPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-blu-charcoal px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blu-electric disabled:opacity-60"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-blu-charcoal px-6 py-3.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 disabled:opacity-60"
                   >
-                    {submitting ? tx('Submitting...') : tx('Submit Employer Inquiry')}
-                    <ArrowRight className="h-4 w-4" />
+                    {submitting ? tx('Submitting…') : tx('Submit Employer Inquiry')}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </form>
               )}

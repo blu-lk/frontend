@@ -101,14 +101,14 @@ function SignUpInner() {
           {requestedHandle && intent === 'professional' && (
             <div className="mt-5 flex items-center justify-between gap-2 rounded-2xl border border-blu-electric/25 bg-blu-ice px-4 py-3 text-sm">
               <span className="font-medium text-blu-charcoal2">{tx('Reserved handle preview:')}</span>
-              <span className="truncate font-mono font-bold text-blu-electric">
+              <span translate="no" className="truncate font-mono font-bold text-blu-electric">
                 blu.lk/in/{requestedHandle}
               </span>
             </div>
           )}
 
           {error && (
-            <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+            <div role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
               {error}
             </div>
           )}
@@ -119,6 +119,8 @@ function SignUpInner() {
                 <span className="text-xs font-semibold text-blu-ink">{tx('First Name *')}</span>
                 <input
                   type="text"
+                  name="first_name"
+                  autoComplete="given-name"
                   required
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
@@ -130,6 +132,8 @@ function SignUpInner() {
                 <span className="text-xs font-semibold text-blu-ink">{tx('Last Name *')}</span>
                 <input
                   type="text"
+                  name="last_name"
+                  autoComplete="family-name"
                   required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
@@ -143,8 +147,10 @@ function SignUpInner() {
               <span className="text-xs font-semibold text-blu-ink">{tx('Email Address *')}</span>
               <input
                 type="email"
+                name="email"
                 required
                 autoComplete="email"
+                spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="kasun@example.com"
@@ -158,6 +164,9 @@ function SignUpInner() {
               </span>
               <input
                 type="tel"
+                name="phone"
+                inputMode="tel"
+                autoComplete="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+94 77 123 4567"
@@ -170,6 +179,7 @@ function SignUpInner() {
               <div className="relative mt-1.5">
                 <input
                   type={showPw ? 'text' : 'password'}
+                  name="password"
                   required
                   minLength={8}
                   autoComplete="new-password"
@@ -183,9 +193,9 @@ function SignUpInner() {
                   onClick={() => setShowPw((v) => !v)}
                   aria-label={showPw ? tx('Hide password') : tx('Show password')}
                   aria-pressed={showPw}
-                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-blu-inkSecondary transition hover:bg-blu-iceSubtle hover:text-blu-ink"
+                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-blu-inkSecondary transition-colors duration-150 hover:bg-blu-iceSubtle hover:text-blu-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
                 >
-                  {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  {showPw ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
                   <span>{showPw ? tx('Hide') : tx('Show')}</span>
                 </button>
               </div>
@@ -204,24 +214,24 @@ function SignUpInner() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-blu-electric px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blu-electricHover disabled:opacity-60"
+              className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-blu-electric px-6 py-3.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 disabled:opacity-60"
             >
               {submitting
-                ? tx('Creating account...')
+                ? tx('Creating account…')
                 : intent === 'employer'
                   ? tx('Continue to Company Registration')
                   : tx('Continue to Profile Setup')}
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
 
           <p className="mt-5 text-center text-xs text-blu-inkSecondary">
             {tx('By creating an account you agree to these documents:')}{' '}
-            <Link href="/legal/terms" className="font-semibold text-blu-electric hover:underline">{tx('Terms & Conditions')}</Link>
+            <Link href="/legal/terms" className="rounded-sm font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric">{tx('Terms & Conditions')}</Link>
             {' · '}
-            <Link href="/legal/privacy-policy" className="font-semibold text-blu-electric hover:underline">{tx('Privacy Policy')}</Link>
+            <Link href="/legal/privacy-policy" className="rounded-sm font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric">{tx('Privacy Policy')}</Link>
             {' · '}
-            <Link href="/legal/disclaimer" className="font-semibold text-blu-electric hover:underline">{tx('Disclaimer')}</Link>
+            <Link href="/legal/disclaimer" className="rounded-sm font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric">{tx('Disclaimer')}</Link>
           </p>
           <p className="mt-3 text-center text-xs text-blu-inkMuted">
             {tx('Nothing on your profile is published publicly until you explicitly opt in and confirm your privacy settings.')}
@@ -231,7 +241,7 @@ function SignUpInner() {
             {tx('Already have a Blu account?')}{' '}
             <Link
               href={nextPath === '/onboarding' ? '/sign-in' : withNext('/sign-in', nextPath)}
-              className="font-semibold text-blu-electric hover:underline"
+              className="rounded-sm font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
             >
               {tx('Sign in')}
             </Link>
@@ -245,6 +255,8 @@ function SignUpInner() {
           <img
             src="/images/workforce/hvac-plant.jpg"
             alt={tx('Sri Lankan HVAC and MEP mechanical technician commissioning commercial cooling equipment')}
+            width={960}
+            height={600}
             className="aspect-[16/10] w-full object-cover"
           />
         </div>
@@ -264,13 +276,13 @@ function SignUpInner() {
               'Instant WhatsApp Blu Card & multilingual PDF CV download',
             ].map((item) => (
               <li key={item} className="flex items-center gap-2.5">
-                <Check className="h-4 w-4 shrink-0 text-blu-electric" />
+                <Check className="h-4 w-4 shrink-0 text-blu-electric" aria-hidden="true" />
                 <span>{tx(item)}</span>
               </li>
             ))}
           </ul>
           <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-blu-darkMuted">
-            <ShieldCheck className="h-4 w-4 text-blu-electric" />
+            <ShieldCheck className="h-4 w-4 text-blu-electric" aria-hidden="true" />
             {tx('Strict opt-in publication consent · Unpublish anytime')}
           </div>
         </div>

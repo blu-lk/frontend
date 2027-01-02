@@ -62,7 +62,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                   href={appLinks.customer_ios}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-black px-6 py-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/55 hover:bg-[#0D0E12]"
+                  className="blu-hover-lift group flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-blu-charcoal px-6 py-6 transition-[border-color,background-color] duration-150 hover:border-white/55 hover:bg-blu-charcoal2"
                 >
                   <img
                     src="/images/appstore.webp"
@@ -78,7 +78,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                   href={appLinks.customer_android}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-black px-6 py-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/55 hover:bg-[#0D0E12]"
+                  className="blu-hover-lift group flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-blu-charcoal px-6 py-6 transition-[border-color,background-color] duration-150 hover:border-white/55 hover:bg-blu-charcoal2"
                 >
                   <img
                     src="/images/googleplay.webp"
@@ -133,7 +133,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                   href={appLinks.provider_ios}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-black px-6 py-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/55 hover:bg-[#0D0E12]"
+                  className="blu-hover-lift group flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-blu-charcoal px-6 py-6 transition-[border-color,background-color] duration-150 hover:border-white/55 hover:bg-blu-charcoal2"
                 >
                   <img
                     src="/images/appstore.webp"
@@ -149,7 +149,7 @@ export function AppleAppsStage({ appLinks }: { appLinks: AppLinks }) {
                   href={appLinks.provider_android}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-black px-6 py-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/55 hover:bg-[#0D0E12]"
+                  className="blu-hover-lift group flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-blu-charcoal px-6 py-6 transition-[border-color,background-color] duration-150 hover:border-white/55 hover:bg-blu-charcoal2"
                 >
                   <img
                     src="/images/googleplay.webp"

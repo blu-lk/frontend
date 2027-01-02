@@ -323,32 +323,171 @@
   );
 }
 
-/* Hover lift strictly gated to true fine-pointer hover devices */
+/* Hover lift & media zoom strictly gated to true fine-pointer hover devices (never sticky on touch) */
 @media (hover: hover) and (pointer: fine) {
   .blu-hover-lift {
-    transition: transform 180ms var(--ease-out), border-color 180ms ease;
+    transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
   }
   .blu-hover-lift:hover {
     transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(25, 52, 95, 0.06), 0 16px 32px -18px rgba(25, 52, 95, 0.16);
+  }
+  .blu-img-zoom {
+    transition: transform 320ms var(--ease-out);
+  }
+  .group:hover .blu-img-zoom {
+    transform: scale(1.03);
   }
 }
 
-/* Reduced motion: keep gentle opacity/color cues, remove movement & smooth-scroll travel */
+/* Emil Design Engineering Motion Recipes — Named GPU Properties & Fixed Brand Curves */
+@keyframes bluPopoverIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bluFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bluModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bluSheetUp {
+  from {
+    opacity: 0.4;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bluDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bluPanelSwap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bluHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.blu-popover-enter {
+  transform-origin: top center;
+  animation: bluPopoverIn 180ms var(--ease-out) both;
+}
+
+.blu-modal-backdrop {
+  animation: bluFadeIn 200ms var(--ease-out) both;
+}
+
+.blu-modal-surface {
+  transform-origin: center;
+  overscroll-behavior: contain;
+  animation: bluModalIn 220ms var(--ease-out) both;
+}
+
+.blu-sheet-surface {
+  overscroll-behavior: contain;
+  animation: bluSheetUp 340ms var(--ease-drawer) both;
+}
+
+@media (min-width: 1024px) {
+  .blu-sheet-surface {
+    transform-origin: center;
+    animation: bluModalIn 220ms var(--ease-out) both;
+  }
+}
+
+.blu-drawer-menu {
+  overscroll-behavior: contain;
+  animation: bluDrawerIn 200ms var(--ease-out) both;
+}
+
+.blu-panel-swap {
+  animation: bluPanelSwap 180ms var(--ease-out) both;
+}
+
+.blu-stagger-1 {
+  animation: bluHeroRise 320ms var(--ease-out) both;
+}
+.blu-stagger-2 {
+  animation: bluHeroRise 320ms var(--ease-out) 50ms both;
+}
+.blu-stagger-3 {
+  animation: bluHeroRise 320ms var(--ease-out) 95ms both;
+}
+.blu-stagger-4 {
+  animation: bluHeroRise 320ms var(--ease-out) 135ms both;
+}
+
+/* Reduced motion: drop movement & scale transforms, preserve gentle opacity/color feedback */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 120ms !important;
+  .blu-popover-enter,
+  .blu-modal-surface,
+  .blu-sheet-surface,
+  .blu-drawer-menu,
+  .blu-panel-swap,
+  .blu-stagger-1,
+  .blu-stagger-2,
+  .blu-stagger-3,
+  .blu-stagger-4 {
+    animation-name: bluFadeIn !important;
+    animation-duration: 140ms !important;
+    animation-delay: 0ms !important;
   }
   .blu-btn-primary:active,
   .blu-btn-dark:active,
   .blu-btn-outline:active,
-  .blu-hover-lift:hover {
+  .blu-hover-lift:hover,
+  .group:hover .blu-img-zoom {
     transform: none !important;
   }
 }

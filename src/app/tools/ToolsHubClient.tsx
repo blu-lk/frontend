@@ -69,7 +69,7 @@ export function ToolsHubClient() {
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <a
                 href="#request-tool"
-                className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blu-electric"
+                className="inline-flex items-center gap-1.5 rounded-full bg-blu-charcoal px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electric active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
               >
                 <Code2 className="h-3.5 w-3.5 text-blu-sky" aria-hidden="true" />
                 {tx('Request an Open Source Tool')}
@@ -80,14 +80,16 @@ export function ToolsHubClient() {
 
           <div className="w-full max-w-md space-y-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" aria-hidden="true" />
               <input
                 type="text"
+                name="q"
+                autoComplete="off"
                 aria-label={tx('Search Blu Trade Toolkit')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={tx('Search: before/after, invoice, ac btu, plumbing, crew pay, concrete…')}
-                className="w-full rounded-full border border-blu-borderStrong bg-blu-warm py-2.5 pl-11 pr-4 text-sm text-blu-ink placeholder:text-blu-inkMuted transition focus:border-blu-electric focus:bg-white focus:outline-none"
+                className="w-full rounded-full border border-blu-borderStrong bg-blu-warm py-2.5 pl-11 pr-4 text-sm text-blu-ink placeholder:text-blu-inkMuted transition-[border-color,background-color,box-shadow] duration-150 focus:border-blu-electric focus:bg-white focus:outline-none focus:ring-4 focus:ring-blu-electric/15"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -101,8 +103,9 @@ export function ToolsHubClient() {
                 <button
                   key={id}
                   type="button"
+                  aria-pressed={filter === id}
                   onClick={() => setFilter(id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                     filter === id
                       ? 'bg-blu-charcoal text-white'
                       : 'bg-blu-warm text-blu-inkSecondary hover:text-blu-ink'
@@ -118,7 +121,7 @@ export function ToolsHubClient() {
         {/* Profile Integration Callout */}
         <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-blu-electric/20 bg-blu-ice p-5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <IdCard className="mt-0.5 h-5 w-5 shrink-0 text-blu-electric" />
+            <IdCard className="mt-0.5 h-5 w-5 shrink-0 text-blu-electric" aria-hidden="true" />
             <div>
               <p className="font-display text-sm font-bold text-blu-ink">
                 {tx('Looking for your permanent Blu Card, Portfolio, or PDF CV?')}
@@ -130,10 +133,10 @@ export function ToolsHubClient() {
           </div>
           <Link
             href="/dashboard"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white hover:bg-blu-electricHover"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blu-electric px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
           >
             {tx('Open Professional Dashboard')}
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -175,16 +178,19 @@ export function ToolsHubClient() {
                 <Link
                   key={suite.id}
                   href={suite.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-blu-border bg-blu-warm/60 p-6 transition hover:border-blu-ink hover:bg-white"
+                  className="blu-hover-lift group flex flex-col justify-between rounded-2xl border border-blu-border bg-blu-warm/60 p-6 transition-[border-color,background-color] duration-150 hover:border-blu-electric hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blu-charcoal text-white transition group-hover:bg-blu-electric">
-                        <suite.icon className="h-5 w-5" />
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blu-charcoal text-white transition-colors duration-150 group-hover:bg-blu-electric">
+                        <suite.icon className="h-5 w-5" aria-hidden="true" />
                       </div>
-                      <ArrowRight className="h-4 w-4 text-blu-inkMuted transition-transform group-hover:translate-x-0.5 group-hover:text-blu-ink" />
+                      <ArrowRight
+                        className="h-4 w-4 text-blu-inkMuted transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:text-blu-ink motion-reduce:transform-none"
+                        aria-hidden="true"
+                      />
                     </div>
-                    <h3 className="mt-5 font-display text-base font-bold text-blu-ink group-hover:text-blu-electric">
+                    <h3 className="mt-5 font-display text-base font-bold text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                       {tx(suite.name)}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-blu-inkSecondary">{tx(suite.desc)}</p>
@@ -209,15 +215,18 @@ export function ToolsHubClient() {
                 <Link
                   key={suite.id}
                   href={suite.href}
-                  className="group rounded-2xl border border-blu-border bg-white p-5 transition hover:border-blu-ink"
+                  className="blu-hover-lift group rounded-2xl border border-blu-border bg-white p-5 transition-[border-color] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blu-warm text-blu-ink transition group-hover:bg-blu-charcoal group-hover:text-white">
-                      <suite.icon className="h-5 w-5" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blu-warm text-blu-ink transition-colors duration-150 group-hover:bg-blu-charcoal group-hover:text-white">
+                      <suite.icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <ArrowRight className="h-4 w-4 text-blu-inkMuted group-hover:text-blu-ink" />
+                    <ArrowRight
+                      className="h-4 w-4 text-blu-inkMuted transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:text-blu-ink motion-reduce:transform-none"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <h3 className="mt-4 font-display text-[15px] font-bold text-blu-ink group-hover:text-blu-electric">
+                  <h3 className="mt-4 font-display text-[15px] font-bold text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                     {tx(suite.name)}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-blu-inkSecondary">{tx(suite.desc)}</p>

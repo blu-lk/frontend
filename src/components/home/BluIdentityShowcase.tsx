@@ -120,18 +120,36 @@ export function BluIdentityShowcase() {
     }
   }
 
+  function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = TABS[(index + 1) % TABS.length];
+      setActiveTab(next.id);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const prev = TABS[(index - 1 + TABS.length) % TABS.length];
+      setActiveTab(prev.id);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActiveTab(TABS[0].id);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActiveTab(TABS[TABS.length - 1].id);
+    }
+  }
+
   return (
     <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
       {/* Left: Architectural Copy, Live URL Handle Builder & Tab Switcher */}
       <div className="min-w-0 lg:col-span-5">
         <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-blu-sky">
-          <span className="h-2 w-2 rounded-full bg-blu-electric" />
+          <span className="h-2 w-2 rounded-full bg-blu-electric" aria-hidden="true" />
           {tx('Live URL Handle Preview')}
         </p>
         <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl">
           {tx('Try your permanent blu.lk/in/ handle live.')}
         </h2>
-        <p className="mt-4 text-base leading-[1.7] text-[#C8CDD8] sm:text-[17px]">
+        <p className="mt-4 text-base leading-[1.7] text-blu-darkSecondary sm:text-[17px]">
           {tx('Type your name or trade below to see how your permanent Blu URL, live scannable QR Blu Card, and one-tap application snapshot work together.')}
         </p>
 
@@ -147,27 +165,30 @@ export function BluIdentityShowcase() {
             </span>
           </label>
           <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex min-w-0 flex-1 items-center rounded-xl border border-white/15 bg-blu-charcoal px-3.5 py-3 focus-within:border-blu-electric">
-              <span className="shrink-0 font-mono text-sm font-semibold text-[#8C94A3]">
+            <div className="flex min-w-0 flex-1 items-center rounded-xl border border-white/15 bg-blu-charcoal px-3.5 py-3 transition-[border-color,box-shadow] duration-150 focus-within:border-blu-sky focus-within:ring-2 focus-within:ring-blu-sky/30">
+              <span translate="no" className="shrink-0 font-mono text-sm font-semibold text-blu-darkMuted">
                 {tx('blu.lk/in/')}
               </span>
               <input
                 id="live-blu-handle-input"
+                name="preview_handle"
                 type="text"
+                autoComplete="off"
+                spellCheck={false}
                 value={rawHandle}
                 onChange={(e) => setRawHandle(e.target.value)}
                 placeholder="your-name-trade"
-                className="min-w-0 flex-1 bg-transparent font-mono text-sm font-bold text-white placeholder:text-[#6E7685] focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent font-mono text-sm font-bold text-white placeholder:text-blu-darkMuted focus:outline-none"
               />
             </div>
             <button
               type="button"
               onClick={copyPreviewUrl}
-              className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-blu-charcoal px-4 text-xs font-semibold text-white transition hover:border-white/40"
+              className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-blu-charcoal px-4 text-xs font-semibold text-white transition-[border-color,background-color,transform] duration-150 hover:border-white/40 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky"
               aria-label={tx('Copy preview URL')}
             >
-              <Copy className="h-3.5 w-3.5 text-blu-sky" />
-              {copied ? tx('Copied') : tx('Copy')}
+              <Copy className="h-3.5 w-3.5 text-blu-sky" aria-hidden="true" />
+              <span aria-live="polite">{copied ? tx('Copied') : tx('Copy')}</span>
             </button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -176,11 +197,12 @@ export function BluIdentityShowcase() {
               <button
                 key={p.handle}
                 type="button"
+                aria-pressed={normalizedSlug === p.handle}
                 onClick={() => setRawHandle(p.handle)}
-                className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition ${
+                className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky ${
                   normalizedSlug === p.handle
                     ? 'bg-blu-electric text-white'
-                    : 'bg-blu-charcoal text-[#C8CDD8] hover:text-white'
+                    : 'bg-blu-charcoal text-blu-darkSecondary hover:text-white'
                 }`}
               >
                 {p.handle}
@@ -191,24 +213,27 @@ export function BluIdentityShowcase() {
 
         {/* Interactive Tab Selector */}
         <div className="mt-6 space-y-2.5" role="tablist" aria-label={tx('Blu platform previews')}>
-          {TABS.map((item) => {
+          {TABS.map((item, idx) => {
             const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
+                id={`showcase-tab-${item.id}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls="showcase-tabpanel"
                 onClick={() => setActiveTab(item.id)}
-                className={`group flex w-full items-start gap-4 rounded-2xl border px-5 py-4 text-left transition ${
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`group flex w-full items-start gap-4 rounded-2xl border px-5 py-4 text-left transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky ${
                   active
                     ? 'border-blu-electric bg-blu-charcoal3 text-white'
                     : 'border-white/[0.1] bg-blu-charcoal2/80 text-blu-darkSecondary hover:border-white/25 hover:text-white'
                 }`}
               >
                 <span
-                  className={`mt-0.5 font-mono text-sm font-bold ${
-                    active ? 'text-blu-sky' : 'text-[#8C94A3]'
+                  className={`mt-0.5 font-mono text-sm font-bold tabular-nums ${
+                    active ? 'text-blu-sky' : 'text-blu-darkMuted'
                   }`}
                 >
                   {item.code}
@@ -218,11 +243,12 @@ export function BluIdentityShowcase() {
                   <p className="mt-0.5 text-sm text-blu-darkSecondary">{tx(item.caption)}</p>
                 </div>
                 <ArrowRight
-                  className={`mt-1 h-4 w-4 shrink-0 transition ${
+                  className={`mt-1 h-4 w-4 shrink-0 transition-[transform,color] duration-150 motion-reduce:transform-none ${
                     active
                       ? 'translate-x-0.5 text-blu-electric'
                       : 'text-white/25 group-hover:text-white/70'
                   }`}
+                  aria-hidden="true"
                 />
               </button>
             );
@@ -232,7 +258,7 @@ export function BluIdentityShowcase() {
         <div className="mt-8 flex flex-wrap items-center gap-3.5">
           <Link
             href={presetMatch ? '/sign-up' : `/sign-up?handle=${encodeURIComponent(normalizedSlug)}`}
-            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-blu-electric px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-blu-electricHover"
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-blu-electric px-7 py-3.5 text-base font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky focus-visible:ring-offset-2 focus-visible:ring-offset-blu-charcoal"
           >
             {presetMatch
               ? tx('Create your own')
@@ -247,14 +273,14 @@ export function BluIdentityShowcase() {
         <div className="overflow-hidden rounded-3xl border border-white/[0.14] bg-blu-charcoal3 shadow-[0_32px_80px_-28px_rgba(0,0,0,0.75)]">
           {/* Browser Chrome Header showing Live Handle */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] bg-blu-charcoal px-5 py-4">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2" aria-hidden="true">
               <span className="h-3 w-3 rounded-full bg-white/20" />
               <span className="h-3 w-3 rounded-full bg-white/20" />
               <span className="h-3 w-3 rounded-full bg-blu-electric" />
             </div>
             <div className="flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-white/[0.1] bg-blu-charcoal3 px-3.5 py-1.5 font-mono text-xs text-white">
-              <Globe className="h-3.5 w-3.5 shrink-0 text-blu-sky" />
-              <span className="truncate">
+              <Globe className="h-3.5 w-3.5 shrink-0 text-blu-sky" aria-hidden="true" />
+              <span translate="no" className="truncate">
                 {activeTab === 'profile' && `blu.lk/in/${normalizedSlug}`}
                 {activeTab === 'card' && `blu.lk/in/${normalizedSlug}/card`}
                 {activeTab === 'careers' && `blu.lk/jobs/apply · ${normalizedSlug}`}
@@ -266,7 +292,13 @@ export function BluIdentityShowcase() {
           </div>
 
           {/* Interactive Window Body */}
-          <div className="p-6 sm:p-8">
+          <div
+            id="showcase-tabpanel"
+            role="tabpanel"
+            aria-labelledby={`showcase-tab-${activeTab}`}
+            key={activeTab}
+            className="blu-panel-swap p-6 sm:p-8"
+          >
             {activeTab === 'profile' && (
               <div className="space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.1] pb-6">
@@ -315,10 +347,12 @@ export function BluIdentityShowcase() {
                       <img
                         src={qrDataUrl}
                         alt={tx('QR code for {0}', [canonicalUrl])}
+                        width={80}
+                        height={80}
                         className="h-full w-full object-contain"
                       />
                     ) : (
-                      <QrCode className="h-12 w-12 text-blu-ink" />
+                      <QrCode className="h-12 w-12 text-blu-ink" aria-hidden="true" />
                     )}
                   </div>
                 </div>
@@ -376,8 +410,9 @@ export function BluIdentityShowcase() {
                       <button
                         key={t}
                         type="button"
+                        aria-pressed={cardTheme === t}
                         onClick={() => setCardTheme(t)}
-                        className={`rounded-full px-3.5 py-1.5 capitalize transition ${
+                        className={`rounded-full px-3.5 py-1.5 capitalize transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky ${
                           cardTheme === t
                             ? 'bg-blu-electric text-white'
                             : 'text-blu-darkSecondary hover:text-white'
@@ -390,11 +425,11 @@ export function BluIdentityShowcase() {
                 </div>
 
                 <div
-                  className={`rounded-2xl border p-6 sm:p-7 transition-colors ${
+                  className={`rounded-2xl border p-6 sm:p-7 transition-[background-color,border-color,color] duration-200 ${
                     cardTheme === 'charcoal'
                       ? 'border-white/15 bg-blu-charcoal text-white'
                       : cardTheme === 'cobalt'
-                        ? 'border-[#3B82F6] bg-blu-electric text-white'
+                        ? 'border-blu-sky/50 bg-blu-electric text-white'
                         : 'border-blu-border bg-blu-warm text-blu-ink'
                   }`}
                 >
@@ -502,7 +537,7 @@ export function BluIdentityShowcase() {
                   </div>
                 </div>
 
-                <p className="rounded-xl border border-blu-electric/35 bg-blu-electric/15 px-5 py-4 text-sm leading-relaxed text-[#E2E8F0]">
+                <p className="rounded-xl border border-blu-electric/35 bg-blu-electric/15 px-5 py-4 text-sm leading-relaxed text-blu-iceInk">
                   {tx('Blu saves a copy of {0} when you apply, so later profile edits never change past applications.', [`blu.lk/in/${normalizedSlug}`])}
                 </p>
               </div>

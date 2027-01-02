@@ -328,8 +328,9 @@ export function ProfessionalsExplorer({
             <button
               key={opt.value || 'any'}
               type="button"
+              aria-pressed={minExp === opt.value}
               onClick={() => setMinExp(opt.value)}
-              className={`min-h-[36px] rounded-lg border px-1 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`min-h-[36px] rounded-lg border px-1 py-1.5 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 minExp === opt.value
                   ? 'border-blu-ink bg-blu-charcoal text-white'
                   : 'border-blu-border bg-white text-blu-inkSecondary hover:border-blu-ink hover:text-blu-ink'
@@ -355,8 +356,9 @@ export function ProfessionalsExplorer({
             <button
               key={opt.value || 'any-nvq'}
               type="button"
+              aria-pressed={nvqLevel === opt.value}
               onClick={() => setNvqLevel(opt.value)}
-              className={`min-h-[36px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`min-h-[36px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 nvqLevel === opt.value
                   ? 'border-blu-ink bg-blu-charcoal text-white'
                   : 'border-blu-border bg-white text-blu-inkSecondary hover:border-blu-ink hover:text-blu-ink'
@@ -380,14 +382,18 @@ export function ProfessionalsExplorer({
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-blu-ink">{tx('Specialization')}</label>
+        <label htmlFor="pro-specialization-filter" className="mb-1.5 block text-sm font-semibold text-blu-ink">
+          {tx('Specialization')}
+        </label>
         <input
+          id="pro-specialization-filter"
+          name="specialization"
           type="text"
+          autoComplete="off"
           value={specialization}
           onChange={(e) => setSpecialization(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && fetchResults(1)}
-          placeholder={tx('e.g. VRF, Hybrid Solar, EV')}
-          aria-label={tx('Filter by technical specialization')}
+          placeholder={tx('e.g. VRF, Hybrid Solar, EV…')}
           className="blu-input"
         />
       </div>
@@ -396,7 +402,7 @@ export function ProfessionalsExplorer({
         <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-blu-inkMuted">
           {tx('Availability')}
         </p>
-        <label className="flex min-h-[42px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#E6E8ED] bg-blu-warm px-3 py-2 text-xs font-semibold text-blu-ink transition hover:border-blu-ink">
+        <label className="flex min-h-[42px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-blu-border bg-blu-warm px-3 py-2 text-xs font-semibold text-blu-ink transition-colors duration-150 hover:border-blu-ink">
           <span className="inline-flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             {tx('Open to full-time work')}
@@ -408,7 +414,7 @@ export function ProfessionalsExplorer({
             className="h-4 w-4 rounded accent-blu-ink"
           />
         </label>
-        <label className="flex min-h-[42px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#E6E8ED] bg-blu-warm px-3 py-2 text-xs font-semibold text-blu-ink transition hover:border-blu-ink">
+        <label className="flex min-h-[42px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-blu-border bg-blu-warm px-3 py-2 text-xs font-semibold text-blu-ink transition-colors duration-150 hover:border-blu-ink">
           <span>{tx('Available for contracts')}</span>
           <input
             type="checkbox"
@@ -433,14 +439,16 @@ export function ProfessionalsExplorer({
           className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:p-3.5"
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blu-inkMuted" aria-hidden="true" />
             <input
               type="text"
+              name="q"
+              autoComplete="off"
               aria-label={tx('Search skilled professionals')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={tx('Search by name, trade, skill, NVQ level, or city...')}
-              className="h-11 w-full rounded-xl border border-transparent bg-[#F7F7F5] pl-10 pr-4 text-sm text-blu-ink placeholder:text-blu-inkMuted transition focus:border-blu-ink focus:bg-white focus:outline-none"
+              placeholder={tx('Search by name, trade, skill, NVQ level, or city…')}
+              className="h-11 w-full rounded-xl border border-transparent bg-blu-warm pl-10 pr-4 text-sm text-blu-ink placeholder:text-blu-inkMuted transition-[border-color,background-color,box-shadow] duration-150 focus:border-blu-electric focus:bg-white focus:outline-none focus:ring-4 focus:ring-blu-electric/15"
             />
           </div>
 
@@ -534,14 +542,14 @@ export function ProfessionalsExplorer({
               type="button"
               onClick={() => setOpenToWork((v) => !v)}
               aria-pressed={openToWork}
-              className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-xs font-semibold tracking-[-0.01em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-xs font-semibold tracking-[-0.01em] transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 openToWork
                   ? 'border-blu-ink bg-blu-charcoal text-white'
-                  : 'border-[#DCE0E8] bg-white text-blu-ink hover:border-blu-ink'
+                  : 'border-blu-borderStrong bg-white text-blu-ink hover:border-blu-ink'
               }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full transition ${
+                className={`h-1.5 w-1.5 rounded-full transition-colors duration-150 ${
                   openToWork ? 'bg-emerald-400 ring-2 ring-emerald-400/25' : 'bg-emerald-500'
                 }`}
                 aria-hidden="true"
@@ -553,14 +561,15 @@ export function ProfessionalsExplorer({
               type="button"
               onClick={() => setVerified((v) => (v ? '' : 'any'))}
               aria-pressed={Boolean(verified)}
-              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold tracking-[-0.01em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold tracking-[-0.01em] transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 verified
                   ? 'border-blu-ink bg-blu-charcoal text-white'
-                  : 'border-[#DCE0E8] bg-white text-blu-ink hover:border-blu-ink'
+                  : 'border-blu-borderStrong bg-white text-blu-ink hover:border-blu-ink'
               }`}
             >
               <ShieldCheck
                 className={`h-3.5 w-3.5 ${verified ? 'text-blu-sky' : 'text-blu-electric'}`}
+                aria-hidden="true"
               />
               {tx('Verified')}
             </button>
@@ -569,10 +578,10 @@ export function ProfessionalsExplorer({
               type="button"
               onClick={() => setContractOnly((v) => !v)}
               aria-pressed={contractOnly}
-              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold tracking-[-0.01em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold tracking-[-0.01em] transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                 contractOnly
                   ? 'border-blu-ink bg-blu-charcoal text-white'
-                  : 'border-[#DCE0E8] bg-white text-blu-inkSecondary hover:border-blu-ink hover:text-blu-ink'
+                  : 'border-blu-borderStrong bg-white text-blu-inkSecondary hover:border-blu-ink hover:text-blu-ink'
               }`}
             >
               {tx('Contract Ready')}
@@ -584,16 +593,16 @@ export function ProfessionalsExplorer({
       {/* Main Split Grid: Polished Filter Sidebar + Results */}
       <div className="grid gap-7 lg:grid-cols-12">
         <aside className="hidden rounded-2xl border border-blu-border bg-white p-6 lg:sticky lg:top-24 lg:col-span-3 lg:block lg:self-start">
-          <div className="mb-5 flex items-center justify-between border-b border-[#ECEEF2] pb-4">
+          <div className="mb-5 flex items-center justify-between border-b border-blu-border pb-4">
             <h2 className="inline-flex items-center gap-2 type-meta text-blu-inkMuted">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-blu-ink" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-blu-ink" aria-hidden="true" />
               {tx('Refine Talent')}
             </h2>
             {activeFilterCount > 0 && (
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-xs font-semibold text-blu-electric hover:underline"
+                className="rounded-sm text-xs font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
               >
                 {tx('Reset ({0})', [activeFilterCount])}
               </button>
@@ -614,11 +623,11 @@ export function ProfessionalsExplorer({
         <div className="min-w-0 lg:col-span-9">
           {/* Precision Results Header with Recessed Segmented Sort Control */}
           <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-blu-border bg-white px-4 py-2.5 sm:flex-row sm:items-center sm:px-5">
-            <div className="text-sm font-medium text-blu-inkSecondary">
+            <div className="text-sm font-medium text-blu-inkSecondary" role="status" aria-live="polite">
               {loading ? (
-                <span>{tx('Refreshing verified directory...')}</span>
+                <span>{tx('Refreshing verified directory…')}</span>
               ) : (
-                <span>
+                <span className="tabular-nums">
                   {meta.total === 1 ? tx('1 published professional') : tx('{0} published professionals', [meta.total])}
                 </span>
               )}
@@ -627,7 +636,7 @@ export function ProfessionalsExplorer({
             <div
               role="group"
               aria-label={tx('Sort professionals')}
-              className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-[#E6E8ED] bg-blu-iceSubtle p-1"
+              className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-blu-border bg-blu-iceSubtle p-1"
             >
               {SORT_OPTIONS.map((opt) => {
                 const active = sort === opt.value;
@@ -637,9 +646,9 @@ export function ProfessionalsExplorer({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSort(opt.value)}
-                    className={`min-h-[32px] flex-1 rounded-md px-3 py-1 text-xs font-semibold transition sm:flex-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
+                    className={`min-h-[32px] flex-1 rounded-md px-3 py-1 text-xs font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 sm:flex-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                       active
-                        ? 'bg-white text-blu-ink shadow-[0_1px_2px_rgba(17,19,24,0.08)] ring-1 ring-black/[0.04]'
+                        ? 'bg-white text-blu-ink shadow-[0_1px_2px_rgba(25,52,95,0.08)] ring-1 ring-blu-ink/[0.05]'
                         : 'text-blu-inkSecondary hover:text-blu-ink'
                     }`}
                   >
@@ -658,16 +667,16 @@ export function ProfessionalsExplorer({
                   key={chip.key}
                   type="button"
                   onClick={chip.clear}
-                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1 text-xs font-semibold text-blu-ink transition hover:border-blu-ink"
+                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-blu-borderStrong bg-white px-2.5 py-1 text-xs font-semibold text-blu-ink transition-[border-color,transform] duration-150 hover:border-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
                 >
                   <span>{chip.label}</span>
-                  <X className="h-3.5 w-3.5 text-blu-inkMuted" />
+                  <X className="h-3.5 w-3.5 text-blu-inkMuted" aria-hidden="true" />
                 </button>
               ))}
               <button
                 type="button"
                 onClick={clearFilters}
-                className="px-2 py-1 text-xs font-semibold text-blu-electric hover:underline"
+                className="rounded-sm px-2 py-1 text-xs font-semibold text-blu-electric hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric"
               >
                 {tx('Clear all')}
               </button>
@@ -689,7 +698,7 @@ export function ProfessionalsExplorer({
                   <Link
                     key={pro.slug}
                     href={`/in/${pro.slug}`}
-                    className="blu-hover-lift group flex flex-col justify-between overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-[transform,border-color,box-shadow] duration-200 hover:border-blu-electric hover:shadow-blu-soft"
+                    className="blu-hover-lift group flex flex-col justify-between overflow-hidden rounded-panel border border-blu-border bg-blu-surface transition-[border-color,box-shadow] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                   >
                     <div>
                       {/* Subtle Visual Portfolio / Cover Strip */}
@@ -698,7 +707,10 @@ export function ProfessionalsExplorer({
                           <img
                             src={resolveMediaUrl(coverSrc) || ''}
                             alt={tx('{0} field work', [pro.name])}
-                            className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-[1.03]"
+                            width={640}
+                            height={224}
+                            loading="lazy"
+                            className="blu-img-zoom h-full w-full object-cover opacity-90"
                           />
                         ) : (
                           <div className="h-full w-full bg-gradient-to-r from-blu-charcoal via-blu-charcoal2 to-blu-charcoal" />
@@ -725,6 +737,9 @@ export function ProfessionalsExplorer({
                               <img
                                 src={avatarSrc}
                                 alt={pro.name}
+                                width={64}
+                                height={64}
+                                loading="lazy"
                                 className="h-full w-full rounded-2xl border-4 border-white object-cover object-top shadow-sm ring-1 ring-blu-border"
                               />
                             ) : (
@@ -737,7 +752,7 @@ export function ProfessionalsExplorer({
                                 title={tx('Identity Verified')}
                                 className="absolute -bottom-1 -right-1 inline-flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-blu-electric text-white"
                               >
-                                <BadgeCheck className="h-3 w-3" />
+                                <BadgeCheck className="h-3 w-3" aria-hidden="true" />
                               </span>
                             )}
                           </div>
@@ -750,7 +765,7 @@ export function ProfessionalsExplorer({
                         </div>
 
                         <div className="mt-3.5">
-                          <h3 className="type-title truncate text-blu-ink group-hover:text-blu-electric">
+                          <h3 className="type-title truncate text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                             {pro.name}
                           </h3>
                           <p className="mt-0.5 line-clamp-2 text-sm text-blu-inkSecondary">
@@ -761,13 +776,13 @@ export function ProfessionalsExplorer({
                         <div className="mt-4 flex flex-wrap items-center gap-2.5 text-sm text-blu-inkSecondary">
                           {pro.primary_category && (
                             <span className="inline-flex items-center gap-1.5 font-semibold text-blu-ink">
-                              <Briefcase className="h-4 w-4 text-blu-inkMuted" />
+                              <Briefcase className="h-4 w-4 text-blu-inkMuted" aria-hidden="true" />
                               {pro.primary_category.name}
                             </span>
                           )}
                           {pro.district && (
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-4 w-4 text-blu-inkMuted" />
+                              <MapPin className="h-4 w-4 text-blu-inkMuted" aria-hidden="true" />
                               {tx(pro.district)}
                             </span>
                           )}
@@ -782,7 +797,7 @@ export function ProfessionalsExplorer({
                         <div className="mt-4 flex flex-wrap gap-1.5">
                           {pro.verification.identity_verified && (
                             <Badge variant="identity">
-                              <ShieldCheck className="h-3.5 w-3.5" />
+                              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                               {tx('Identity Verified')}
                             </Badge>
                           )}
@@ -807,12 +822,12 @@ export function ProfessionalsExplorer({
                     </div>
 
                     <div className="flex items-center justify-between border-t border-blu-border/70 px-6 py-4 text-sm sm:px-7">
-                      <span className="text-blu-inkMuted">
+                      <span className="tabular-nums text-blu-inkMuted">
                         {pro.projects_count === 1 ? tx('1 project') : tx('{0} projects', [pro.projects_count])}
                       </span>
                       <span className="inline-flex items-center gap-1 font-semibold text-blu-electric">
                         {tx('View Profile')}
-                        <ArrowUpRight className="h-4 w-4" />
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                   </Link>

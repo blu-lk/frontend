@@ -269,14 +269,14 @@ export function SwipeJobDeck({ taxonomies, onPostJob }: { taxonomies: Taxonomies
                       onPointerMove={isTop ? onPointerMove : undefined}
                       onPointerUp={isTop ? endDrag : undefined}
                       onPointerCancel={isTop ? (e) => endDrag(e, true) : undefined}
-                      className={`absolute inset-0 ${isTop && canSwipe ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                      className={`absolute inset-0 ${isTop && canSwipe ? 'cursor-grab active:cursor-grabbing' : ''} ${dragging && isTop ? 'select-none' : ''}`}
                       style={{
                         touchAction: 'pan-y',
                         transform: isTop
                           ? `translate3d(${offset}px, 0, 0) rotate(${Math.max(-14, Math.min(14, offset / 18))}deg)`
                           : 'translate3d(0, 10px, 0) scale(0.965)',
                         opacity: isTop && leaving ? 0 : 1,
-                        transition: dragging && isTop ? 'none' : `transform ${EXIT_MS}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${EXIT_MS}ms ease-in`,
+                        transition: dragging && isTop ? 'none' : `transform ${EXIT_MS}ms var(--ease-out), opacity 200ms var(--ease-out)`,
                       }}
                     >
                       <MatchJobCard job={job} />

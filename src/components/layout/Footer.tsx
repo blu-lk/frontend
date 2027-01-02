@@ -71,12 +71,15 @@ export function Footer() {
               <div className="flex flex-col gap-3 sm:flex-row">
                 <input
                   id="footer-newsletter-email"
+                  name="email"
                   type="email"
                   required
+                  autoComplete="email"
+                  spellCheck={false}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={`${dict.footer.emailPlaceholder.replace(/\.\.\.$/, '')}…`}
-                  className="min-h-[54px] flex-1 rounded-full border border-blu-borderStrong bg-blu-surface px-6 py-3.5 text-base text-blu-ink placeholder:text-blu-inkMuted focus:border-blu-electric focus:outline-none focus:ring-4 focus:ring-blu-electric/15"
+                  className="min-h-[54px] flex-1 rounded-full border border-blu-borderStrong bg-blu-surface px-6 py-3.5 text-base text-blu-ink placeholder:text-blu-inkMuted transition-[border-color,box-shadow] duration-150 focus:border-blu-electric focus:outline-none focus:ring-4 focus:ring-blu-electric/15"
                 />
                 <button
                   type="submit"
@@ -135,7 +138,10 @@ export function Footer() {
                 <ul className="mt-5 space-y-3 text-[15px] text-blu-darkSecondary">
                   {PRIORITY_TRADE_LINKS.map((item) => (
                     <li key={item.href}>
-                      <Link href={item.href} className="transition hover:text-white">
+                      <Link
+                        href={item.href}
+                        className="rounded-sm transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky"
+                      >
                         {tx(item.label)}
                       </Link>
                     </li>
@@ -143,7 +149,7 @@ export function Footer() {
                   <li>
                     <Link
                       href="/categories"
-                      className="font-semibold text-blu-sky transition hover:text-white"
+                      className="rounded-sm font-semibold text-blu-sky transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky"
                     >
                       {tx('All Trade Categories')}
                     </Link>
@@ -156,56 +162,27 @@ export function Footer() {
                   {tx('Network & Careers')}
                 </h3>
                 <ul className="mt-5 space-y-3 text-[15px] text-blu-darkSecondary">
-                  <li>
-                    <Link href="/professionals" className="transition hover:text-white">
-                      {tx('Discover Professionals')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/updates" className="transition hover:text-white">
-                      {tx('Work updates')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/jobs" className="transition hover:text-white">
-                      {tx('Career Opportunities')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/companies" className="transition hover:text-white">
-                      {tx('Company Directory')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/companies/register" className="transition hover:text-white">
-                      {tx('Register a Company')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/employer/dashboard" className="transition hover:text-white">
-                      {tx('Employer Dashboard')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/hardware" className="transition hover:text-white">
-                      {tx('Hardware Near Me')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/tools" className="transition hover:text-white">
-                      {tx('Open Source & Trade Tools')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/tools#request-tool" className="transition hover:text-white">
-                      {tx('Request an Open Source Tool')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/blog" className="transition hover:text-white">
-                      {tx('Blu Journal')}
-                    </Link>
-                  </li>
+                  {[
+                    { href: '/professionals', label: 'Discover Professionals' },
+                    { href: '/updates', label: 'Work updates' },
+                    { href: '/jobs', label: 'Career Opportunities' },
+                    { href: '/companies', label: 'Company Directory' },
+                    { href: '/companies/register', label: 'Register a Company' },
+                    { href: '/employer/dashboard', label: 'Employer Dashboard' },
+                    { href: '/hardware', label: 'Hardware Near Me' },
+                    { href: '/tools', label: 'Open Source & Trade Tools' },
+                    { href: '/tools#request-tool', label: 'Request an Open Source Tool' },
+                    { href: '/blog', label: 'Blu Journal' },
+                  ].map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="rounded-sm transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky"
+                      >
+                        {tx(item.label)}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -214,31 +191,22 @@ export function Footer() {
                   {tx('Professionals')}
                 </h3>
                 <ul className="mt-5 space-y-3 text-[15px] text-blu-darkSecondary">
-                  <li>
-                    <Link href="/sign-up" className="transition hover:text-white">
-                      {tx('Create Free Profile')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/onboarding" className="transition hover:text-white">
-                      {tx('Guided Onboarding')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/dashboard" className="transition hover:text-white">
-                      {tx('Professional Dashboard')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/sign-in" className="transition hover:text-white">
-                      {tx('Sign In')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/admin" className="transition hover:text-white">
-                      {tx('Admin Moderation')}
-                    </Link>
-                  </li>
+                  {[
+                    { href: '/sign-up', label: 'Create Free Profile' },
+                    { href: '/onboarding', label: 'Guided Onboarding' },
+                    { href: '/dashboard', label: 'Professional Dashboard' },
+                    { href: '/sign-in', label: 'Sign In' },
+                    { href: '/admin', label: 'Admin Moderation' },
+                  ].map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="rounded-sm transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky"
+                      >
+                        {tx(item.label)}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -247,36 +215,23 @@ export function Footer() {
                   {tx('Blu Sri Lanka')}
                 </h3>
                 <ul className="mt-5 space-y-3 text-[15px] text-blu-darkSecondary">
-                  <li>
-                    <Link href="/about" className="transition hover:text-white">
-                      {tx('About Blu')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/employers" className="transition hover:text-white">
-                      {tx('For Employers')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/contact" className="transition hover:text-white">
-                      {tx('Contact Us')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/legal/privacy-policy" className="transition hover:text-white">
-                      {tx('Privacy Policy')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/legal/terms" className="transition hover:text-white">
-                      {tx('Terms & Conditions')}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/legal/disclaimer" className="transition hover:text-white">
-                      {tx('Disclaimer')}
-                    </Link>
-                  </li>
+                  {[
+                    { href: '/about', label: 'About Blu' },
+                    { href: '/employers', label: 'For Employers' },
+                    { href: '/contact', label: 'Contact Us' },
+                    { href: '/legal/privacy-policy', label: 'Privacy Policy' },
+                    { href: '/legal/terms', label: 'Terms & Conditions' },
+                    { href: '/legal/disclaimer', label: 'Disclaimer' },
+                  ].map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="rounded-sm transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky"
+                      >
+                        {tx(item.label)}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>

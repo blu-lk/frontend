@@ -91,14 +91,14 @@ export default async function CompaniesDirectoryPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/companies/register"
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1A68FF]"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-blu-electric px-6 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky focus-visible:ring-offset-2 focus-visible:ring-offset-blu-charcoal"
               >
                 {tx('Register Your Company')}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/employer/dashboard"
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-blu-charcoal3 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-[#2F3440]"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-blu-charcoal3 px-6 py-3 text-sm font-semibold text-white transition-[border-color,background-color,transform] duration-150 hover:border-white/50 hover:bg-blu-charcoal2 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-sky focus-visible:ring-offset-2 focus-visible:ring-offset-blu-charcoal"
               >
                 {tx('Employer Dashboard')}
               </Link>
@@ -125,13 +125,13 @@ export default async function CompaniesDirectoryPage({
           />
 
           <div className="mt-7 text-sm font-medium text-blu-inkSecondary">
-            <strong className="text-blu-ink">{total}</strong>{' '}
+            <strong className="tabular-nums text-blu-ink">{total}</strong>{' '}
             {total === 1 ? tx('registered company') : tx('registered companies')}
           </div>
 
           {companies.length === 0 ? (
             <div className="mt-6 rounded-3xl border border-blu-border bg-white p-8 text-center shadow-sm sm:p-12">
-              <Building2 className="mx-auto h-12 w-12 text-blu-darkMuted" />
+              <Building2 className="mx-auto h-12 w-12 text-blu-darkMuted" aria-hidden="true" />
               <h3 className="mt-4 font-display text-2xl font-bold text-blu-ink">
                 {tx('Be among the founding employers on Blu')}
               </h3>
@@ -141,13 +141,13 @@ export default async function CompaniesDirectoryPage({
               <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/companies/register"
-                  className="inline-flex min-h-[48px] items-center rounded-full bg-blu-electric px-7 py-3 text-sm font-semibold text-white hover:bg-blu-electricHover"
+                  className="inline-flex min-h-[48px] items-center rounded-full bg-blu-electric px-7 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-blu-electricHover active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                 >
                   {tx('Register Company Free')}
                 </Link>
                 <Link
                   href="/jobs"
-                  className="inline-flex min-h-[48px] items-center rounded-full border border-blu-borderStrong bg-white px-7 py-3 text-sm font-semibold text-blu-ink hover:border-blu-ink"
+                  className="inline-flex min-h-[48px] items-center rounded-full border border-blu-borderStrong bg-white px-7 py-3 text-sm font-semibold text-blu-ink transition-[border-color,transform] duration-150 hover:border-blu-ink active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2"
                 >
                   {tx('Browse Open Opportunities')}
                 </Link>
@@ -159,7 +159,7 @@ export default async function CompaniesDirectoryPage({
                 <Link
                   key={company.id}
                   href={`/company/${company.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-blu-border bg-white p-6 sm:p-7 transition duration-200 hover:-translate-y-0.5 hover:border-blu-charcoal3 hover:shadow-[0_18px_40px_-20px_rgba(17,19,24,0.18)]"
+                  className="blu-hover-lift group flex flex-col justify-between rounded-2xl border border-blu-border bg-white p-6 transition-[border-color,box-shadow] duration-150 hover:border-blu-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric focus-visible:ring-offset-2 sm:p-7"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -168,6 +168,9 @@ export default async function CompaniesDirectoryPage({
                           <img
                             src={company.logo_url}
                             alt={company.name}
+                            width={56}
+                            height={56}
+                            loading="lazy"
                             className="h-14 w-14 shrink-0 rounded-xl border border-blu-border object-cover"
                           />
                         ) : (
@@ -177,7 +180,7 @@ export default async function CompaniesDirectoryPage({
                         )}
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <h3 className="truncate font-display text-lg font-bold text-blu-ink group-hover:text-blu-electric">
+                            <h3 className="truncate font-display text-lg font-bold text-blu-ink transition-colors duration-150 group-hover:text-blu-electric">
                               {company.name}
                             </h3>
                             {company.is_verified && (
@@ -203,13 +206,13 @@ export default async function CompaniesDirectoryPage({
                     <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-blu-inkSecondary">
                       {company.district && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5">
-                          <MapPin className="h-3.5 w-3.5" />
+                          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                           {tx(company.district)}
                         </span>
                       )}
                       {company.company_size && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5">
-                          <Users className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blu-warm px-3 py-1.5 tabular-nums">
+                          <Users className="h-3.5 w-3.5" aria-hidden="true" />
                           {tx('{0} staff', [company.company_size])}
                         </span>
                       )}
@@ -226,8 +229,8 @@ export default async function CompaniesDirectoryPage({
                   </div>
 
                   <div className="mt-6 flex items-center justify-between border-t border-blu-iceSubtle pt-4 text-sm">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-blu-ink">
-                      <Briefcase className="h-4 w-4 text-blu-electric" />
+                    <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-blu-ink">
+                      <Briefcase className="h-4 w-4 text-blu-electric" aria-hidden="true" />
                       {company.active_jobs_count === 1 ? tx('1 open role') : tx('{0} open roles', [company.active_jobs_count])}
                     </span>
                     <span className="font-semibold text-blu-electric">{tx('View Company →')}</span>

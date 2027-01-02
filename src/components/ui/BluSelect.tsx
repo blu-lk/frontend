@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
 export interface BluSelectOption {
@@ -33,45 +33,91 @@ export function BluSelect({
   size = 'md',
 }: BluSelectProps) {
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const listboxId = useId();
 
-  const selected = options.find((o) => o.value === value);
+  const selectedIndex = options.findIndex((o) => o.value === value);
+  const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
 
   useEffect(() => {
+    if (!open) return;
+    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
+
     function handleOutside(e: MouseEvent) {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     }
     function handleKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
-    if (open) {
-      document.addEventListener('mousedown', handleOutside);
-      document.addEventListener('keydown', handleKey);
-    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey);
     };
-  }, [open]);
+  }, [open, selectedIndex]);
+
+  useEffect(() => {
+    if (!open || activeIndex < 0) return;
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-opt-idx="${activeIndex}"]`);
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex]);
+
+  function onTriggerKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        return;
+      }
+      setActiveIndex((prev) => {
+        if (options.length === 0) return -1;
+        const delta = e.key === 'ArrowDown' ? 1 : -1;
+        return (prev + delta + options.length) % options.length;
+      });
+    } else if (open && e.key === 'Home') {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (open && e.key === 'End') {
+      e.preventDefault();
+      setActiveIndex(Math.max(0, options.length - 1));
+    } else if (open && (e.key === 'Enter' || e.key === ' ')) {
+      if (activeIndex >= 0 && options[activeIndex]) {
+        e.preventDefault();
+        onChange(options[activeIndex].value);
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+  }
 
   const isDark = theme === 'dark';
   const paddingClass = size === 'lg' ? 'min-h-[50px] px-4 py-3 text-[15px]' : 'min-h-[46px] px-4 py-2.5 text-[15px]';
 
-  // Preserve optional group headers in option order.
   let lastGroup: string | undefined;
 
   return (
     <div ref={rootRef} className={`relative min-w-0 ${className}`}>
       {name && <input type="hidden" name={name} value={value} />}
       <button
+        ref={triggerRef}
         type="button"
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={open ? listboxId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border text-left font-medium transition-[border-color,background-color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${paddingClass} ${
+        onKeyDown={onTriggerKeyDown}
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border text-left font-medium transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${paddingClass} ${
           isDark
             ? open
               ? 'border-blu-sky bg-blu-charcoal3 text-white'
@@ -85,7 +131,8 @@ export function BluSelect({
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+          aria-hidden="true"
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             open ? 'rotate-180' : ''
           } ${isDark ? 'text-blu-darkMuted' : 'text-blu-inkSecondary'}`}
         />
@@ -93,18 +140,21 @@ export function BluSelect({
 
       {open && (
         <div
+          ref={listRef}
+          id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className={`absolute left-0 right-0 z-[70] mt-2 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border p-1.5 shadow-blu-elevated ${
+          className={`blu-popover-enter absolute left-0 right-0 z-[70] mt-2 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border p-1.5 shadow-blu-elevated ${
             isDark
               ? 'border-blu-sky/25 bg-blu-charcoal2 text-white'
               : 'border-blu-borderStrong bg-blu-surface text-blu-ink'
           }`}
         >
-          {options.map((opt) => {
+          {options.map((opt, idx) => {
             const showGroup = opt.group && opt.group !== lastGroup;
             if (opt.group) lastGroup = opt.group;
             const isSelected = opt.value === value;
+            const isActive = idx === activeIndex;
             return (
               <div key={`${opt.group || ''}-${opt.value}`}>
                 {showGroup && (
@@ -119,23 +169,30 @@ export function BluSelect({
                 <button
                   type="button"
                   role="option"
+                  data-opt-idx={idx}
                   aria-selected={isSelected}
+                  onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => {
                     onChange(opt.value);
                     setOpen(false);
+                    triggerRef.current?.focus();
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[14.5px] font-medium transition-colors duration-150 ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[14.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blu-electric ${
                     isSelected
                       ? isDark
                         ? 'bg-blu-electric text-white'
                         : 'bg-blu-ice font-semibold text-blu-electric'
-                      : isDark
-                        ? 'text-blu-iceInk hover:bg-white/[0.08]'
-                        : 'text-blu-ink hover:bg-blu-warm'
+                      : isActive
+                        ? isDark
+                          ? 'bg-white/[0.1] text-white'
+                          : 'bg-blu-warm text-blu-ink'
+                        : isDark
+                          ? 'text-blu-iceInk hover:bg-white/[0.08]'
+                          : 'text-blu-ink hover:bg-blu-warm'
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
-                  {isSelected && <Check className="h-4 w-4 shrink-0" />}
+                  {isSelected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 </button>
               </div>
             );
